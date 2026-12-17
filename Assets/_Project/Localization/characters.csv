@@ -1,0 +1,84 @@
+key,zh-Hans,en
+# Characters / wardrobe (Scripts/Characters)
+interact.wardrobe,打开衣柜,Open wardrobe
+toast.wardrobe_changed,换好衣服啦,Outfit changed
+wardrobe.title,衣柜,Wardrobe
+wardrobe.none,（不戴）,(none)
+wardrobe.keys,↑↓ 选择  ←→ 更换  Enter 确定  Esc 取消,↑↓ select  ←→ change  Enter confirm  Esc cancel
+wardrobe.skin_n,肤色 {0},Skin tone {0}
+wardrobe.row.0,发型,Hair
+wardrobe.row.1,上衣,Top
+wardrobe.row.2,下装,Bottom
+wardrobe.row.3,鞋子,Shoes
+wardrobe.row.4,头饰,Headwear
+wardrobe.row.5,眼镜,Glasses
+wardrobe.row.6,手上,In hand
+wardrobe.row.7,背上,On back
+wardrobe.row.8,肤色,Skin
+wardrobe.row.9,表情,Expression
+face.0,微笑,Smile
+face.1,开心,Happy
+face.2,学霸,Studious
+face.3,犯困,Sleepy
+face.4,严肃,Stern
+face.5,和蔼,Kindly
+face.6,温柔,Gentle
+face.7,元气,Cheerful
+face.8,平静,Neutral
+outfit.hair_short_black,黑色短发,Short black hair
+outfit.hair_short_brown,栗色短发,Short brown hair
+outfit.hair_long_brown,栗色长发,Long brown hair
+outfit.hair_long_black,深棕长发,Long dark hair
+outfit.hair_straight_black,黑长直,Long straight black hair
+outfit.hair_bob_brown,波波头,Bob cut
+outfit.hair_messy_brown,炸毛,Messy hair
+outfit.hair_buzz_black,寸头,Buzz cut
+outfit.hair_bun_grey,灰色盘发,Grey bun
+outfit.hair_curly_dark,小卷发,Curly hair
+outfit.hair_short_dyed,染色短发,Dyed short hair
+outfit.top_hoodie_teal,薄荷卫衣,Mint hoodie
+outfit.top_hoodie_grey,灰色卫衣,Grey hoodie
+outfit.top_tee_white,白T恤,White tee
+outfit.top_tee_teal,浅薄荷T恤,Light mint tee
+outfit.top_bigtee_grey,宽松灰T,Baggy grey tee
+outfit.top_shirt_blue,蓝衬衫,Blue shirt
+outfit.top_sweater_yellow,黄毛衣,Yellow sweater
+outfit.top_sweater_orange,橙毛衣,Orange sweater
+outfit.top_dress_navy,白领连衣裙,Collared dress
+outfit.top_labcoat,白大褂,Lab coat
+outfit.top_cardigan_wine,酒红开衫,Wine cardigan
+outfit.top_apron_pink,粉色围裙,Pink apron
+outfit.top_jacket_courier,南方快送外套,Courier jacket
+outfit.bottom_trousers_navy,蓝色长裤,Blue trousers
+outfit.bottom_trousers_slate,灰蓝长裤,Slate trousers
+outfit.bottom_trousers_grey,灰色长裤,Grey trousers
+outfit.bottom_trousers_purple,紫色长裤,Purple trousers
+outfit.bottom_trousers_light,浅蓝长裤,Light blue trousers
+outfit.bottom_trousers_dark,深色长裤,Dark trousers
+outfit.bottom_shorts_blue,蓝短裤,Blue shorts
+outfit.bottom_skirt_navy,蓝色短裙,Blue skirt
+outfit.bottom_longskirt_slate,长裙,Long skirt
+outfit.shoes_white,白球鞋,White sneakers
+outfit.shoes_brown,棕色皮鞋,Brown shoes
+outfit.shoes_dark,深色鞋,Dark shoes
+outfit.shoes_slippers_cyan,拖鞋,Slippers
+outfit.shoes_flats_navy,平底鞋,Flats
+outfit.hat_cap_red,红色棒球帽,Red cap
+outfit.hat_helmet_courier,外卖头盔,Courier helmet
+outfit.hat_goggles,护目镜（额头）,Goggles (forehead)
+outfit.hat_bow_coral,珊瑚蝴蝶结,Coral bow
+outfit.hat_headphones,耳机,Headphones
+outfit.glasses_round,圆框眼镜,Round glasses
+outfit.glasses_halfmoon,半月眼镜,Half-moon glasses
+outfit.glasses_goggles_neck,护目镜（挂脖）,Goggles (neck)
+outfit.hand_book,厚书,Thick book
+outfit.hand_rice_bowl,一碗饭,Bowl of rice
+outfit.hand_pointer,教鞭,Pointer
+outfit.hand_clipboard,记录板,Clipboard
+outfit.hand_keys,钥匙串,Keys
+outfit.hand_sheet_music,乐谱,Sheet music
+outfit.hand_flask,烧瓶,Flask
+outfit.hand_milk_tea,奶茶,Milk tea
+outfit.backpack_orange,珊瑚色书包,Coral backpack
+outfit.backpack_navy,蓝灰书包,Blue backpack
+outfit.back_delivery_box,保温箱,Delivery box

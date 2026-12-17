@@ -203,6 +203,40 @@ namespace CampusRx.Editor.Automation
                 yield return Screenshot("roommates");
             }
 
+            // --- Wardrobe: open in the dorm, change the top live, cancel restores, confirm keeps ---
+            var wardrobe = Object.FindAnyObjectByType<CampusRx.Characters.Wardrobe>();
+            var wardrobeView = Object.FindAnyObjectByType<CampusRx.Characters.WardrobeView>();
+            var playerRig = GameObject.FindWithTag("Player")?.GetComponent<CampusRx.Characters.CharacterRig>();
+            Check(wardrobe != null && wardrobeView != null && playerRig != null, "wardrobe, wardrobe view and player rig exist");
+            if (wardrobe != null && wardrobeView != null && playerRig != null)
+            {
+                var wp = wardrobe.Position;
+                session.TeleportPlayer(new Vector3(wp.x, 0.05f, wp.z), 0f);
+                yield return 0.3f;
+                string topBefore = playerRig.Appearance.top;
+                wardrobe.Interact(session);
+                Check(wardrobeView.IsOpen && session.UiOpen, "wardrobe opens and locks input");
+                wardrobeView.SelectRow(1);
+                wardrobeView.Step(1);
+                string tried = playerRig.Appearance.top;
+                Check(tried != topBefore, $"changing the top previews on the player ({topBefore} -> {tried})");
+                wardrobeView.Close(false);
+                Check(playerRig.Appearance.top == topBefore && !session.UiOpen, "cancel restores the old look and unlocks input");
+                wardrobe.Interact(session);
+                wardrobeView.SelectRow(1);
+                wardrobeView.Step(1);
+                wardrobeView.SelectRow(4);
+                wardrobeView.Step(1);
+                yield return 0.4f;
+                yield return Screenshot("wardrobe");
+                wardrobeView.Close(true);
+                Check(playerRig.Appearance.top == tried && !string.IsNullOrEmpty(playerRig.Appearance.hat), $"confirm keeps the new look (top {playerRig.Appearance.top}, hat {playerRig.Appearance.hat})");
+                var outfit = playerRig.GetComponent<CampusRx.Characters.PlayerOutfit>();
+                var probe = new SaveData();
+                if (outfit != null) outfit.SendMessage("OnSaving", probe, SendMessageOptions.DontRequireReceiver);
+                Check(probe.hasPlayerLook && probe.playerLook != null && probe.playerLook.top == tried, "the outfit goes into the save");
+            }
+
             // --- Phone: apps, roll call while skipping Monday 08:00 pharmacology ---
             var phoneService = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
             var phoneView = Object.FindAnyObjectByType<CampusRx.Phone.PhoneView>();

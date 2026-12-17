@@ -51,6 +51,9 @@ namespace CampusRx.Editor.Campus
             public Transform wakePoint;
             /// <summary>Seat (at the desk) and bed (on the mattress) points of the three roommates' units.</summary>
             public List<(Transform seat, Transform bed)> roommateSpots;
+            /// <summary>The wardrobe on the player's side and the aisle point in front of it.</summary>
+            public GameObject wardrobe;
+            public Transform wardrobePoint;
         }
 
         public static Result Build(Transform props, float w, float d, float storeyHeight, float wallThickness, Mats m)
@@ -111,7 +114,7 @@ namespace CampusRx.Editor.Campus
             light.shadows = LightShadows.None;
 
             // Two units per side: the balcony-end unit first, then the door-end unit, then a wardrobe.
-            GameObject playerLadder = null;
+            GameObject playerLadder = null, playerWardrobe = null;
             var spots = new List<(Transform seat, Transform bed)>();
             int index = 0;
             foreach (float side in new[] { -1f, 1f })
@@ -136,15 +139,19 @@ namespace CampusRx.Editor.Campus
                     index++;
                 }
                 float wz = roomBackZ + 0.05f + 2f * UnitLength + WardrobeLength * 0.5f;
-                GreyboxKit.LocalBlock(room, $"Wardrobe_{(side < 0f ? "L" : "R")}", new Vector3(unitX, 1.0f, wz),
+                var wardrobe = GreyboxKit.LocalBlock(room, $"Wardrobe_{(side < 0f ? "L" : "R")}", new Vector3(unitX, 1.0f, wz),
                     new Vector3(UnitWidth, 2.0f, WardrobeLength), m.wood);
+                if (side < 0f) playerWardrobe = wardrobe;
             }
 
             var wake = new GameObject("WakePoint").transform;
             wake.SetParent(room, false);
             var lp = playerLadder.transform.localPosition;
             wake.localPosition = new Vector3(roomX, 0.05f, lp.z - 0.4f);
-            return new Result { ladder = playerLadder, wakePoint = wake, roommateSpots = spots };
+            var wp = new GameObject("WardrobePoint").transform;
+            wp.SetParent(room, false);
+            wp.localPosition = new Vector3(roomX, 0.05f, playerWardrobe.transform.localPosition.z);
+            return new Result { ladder = playerLadder, wakePoint = wake, roommateSpots = spots, wardrobe = playerWardrobe, wardrobePoint = wp };
         }
 
         /// <returns>The unit's ladder.</returns>

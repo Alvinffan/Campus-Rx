@@ -135,6 +135,12 @@ namespace CampusRx.Editor.Campus
             var ladder = room.ladder;
             var wake = room.wakePoint;
             RoommateSetup.Build(props, room.roommateSpots, balance, session);
+            if (room.wardrobe != null)
+            {
+                // The view is attached later by WardrobeSetup (it needs the player and input actions).
+                var wardrobe = room.wardrobe.AddComponent<CampusRx.Characters.Wardrobe>();
+                GreyboxKit.SetRef(wardrobe, "interactionPoint", room.wardrobePoint);
+            }
             var component = ladder.AddComponent<Bed>();
             GreyboxKit.SetRef(component, "balance", balance);
             GreyboxKit.SetRef(component, "saveService", save);

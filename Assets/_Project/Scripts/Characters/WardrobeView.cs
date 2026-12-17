@@ -1,0 +1,229 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using CampusRx.Core;
+using CampusRx.UI;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace CampusRx.Characters
+{
+    /// <summary>
+    /// Wardrobe panel: ↑↓ picks a row (8 outfit slots + skin tone + expression), ←→ changes it with a live preview
+    /// on the player, Submit keeps the look, Cancel puts the old one back. The look is saved by <see cref="PlayerOutfit"/>.
+    /// </summary>
+    public sealed class WardrobeView : MonoBehaviour
+    {
+        [SerializeField] GameSession session;
+        [SerializeField] WardrobeConfig config;
+        [SerializeField] HudStyle style;
+        [SerializeField] InputActionAsset inputActions;
+        [SerializeField] CharacterRig playerRig;
+        [SerializeField] Transform cameraTransform;
+
+        const int SkinRow = 8, FaceRow = 9, RowCount = 10;
+        static readonly FaceStyle[] Faces = (FaceStyle[])Enum.GetValues(typeof(FaceStyle));
+
+        readonly List<string>[] options = new List<string>[8];
+        readonly StringBuilder sb = new StringBuilder(512);
+        InputAction navigateAction, submitAction, cancelAction;
+        Font font;
+        bool ownsFont, open;
+        int row, navX, navY;
+        CharacterAppearance original, working;
+        Quaternion originalRotation;
+        GameObject panel;
+        Text titleText, bodyText, hintText;
+
+        public bool IsOpen => open;
+
+        void Awake()
+        {
+            if (session == null || config == null || style == null || inputActions == null || playerRig == null)
+            {
+                Debug.LogError($"{nameof(WardrobeView)} on '{name}' needs Session, Config, Style, Input Actions and the player rig.", this);
+                enabled = false;
+                return;
+            }
+            navigateAction = inputActions.FindAction("UI/Navigate", throwIfNotFound: false);
+            submitAction = inputActions.FindAction("UI/Submit", throwIfNotFound: false);
+            cancelAction = inputActions.FindAction("UI/Cancel", throwIfNotFound: false);
+            Build();
+            panel.SetActive(false);
+        }
+
+        void OnEnable() => Loc.LanguageChanged += Refresh;
+        void OnDisable()
+        {
+            Loc.LanguageChanged -= Refresh;
+            if (open) Close(false);
+        }
+
+        void OnDestroy()
+        {
+            if (ownsFont && font != null) Destroy(font);
+        }
+
+        public void Open()
+        {
+            if (open || !enabled || playerRig.Catalog == null) return;
+            var catalog = playerRig.Catalog;
+            for (int i = 0; i < options.Length; i++)
+            {
+                var slot = (OutfitSlot)i;
+                options[i] = new List<string>();
+                if (slot >= OutfitSlot.Hat) options[i].Add(""); // nothing
+                foreach (var item in catalog.InSlot(slot, startersOnly: true)) options[i].Add(item.id);
+            }
+            original = playerRig.Appearance.Clone();
+            working = original.Clone();
+            row = 0;
+            open = true;
+            session.SetUiOpen(true);
+            navigateAction?.Enable(); submitAction?.Enable(); cancelAction?.Enable();
+            var player = playerRig.transform;
+            originalRotation = player.rotation;
+            if (config.facePlayerToCamera && cameraTransform != null)
+            {
+                var toCam = cameraTransform.position - player.position;
+                toCam.y = 0f;
+                if (toCam.sqrMagnitude > 0.01f) player.rotation = Quaternion.LookRotation(toCam);
+            }
+            panel.SetActive(true);
+            Refresh();
+        }
+
+        /// <summary>Close the wardrobe, keeping the new look or restoring the old one.</summary>
+        public void Close(bool keep)
+        {
+            if (!open) return;
+            open = false;
+            if (!keep) playerRig.Apply(original);
+            else if (session != null) session.Toast("toast.wardrobe_changed");
+            playerRig.transform.rotation = originalRotation;
+            panel.SetActive(false);
+            session.SetUiOpen(false);
+        }
+
+        void Update()
+        {
+            if (!open) return;
+            if (session.IsBusy) { Close(false); return; }
+            Vector2 nav = navigateAction != null ? navigateAction.ReadValue<Vector2>() : Vector2.zero;
+            int x = nav.x > 0.5f ? 1 : nav.x < -0.5f ? -1 : 0;
+            int y = nav.y > 0.5f ? 1 : nav.y < -0.5f ? -1 : 0;
+            bool left = x == -1 && navX != -1, right = x == 1 && navX != 1;
+            bool up = y == 1 && navY != 1, down = y == -1 && navY != -1;
+            navX = x; navY = y;
+
+            if (cancelAction != null && cancelAction.WasPressedThisFrame()) { Close(false); return; }
+            if (submitAction != null && submitAction.WasPressedThisFrame()) { Close(true); return; }
+            if (up) { row = (row + RowCount - 1) % RowCount; Refresh(); }
+            if (down) { row = (row + 1) % RowCount; Refresh(); }
+            if (left || right) Step(right ? 1 : -1);
+        }
+
+        /// <summary>Change the selected row by one option (also used by the automated tests).</summary>
+        public void Step(int dir)
+        {
+            if (!open) return;
+            var catalog = playerRig.Catalog;
+            if (row < SkinRow)
+            {
+                var list = options[row];
+                if (list.Count == 0) return;
+                var slot = (OutfitSlot)row;
+                int i = Mathf.Max(0, list.IndexOf(working.Get(slot)));
+                working.Set(slot, list[(i + dir + list.Count) % list.Count]);
+            }
+            else if (row == SkinRow && catalog.skinTones.Length > 0)
+            {
+                int i = Mathf.Max(0, Array.FindIndex(catalog.skinTones, c => Same(c, working.skin)));
+                working.skin = catalog.skinTones[(i + dir + catalog.skinTones.Length) % catalog.skinTones.Length];
+            }
+            else if (row == FaceRow)
+            {
+                int i = Mathf.Max(0, Array.IndexOf(Faces, working.face));
+                working.face = Faces[(i + dir + Faces.Length) % Faces.Length];
+            }
+            playerRig.Apply(working);
+            Refresh();
+        }
+
+        static bool Same(Color a, Color b) =>
+            Mathf.Abs(a.r - b.r) < 0.004f && Mathf.Abs(a.g - b.g) < 0.004f && Mathf.Abs(a.b - b.b) < 0.004f;
+
+        public void SelectRow(int index)
+        {
+            row = Mathf.Clamp(index, 0, RowCount - 1);
+            Refresh();
+        }
+
+        string ValueText(int r)
+        {
+            if (r < SkinRow)
+            {
+                string id = working.Get((OutfitSlot)r);
+                return string.IsNullOrEmpty(id) ? Loc.Get("wardrobe.none") : Loc.Get("outfit." + id);
+            }
+            if (r == SkinRow)
+            {
+                int i = Array.FindIndex(playerRig.Catalog.skinTones, c => Same(c, working.skin));
+                return Loc.Get("wardrobe.skin_n", Mathf.Max(0, i) + 1);
+            }
+            return Loc.Get("face." + (int)working.face);
+        }
+
+        void Refresh()
+        {
+            if (!open || panel == null) return;
+            titleText.text = Loc.Get("wardrobe.title");
+            sb.Clear();
+            string sel = ColorUtility.ToHtmlStringRGB(config.selectedColor);
+            for (int r = 0; r < RowCount; r++)
+            {
+                string label = Loc.Get("wardrobe.row." + r);
+                if (r == row) sb.Append("<color=#").Append(sel).Append(">▶ ").Append(label).Append("    ◀ ").Append(ValueText(r)).Append(" ▶</color>");
+                else sb.Append("    ").Append(label).Append("    ").Append(ValueText(r));
+                sb.Append('\n');
+            }
+            bodyText.text = sb.ToString();
+            hintText.text = Loc.Get("wardrobe.keys");
+        }
+
+        void Build()
+        {
+            font = UiFont.Create(style.fontNames, style.fontBaseSize, out ownsFont);
+            var canvasGo = new GameObject("Wardrobe Canvas", typeof(RectTransform));
+            canvasGo.transform.SetParent(transform, false);
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = style.sortingOrder + 6;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = style.referenceResolution;
+            scaler.matchWidthOrHeight = style.matchWidthOrHeight;
+
+            var back = UiBuild.CreateImage("Panel", canvasGo.transform, config.panelColor).rectTransform;
+            UiBuild.Place(back, new Vector2(0f, 0.5f), config.panelOffset, config.panelSize);
+            panel = back.gameObject;
+            float w = config.panelSize.x, h = config.panelSize.y;
+            titleText = UiBuild.CreateText("Title", back, font, config.titleFontSize, config.selectedColor, TextAnchor.UpperLeft, null);
+            UiBuild.Place(titleText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(w - 56f, 60f));
+            bodyText = UiBuild.CreateText("Rows", back, font, config.rowFontSize, config.textColor, TextAnchor.UpperLeft, null);
+            bodyText.supportRichText = true;
+            bodyText.lineSpacing = config.rowHeight / Mathf.Max(1f, config.rowFontSize * 1.15f);
+            UiBuild.Place(bodyText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(w - 56f, h - 170f));
+            hintText = UiBuild.CreateText("Keys", back, font, config.hintFontSize, config.mutedColor, TextAnchor.LowerLeft, null);
+            UiBuild.Place(hintText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(w - 56f, 40f));
+        }
+
+#if UNITY_EDITOR
+        public void Configure(GameSession owner, WardrobeConfig settings, HudStyle hudStyle, InputActionAsset actions, CharacterRig rig, Transform cam)
+        {
+            session = owner; config = settings; style = hudStyle; inputActions = actions; playerRig = rig; cameraTransform = cam;
+        }
+#endif
+    }
+}

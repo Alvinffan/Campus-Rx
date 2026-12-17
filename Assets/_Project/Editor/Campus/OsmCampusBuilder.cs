@@ -165,6 +165,7 @@ namespace CampusRx.Editor.Campus
             CampusStage2Content.Build(gameplay, systems);
             PhoneSetup.Build(gameplay, systems);
             DeliverySetup.Build(gameplay, systems);
+            WardrobeSetup.Build(gameplay, systems);
             WildlifeBuilder.Build(systems.session, water, roads.Select(r => (r.type, r.width, r.pts)).ToList(), footprints, boundary, WaterHeight, config.swanLake);
 
             SaveMeshes(meshes);
