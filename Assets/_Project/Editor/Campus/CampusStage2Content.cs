@@ -154,6 +154,7 @@ namespace CampusRx.Editor.Campus
         {
             GreyboxKit.LocalBlock(props, "Lectern", new Vector3(0f, 0.55f, -d * 0.5f + 2.2f), new Vector3(1.6f, 1.1f, 0.7f), matProp);
             GreyboxKit.LocalBlock(props, "Blackboard", new Vector3(0f, 1.8f, -d * 0.5f + 0.35f), new Vector3(8f, 1.6f, 0.1f), matProp, collider: false);
+            GreyboxKit.PlaceCharacter(props, "Teacher_Pharma", new Vector3(0.4f, 0f, -d * 0.5f + 1.35f), 0f, "teacher_pharma");
             for (int row = 0; row < 2; row++)
                 for (int col = 0; col < 4; col++)
                 {
@@ -172,6 +173,8 @@ namespace CampusRx.Editor.Campus
                 AddSeat(bench, placeId, balance, save);
             }
             GreyboxKit.LocalBlock(props, "FumeHood", new Vector3(0f, 1.1f, -d * 0.5f + 1.2f), new Vector3(3f, 2.2f, 1.2f), matCounter);
+            GreyboxKit.PlaceCharacter(props, "Teacher_Lab", new Vector3(2.4f, 0f, -d * 0.5f + 2.2f), 0f, "teacher_lab");
+            GreyboxKit.PlaceCharacter(props, "Lab_Partner", new Vector3(4f, 0f, 1.1f), 180f, "lab_partner");
         }
 
         static void BuildCanteen(Transform props, float w, float d, InteractionBalance balance, Material matCounter, Material matProp)

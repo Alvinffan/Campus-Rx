@@ -252,6 +252,20 @@ namespace CampusRx.Editor
             return mat;
         }
 
+        /// <summary>A standing story character (preset from the outfit catalog) with idle animation.</summary>
+        public static GameObject PlaceCharacter(Transform parent, string name, Vector3 localPos, float localYaw, string presetId)
+        {
+            var catalog = OutfitCatalog();
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.Euler(0f, localYaw, 0f);
+            var rig = go.AddComponent<CampusRx.Characters.CharacterRig>();
+            rig.Setup(catalog, CharacterMaterial(), catalog.Preset(presetId) ?? new CampusRx.Characters.CharacterAppearance(), true);
+            go.AddComponent<CampusRx.Characters.CharacterAnimator>();
+            return go;
+        }
+
         public static CampusRx.Characters.OutfitCatalog OutfitCatalog() =>
             LoadOrCreate<CampusRx.Characters.OutfitCatalog>(Root + "/Data/Characters/OutfitCatalog.asset");
 

@@ -16,10 +16,15 @@ namespace CampusRx.Editor.Campus
             if (ctx.gateRoot == null || phone == null) return;
 
             var shelfMat = GreyboxKit.LoadOrCreateMaterial("M_Delivery_Rack", new Color(0.95f, 0.75f, 0.2f));
+            foreach (var spec in ctx.layout.buildings)
+                if (spec.id == "dorm_a" && ctx.buildingRoots.TryGetValue(spec.id, out var dormRoot))
+                    GreyboxKit.PlaceCharacter(dormRoot, "Dorm_Auntie", new Vector3(2.2f, 0f, spec.size.y * 0.5f + 1.0f), 0f, "dorm_auntie");
+
             var rackRoot = new GameObject("外卖架").transform;
             rackRoot.SetParent(ctx.campusRoot);
             rackRoot.SetPositionAndRotation(ctx.gateRoot.TransformPoint(new Vector3(6f, 0f, 4f)), ctx.gateRoot.rotation);
             GreyboxKit.LocalBlock(rackRoot, "Shelf", new Vector3(0f, 0.75f, 0f), new Vector3(2.4f, 1.5f, 0.6f), shelfMat);
+            GreyboxKit.PlaceCharacter(rackRoot, "Courier", new Vector3(1.9f, 0f, 0.7f), -20f, "courier");
             for (int i = 0; i < 4; i++)
                 GreyboxKit.LocalBlock(rackRoot, "Bag", new Vector3(-0.8f + i * 0.5f, 1.62f, 0f), new Vector3(0.35f, 0.25f, 0.3f), shelfMat, collider: false);
 
