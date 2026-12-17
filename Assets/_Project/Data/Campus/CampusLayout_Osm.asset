@@ -1,0 +1,122 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e057ba88d463e4b61804258a16f33a5a, type: 3}
+  m_Name: CampusLayout_Osm
+  m_EditorClassIdentifier: CampusRx.Editor::CampusRx.Editor.Campus.CampusLayout
+  groundSize: 10
+  boundaryWallHeight: 5
+  lakeRadii: {x: 40, y: 30}
+  ringRoadRadius: 55
+  ringRoadWidth: 6
+  ringRoadSegments: 48
+  spurRoadWidth: 4
+  southGate: {x: 0, y: -150}
+  mainRoadWidth: 10
+  floorHeight: 3.6
+  wallThickness: 0.3
+  doorWidth: 3
+  doorHeight: 2.8
+  treeSpacing: 12
+  treeClearance: 4
+  buildings:
+  - id: dorm_a
+    objectName: "\u6587\u8F69\u82D17\u53F7\u697C"
+    kind: 0
+    position: {x: 31.568378, y: -100.3581}
+    yaw: 179.93524
+    size: {x: 16, y: 10.361809}
+    floors: 6
+    enterable: 1
+  - id: dorm_b
+    objectName: "\u6587\u8403\u82D11\u53F7\u697C"
+    kind: 0
+    position: {x: 72.23176, y: -114.76832}
+    yaw: -179.38882
+    size: {x: 23.490425, y: 12.52668}
+    floors: 6
+    enterable: 0
+  - id: dorm_c
+    objectName: "\u6587\u67A2\u82D12\u53F7\u697C"
+    kind: 0
+    position: {x: 77.64895, y: -15.584986}
+    yaw: 99.130974
+    size: {x: 17.342186, y: 39.274662}
+    floors: 6
+    enterable: 0
+  - id: teaching
+    objectName: "\u6C42\u77E5\u697C / \u6559\u5B66\u697CA"
+    kind: 1
+    position: {x: -102.90126, y: -131.91377}
+    yaw: -57.391827
+    size: {x: 28.83075, y: 45.5775}
+    floors: 5
+    enterable: 1
+  - id: canteen_1
+    objectName: "\u5B66\u751F\u7B2C\u4E00\u98DF\u5802"
+    kind: 2
+    position: {x: 40.9694, y: -79.2578}
+    yaw: -157.23274
+    size: {x: 47.208862, y: 23.229221}
+    floors: 3
+    enterable: 1
+  - id: canteen_2
+    objectName: "\u5B66\u751F\u7B2C\u4E8C\u98DF\u5802"
+    kind: 2
+    position: {x: 63.928993, y: -39.325897}
+    yaw: -68.504944
+    size: {x: 27.247705, y: 39.374393}
+    floors: 3
+    enterable: 0
+  - id: lab
+    objectName: "\u836F\u5B66\u9662\u5B9E\u9A8C\u697C"
+    kind: 3
+    position: {x: -112.56, y: 189.84}
+    yaw: -90
+    size: {x: 26, y: 39}
+    floors: 6
+    enterable: 1
+  - id: library
+    objectName: "\u56FE\u4E66\u9986"
+    kind: 4
+    position: {x: -104.05966, y: -24.352757}
+    yaw: 121.94176
+    size: {x: 37.340523, y: 54.907463}
+    floors: 7
+    enterable: 0
+  - id: museum
+    objectName: "\u836F\u5B66\u535A\u7269\u9986"
+    kind: 5
+    position: {x: -135.79419, y: -15.405613}
+    yaw: 32.932243
+    size: {x: 19.965385, y: 24.63916}
+    floors: 3
+    enterable: 0
+  spawnBuildingId: dorm_a
+  routeChecks:
+  - fromId: dorm_a
+    toId: teaching
+    targetSeconds: {x: 60, y: 90}
+  - fromId: dorm_a
+    toId: canteen_1
+    targetSeconds: {x: 0, y: 0}
+  - fromId: dorm_a
+    toId: lab
+    targetSeconds: {x: 0, y: 0}
+  - fromId: teaching
+    toId: canteen_1
+    targetSeconds: {x: 0, y: 0}
+  - fromId: teaching
+    toId: library
+    targetSeconds: {x: 0, y: 0}
+  - fromId: gate
+    toId: dorm_a
+    targetSeconds: {x: 0, y: 0}

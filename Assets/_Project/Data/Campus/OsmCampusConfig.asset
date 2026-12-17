@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0ee93b062ee9425ebd20db96ddcc980, type: 3}
+  m_Name: OsmCampusConfig
+  m_EditorClassIdentifier: CampusRx.Editor::CampusRx.Editor.Campus.OsmCampusConfig
+  osmJson: {fileID: 4900000, guid: 87d0ea541422d46f89b2bd143db486b0, type: 3}
+  positionScale: 0.42
+  footprintScale: 0.5
+  floorHeight: 3
+  defaultLevels: {x: 5, y: 5, z: 3}
+  roadWidths:
+  - highway: tertiary
+    width: 8
+  - highway: secondary
+    width: 9
+  - highway: unclassified
+    width: 6.5
+  - highway: residential
+    width: 5.5
+  - highway: living_street
+    width: 5
+  - highway: service
+    width: 4
+  - highway: pedestrian
+    width: 5
+  - highway: track
+    width: 3
+  - highway: footway
+    width: 2.5
+  - highway: cycleway
+    width: 2.5
+  - highway: path
+    width: 2
+  - highway: steps
+    width: 2.5
+  bankWallHeight: 1.2
+  boundaryWallHeight: 4
+  treeSpacing: 9
+  treeClearance: 2.5
+  woodAreaPerTree: 90
+  maxTrees: 900
+  places:
+  - id: dorm_a
+    osmName: "\u6587\u8F69\u82D17\u53F7\u697C"
+    kind: 0
+    floors: 6
+    enterable: 1
+    minSize: {x: 16, y: 10}
+  - id: dorm_b
+    osmName: "\u6587\u8403\u82D11\u53F7\u697C"
+    kind: 0
+    floors: 6
+    enterable: 0
+    minSize: {x: 12, y: 8}
+  - id: dorm_c
+    osmName: "\u6587\u67A2\u82D12\u53F7\u697C"
+    kind: 0
+    floors: 6
+    enterable: 0
+    minSize: {x: 12, y: 8}
+  - id: teaching
+    osmName: "\u6C42\u77E5\u697C / \u6559\u5B66\u697CA"
+    kind: 1
+    floors: 5
+    enterable: 1
+    minSize: {x: 26, y: 18}
+  - id: canteen_1
+    osmName: "\u5B66\u751F\u7B2C\u4E00\u98DF\u5802"
+    kind: 2
+    floors: 3
+    enterable: 1
+    minSize: {x: 28, y: 20}
+  - id: canteen_2
+    osmName: "\u5B66\u751F\u7B2C\u4E8C\u98DF\u5802"
+    kind: 2
+    floors: 3
+    enterable: 0
+    minSize: {x: 20, y: 16}
+  - id: lab
+    osmName: "\u836F\u5B66\u9662\u5B9E\u9A8C\u697C"
+    kind: 3
+    floors: 6
+    enterable: 1
+    minSize: {x: 24, y: 18}
+  - id: library
+    osmName: "\u56FE\u4E66\u9986"
+    kind: 4
+    floors: 7
+    enterable: 0
+    minSize: {x: 20, y: 16}
+  - id: museum
+    osmName: "\u836F\u5B66\u535A\u7269\u9986"
+    kind: 5
+    floors: 3
+    enterable: 0
+    minSize: {x: 14, y: 12}
+  spawnBuildingId: dorm_a
+  routeChecks:
+  - fromId: dorm_a
+    toId: teaching
+    targetSeconds: {x: 60, y: 90}
+  - fromId: dorm_a
+    toId: canteen_1
+    targetSeconds: {x: 0, y: 0}
+  - fromId: dorm_a
+    toId: lab
+    targetSeconds: {x: 0, y: 0}
+  - fromId: teaching
+    toId: canteen_1
+    targetSeconds: {x: 0, y: 0}
+  - fromId: teaching
+    toId: library
+    targetSeconds: {x: 0, y: 0}
+  - fromId: gate
+    toId: dorm_a
+    targetSeconds: {x: 0, y: 0}

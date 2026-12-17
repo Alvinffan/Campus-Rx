@@ -1,0 +1,6 @@
+# Credits / 第三方数据
+
+- 校园地图数据（建筑轮廓、道路、水系）：© OpenStreetMap contributors，按 ODbL 1.0 授权。
+  https://www.openstreetmap.org/copyright —— 游戏内的制作人员名单里必须保留「地图数据 © OpenStreetMap contributors」。
+  源文件：`Reference/cpu_campus.osm`（不进 Git）→ `Tools/osm_to_campus_json.py` → `Assets/_Project/Data/Campus/CampusOsm.json`。
+- 「药学院实验楼」不在 OSM 里，按 `Reference/完整地图.jpg` 估计位置（误差约 15 m）。

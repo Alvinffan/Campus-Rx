@@ -29,13 +29,13 @@ namespace CampusRx.Editor.Campus
             public float SpurLength => Vector2.Distance(door, ringPoint);
         }
 
-        struct Materials
+        internal struct Materials
         {
             public Material ground, road, water, trunk, canopy, interiorFloor, gate, player, marker;
             public Dictionary<BuildingKind, Material> buildings;
         }
 
-        [MenuItem("Campus Rx/Stage 1/Build Greybox Campus")]
+        [MenuItem("Campus Rx/Stage 1/Legacy/Build Ring-Road Greybox Campus")]
         public static void Build()
         {
             if (!GreyboxKit.Unattended && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -199,7 +199,7 @@ namespace CampusRx.Editor.Campus
             return root;
         }
 
-        static Transform BuildBuilding(Transform parent, CampusLayout layout, BuildingSpec spec, Materials mats)
+        internal static Transform BuildBuilding(Transform parent, CampusLayout layout, BuildingSpec spec, Materials mats)
         {
             var root = new GameObject(string.IsNullOrEmpty(spec.objectName) ? spec.id : spec.objectName).transform;
             root.SetParent(parent);
@@ -393,7 +393,7 @@ namespace CampusRx.Editor.Campus
             return new Vector2(local.x, local.z);
         }
 
-        static Materials LoadMaterials()
+        internal static Materials LoadMaterials()
         {
             return new Materials
             {

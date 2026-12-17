@@ -1,0 +1,104 @@
+using System;
+using UnityEngine;
+
+namespace CampusRx.Editor.Campus
+{
+    /// <summary>Which OSM building becomes which gameplay place.</summary>
+    [Serializable]
+    public sealed class OsmPlaceMapping
+    {
+        public string id;
+        [Tooltip("Exact OSM name of the building (see Data/Campus/CampusOsm.json).")]
+        public string osmName;
+        public BuildingKind kind;
+        [Min(1)] public int floors = 4;
+        public bool enterable;
+        [Tooltip("Smallest footprint (width along the door wall x depth) so the interior props fit, metres.")]
+        public Vector2 minSize = new Vector2(12f, 10f);
+
+        public OsmPlaceMapping(string id, string osmName, BuildingKind kind, int floors, bool enterable, Vector2 minSize)
+        {
+            this.id = id; this.osmName = osmName; this.kind = kind; this.floors = floors; this.enterable = enterable; this.minSize = minSize;
+        }
+    }
+
+    [Serializable]
+    public sealed class RoadWidth
+    {
+        public string highway;
+        [Min(0.5f)] public float width;
+        public RoadWidth(string highway, float width) { this.highway = highway; this.width = width; }
+    }
+
+    /// <summary>
+    /// Settings for Campus Rx > Stage 1 > Build Campus From OSM.
+    /// The real campus is ~1.3 x 1.7 km; positions are compressed by <see cref="positionScale"/> so
+    /// dorm -> teaching stays a 60-90 s walk (DESIGN.md), footprints a little less so buildings keep their bulk.
+    /// </summary>
+    [CreateAssetMenu(fileName = "OsmCampusConfig", menuName = "Campus Rx/OSM Campus Config")]
+    public sealed class OsmCampusConfig : ScriptableObject
+    {
+        public TextAsset osmJson;
+
+        [Header("Scale")]
+        [Tooltip("Real metres -> game metres for positions and roads.")]
+        [Range(0.2f, 1f)] public float positionScale = 0.42f;
+        [Tooltip("Real metres -> game metres for building footprints (around each building's centre).")]
+        [Range(0.2f, 1f)] public float footprintScale = 0.5f;
+        [Min(2f)] public float floorHeight = 3.0f;
+        [Tooltip("Levels used when OSM has none: apartments, university, other.")]
+        public Vector3Int defaultLevels = new Vector3Int(5, 5, 3);
+
+        [Header("Roads (width in game metres)")]
+        public RoadWidth[] roadWidths =
+        {
+            new RoadWidth("tertiary", 8f), new RoadWidth("secondary", 9f), new RoadWidth("unclassified", 6.5f),
+            new RoadWidth("residential", 5.5f), new RoadWidth("living_street", 5f), new RoadWidth("service", 4f),
+            new RoadWidth("pedestrian", 5f), new RoadWidth("track", 3f), new RoadWidth("footway", 2.5f),
+            new RoadWidth("cycleway", 2.5f), new RoadWidth("path", 2f), new RoadWidth("steps", 2.5f),
+        };
+
+        [Header("Water, walls, trees")]
+        [Min(0.5f)] public float bankWallHeight = 1.2f;
+        [Min(1f)] public float boundaryWallHeight = 4f;
+        [Min(3f)] public float treeSpacing = 9f;
+        [Min(0f)] public float treeClearance = 2.5f;
+        [Tooltip("One tree per this many square metres inside wood / scrub areas.")]
+        [Min(10f)] public float woodAreaPerTree = 90f;
+        [Min(0)] public int maxTrees = 900;
+
+        [Header("Gameplay places")]
+        public OsmPlaceMapping[] places =
+        {
+            new OsmPlaceMapping("dorm_a", "文轩苑7号楼", BuildingKind.Dorm, 6, true, new Vector2(16f, 10f)),
+            new OsmPlaceMapping("dorm_b", "文萃苑1号楼", BuildingKind.Dorm, 6, false, new Vector2(12f, 8f)),
+            new OsmPlaceMapping("dorm_c", "文枢苑2号楼", BuildingKind.Dorm, 6, false, new Vector2(12f, 8f)),
+            new OsmPlaceMapping("teaching", "求知楼 / 教学楼A", BuildingKind.Teaching, 5, true, new Vector2(26f, 18f)),
+            new OsmPlaceMapping("canteen_1", "学生第一食堂", BuildingKind.Canteen, 3, true, new Vector2(28f, 20f)),
+            new OsmPlaceMapping("canteen_2", "学生第二食堂", BuildingKind.Canteen, 3, false, new Vector2(20f, 16f)),
+            new OsmPlaceMapping("lab", "药学院实验楼", BuildingKind.Lab, 6, true, new Vector2(24f, 18f)),
+            new OsmPlaceMapping("library", "图书馆", BuildingKind.Library, 7, false, new Vector2(20f, 16f)),
+            new OsmPlaceMapping("museum", "药学博物馆", BuildingKind.Museum, 3, false, new Vector2(14f, 12f)),
+        };
+        public string spawnBuildingId = "dorm_a";
+
+        [Header("Walk-time checks (measured on the NavMesh)")]
+        public RouteCheck[] routeChecks =
+        {
+            new RouteCheck("dorm_a", "teaching", new Vector2(60f, 90f)),
+            new RouteCheck("dorm_a", "canteen_1", Vector2.zero),
+            new RouteCheck("dorm_a", "lab", Vector2.zero),
+            new RouteCheck("teaching", "canteen_1", Vector2.zero),
+            new RouteCheck("teaching", "library", Vector2.zero),
+            new RouteCheck("gate", "dorm_a", Vector2.zero),
+        };
+
+        public float RoadWidthFor(string highway)
+        {
+            foreach (var r in roadWidths)
+                if (r.highway == highway)
+                    return r.width;
+            return 0f; // unknown types (construction, proposed, ...) are skipped
+        }
+    }
+}
