@@ -38,3 +38,5 @@ namespace CampusRx.Player
         [Range(20f, 90f)] public float cameraFieldOfView = 55f;
     }
 }
+
+// Tunable values live in Assets/_Project/Data/Player/PlayerConfig.asset
