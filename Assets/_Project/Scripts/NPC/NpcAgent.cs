@@ -44,11 +44,75 @@ namespace CampusRx.NPC
         float travelStartTime;
         bool warnedMissingPlace;
 
+        // Talk pause (NpcTalk): stand still and face someone, then carry on with the plan.
+        bool paused;
+        float pausedUntil;
+        float pauseStartedAt;
+        float turnSpeed;
+        Transform faceTarget;
+
         public NpcRoutine Routine => routine;
         public string HomeDormId => homeDormId;
         public NpcPlan CurrentPlan => currentPlan;
         public bool IsHidden => state == State.Hidden;
         public Vector3 Target => target;
+        public bool IsTravelling => state == State.Travelling;
+        public bool IsPaused => paused;
+
+        /// <summary>
+        /// Stop walking for <paramref name="seconds"/> and turn toward <paramref name="lookAt"/> (may be null),
+        /// then resume the current plan. Calling again while paused extends the pause. Schedule changes during
+        /// the pause are applied but the NPC only starts moving when it ends; time jumps cancel it.
+        /// </summary>
+        public void PauseAndFace(Transform lookAt, float seconds, float turnDegreesPerSecond)
+        {
+            if (!initialized || state == State.Hidden || !agent.enabled)
+                return;
+            if (!paused)
+            {
+                paused = true;
+                pauseStartedAt = Time.time;
+                agent.updateRotation = false;
+            }
+            pausedUntil = Time.time + Mathf.Max(0f, seconds);
+            faceTarget = lookAt;
+            turnSpeed = turnDegreesPerSecond;
+            if (agent.isOnNavMesh)
+            {
+                agent.isStopped = true;
+                agent.velocity = Vector3.zero;
+            }
+        }
+
+        void EndPause()
+        {
+            if (!paused)
+                return;
+            paused = false;
+            faceTarget = null;
+            float duration = Time.time - pauseStartedAt;
+            // Don't count the chat against the stuck timer or the idle wait.
+            if (travelStartTime <= pauseStartedAt)
+                travelStartTime += duration;
+            idleUntil += duration;
+            if (agent.enabled)
+            {
+                agent.updateRotation = true;
+                if (agent.isOnNavMesh)
+                    agent.isStopped = false;
+            }
+        }
+
+        void TurnToFaceTarget()
+        {
+            if (faceTarget == null)
+                return;
+            var dir = faceTarget.position - transform.position;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.0001f)
+                return;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), turnSpeed * Time.deltaTime);
+        }
 
         public void Initialize(GameSession gameSession, NpcPopulation populationConfig, NpcRoutine npcRoutine,
             string homeDorm, int npcSeed, Renderer[] visuals, Collider visualCollider)
@@ -122,6 +186,7 @@ namespace CampusRx.NPC
 
         void OnJumped(GameTime from, GameTime to)
         {
+            EndPause();
             hasPending = false;
             SnapTo(Resolve(to));
         }
@@ -190,7 +255,7 @@ namespace CampusRx.NPC
             travelStartTime = Time.time;
             if (agent.isOnNavMesh)
             {
-                agent.isStopped = false;
+                agent.isStopped = paused;
                 agent.SetDestination(point);
             }
         }
@@ -206,7 +271,18 @@ namespace CampusRx.NPC
 
         void Update()
         {
-            if (!initialized || state == State.Hidden || area == Area.None)
+            if (!initialized || state == State.Hidden)
+                return;
+            if (paused)
+            {
+                if (Time.time < pausedUntil)
+                {
+                    TurnToFaceTarget();
+                    return;
+                }
+                EndPause();
+            }
+            if (area == Area.None)
                 return;
             float t = Time.time;
             if (t < nextCheckTime)
@@ -297,6 +373,7 @@ namespace CampusRx.NPC
 
         void Hide()
         {
+            EndPause();
             state = State.Hidden;
             SetVisible(false);
             // Disabled agents cost nothing and don't crowd the doorway for other NPCs.

@@ -1,0 +1,149 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 802a288d4eadd4a288e2a962c8a004fd, type: 3}
+  m_Name: NpcTalkConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.NPC.NpcTalkConfig
+  pauseSeconds: 4.5
+  turnDegreesPerSecond: 540
+  moodPerTalk: 2
+  rewardedTalksPerNpcPerDay: 2
+  lazySkipChanceThreshold: 0.2
+  playerTiredEnergy: 25
+  earlyMorningStart:
+    hour: 5
+    minute: 0
+  earlyMorningEnd:
+    hour: 8
+    minute: 0
+  lateNightStart:
+    hour: 22
+    minute: 30
+  lateNightEnd:
+    hour: 5
+    minute: 0
+  canteenPlaceIds:
+  - canteen_1
+  - canteen_2
+  studyPlaceIds:
+  - library
+  nameKeyFormat: npc.name.{0:000}
+  nameCount: 40
+  bubbleFormatKey: npc.talk.bubble
+  bubbleSeconds: 4
+  bubbleFadeSeconds: 0.5
+  bubbleHeight: 2.15
+  bubbleMaxDistance: 30
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 0.5
+  sortingOrder: 90
+  fontNames:
+  - PingFang SC
+  - Hiragino Sans GB
+  - Microsoft YaHei
+  - Noto Sans CJK SC
+  - Arial Unicode MS
+  - Arial
+  fontSize: 26
+  maxTextWidth: 480
+  padding: {x: 18, y: 10}
+  backColor: {r: 1, g: 1, b: 1, a: 0.92}
+  textColor: {r: 0.12, g: 0.12, b: 0.16, a: 1}
+  lineSets:
+  - context: 0
+    chance: 0.3
+    lineKeys:
+    - npc.line.greeting.01
+    - npc.line.greeting.02
+    - npc.line.greeting.03
+  - context: 1
+    chance: 0.6
+    lineKeys:
+    - npc.line.repeat.01
+    - npc.line.repeat.02
+    - npc.line.repeat.03
+  - context: 2
+    chance: 1
+    lineKeys:
+    - npc.line.limit.01
+    - npc.line.limit.02
+    - npc.line.limit.03
+  - context: 3
+    chance: 1
+    lineKeys:
+    - npc.line.going_to_class.01
+    - npc.line.going_to_class.02
+    - npc.line.going_to_class.03
+    - npc.line.going_to_class.04
+  - context: 4
+    chance: 1
+    lineKeys:
+    - npc.line.in_class.01
+    - npc.line.in_class.02
+    - npc.line.in_class.03
+  - context: 5
+    chance: 1
+    lineKeys:
+    - npc.line.eating.01
+    - npc.line.eating.02
+    - npc.line.eating.03
+    - npc.line.eating.04
+  - context: 6
+    chance: 1
+    lineKeys:
+    - npc.line.lake.01
+    - npc.line.lake.02
+    - npc.line.lake.03
+    - npc.line.lake.04
+  - context: 7
+    chance: 1
+    lineKeys:
+    - npc.line.going_home.01
+    - npc.line.going_home.02
+    - npc.line.going_home.03
+  - context: 8
+    chance: 1
+    lineKeys:
+    - npc.line.studying.01
+    - npc.line.studying.02
+    - npc.line.studying.03
+  - context: 9
+    chance: 1
+    lineKeys:
+    - npc.line.hanging_out.01
+    - npc.line.hanging_out.02
+    - npc.line.hanging_out.03
+    - npc.line.hanging_out.04
+  - context: 10
+    chance: 0.5
+    lineKeys:
+    - npc.line.early_morning.01
+    - npc.line.early_morning.02
+    - npc.line.early_morning.03
+  - context: 11
+    chance: 0.6
+    lineKeys:
+    - npc.line.late_night.01
+    - npc.line.late_night.02
+    - npc.line.late_night.03
+  - context: 12
+    chance: 0.8
+    lineKeys:
+    - npc.line.lazy_skip.01
+    - npc.line.lazy_skip.02
+    - npc.line.lazy_skip.03
+    - npc.line.lazy_skip.04
+  - context: 13
+    chance: 0.7
+    lineKeys:
+    - npc.line.player_tired.01
+    - npc.line.player_tired.02
+    - npc.line.player_tired.03

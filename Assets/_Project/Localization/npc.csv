@@ -1,0 +1,106 @@
+key,zh-Hans,en
+# NPC talk (Scripts/NPC/Talk). Prompt + bubble. {0} = name, {1} = line
+interact.talk,聊天,Talk
+npc.talk.bubble,{0}：{1},{0}: {1}
+# Student names (NpcTalkConfig.nameKeyFormat / nameCount). Fictional, common names.
+npc.name.001,王思雨,Wang Siyu
+npc.name.002,李浩然,Li Haoran
+npc.name.003,张雨涵,Zhang Yuhan
+npc.name.004,刘子轩,Liu Zixuan
+npc.name.005,陈欣怡,Chen Xinyi
+npc.name.006,杨宇航,Yang Yuhang
+npc.name.007,赵梓萱,Zhao Zixuan
+npc.name.008,黄俊杰,Huang Junjie
+npc.name.009,周佳琪,Zhou Jiaqi
+npc.name.010,吴博文,Wu Bowen
+npc.name.011,徐诗涵,Xu Shihan
+npc.name.012,孙一鸣,Sun Yiming
+npc.name.013,胡梦瑶,Hu Mengyao
+npc.name.014,朱天佑,Zhu Tianyou
+npc.name.015,高雅婷,Gao Yating
+npc.name.016,林泽宇,Lin Zeyu
+npc.name.017,何静怡,He Jingyi
+npc.name.018,郭晨阳,Guo Chenyang
+npc.name.019,马晓雯,Ma Xiaowen
+npc.name.020,罗嘉豪,Luo Jiahao
+npc.name.021,梁可欣,Liang Kexin
+npc.name.022,宋文博,Song Wenbo
+npc.name.023,郑雨萱,Zheng Yuxuan
+npc.name.024,谢明轩,Xie Mingxuan
+npc.name.025,韩欣妍,Han Xinyan
+npc.name.026,唐浩宇,Tang Haoyu
+npc.name.027,冯思琪,Feng Siqi
+npc.name.028,于子涵,Yu Zihan
+npc.name.029,董佳怡,Dong Jiayi
+npc.name.030,萧逸飞,Xiao Yifei
+npc.name.031,程雨桐,Cheng Yutong
+npc.name.032,曹睿,Cao Rui
+npc.name.033,袁可馨,Yuan Kexin
+npc.name.034,邓凯文,Deng Kaiwen
+npc.name.035,许若曦,Xu Ruoxi
+npc.name.036,傅志远,Fu Zhiyuan
+npc.name.037,沈语嫣,Shen Yuyan
+npc.name.038,曾宇轩,Zeng Yuxuan
+npc.name.039,彭诗琪,Peng Shiqi
+npc.name.040,吕文杰,Lyu Wenjie
+# Lines: greeting
+npc.line.greeting.01,嗨！你也是药大的吧？看你一脸被药理学折磨过的样子。,"Hi! You're a pharmacy student too, right? You've got that ""survived pharmacology"" look."
+npc.line.greeting.02,哟，同学！今天也要好好活着哦。,Hey there! Let's both try to survive today.
+npc.line.greeting.03,你好呀～我刚想起来还有个实验报告没写。算了，先聊会儿。,"Hi~ I just remembered I have a lab report due. Eh, chatting comes first."
+# Lines: repeat
+npc.line.repeat.01,又见面啦！你是不是在绕着学校转圈？,We meet again! Are you doing laps around campus?
+npc.line.repeat.02,咱俩今天碰到的次数，比我上课的次数还多。,I've run into you more times today than I've been to class.
+npc.line.repeat.03,再碰到你，我就要写进实验报告了：「样本反复出现」。,"One more time and you're going in my lab report: ""sample keeps reappearing."""
+# Lines: limit
+npc.line.limit.01,我们今天已经聊过啦，我的社交电量快没了……,We already talked today. My social battery is almost empty...
+npc.line.limit.02,再聊下去我中药就背不完了，明天见！,If we keep chatting I'll never finish memorizing my herbs. See you tomorrow!
+npc.line.limit.03,今日聊天额度已用完，请明天再来续费～,Today's chat quota is used up. Please renew tomorrow~
+# Lines: going_to_class
+npc.line.going_to_class.01,快走快走，听说今天要点名！,"Hurry, I heard they're taking attendance today!"
+npc.line.going_to_class.02,我得去占后排，晚了就只剩第一排了。,Gotta grab a back-row seat before only the front row is left.
+npc.line.going_to_class.03,上节课我睡着了，这节课我打算睁着眼睛睡。,I fell asleep last class. This time I'll sleep with my eyes open.
+npc.line.going_to_class.04,你带笔了吗？我只带了一颗想学习的心。,Got a spare pen? All I brought is my will to learn.
+# Lines: in_class
+npc.line.in_class.01,（小声）嘘——老师往这边看了！,"(whispering) Shh, the professor's looking this way!"
+npc.line.in_class.02,（小声）这页 PPT 我拍了，回头发你。,(whispering) I took a photo of this slide. I'll send it to you.
+npc.line.in_class.03,（小声）你听懂了吗？我是说……随便哪一句。,(whispering) Did you understand any of that? Like... a single sentence?
+# Lines: eating
+npc.line.eating.01,二食堂的麻辣香锅今天又加辣了，我的嘴已经没知觉了。,Canteen 2's spicy stir-fry got even spicier today. I can't feel my mouth.
+npc.line.eating.02,我纠结了十分钟吃什么，最后还是点了老三样。,"I spent ten minutes deciding what to eat, then ordered the usual anyway."
+npc.line.eating.03,打饭阿姨今天手没抖！今天是个好日子。,The canteen auntie's scoop didn't shake today! What a great day.
+npc.line.eating.04,吃饱了才有力气背中药。虽然吃饱了只想睡觉。,You need a full stomach to memorize herbs. Though a full stomach just makes me sleepy.
+# Lines: lake
+npc.line.lake.01,你看那只黑天鹅，它好像在瞪我。,See that black swan? I think it's glaring at me.
+npc.line.lake.02,绕明镜湖走一圈，期末压力能减少百分之三。,One lap around Mingjing Lake cuts exam stress by about three percent.
+npc.line.lake.03,我给每只黑天鹅都起了名字，那只叫「布洛芬」。,I've named every black swan. That one's called Ibuprofen.
+npc.line.lake.04,别靠太近，上次有只天鹅追了我半圈湖。,Don't get too close. Last time a swan chased me halfway around the lake.
+# Lines: going_home
+npc.line.going_home.01,回宿舍啦，今天的我已经下线了。,Heading back to the dorm. Today's me has logged off.
+npc.line.going_home.02,室友说今晚一起刷题，我怀疑是一起刷剧。,My roommate says we're doing practice problems tonight. I suspect it'll be practice episodes.
+npc.line.going_home.03,床在召唤我，我不能让它等太久。,My bed is calling. I can't keep it waiting.
+# Lines: studying
+npc.line.studying.01,图书馆的座位比食堂的鸡腿还难抢。,Library seats are harder to get than canteen drumsticks.
+npc.line.studying.02,「甘草，味甘，性平，归心肺脾胃经」……然后呢？然后我忘了。,"""Licorice: sweet, neutral, enters the heart, lung, spleen and stomach..."" And then? Then I forgot."
+npc.line.studying.03,分析化学作业，我算出来的结果比答案多了三位小数。,My analytical chemistry answer has three more decimal places than the answer key.
+# Lines: hanging_out
+npc.line.hanging_out.01,本草馆新来了一批标本，听说有根人参比我岁数还大。,The herbarium museum got new specimens. Apparently one ginseng root is older than me.
+npc.line.hanging_out.02,我在思考人生，也在思考晚饭吃什么。主要是后者。,I'm pondering life. And dinner. Mostly dinner.
+npc.line.hanging_out.03,听说周末有人要去爬方山，你去不去？,Some people are hiking Fangshan this weekend. You in?
+npc.line.hanging_out.04,都说「是药三分毒」，所以我决定少学一点药，安全第一。,They say every medicine is a bit of a poison. So I'm studying less pharmacy. Safety first.
+# Lines: early_morning
+npc.line.early_morning.01,这么早就起来了？你是卷王，还是根本没睡？,"Up this early? Are you a try-hard, or did you just not sleep?"
+npc.line.early_morning.02,早八人，早八魂……早八人不想当人。,"8 a.m. class people are built different... built tired, mostly."
+npc.line.early_morning.03,早上好……我的眼睛还在宿舍，没跟出来。,Morning... my eyes are still back in the dorm.
+# Lines: late_night
+npc.line.late_night.01,这么晚还在外面晃？小心宿舍门禁哦。,Still out this late? Mind the dorm curfew.
+npc.line.late_night.02,晚上的校园好安静，只剩我和没写完的实验报告。,Campus is so quiet at night. Just me and my unfinished lab report.
+npc.line.late_night.03,我就是出来买个夜宵，千万别告诉我的体重秤。,I'm just out for a late-night snack. Don't tell my bathroom scale.
+# Lines: lazy_skip
+npc.line.lazy_skip.01,课？什么课？我今天选修的是「明镜湖观鹅」。,Class? What class? Today I'm taking Swan Watching 101.
+npc.line.lazy_skip.02,嘘，我翘了。要是点名，你就说我在实验室。,"Shh, I'm skipping. If they take attendance, say I'm in the lab."
+npc.line.lazy_skip.03,我算过了，这节翘了还剩两次机会。非常科学。,"I did the math: after skipping this one, I still have two skips left. Very scientific."
+npc.line.lazy_skip.04,我在做一个长期实验：不上课能不能过期末。,I'm running a long-term experiment: can you pass finals without going to class?
+# Lines: player_tired
+npc.line.player_tired.01,你看起来好困……要不要先回去睡一觉？,You look so sleepy... maybe go take a nap first?
+npc.line.player_tired.02,你的黑眼圈，比明镜湖的黑天鹅还黑。,Your dark circles are darker than the black swans.
+npc.line.player_tired.03,同学，你是不是熬夜写实验报告了？快去食堂补一补。,Did you pull an all-nighter on a lab report? Go get some food.

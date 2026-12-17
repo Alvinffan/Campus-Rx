@@ -45,6 +45,14 @@ namespace CampusRx.Interactions
         [Tooltip("Mood change from attending a class (negative = boring).")]
         public float classMoodChange = -2f;
 
+        [Header("Class pop quiz (课堂提问 mini-game)")]
+        [Tooltip("Run the pop quiz while attending class (also needs a MiniGameRunner and the quiz definition on the seat).")]
+        public bool classQuizEnabled = true;
+        [Tooltip("Chance (0–1) that the teacher picks on you in a given class.")]
+        [Range(0f, 1f)] public float classQuizChance = 1f;
+        [Tooltip("Hardest question difficulty asked (1 = easy … 3 = hard).")]
+        [Min(1)] public int classQuizDifficulty = 3;
+
         [Header("Canteen (counter)")]
         [Tooltip("In-game minutes a meal takes.")]
         [Min(1)] public int mealMinutes = 30;

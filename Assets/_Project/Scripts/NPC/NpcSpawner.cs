@@ -16,9 +16,14 @@ namespace CampusRx.NPC
         [SerializeField] NpcPopulation population;
         [Tooltip("Optional base material (URP Lit). Tinted per body colour. Empty = Unity's default material.")]
         [SerializeField] Material bodyMaterial;
+        [Tooltip("Chatting with students (names, lines, bubble). Empty = NPCs can't be talked to.")]
+        [SerializeField] NpcTalkConfig talkConfig;
 
         readonly List<NpcAgent> spawned = new List<NpcAgent>();
         readonly List<Material> createdMaterials = new List<Material>();
+        NpcLinePicker linePicker;
+        NpcTalkBubble talkBubble;
+        int[] nameOrder;
 
         public IReadOnlyList<NpcAgent> Spawned => spawned;
 
@@ -72,6 +77,7 @@ namespace CampusRx.NPC
             var noseMat = CreateTinted(baseMaterial, population.noseColor, "NPC_Nose");
 
             var rng = population.randomSeed != 0 ? new System.Random(population.randomSeed) : new System.Random();
+            SetUpTalk();
             var filter = new NavMeshQueryFilter { agentTypeID = population.agentTypeId, areaMask = NavMesh.AllAreas };
             var campus = session.Campus;
             int failed = 0;
@@ -144,7 +150,44 @@ namespace CampusRx.NPC
             var npc = go.AddComponent<NpcAgent>();
             npc.Initialize(session, p, routine, home, rng.Next(), new[] { body, nose }, bodyCollider);
             spawned.Add(npc);
+
+            if (talkConfig != null)
+            {
+                var talk = go.AddComponent<NpcTalk>();
+                talk.Initialize(npc, talkConfig, linePicker, talkBubble, NameKey(index));
+            }
         }
+
+        /// <summary>Shared bubble + line picker, and a shuffled name order so names are unique per population.</summary>
+        void SetUpTalk()
+        {
+            if (talkConfig == null)
+            {
+                Debug.LogWarning($"[Campus Rx] {nameof(NpcSpawner)} on '{name}' has no {nameof(NpcTalkConfig)}: NPCs can't be talked to.", this);
+                return;
+            }
+            linePicker = new NpcLinePicker(talkConfig);
+            var bubbleGo = new GameObject("NpcTalkBubble");
+            bubbleGo.transform.SetParent(transform, false);
+            talkBubble = bubbleGo.AddComponent<NpcTalkBubble>();
+            talkBubble.Initialize(talkConfig);
+
+            // Own RNG so adding names doesn't change routine / home / colour assignment.
+            int n = Mathf.Max(1, talkConfig.nameCount);
+            var nameRng = population.randomSeed != 0 ? new System.Random(population.randomSeed ^ 0x5EED) : new System.Random();
+            nameOrder = new int[n];
+            for (int i = 0; i < n; i++)
+                nameOrder[i] = i + 1;
+            for (int i = n - 1; i > 0; i--)
+            {
+                int j = nameRng.Next(i + 1);
+                (nameOrder[i], nameOrder[j]) = (nameOrder[j], nameOrder[i]);
+            }
+            if (population.ClampedCount > n)
+                Debug.LogWarning($"[Campus Rx] {nameof(NpcTalkConfig)} has {n} names for {population.ClampedCount} NPCs; some names repeat.", this);
+        }
+
+        string NameKey(int index) => string.Format(talkConfig.nameKeyFormat, nameOrder[index % nameOrder.Length]);
 
         static Renderer CreateVisual(string objectName, Transform parent, Mesh mesh, Material material,
             UnityEngine.Rendering.ShadowCastingMode shadows, Vector3 localPosition, Vector3 localScale)

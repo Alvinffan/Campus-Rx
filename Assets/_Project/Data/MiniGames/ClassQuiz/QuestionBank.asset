@@ -1,0 +1,219 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08d66a4f2046540118f75acdd29d6cb4, type: 3}
+  m_Name: QuestionBank
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.MiniGames.ClassQuiz.QuestionBank
+  questions:
+  - id: pharmacology.001
+    courseId: pharmacology
+    correctIndex: 0
+    difficulty: 1
+  - id: pharmacology.002
+    courseId: pharmacology
+    correctIndex: 2
+    difficulty: 1
+  - id: pharmacology.003
+    courseId: pharmacology
+    correctIndex: 1
+    difficulty: 2
+  - id: pharmacology.004
+    courseId: pharmacology
+    correctIndex: 3
+    difficulty: 1
+  - id: pharmacology.005
+    courseId: pharmacology
+    correctIndex: 2
+    difficulty: 2
+  - id: pharmacology.006
+    courseId: pharmacology
+    correctIndex: 0
+    difficulty: 1
+  - id: pharmacology.007
+    courseId: pharmacology
+    correctIndex: 2
+    difficulty: 2
+  - id: pharmacology.008
+    courseId: pharmacology
+    correctIndex: 1
+    difficulty: 2
+  - id: pharmacology.009
+    courseId: pharmacology
+    correctIndex: 3
+    difficulty: 3
+  - id: pharmacology.010
+    courseId: pharmacology
+    correctIndex: 0
+    difficulty: 1
+  - id: pharmacology.011
+    courseId: pharmacology
+    correctIndex: 0
+    difficulty: 1
+  - id: organic_chem.001
+    courseId: organic_chem
+    correctIndex: 0
+    difficulty: 1
+  - id: organic_chem.002
+    courseId: organic_chem
+    correctIndex: 2
+    difficulty: 2
+  - id: organic_chem.003
+    courseId: organic_chem
+    correctIndex: 1
+    difficulty: 1
+  - id: organic_chem.004
+    courseId: organic_chem
+    correctIndex: 3
+    difficulty: 2
+  - id: organic_chem.005
+    courseId: organic_chem
+    correctIndex: 2
+    difficulty: 1
+  - id: organic_chem.006
+    courseId: organic_chem
+    correctIndex: 0
+    difficulty: 1
+  - id: organic_chem.007
+    courseId: organic_chem
+    correctIndex: 1
+    difficulty: 1
+  - id: organic_chem.008
+    courseId: organic_chem
+    correctIndex: 3
+    difficulty: 2
+  - id: organic_chem.009
+    courseId: organic_chem
+    correctIndex: 1
+    difficulty: 2
+  - id: organic_chem.010
+    courseId: organic_chem
+    correctIndex: 0
+    difficulty: 1
+  - id: tcm_basics.001
+    courseId: tcm_basics
+    correctIndex: 0
+    difficulty: 1
+  - id: tcm_basics.002
+    courseId: tcm_basics
+    correctIndex: 3
+    difficulty: 1
+  - id: tcm_basics.003
+    courseId: tcm_basics
+    correctIndex: 1
+    difficulty: 2
+  - id: tcm_basics.004
+    courseId: tcm_basics
+    correctIndex: 1
+    difficulty: 2
+  - id: tcm_basics.005
+    courseId: tcm_basics
+    correctIndex: 1
+    difficulty: 3
+  - id: tcm_basics.006
+    courseId: tcm_basics
+    correctIndex: 3
+    difficulty: 2
+  - id: tcm_basics.007
+    courseId: tcm_basics
+    correctIndex: 3
+    difficulty: 1
+  - id: tcm_basics.008
+    courseId: tcm_basics
+    correctIndex: 0
+    difficulty: 1
+  - id: tcm_basics.009
+    courseId: tcm_basics
+    correctIndex: 2
+    difficulty: 2
+  - id: tcm_basics.010
+    courseId: tcm_basics
+    correctIndex: 2
+    difficulty: 2
+  - id: pharmaceutics_lab.001
+    courseId: pharmaceutics_lab
+    correctIndex: 1
+    difficulty: 1
+  - id: pharmaceutics_lab.002
+    courseId: pharmaceutics_lab
+    correctIndex: 2
+    difficulty: 1
+  - id: pharmaceutics_lab.003
+    courseId: pharmaceutics_lab
+    correctIndex: 0
+    difficulty: 1
+  - id: pharmaceutics_lab.004
+    courseId: pharmaceutics_lab
+    correctIndex: 1
+    difficulty: 2
+  - id: pharmaceutics_lab.005
+    courseId: pharmaceutics_lab
+    correctIndex: 3
+    difficulty: 1
+  - id: pharmaceutics_lab.006
+    courseId: pharmaceutics_lab
+    correctIndex: 1
+    difficulty: 2
+  - id: pharmaceutics_lab.007
+    courseId: pharmaceutics_lab
+    correctIndex: 0
+    difficulty: 1
+  - id: pharmaceutics_lab.008
+    courseId: pharmaceutics_lab
+    correctIndex: 2
+    difficulty: 1
+  - id: pharmaceutics_lab.009
+    courseId: pharmaceutics_lab
+    correctIndex: 2
+    difficulty: 2
+  - id: pharmaceutics_lab.010
+    courseId: pharmaceutics_lab
+    correctIndex: 0
+    difficulty: 1
+  - id: english.001
+    courseId: english
+    correctIndex: 0
+    difficulty: 1
+  - id: english.002
+    courseId: english
+    correctIndex: 1
+    difficulty: 1
+  - id: english.003
+    courseId: english
+    correctIndex: 3
+    difficulty: 2
+  - id: english.004
+    courseId: english
+    correctIndex: 1
+    difficulty: 2
+  - id: english.005
+    courseId: english
+    correctIndex: 2
+    difficulty: 2
+  - id: english.006
+    courseId: english
+    correctIndex: 2
+    difficulty: 1
+  - id: english.007
+    courseId: english
+    correctIndex: 1
+    difficulty: 1
+  - id: english.008
+    courseId: english
+    correctIndex: 0
+    difficulty: 1
+  - id: english.009
+    courseId: english
+    correctIndex: 3
+    difficulty: 2
+  - id: english.010
+    courseId: english
+    correctIndex: 0
+    difficulty: 2

@@ -122,6 +122,16 @@ namespace CampusRx.Editor.Automation
             Check(session.Clock.Now - t0 >= 2, $"clock advances ({t0} -> {session.Clock.Now})");
             yield return Screenshot("start");
 
+            // --- Frame time over 3 s at the dorm with NPCs around (editor numbers: slower than a build) ---
+            int frames = 0;
+            double sampleStart = UnityEditor.EditorApplication.timeSinceStartup;
+            int frameStart = Time.frameCount;
+            yield return 3f;
+            frames = Time.frameCount - frameStart;
+            double seconds = UnityEditor.EditorApplication.timeSinceStartup - sampleStart;
+            Debug.Log($"[Smoke] editor play-mode FPS (throttled when Unity is unfocused; check Stats in a focused Game view) ~{frames / seconds:0} ({frames} frames in {seconds:0.0} s), " +
+                      $"memory {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / (1024 * 1024)} MB allocated");
+
             // --- NPCs ---
             var npcs = Object.FindObjectsByType<NpcAgent>();
             Check(npcs.Length > 0, $"NPCs spawned ({npcs.Length})");

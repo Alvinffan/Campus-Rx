@@ -1,5 +1,6 @@
 using CampusRx.Core;
 using CampusRx.Interactions;
+using CampusRx.MiniGames;
 using CampusRx.NPC;
 using CampusRx.UI;
 using UnityEditor;
@@ -14,6 +15,9 @@ namespace CampusRx.Editor.Campus
     /// </summary>
     internal static class CampusStage2Content
     {
+        static MiniGameRunner miniGames;
+        static MiniGameDefinition classQuiz;
+
         const string DataDir = GreyboxKit.Root + "/Data";
 
         public static void Build(CampusGameplayBuilder.Context ctx, CampusGameplayBuilder.Result systems)
@@ -30,6 +34,15 @@ namespace CampusRx.Editor.Campus
             var save = systems.systems.AddComponent<SaveService>();
             GreyboxKit.SetRef(save, "session", systems.session);
             GreyboxKit.SetRef(save, "config", saveConfig);
+
+            // --- Mini games (quiz scene is built by Campus Rx/Mini Games/Build Class Quiz Scene) ---
+            var runner = systems.systems.AddComponent<MiniGameRunner>();
+            GreyboxKit.SetRef(runner, "session", systems.session);
+            GreyboxKit.SetRef(runner, "inputActions", ctx.inputActions);
+            classQuiz = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>($"{DataDir}/MiniGames/ClassQuiz/ClassQuiz.asset");
+            miniGames = runner;
+            if (classQuiz == null)
+                Debug.LogWarning("[Campus Rx] ClassQuiz.asset not found: run Campus Rx/Mini Games/Build Class Quiz Scene first. Classes will run without the quiz.");
 
             // --- HUD ---
             var hud = new GameObject("HUD");
@@ -101,6 +114,7 @@ namespace CampusRx.Editor.Campus
             GreyboxKit.SetRef(spawner, "session", systems.session);
             GreyboxKit.SetRef(spawner, "population", population);
             GreyboxKit.SetRef(spawner, "bodyMaterial", GreyboxKit.LoadOrCreateMaterial("M_Grey_Npc", new Color(0.85f, 0.85f, 0.85f)));
+            GreyboxKit.SetRef(spawner, "talkConfig", GreyboxKit.LoadOrCreate<NpcTalkConfig>($"{DataDir}/NPC/NpcTalkConfig.asset"));
 
             // Let NPCs steer around the player (no carving: the player moves constantly).
             var obstacle = systems.session.Player.gameObject.AddComponent<NavMeshObstacle>();
@@ -181,6 +195,9 @@ namespace CampusRx.Editor.Campus
             GreyboxKit.SetRef(seat, "balance", balance);
             GreyboxKit.SetRef(seat, "saveService", save);
             SetString(seat, "placeId", placeId);
+            GreyboxKit.SetRef(seat, "miniGames", miniGames);
+            if (classQuiz != null)
+                GreyboxKit.SetRef(seat, "classQuiz", classQuiz);
         }
 
         static void SetString(Object target, string field, string value)

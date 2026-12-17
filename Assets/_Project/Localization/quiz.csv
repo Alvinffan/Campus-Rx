@@ -1,0 +1,37 @@
+key,zh-Hans,en
+# Mini-game names (MiniGameDefinition.nameKey)
+minigame.class_quiz.name,课堂提问,Pop Quiz
+# Class quiz (课堂提问). Teacher opening lines: QuizConfig.teacherIntroKeys
+quiz.teacher_intro.0,老师推了推眼镜：“这位同学，你来回答一下。”,"The teacher pushes up their glasses: “You there. Yes, you. Care to answer?”"
+quiz.teacher_intro.1,老师的目光扫过全班，最后稳稳地停在了你身上……,"The teacher’s gaze sweeps the room… and lands squarely on you."
+quiz.teacher_intro.2,“刚才听得挺入神啊？来，答几道题醒醒脑。”,"“You looked very focused just now. Let’s wake that brain up with a few questions.”"
+# {0} = course name, {1} = question count
+quiz.title,《{0}》· 随堂提问 · 共 {1} 题,"{0} · Pop quiz · {1} questions"
+# {0} = course name, {1} = question number, {2} = total
+quiz.title_question,《{0}》· 第 {1}/{2} 题,"{0} · Question {1}/{2}"
+quiz.title_summary,《{0}》· 提问结束,"{0} · Quiz over"
+# {0} = seconds left
+quiz.timer,{0} 秒,{0}s
+# {0} = option number 1-4, {1} = option text
+quiz.option,{0}. {1},{0}. {1}
+quiz.hint_answer,按 1–4 作答 · 手柄：方向键 / 同方位按键（上=1 右=2 下=3 左=4）,"Press 1–4 to answer · Gamepad: D-pad or face button in that direction (up=1, right=2, down=3, left=4)"
+quiz.hint_continue,按 空格 / 回车 继续（手柄 下方键）,"Press Space / Enter to continue (gamepad: bottom face button)"
+quiz.hint_next,按 空格 / 回车 下一题（手柄 下方键）,"Press Space / Enter for the next question (gamepad: bottom face button)"
+quiz.hint_finish,按 空格 / 回车 坐下（手柄 下方键）,"Press Space / Enter to sit back down (gamepad: bottom face button)"
+quiz.correct,答对了！老师满意地点了点头。,Correct! The teacher nods approvingly.
+# {0} = correct option ("2. xxx")
+quiz.wrong,答错了……正确答案是 {0},"Not quite… the answer is {0}"
+quiz.timeout,时间到！你支支吾吾没答上来。正确答案是 {0},"Time’s up! You mumbled something vague. The answer is {0}"
+# {0} = explanation text
+quiz.explain,解析：{0},Why: {0}
+# {0} = correct, {1} = total
+quiz.summary_score,答对 {0}/{1} 题,"{0}/{1} correct"
+# {0} = bonus credits, {1} = mood change (signed)
+quiz.summary_rewards,额外学分 +{0} · 心情 {1:+0;-0;0},"Bonus credits +{0} · Mood {1:+0;-0;0}"
+quiz.comment_perfect,老师：“全对！下节课要不你上来讲？”,"Teacher: “All correct! Maybe you should teach the next class?”"
+quiz.comment_good,老师：“不错不错，坐下吧，继续保持。”,"Teacher: “Not bad at all. Sit down, and keep it up.”"
+quiz.comment_poor,老师：“……课后记得把这几章再翻翻。”同桌憋笑憋得很辛苦。,"Teacher: “…Have another look at these chapters after class.” Your deskmate is trying very hard not to laugh."
+# Result toasts (shown after the class). {0} = correct, {1} = total, {2} = bonus credits
+quiz.result_toast,课堂提问答对 {0}/{1} · 额外学分 +{2},"Pop quiz: {0}/{1} correct · Bonus credits +{2}"
+quiz.result_toast_zero,课堂提问一题没答上……下次一定！,"Pop quiz: none right… next time for sure!"
+quiz.result_none,今天老师没点名提问，逃过一劫！,"No pop quiz today. Phew!"

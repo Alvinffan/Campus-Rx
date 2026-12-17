@@ -1,4 +1,7 @@
+using System;
+using System.Collections;
 using CampusRx.Core;
+using CampusRx.MiniGames;
 using UnityEngine;
 
 namespace CampusRx.Interactions
@@ -6,6 +9,9 @@ namespace CampusRx.Interactions
     /// <summary>
     /// A seat in a classroom (博学楼) or lab: attend the class scheduled here now (or starting soon),
     /// skipping to its end for credits. Each class (day + course) can be attended once.
+    /// With a <see cref="MiniGameRunner"/> and the class-quiz definition assigned, the teacher may pick on you
+    /// (课堂提问) after the fade to black; the clock jumps to the class end only once the quiz is over.
+    /// Without them, attending works exactly as before.
     /// </summary>
     public sealed class ClassroomSeat : ScriptedInteractable
     {
@@ -13,17 +19,26 @@ namespace CampusRx.Interactions
         [SerializeField] string placeId = "teaching";
         [Tooltip("Keeps the attended-class log (and saves it).")]
         [SerializeField] SaveService saveService;
+        [Header("Pop quiz (optional)")]
+        [Tooltip("Runs mini-games (on Game Systems). Leave empty to attend without the quiz.")]
+        [SerializeField] MiniGameRunner miniGames;
+        [Tooltip("The class quiz mini-game (Data/MiniGames/ClassQuiz/ClassQuiz.asset).")]
+        [SerializeField] MiniGameDefinition classQuiz;
 
         ClassSession pendingClass;
         int pendingDay;
         bool pendingLate;
+
+        Coroutine quizRoutine;
+        GameSession quizSession;
+        bool quizClockWasPaused;
 
         public string PlaceId => placeId;
         public override string PromptKey => "interact.attend_class";
 
         public override void Interact(GameSession session)
         {
-            if (!CanStart(session))
+            if (!CanStart(session) || quizRoutine != null)
                 return;
             if (session.Schedule == null || session.Schedule.sessions == null)
             {
@@ -38,7 +53,10 @@ namespace CampusRx.Interactions
                 pendingClass = current;
                 pendingDay = now.Day;
                 pendingLate = now.MinuteOfDay > current.start.Minutes + Balance.lateGraceMinutes;
-                RunScripted(session);
+                if (ShouldRunQuiz())
+                    quizRoutine = StartCoroutine(QuizSequence(session));
+                else
+                    RunScripted(session);
                 return;
             }
             if (alreadyAttended != null)
@@ -100,10 +118,19 @@ namespace CampusRx.Interactions
 
         protected override void ApplyScripted(GameSession session)
         {
+            if (ApplyClass(session, out string toastKey, out object[] toastArgs))
+                QueueToast(toastKey, toastArgs);
+        }
+
+        /// <summary>Jump to the class end, award the class, log attendance. False if there was no pending class.</summary>
+        bool ApplyClass(GameSession session, out string toastKey, out object[] toastArgs)
+        {
+            toastKey = null;
+            toastArgs = null;
             var course = pendingClass;
             pendingClass = null;
             if (course == null)
-                return;
+                return false;
             var balance = Balance;
 
             JumpClockWithoutDrain(session, course.EndOn(pendingDay));
@@ -116,7 +143,91 @@ namespace CampusRx.Interactions
             else
                 Debug.LogWarning($"[Campus Rx] ClassroomSeat '{name}' has no SaveService; attendance is not tracked.", this);
 
-            QueueToast(pendingLate ? "toast.class_done_late" : "toast.class_done", Loc.Get(course.nameKey), credits);
+            toastKey = pendingLate ? "toast.class_done_late" : "toast.class_done";
+            toastArgs = new object[] { Loc.Get(course.nameKey), credits };
+            return true;
+        }
+
+        // ------------------------------------------------------------------ pop quiz
+
+        bool ShouldRunQuiz()
+        {
+            var balance = Balance;
+            return balance.classQuizEnabled && miniGames != null && miniGames.CanRun(classQuiz) &&
+                   UnityEngine.Random.value < balance.classQuizChance;
+        }
+
+        /// <summary>
+        /// Like the base fade sequence, but runs the quiz while the screen is black (the quiz UI draws above the
+        /// HUD fade) and only then applies the class. The runner has already applied the quiz's own rewards.
+        /// </summary>
+        IEnumerator QuizSequence(GameSession session)
+        {
+            var balance = Balance;
+            quizSession = session;
+            quizClockWasPaused = session.Clock.Paused;
+            session.SetBusy(true);
+            if (balance.pauseClockWhileBusy)
+                session.Clock.Paused = true;
+
+            yield return new WaitForSecondsRealtime(balance.blackoutSeconds);
+
+            var course = pendingClass;
+            MiniGameResult quizResult = null;
+            bool quizDone = false;
+            var request = course != null
+                ? new MiniGameRequest(classQuiz.id, course.courseId, course.nameKey,
+                    balance.classQuizDifficulty, UnityEngine.Random.Range(int.MinValue, int.MaxValue))
+                : null;
+            if (request != null && miniGames != null && miniGames.TryRun(classQuiz, request, r =>
+                {
+                    quizResult = r;
+                    quizDone = true;
+                }))
+            {
+                while (!quizDone)
+                    yield return null;
+            }
+
+            string toastKey = null;
+            object[] toastArgs = null;
+            try
+            {
+                ApplyClass(session, out toastKey, out toastArgs);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this);
+            }
+            yield return new WaitForSecondsRealtime(balance.settleSeconds);
+
+            FinishQuizSequence();
+            if (toastKey != null)
+                session.Toast(toastKey, toastArgs);
+            if (quizResult != null && quizResult.Completed && quizResult.HasSummary)
+                session.Toast(quizResult.summaryKey, quizResult.summaryArgs);
+        }
+
+        void FinishQuizSequence()
+        {
+            var session = quizSession;
+            quizSession = null;
+            quizRoutine = null;
+            if (session == null)
+                return;
+            if (Balance != null && Balance.pauseClockWhileBusy && session.Clock != null)
+                session.Clock.Paused = quizClockWasPaused;
+            session.SetBusy(false);
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            if (quizRoutine != null)
+            {
+                StopCoroutine(quizRoutine);
+                FinishQuizSequence(); // never leave the game stuck busy
+            }
         }
     }
 }
