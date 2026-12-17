@@ -177,7 +177,7 @@ namespace CampusRx.Editor
 
             var camTarget = new GameObject("CameraTarget").transform;
             camTarget.SetParent(player.transform, false);
-            camTarget.localPosition = new Vector3(0f, 1.5f, 0f);
+            camTarget.localPosition = new Vector3(0f, 1.15f, 0f); // chibi characters are ~1.3 m tall
 
             // Main camera (renders).
             var camGo = new GameObject("Main Camera");
@@ -219,6 +219,13 @@ namespace CampusRx.Editor
             SetRef(pc, "settings", settings);
             SetRef(pc, "inputActions", inputActions);
             SetRef(pc, "cameraTransform", camGo.transform);
+            // Low-poly student look (wardrobe-ready); the capsule stays as the edit-time placeholder.
+            var rig = player.AddComponent<CampusRx.Characters.CharacterRig>();
+            var catalog = OutfitCatalog();
+            rig.Setup(catalog, CharacterMaterial(), catalog.Preset("player_m") ?? new CampusRx.Characters.CharacterAppearance(), true);
+            rig.ConfigurePlaceholders(new[] { body.GetComponent<Renderer>(), nose.GetComponent<Renderer>() });
+            player.AddComponent<CampusRx.Characters.CharacterAnimator>();
+
             var hider = player.AddComponent<HideWhenCameraClose>();
             SetRef(hider, "settings", settings);
             SetRef(hider, "cameraTransform", camGo.transform);
@@ -231,6 +238,22 @@ namespace CampusRx.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
             return player;
         }
+
+        /// <summary>Shared base material for character parts (tinted per colour at runtime).</summary>
+        /// <summary>Shared CampusRx/Toon material for every character (colours are in the generated meshes).</summary>
+        public static Material CharacterMaterial()
+        {
+            string path = $"{MaterialsDir}/M_Character_Toon.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat != null) return mat;
+            EnsureFolder(MaterialsDir);
+            mat = new Material(Shader.Find("CampusRx/Toon")) { name = "M_Character_Toon", enableInstancing = true };
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
+        }
+
+        public static CampusRx.Characters.OutfitCatalog OutfitCatalog() =>
+            LoadOrCreate<CampusRx.Characters.OutfitCatalog>(Root + "/Data/Characters/OutfitCatalog.asset");
 
         public static void AddSceneToBuildFirst(string path)
         {

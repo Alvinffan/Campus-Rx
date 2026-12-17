@@ -32,7 +32,7 @@ namespace CampusRx.Player
         [Min(0f)] public float gamepadLookSpeed = 160f;
         public bool invertY = false;
         [Tooltip("Distance from camera to player, metres.")]
-        [Min(0.5f)] public float cameraDistance = 4.5f;
+        [Min(0.5f)] public float cameraDistance = 3.8f;
         [Tooltip("Lowest / highest camera pitch, degrees.")]
         public Vector2 cameraPitchRange = new Vector2(-10f, 60f);
         [Range(20f, 90f)] public float cameraFieldOfView = 55f;

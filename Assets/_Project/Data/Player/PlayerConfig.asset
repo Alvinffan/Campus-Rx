@@ -22,6 +22,6 @@ MonoBehaviour:
   mouseSensitivity: 0.12
   gamepadLookSpeed: 160
   invertY: 0
-  cameraDistance: 4.5
+  cameraDistance: 3.8
   cameraPitchRange: {x: -10, y: 60}
   cameraFieldOfView: 55

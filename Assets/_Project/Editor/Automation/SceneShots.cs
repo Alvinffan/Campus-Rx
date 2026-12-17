@@ -1,6 +1,7 @@
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using CampusRx.Editor;
 
 namespace CampusRx.Editor.Automation
 {
@@ -85,6 +86,52 @@ namespace CampusRx.Editor.Automation
                 }
             }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        /// <summary>
+        /// Every character preset side by side in a scratch scene (front and three-quarter views) →
+        /// Temp/EditorBridge/characters_front.png / characters_34.png. Opens a new empty scene.
+        /// </summary>
+        [MenuItem("Campus Rx/Checks/Render Character Lineup")]
+        public static void CharacterLineup()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.DefaultGameObjects,
+                UnityEditor.SceneManagement.NewSceneMode.Single);
+            var catalog = GreyboxKit.OutfitCatalog();
+            var mat = GreyboxKit.CharacterMaterial();
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.transform.localScale = new Vector3(4f, 1f, 2f);
+            ground.GetComponent<Renderer>().sharedMaterial = GreyboxKit.LoadOrCreateMaterial("M_Lineup_Ground", new Color(0.93f, 0.89f, 0.82f));
+            var sun = Object.FindFirstObjectByType<Light>();
+            if (sun != null) sun.transform.rotation = Quaternion.Euler(40f, -30f, 0f);
+            int n = catalog.presets.Length;
+            float spacing = 1.05f;
+            for (int i = 0; i < n; i++)
+            {
+                var go = new GameObject(catalog.presets[i].id);
+                go.transform.position = new Vector3((i - (n - 1) * 0.5f) * spacing, 0f, 0f);
+                var rig = go.AddComponent<CampusRx.Characters.CharacterRig>();
+                rig.Setup(catalog, mat, catalog.Preset(catalog.presets[i].id), true);
+                rig.Build();
+            }
+            var camGo = new GameObject("_ShotCam");
+            try
+            {
+                var cam = camGo.AddComponent<Camera>();
+                cam.fieldOfView = 30f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 100f;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(1f, 0.965f, 0.918f);
+                float width = n * spacing;
+                float dist = width * 0.5f / Mathf.Tan(15f * Mathf.Deg2Rad) / 2.7f;
+                cam.transform.SetPositionAndRotation(new Vector3(0f, 0.75f, dist), Quaternion.LookRotation(new Vector3(0f, 0.62f, 0f) - new Vector3(0f, 0.75f, dist)));
+                Render(cam, 2400, 700, "characters_front.png");
+                var from = new Vector3(-2.2f, 1.4f, 3.2f);
+                var at = new Vector3((0 - (n - 1) * 0.5f) * spacing + 1.6f, 0.65f, 0f);
+                cam.fieldOfView = 34f;
+                cam.transform.SetPositionAndRotation(at + new Vector3(1.4f, 0.55f, 3.3f), Quaternion.LookRotation(-new Vector3(1.4f, 0.55f, 3.3f)));
+                Render(cam, 1600, 900, "characters_34.png");
+            }
+            finally { Object.DestroyImmediate(camGo); }
         }
 
         static void Shoot(Camera cam, Vector3 from, Vector3 lookAt, string file)

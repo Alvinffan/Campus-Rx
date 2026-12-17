@@ -16,6 +16,20 @@ namespace CampusRx.Player
 
         bool hidden;
 
+        void Awake()
+        {
+            var rig = GetComponent<CampusRx.Characters.CharacterRig>();
+            if (rig == null) return;
+            rig.Rebuilt += TakeRigRenderers;
+            if (rig.Renderers.Count > 0) TakeRigRenderers();
+
+            void TakeRigRenderers()
+            {
+                renderers = new System.Collections.Generic.List<Renderer>(rig.Renderers).ToArray();
+                hidden = false;
+            }
+        }
+
         void LateUpdate()
         {
             if (cameraTransform == null || target == null || settings == null) return;

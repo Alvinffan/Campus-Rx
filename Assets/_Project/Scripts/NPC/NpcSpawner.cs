@@ -16,6 +16,9 @@ namespace CampusRx.NPC
         [SerializeField] NpcPopulation population;
         [Tooltip("Optional base material (URP Lit). Tinted per body colour. Empty = Unity's default material.")]
         [SerializeField] Material bodyMaterial;
+        [Tooltip("Optional: dress NPCs as low-poly students (random outfits) instead of capsules.")]
+        [SerializeField] CampusRx.Characters.OutfitCatalog outfits;
+        [SerializeField] Material characterMaterial;
         [Tooltip("Chatting with students (names, lines, bubble). Empty = NPCs can't be talked to.")]
         [SerializeField] NpcTalkConfig talkConfig;
 
@@ -112,11 +115,24 @@ namespace CampusRx.NPC
             go.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
 
             var shadows = p.castShadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-            var body = CreateVisual("Body", go.transform, capsuleMesh, bodyMat, shadows,
-                new Vector3(0f, p.bodyHeight * 0.5f, 0f),
-                new Vector3(p.bodyRadius * 2f, p.bodyHeight * 0.5f, p.bodyRadius * 2f));
-            var nose = CreateVisual("Facing_Marker", go.transform, cubeMesh, noseMat, UnityEngine.Rendering.ShadowCastingMode.Off,
-                new Vector3(0f, p.bodyHeight * 0.83f, p.bodyRadius), p.noseSize);
+            Renderer[] visuals;
+            if (outfits != null && characterMaterial != null)
+            {
+                var rig = go.AddComponent<CampusRx.Characters.CharacterRig>();
+                rig.Setup(outfits, characterMaterial, outfits.Random(rng), p.castShadows);
+                rig.Build();
+                go.AddComponent<CampusRx.Characters.CharacterAnimator>();
+                visuals = new List<Renderer>(rig.Renderers).ToArray();
+            }
+            else
+            {
+                var body = CreateVisual("Body", go.transform, capsuleMesh, bodyMat, shadows,
+                    new Vector3(0f, p.bodyHeight * 0.5f, 0f),
+                    new Vector3(p.bodyRadius * 2f, p.bodyHeight * 0.5f, p.bodyRadius * 2f));
+                var nose = CreateVisual("Facing_Marker", go.transform, cubeMesh, noseMat, UnityEngine.Rendering.ShadowCastingMode.Off,
+                    new Vector3(0f, p.bodyHeight * 0.83f, p.bodyRadius), p.noseSize);
+                visuals = new[] { body, nose };
+            }
 
             Collider bodyCollider = null;
             if (p.bodyCollider)
@@ -148,7 +164,7 @@ namespace CampusRx.NPC
             agent.avoidancePriority = rng.Next(lo, hi + 1);
 
             var npc = go.AddComponent<NpcAgent>();
-            npc.Initialize(session, p, routine, home, rng.Next(), new[] { body, nose }, bodyCollider);
+            npc.Initialize(session, p, routine, home, rng.Next(), visuals, bodyCollider);
             spawned.Add(npc);
 
             if (talkConfig != null)

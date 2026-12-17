@@ -23,7 +23,7 @@ namespace CampusRx.Editor.Campus
             for (int i = 0; i < 4; i++)
                 GreyboxKit.LocalBlock(rackRoot, "Bag", new Vector3(-0.8f + i * 0.5f, 1.62f, 0f), new Vector3(0.35f, 0.25f, 0.3f), shelfMat, collider: false);
 
-            var bag = GreyboxKit.LocalBlock(ctx.player.transform, "Delivery_Bag", new Vector3(0f, 1.15f, -0.35f), new Vector3(0.45f, 0.45f, 0.3f), shelfMat, collider: false);
+            var bag = GreyboxKit.LocalBlock(ctx.player.transform, "Delivery_Bag", new Vector3(0f, 0.72f, -0.44f), new Vector3(0.4f, 0.4f, 0.28f), shelfMat, collider: false);
 
             var service = systems.systems.AddComponent<DeliveryService>();
             service.Configure(systems.session, phone, config, rackRoot, bag);

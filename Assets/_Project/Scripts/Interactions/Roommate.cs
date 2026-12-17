@@ -62,7 +62,7 @@ namespace CampusRx.Interactions
             var spot = asleep ? bed : seat;
             if (spot == null) return;
             if (asleep)
-                body.SetPositionAndRotation(spot.position + Vector3.up * 0.15f, Quaternion.Euler(90f, 0f, 0f)); // lying along the bed
+                body.SetPositionAndRotation(spot.position + Vector3.up * 0.42f, Quaternion.Euler(-90f, 0f, 0f)); // on the back, along the bed
             else
                 body.SetPositionAndRotation(spot.position + Vector3.up * 0.65f, spot.rotation);
             body.hasChanged = false;

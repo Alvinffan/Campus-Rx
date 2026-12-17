@@ -113,6 +113,8 @@ namespace CampusRx.Editor.Campus
             GreyboxKit.SetRef(spawner, "session", systems.session);
             GreyboxKit.SetRef(spawner, "population", population);
             GreyboxKit.SetRef(spawner, "bodyMaterial", GreyboxKit.LoadOrCreateMaterial("M_Grey_Npc", new Color(0.85f, 0.85f, 0.85f)));
+            GreyboxKit.SetRef(spawner, "outfits", GreyboxKit.OutfitCatalog());
+            GreyboxKit.SetRef(spawner, "characterMaterial", GreyboxKit.CharacterMaterial());
             GreyboxKit.SetRef(spawner, "talkConfig", GreyboxKit.LoadOrCreate<NpcTalkConfig>($"{DataDir}/NPC/NpcTalkConfig.asset"));
 
             // Let NPCs steer around the player (no carving: the player moves constantly).

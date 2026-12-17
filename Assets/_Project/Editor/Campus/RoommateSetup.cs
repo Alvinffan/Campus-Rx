@@ -6,14 +6,15 @@ using UnityEngine;
 
 namespace CampusRx.Editor.Campus
 {
-    /// <summary>Places the three roommates (placeholder capsules) in the dorm room's other units.</summary>
+    /// <summary>Places the three roommates (chibi characters from the style sheet) in the dorm room's other units.</summary>
     internal static class RoommateSetup
     {
-        static readonly (string nameKey, string lines, Color color)[] Roommates =
+        // Looks from the character sheet: 卷王 / 干饭人 / 摆烂大师.
+        static readonly (string nameKey, string lines, string preset)[] Roommates =
         {
-            ("phone.sender.roommate1", "roommate.boss", new Color(0.85f, 0.45f, 0.30f)),
-            ("phone.sender.roommate2", "roommate.jay", new Color(0.35f, 0.70f, 0.45f)),
-            ("phone.sender.roommate3", "roommate.lin", new Color(0.70f, 0.55f, 0.85f)),
+            ("phone.sender.roommate1", "roommate.boss", "roommate_grinder"),
+            ("phone.sender.roommate2", "roommate.jay", "roommate_foodie"),
+            ("phone.sender.roommate3", "roommate.lin", "roommate_slacker"),
         };
 
         public static void Build(Transform props, List<(Transform seat, Transform bed)> spots, InteractionBalance balance, GameSession session)
@@ -22,21 +23,24 @@ namespace CampusRx.Editor.Campus
             {
                 var (seat, bed) = spots[i];
                 if (seat == null || bed == null) continue;
-                var (nameKey, lines, color) = Roommates[i];
+                var (nameKey, lines, preset) = Roommates[i];
                 var root = new GameObject($"Roommate_{i + 1}");
                 root.transform.SetParent(props, false);
                 root.transform.SetPositionAndRotation(seat.position, seat.rotation);
 
-                var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                body.name = "Body_Placeholder";
-                Object.DestroyImmediate(body.GetComponent<Collider>());
-                body.transform.SetParent(root.transform, false);
-                body.transform.localScale = new Vector3(0.5f, 0.65f, 0.5f);
-                body.transform.SetPositionAndRotation(seat.position + Vector3.up * 0.65f, seat.rotation);
-                body.GetComponent<Renderer>().sharedMaterial = GreyboxKit.LoadOrCreateMaterial($"M_Roommate_{i + 1}", color);
+                // "Body" is the pose pivot the Roommate moves (0.65 m above the feet); the rig hangs below it.
+                var body = new GameObject("Body").transform;
+                body.SetParent(root.transform, false);
+                body.SetPositionAndRotation(seat.position + Vector3.up * 0.65f, seat.rotation);
+                var look = new GameObject("Character");
+                look.transform.SetParent(body, false);
+                look.transform.localPosition = new Vector3(0f, -0.65f, 0f);
+                var rig = look.AddComponent<CampusRx.Characters.CharacterRig>();
+                var catalog = GreyboxKit.OutfitCatalog();
+                rig.Setup(catalog, GreyboxKit.CharacterMaterial(), catalog.Preset(preset), true);
 
                 var roommate = root.AddComponent<Roommate>();
-                roommate.Configure(session, balance, nameKey, lines, seat, bed, body.transform);
+                roommate.Configure(session, balance, nameKey, lines, seat, bed, body);
                 EditorUtility.SetDirty(roommate);
             }
         }
