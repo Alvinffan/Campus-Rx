@@ -490,8 +490,9 @@ namespace CampusRx.Editor.Campus
         {
             var root = new GameObject("Boundary").transform;
             root.SetParent(env);
+            var fence = GreyboxKit.LoadOrCreateMaterial("M_Grey_Fence", new Color(0.36f, 0.38f, 0.40f));
             for (int i = 0; i < boundary.Count; i++)
-                Wall(root, $"Wall_{i}", boundary[i], boundary[(i + 1) % boundary.Count], config.boundaryWallHeight, 1f, null);
+                Wall(root, $"Wall_{i}", boundary[i], boundary[(i + 1) % boundary.Count], config.boundaryWallHeight, 0.3f, fence);
         }
 
         static void BuildTrees(Transform env, OsmCampusData data, OsmCampusConfig config, List<Vector2> boundary, List<Road> roads,
@@ -634,6 +635,13 @@ namespace CampusRx.Editor.Campus
         static Mats LoadMats()
         {
             var grey = CampusGreyboxBuilder.LoadMaterials();
+            // Campus lawns: most open ground on the real campus is grass, so tint the base ground green.
+            var lawn = new Color(0.47f, 0.58f, 0.38f);
+            if (grey.ground.GetColor("_BaseColor") != lawn)
+            {
+                grey.ground.SetColor("_BaseColor", lawn);
+                EditorUtility.SetDirty(grey.ground);
+            }
             var m = new Mats
             {
                 grey = grey,

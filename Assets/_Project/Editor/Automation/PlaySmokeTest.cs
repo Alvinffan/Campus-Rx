@@ -131,6 +131,13 @@ namespace CampusRx.Editor.Automation
             double seconds = UnityEditor.EditorApplication.timeSinceStartup - sampleStart;
             Debug.Log($"[Smoke] editor play-mode FPS (throttled when Unity is unfocused; check Stats in a focused Game view) ~{frames / seconds:0} ({frames} frames in {seconds:0.0} s), " +
                       $"memory {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / (1024 * 1024)} MB allocated");
+            using (var batches = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Batches Count"))
+            using (var setPass = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "SetPass Calls Count"))
+            using (var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count"))
+            {
+                yield return 0.5f;
+                Debug.Log($"[Smoke] render stats at spawn: {batches.LastValue} batches, {setPass.LastValue} set-pass calls, {tris.LastValue / 1000}k triangles");
+            }
 
             // --- NPCs ---
             var npcs = Object.FindObjectsByType<NpcAgent>();
