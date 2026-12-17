@@ -1,0 +1,23 @@
+key,zh-Hans,en
+# Campus animals (Scripts/Wildlife). {0} = cat name, {1} = mood gained
+interact.watch_swans,看天鹅,Watch the swans
+interact.pet_cat,撸猫,Pet the cat
+wildlife.swans_on_road,黑天鹅妈妈带着一串小天鹅上岸散步了，让一让～,A black swan mum is leading her cygnets up onto the path. Make way~
+wildlife.swans_watch,你看了一会儿小天鹅排队游泳，心情变好了。,You watch the cygnets paddle in a neat little line. Feeling better.
+wildlife.swans_watch_again,天鹅一家还在慢悠悠地游。,The swan family is still drifting about.
+wildlife.cat_petted,{0}眯起眼睛呼噜呼噜，心情 +{1},{0} squints and purrs. Mood +{1}
+wildlife.cat_petted_again,{0}今天已经被你撸过了，懒洋洋地甩了甩尾巴。,{0} has had enough pets today and flicks its tail lazily.
+wildlife.cat_bolted,{0}嗖地一下跑掉了……,{0} bolts off...
+# Cat names (WildlifeConfig.catNameCount). Nicknames students give campus cats.
+cat.name.01,大橘,Big Orange
+cat.name.02,煤球,Coal
+cat.name.03,奶盖,Milk Foam
+cat.name.04,狸花,Tabby
+cat.name.05,三花,Calico
+cat.name.06,馒头,Bun
+cat.name.07,芝麻,Sesame
+cat.name.08,学长,Senior
+cat.name.09,药丸,Pill
+cat.name.10,当归,Danggui
+cat.name.11,黄芪,Huangqi
+cat.name.12,咪咪,Mimi

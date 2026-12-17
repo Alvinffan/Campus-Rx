@@ -138,6 +138,35 @@ namespace CampusRx.Editor.Automation
             int onMesh = npcs.Count(n => n.GetComponent<NavMeshAgent>() is { isOnNavMesh: true } || n.IsHidden);
             Check(onMesh == npcs.Length, $"NPCs on NavMesh or inside a building ({onMesh}/{npcs.Length})");
 
+            // --- Wildlife: swans on 镜湖, cats near paths ---
+            var swanWatch = Object.FindObjectsByType<CampusRx.Wildlife.SwanWatch>();
+            Check(swanWatch.Length > 0, $"swan families on the lake ({swanWatch.Length})");
+            if (swanWatch.Length > 0)
+            {
+                var swan = swanWatch[0].transform.position;
+                var eye = swan + new Vector3(4f, 0f, -4f);
+                session.TeleportPlayer(new Vector3(eye.x, 0.05f, eye.z), Quaternion.LookRotation(swan - eye).eulerAngles.y);
+                yield return 1f;
+                yield return Screenshot("swans");
+            }
+            var cats = Object.FindObjectsByType<CampusRx.Wildlife.CampusCat>();
+            Check(cats.Length > 0, $"cats spawned ({cats.Length})");
+            int catsOnMesh = cats.Count(c => c.GetComponent<NavMeshAgent>() is { isOnNavMesh: true });
+            Check(catsOnMesh == cats.Length, $"cats on NavMesh ({catsOnMesh}/{cats.Length})");
+            if (cats.Length > 0)
+            {
+                var cat = cats[0];
+                var catPos = cat.transform.position;
+                var stand = catPos + cat.transform.forward * 1.2f;
+                session.TeleportPlayer(new Vector3(stand.x, 0.05f, stand.z), Quaternion.LookRotation(catPos - stand).eulerAngles.y);
+                yield return 0.5f;
+                float moodBefore = session.Stats.mood;
+                cat.Interact(session);
+                yield return 0.5f;
+                Check(session.Stats.mood >= moodBefore, $"petting a cat never lowers mood ({moodBefore:0} -> {session.Stats.mood:0})");
+                yield return Screenshot("cat");
+            }
+
             // --- Lunch at canteen_1 (Monday 12:00) ---
             session.Clock.SetTime(new GameTime(0, 12 * 60));
             var counter = Object.FindAnyObjectByType<CanteenCounter>();

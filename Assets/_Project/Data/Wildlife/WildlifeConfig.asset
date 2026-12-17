@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32a4ab265ada54eda86d141db07e87cd, type: 3}
+  m_Name: WildlifeConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Wildlife.WildlifeConfig
+  swanFamilies: 2
+  cygnetsPerFamily: 4
+  extraAdultSwans: 2
+  swimSpeed: 0.45
+  swanWalkSpeed: 0.35
+  swanTurnRate: 70
+  cygnetSpacing: 0.55
+  shoreMargin: 1.2
+  swanShyRadius: 1.5
+  shoreWalkChancePerSecond: 0.004
+  shoreWalkFrom:
+    hour: 7
+    minute: 0
+  shoreWalkUntil:
+    hour: 18
+    minute: 0
+  swanWatchMood: 2
+  walkToastRadius: 35
+  swanBody: {fileID: 2100000, guid: 065d8ec8916e54086ac30ee07642419f, type: 2}
+  swanBeak: {fileID: 2100000, guid: 3433b48cb6c7c4b47957d0ae2dfbd585, type: 2}
+  cygnetBody: {fileID: 2100000, guid: 33ceae4aa2bc54b20a9015f27a8bf0a5, type: 2}
+  catCount: 10
+  catWalkSpeed: 0.9
+  catFleeSpeed: 4
+  catHomeRadius: 14
+  catIdleSeconds: {x: 6, y: 22}
+  catNapChance: 0.3
+  catScareRadius: 4
+  shyCatBoltChance: 0.5
+  shyCatFraction: 0.3
+  petMood: 3
+  purrSeconds: 4
+  catNameCount: 12
+  catCoats:
+  - {fileID: 2100000, guid: 842deff20c53a4010ba1de97e784f9b9, type: 2}
+  - {fileID: 2100000, guid: 694caa65983834efdb73a89afcdd9faa, type: 2}
+  - {fileID: 2100000, guid: a36abfd5c228b4c1abce2922bc75542e, type: 2}
+  - {fileID: 2100000, guid: 861ce61ecbde1402b93dfb67156ae0a9, type: 2}
+  - {fileID: 2100000, guid: 884ca394badb949288cf7373df64ed49, type: 2}
+  catDetail: {fileID: 2100000, guid: b25dd4c548a774a2b95fd2998c053d09, type: 2}

@@ -1,0 +1,56 @@
+using CampusRx.Core;
+using UnityEngine;
+
+namespace CampusRx.Wildlife
+{
+    /// <summary>Numbers and looks for campus animals: the 镜湖 black swans and the campus cats.</summary>
+    [CreateAssetMenu(fileName = "WildlifeConfig", menuName = "Campus Rx/Wildlife Config")]
+    public sealed class WildlifeConfig : ScriptableObject
+    {
+        [Header("Swans (镜湖)")]
+        [Min(0)] public int swanFamilies = 2;
+        [Min(0)] public int cygnetsPerFamily = 4;
+        [Min(0)] public int extraAdultSwans = 2;
+        [Min(0.1f)] public float swimSpeed = 0.45f;
+        [Min(0.1f)] public float swanWalkSpeed = 0.35f;
+        [Min(1f)] public float swanTurnRate = 70f;
+        [Tooltip("Gap between a cygnet and the swan in front of it, metres.")]
+        [Min(0.2f)] public float cygnetSpacing = 0.55f;
+        [Tooltip("Keep this far from the shore while swimming, metres.")]
+        [Min(0f)] public float shoreMargin = 1.2f;
+        [Tooltip("Swans paddle away when the player is closer than this, metres.")]
+        [Min(0f)] public float swanShyRadius = 1.5f;
+        [Tooltip("Chance per real second that an idle family goes for a walk on land (daytime only).")]
+        [Range(0f, 0.05f)] public float shoreWalkChancePerSecond = 0.004f;
+        public ClockTime shoreWalkFrom = new ClockTime(7, 0);
+        public ClockTime shoreWalkUntil = new ClockTime(18, 0);
+        [Tooltip("Mood from watching the swans (once per game day).")]
+        public float swanWatchMood = 2f;
+        [Tooltip("Players within this distance get the 'family on the road' toast.")]
+        [Min(0f)] public float walkToastRadius = 35f;
+        public Material swanBody, swanBeak, cygnetBody;
+
+        [Header("Cats")]
+        [Min(0)] public int catCount = 10;
+        [Min(0.1f)] public float catWalkSpeed = 0.9f;
+        [Min(0.1f)] public float catFleeSpeed = 4f;
+        [Tooltip("Cats wander within this radius of where they spawned, metres.")]
+        [Min(1f)] public float catHomeRadius = 14f;
+        public Vector2 catIdleSeconds = new Vector2(6f, 22f);
+        [Tooltip("Chance a cat naps instead of idling (higher around noon).")]
+        [Range(0f, 1f)] public float catNapChance = 0.3f;
+        [Tooltip("A sprinting player within this distance scares cats off, metres.")]
+        [Min(0f)] public float catScareRadius = 4f;
+        [Tooltip("Chance a shy cat bolts when you try to pet it.")]
+        [Range(0f, 1f)] public float shyCatBoltChance = 0.5f;
+        [Range(0f, 1f)] public float shyCatFraction = 0.3f;
+        [Tooltip("Mood from petting a cat (each cat once per game day).")]
+        public float petMood = 3f;
+        [Tooltip("How long a petted cat sits purring, seconds.")]
+        [Min(0f)] public float purrSeconds = 4f;
+        [Tooltip("Localization keys cat.name.01 .. cat.name.NN")]
+        [Min(1)] public int catNameCount = 12;
+        public Material[] catCoats;
+        public Material catDetail;
+    }
+}

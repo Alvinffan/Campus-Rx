@@ -81,6 +81,8 @@ namespace CampusRx.Editor.Campus
             new OsmPlaceMapping("museum", "药学博物馆", BuildingKind.Museum, 3, false, new Vector2(14f, 12f)),
         };
         public string spawnBuildingId = "dorm_a";
+        [Tooltip("OSM name of the lake with the black swans.")]
+        public string swanLake = "镜湖";
 
         [Header("Walk-time checks (measured on the NavMesh)")]
         public RouteCheck[] routeChecks =
