@@ -14,6 +14,8 @@ namespace CampusRx.Player
     {
         [SerializeField] PlayerConfig settings;
         [SerializeField] InputActionAsset inputActions;
+        [Tooltip("Optional. While a UI like the phone is open the camera doesn't turn.")]
+        [SerializeField] CampusRx.Core.GameSession session;
 
         CinemachineOrbitalFollow orbital;
         CinemachineCamera cinemachineCamera;
@@ -55,7 +57,7 @@ namespace CampusRx.Player
         void Update()
         {
             HandleCursor();
-            if (lookAction == null || Cursor.lockState != CursorLockMode.Locked)
+            if (lookAction == null || Cursor.lockState != CursorLockMode.Locked || (session != null && session.UiOpen))
                 return;
 
             Vector2 look = lookAction.ReadValue<Vector2>();

@@ -1,0 +1,60 @@
+key,zh-Hans,en
+# Phone (Scripts/Phone). Threads, senders, apps
+phone.thread.dorm,404 宿舍群,Room 404 group
+phone.thread.class,药学 2班 班级群,Pharmacy Class 2
+phone.thread.counselor,辅导员 王老师,Counselor Ms. Wang
+phone.sender.me,我,Me
+phone.sender.monitor,班长,Class monitor
+phone.sender.roommate1,老大,Big Bro
+phone.sender.roommate2,阿杰,Jay
+phone.sender.counselor,王老师,Ms. Wang
+phone.msg.welcome_class,欢迎大家来到南方药科大学！课表已经发在群文件了，记得按时上课，有些老师会点名哦～,"Welcome to Southern Pharmaceutical University! The timetable is in the group files. Go to class: some teachers take roll call~"
+phone.msg.welcome_dorm,兄弟们今晚一起去二食堂？顺便谁要是翘课记得群里吱一声，点名了我们帮你看着。,"Second canteen tonight, guys? And if anyone skips class, say so here. We'll watch out for roll call."
+# {0} thread name, {1} sender
+phone.toast_new,手机：{0} · {1} 发来新消息（Tab 查看）,"Phone: new message from {1} in {0} (Tab)"
+# {0} hour {1} minute {2} energy
+phone.status,{0:D2}:{1:D2}    南药校园网 5G    电量 {2}%,{0:D2}:{1:D2}    SPU Campus 5G    Battery {2}%
+phone.app.timetable,课表,Timetable
+phone.app.messages,消息,Messages
+phone.app.messages_unread,消息 ({0}),Messages ({0})
+phone.app.map,地图,Map
+phone.keys_map,← → 切换   ↑ ↓ 缩放   Esc 关闭,← → switch   ↑ ↓ zoom   Esc close
+phone.keys_app,← → 切换   Esc 关闭,← → switch   Esc close
+phone.keys_list,← → 切换   ↑ ↓ 选择   回车 打开   Esc 关闭,← → switch   ↑ ↓ select   Enter open   Esc close
+phone.keys_thread,↑ ↓ 选择回复   回车 发送   Esc 返回,↑ ↓ pick reply   Enter send   Esc back
+phone.hint,[Tab] 手机,[Tab] Phone
+phone.hint_unread,[Tab] 手机 · {0} 条未读,[Tab] Phone · {0} unread
+# Timetable. {0} weekday {1} week
+phone.tt.today,今天 {0} · 第{1}周,Today: {0} · Week {1}
+phone.tt.attended,✓ 已签到,✓ Attended
+phone.tt.missed,✗ 缺勤,✗ Missed
+phone.tt.now,● 正在上课,● In progress
+phone.tt.upcoming,未开始,Upcoming
+# {0}:{1}–{2}:{3} {4} course {5} place {6} status
+phone.tt.line,{0:D2}:{1:D2}–{2:D2}:{3:D2}  {4}\n      {5} · {6},{0:D2}:{1:D2}–{2:D2}:{3:D2}  {4}\n      {5} · {6}
+phone.tt.free_day,今天没课，自由安排！,No classes today. Free day!
+phone.tt.week,本周课表,This week
+phone.tt.none,—,—
+# {0} credits {1} favor
+phone.tt.stats,学分 {0}    室友人情值 {1},Credits {0}    Roommate favour {1}
+# Messages
+phone.unread_badge,  ({0} 条新消息),  ({0} new)
+phone.preview,{0}：{1},{0}: {1}
+phone.msg_header,{0}  {1:D2}:{2:D2},{0}  {1:D2}:{2:D2}
+phone.expired,（已过期）,(expired)
+phone.reply_prompt,—— 回复 ——,— Reply —
+phone.empty,还没有消息。,No messages yet.
+phone.map_target,★ {0},★ {0}
+# Roll call (Scripts/Interactions/RollCallService). {0} class {1} place {2} minutes
+rollcall.present,{0}点名了，你正好在，响亮地喊了一声「到」！,"Roll call in {0}. You're right there: ""Here!"""
+rollcall.alert,紧急！{0}在点名了！大概{2}分钟就点到你，你人呢？（{1}）,"Urgent! Roll call in {0}! They'll reach your name in about {2} min. Where are you? ({1})"
+rollcall.reply_proxy,兄弟帮我答个到，回头请你喝奶茶！,"Answer for me, bro. Bubble tea's on me!"
+rollcall.reply_rush,我马上冲过去！,I'm running over right now!
+rollcall.reply_giveup,算了，躺平了……,"Forget it, I give up..."
+rollcall.proxy_ok,搞定，老师没发现。奶茶记得啊（人情值 -{0}）,"Done, teacher didn't notice. Don't forget the bubble tea (favour -{0})"
+rollcall.proxy_caught,完了……老师认出我的声音了，你自求多福吧。,"Uh oh... the teacher recognised my voice. Good luck."
+rollcall.counselor_caught,同学，{0}课上找人代答到被发现了。扣除{1}学分，明天来办公室一趟。,"Hi, someone answered for you in {0} and got caught. -{1} credits. Come to my office tomorrow."
+rollcall.counselor_absent,同学，你今天{0}缺勤了，扣{1}学分。有特殊情况请提前请假。,"Hi, you missed {0} today: -{1} credits. If something comes up, please ask for leave in advance."
+rollcall.rush_toast,还有{0}分钟！冲向{1}！,{0} min left! Run to {1}!
+rollcall.made_it,赶上了！{0}点到你的时候你刚好冲进门。,Made it! You burst in just as {0} reached your name.
+rollcall.made_it_chat,牛啊，踩点王！,"Wow, just in time. Legend!"

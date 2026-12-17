@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3ca36af3b58c48de8030362a456c91f, type: 3}
+  m_Name: RollCallConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Interactions.RollCallConfig
+  chance: 0.35
+  earliestAfterStart: 10
+  windowMinutes: 12
+  arriveRadius: 16
+  proxyFavorCost: 15
+  proxyCaughtChance: 0.25
+  caughtCreditPenalty: 2
+  caughtMoodPenalty: 10
+  absenceCreditPenalty: 1
+  absenceMoodPenalty: 5
+  madeItMood: 3
+  roommateSenderKey: phone.sender.roommate2

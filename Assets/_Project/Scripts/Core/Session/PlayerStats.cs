@@ -11,6 +11,8 @@ namespace CampusRx.Core
         public float energy;
         public float mood;
         public int money;
+        [Tooltip("人情值: goodwill with your roommates (spent on 代答到 and favours).")]
+        public int favor = 50;
 
         public PlayerStats Clone() => (PlayerStats)MemberwiseClone();
     }

@@ -167,6 +167,60 @@ namespace CampusRx.Editor.Automation
                 yield return Screenshot("cat");
             }
 
+            // --- Phone: apps, roll call while skipping Monday 08:00 pharmacology ---
+            var phoneService = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var phoneView = Object.FindAnyObjectByType<CampusRx.Phone.PhoneView>();
+            var rollCall = Object.FindAnyObjectByType<RollCallService>();
+            Check(phoneService != null && phoneView != null && rollCall != null, "phone and roll call exist");
+            if (phoneService != null && phoneView != null && rollCall != null)
+            {
+                Check(phoneService.TotalUnread >= 2, $"welcome messages waiting ({phoneService.TotalUnread})");
+                phoneView.ShowApp(0);
+                Check(session.UiOpen, "phone open locks player input");
+                yield return 0.6f;
+                yield return Screenshot("phone_timetable");
+                phoneView.ShowApp(2);
+                yield return 0.3f;
+                yield return Screenshot("phone_map");
+
+                StandAt(Object.FindAnyObjectByType<Bed>());
+                session.Clock.SetTime(new GameTime(0, 8 * 60 + 15));
+                if (!rollCall.HasActiveRollCall && session.Schedule.TryGetCurrent(session.Clock.Now, out var cls))
+                    rollCall.Trigger(cls, session.Clock.Now);
+                Check(rollCall.HasActiveRollCall, "roll call starts while skipping class");
+                phoneView.OpenThread(CampusRx.Phone.PhoneThreads.Dorm);
+                yield return 0.4f;
+                yield return Screenshot("phone_rollcall");
+
+                // Choose 马上赶过去, then arrive at the teaching building.
+                var question = phoneService.Thread(CampusRx.Phone.PhoneThreads.Dorm).LastOrDefault(m => m.AwaitingReply);
+                Check(question != null, "roll call question has replies");
+                if (question != null)
+                {
+                    int rush = System.Array.FindIndex(question.replies, r => r.labelKey == "rollcall.reply_rush");
+                    phoneService.Reply(question, rush);
+                    phoneView.SetOpen(false);
+                    Check(!session.UiOpen, "closing the phone unlocks input");
+                    float moodBefore = session.Stats.mood;
+                    if (session.Campus.TryGet("teaching", out var teachingPlace))
+                        session.TeleportPlayer(teachingPlace.Inside, 0f);
+                    yield return 0.3f;
+                    session.Clock.SetTime(session.Clock.Now.AddMinutes(1));
+                    Check(!rollCall.HasActiveRollCall && session.Stats.mood > moodBefore, $"rushing to class in time resolves the roll call (mood {moodBefore:0} -> {session.Stats.mood:0})");
+                }
+
+                // Again, but give up: counselor message.
+                StandAt(Object.FindAnyObjectByType<Bed>());
+                int counselorBefore = phoneService.Thread(CampusRx.Phone.PhoneThreads.Counselor).Count;
+                if (session.Schedule.TryGetCurrent(session.Clock.Now, out var cls2))
+                    rollCall.Trigger(cls2, session.Clock.Now);
+                var q2 = phoneService.Thread(CampusRx.Phone.PhoneThreads.Dorm).LastOrDefault(m => m.AwaitingReply);
+                if (q2 != null)
+                    phoneService.Reply(q2, System.Array.FindIndex(q2.replies, r => r.labelKey == "rollcall.reply_giveup"));
+                Check(!rollCall.HasActiveRollCall && phoneService.Thread(CampusRx.Phone.PhoneThreads.Counselor).Count > counselorBefore,
+                    "giving up marks you absent (counselor message)");
+            }
+
             // --- Lunch at canteen_1 (Monday 12:00) ---
             session.Clock.SetTime(new GameTime(0, 12 * 60));
             var counter = Object.FindAnyObjectByType<CanteenCounter>();

@@ -22,15 +22,15 @@ course.tcm_basics,中药学基础,Basics of Chinese Materia Medica
 course.pharmaceutics_lab,药剂学实验,Pharmaceutics Lab
 course.english,大学英语,College English
 # Places (CampusPlace ids)
-place.dorm_a,学生公寓 A,Dorm A
-place.dorm_b,学生公寓 B,Dorm B
-place.dorm_c,学生公寓 C,Dorm C
-place.teaching,博学楼,Boxue Building
+place.dorm_a,文轩苑 7 栋,Wenxuan Dorm 7
+place.dorm_b,文萃苑 1 栋,Wencui Dorm 1
+place.dorm_c,文枢苑 2 栋,Wenshu Dorm 2
+place.teaching,求知楼,Qiuzhi Hall
 place.canteen_1,一食堂,Canteen 1
 place.canteen_2,二食堂,Canteen 2
-place.lab,新实验大楼,New Lab Building
+place.lab,药学院实验楼,Pharmacy Lab Building
 place.library,图书馆,Library
-place.museum,本草馆,Herbarium Museum
+place.museum,药学博物馆,Pharmacy Museum
 place.gate,南门,South Gate
 # Session toasts
 toast.low_energy,好累……该去吃饭或者睡觉了,"So tired... time to eat or sleep"

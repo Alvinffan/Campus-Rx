@@ -64,7 +64,7 @@ namespace CampusRx.Player
                 return;
 
             float dt = Time.deltaTime;
-            bool busy = session != null && session.IsBusy;
+            bool busy = session != null && session.InputLocked;
             Vector2 input = busy ? Vector2.zero : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
             bool sprinting = !busy && sprintAction.IsPressed();
 

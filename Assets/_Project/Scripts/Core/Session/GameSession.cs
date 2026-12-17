@@ -82,8 +82,9 @@ namespace CampusRx.Core
 
         /// <summary>Add (or subtract) stats, clamped to the config limits.</summary>
         /// <param name="notify">Raise StatsChanged (pass false for tiny per-minute drains to avoid UI churn).</param>
-        public void ModifyStats(int credits = 0, float energy = 0f, float mood = 0f, int money = 0, bool notify = true)
+        public void ModifyStats(int credits = 0, float energy = 0f, float mood = 0f, int money = 0, bool notify = true, int favor = 0)
         {
+            stats.favor = Mathf.Clamp(stats.favor + favor, 0, statsConfig != null ? statsConfig.maxFavor : 100);
             stats.credits = Mathf.Max(0, stats.credits + credits);
             stats.money = Mathf.Max(0, stats.money + money);
             float maxEnergy = statsConfig != null ? statsConfig.maxEnergy : 100f;
@@ -116,6 +117,21 @@ namespace CampusRx.Core
 
         /// <summary>Show a localized HUD message: <c>Toast("toast.saved")</c>.</summary>
         public void Toast(string key, params object[] args) => ToastRequested?.Invoke(Loc.Get(key, args));
+
+        /// <summary>A full-screen UI (the phone) has focus: movement, camera and interaction pause, time keeps running.</summary>
+        public bool UiOpen { get; private set; }
+        public event Action<bool> UiOpenChanged;
+
+        /// <summary>True while the player shouldn't move or interact (busy action or open UI).</summary>
+        public bool InputLocked => IsBusy || UiOpen;
+
+        public void SetUiOpen(bool open)
+        {
+            if (UiOpen == open)
+                return;
+            UiOpen = open;
+            UiOpenChanged?.Invoke(open);
+        }
 
         /// <summary>Mark a scripted action as running (blocks interaction / movement).</summary>
         public void SetBusy(bool busy)

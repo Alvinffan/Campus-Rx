@@ -58,6 +58,10 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 阶段 1（灰盒校园）：菜单 **Campus Rx → Stage 1 → Build Campus From OSM** 用真实校园 OpenStreetMap 数据（`Data/Campus/CampusOsm.json`，由 `Tools/osm_to_campus_json.py` 从 `Reference/cpu_campus.osm` 生成）生成 `Scenes/Campus.unity`：建筑轮廓挤出、道路、镜湖/明湖/河、桥、树。位置按 `Data/Campus/OsmCampusConfig.asset` 的 positionScale（0.42）压缩，玩法建筑（宿舍/教学楼/食堂/实验楼…）在 config 的 places 里映射到真实楼名，生成可进入的灰盒楼。最后在 NavMesh 上实测步行时间（宿舍→教学楼目标 60–90 秒）。改布局只改 config 再重新生成，不手改场景。旧的环湖布局在 Stage 1 → Legacy。地图数据署名见 `CREDITS.md`（ODbL，必须保留）。
 - 截图检查：EditorBridge `call CampusRx.Editor.Automation.SceneShots.All` → `Temp/EditorBridge/map_top.png` 等。
 - 阶段 2（一天能过完）：核心完成 —— 时钟/课表/属性、HUD、床睡觉存档、上课（含课堂提问小游戏，51 题）、食堂、16 个按课表走动的 NPC（可聊天）。先跑 **Campus Rx → Mini Games → Build Class Quiz Scene**，再跑 Stage 1 → Build Campus From OSM 生成校园。自动试玩：EditorBridge `playtest 35`。
-- 下一步：① 宿舍改成上床下桌四人间；② 天鹅、猫；③ 手机 App（课表、消息、地图）；④ 翘课点名。
+- 宿舍：玩家房间是窄长四人间（上床下桌 + 阳台，按 `Reference/宿舍3.jpeg`），`Editor/Campus/DormRoomBuilder.cs`；睡觉交互在自己床的梯子上。
+- 动物：镜湖黑天鹅（一家带小天鹅，白天偶尔上岸沿路散步，可「看天鹅」）、校园猫（随机花色/名字，可「撸猫」，冲刺会吓跑）。`Scripts/Wildlife/`，数值 `Data/Wildlife/WildlifeConfig.asset`。
+- 手机：Tab / 手柄 Select 打开；课表（签到状态）、消息（宿舍群/班级群/辅导员，可选回复）、地图（以玩家为中心，↑↓ 缩放，下一节课地点高亮）。`Scripts/Phone/`。地图图片由生成校园时俯视渲染到 `Art/UI/CampusMap.png`。消息暂不存档。
+- 翘课点名：翘课时按概率点名，室友在宿舍群报信 → 代答到（花人情值，可能被抓）/ 赶过去 / 躺平（缺勤扣学分、辅导员消息）。`Scripts/Interactions/RollCallService.cs` + `Data/Interactions/RollCallConfig.asset`。新属性「人情值」favor。
+- 下一步：阶段 3 美术风格选定（等用户）；手机消息存档；更多支线任务；NPC 宿舍室友实体。
 - 开发快捷键（编辑器内）：F1 切换中英文，F2 时间快进，F3 跳过 1 小时。
 - 操作：WASD / 左摇杆移动，Shift 冲刺，空格跳，鼠标 / 右摇杆转视角，E 交互，Esc 释放鼠标。

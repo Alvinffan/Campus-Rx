@@ -35,7 +35,7 @@ namespace CampusRx.Player
 
         void Update()
         {
-            var best = session.IsBusy ? null : FindBest();
+            var best = session.InputLocked ? null : FindBest();
             if (best != current)
             {
                 current = best;

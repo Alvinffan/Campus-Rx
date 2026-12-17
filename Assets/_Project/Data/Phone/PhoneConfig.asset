@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b75236e292a4426996e5f2fea1ba583, type: 3}
+  m_Name: PhoneConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Phone.PhoneConfig
+  size: {x: 520, y: 900}
+  margin: {x: 48, y: 40}
+  slideSeconds: 0.18
+  titleFontSize: 30
+  bodyFontSize: 24
+  smallFontSize: 20
+  frameColor: {r: 0.08, g: 0.08, b: 0.1, a: 1}
+  screenColor: {r: 0.96, g: 0.96, b: 0.97, a: 1}
+  headerColor: {r: 0.18, g: 0.55, b: 0.42, a: 1}
+  textColor: {r: 0.12, g: 0.12, b: 0.14, a: 1}
+  mutedColor: {r: 0.45, g: 0.45, b: 0.5, a: 1}
+  accentColor: {r: 0.18, g: 0.55, b: 0.42, a: 1}
+  warnColor: {r: 0.85, g: 0.3, b: 0.25, a: 1}
+  tabBackColor: {r: 0.9, g: 0.9, b: 0.92, a: 1}
+  hintColor: {r: 1, g: 1, b: 1, a: 0.85}
+  messagesShown: 7
+  keepPerThread: 40
+  mapTexture: {fileID: 2800000, guid: c3dbdf3ac05624d6c880bc4d923c8109, type: 3}
+  mapWorldMin: {x: -354.9692, y: -354.9692}
+  mapWorldMax: {x: 354.9692, y: 354.9692}
+  playerMarkerSize: 18
