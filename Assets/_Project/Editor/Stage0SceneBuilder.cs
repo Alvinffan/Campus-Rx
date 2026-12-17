@@ -34,6 +34,10 @@ namespace CampusRx.Editor
                 !EditorUtility.DisplayDialog("Campus Rx", $"{ScenePath} already exists. Rebuild it?", "Rebuild", "Cancel"))
                 return;
 
+            // Create the scene BEFORE loading assets: NewScene(Single) unloads unused assets,
+            // which would turn freshly loaded/created assets into null references.
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
             var inputActions = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath);
             if (inputActions == null)
             {
@@ -47,8 +51,6 @@ namespace CampusRx.Editor
             var matBlock = LoadOrCreateMaterial("M_Grey_Block", new Color(0.78f, 0.78f, 0.80f));
             var matPath = LoadOrCreateMaterial("M_Grey_Path", new Color(0.62f, 0.58f, 0.52f));
             var matPlayer = LoadOrCreateMaterial("M_Player", new Color(0.20f, 0.55f, 0.95f));
-
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             // --- Lighting ---
             var sun = new GameObject("Sun");

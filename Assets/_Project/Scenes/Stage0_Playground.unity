@@ -152,7 +152,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d808a9db421f542728f47c3a571b4c24, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Player.ThirdPersonCameraInput
-  settings: {fileID: 0}
+  settings: {fileID: 11400000, guid: 3f2590402ae5f40cd92a862efe173702, type: 2}
   inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &10853480
 MonoBehaviour:
@@ -1994,7 +1994,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61fd03332d0794ce396648301bfdafda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Player.PlayerController
-  settings: {fileID: 0}
+  settings: {fileID: 11400000, guid: 3f2590402ae5f40cd92a862efe173702, type: 2}
   inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   cameraTransform: {fileID: 931108584}
 --- !u!143 &2029161048
