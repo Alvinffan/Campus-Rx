@@ -47,7 +47,7 @@ MonoBehaviour:
   treeSpacing: 9
   treeClearance: 2.5
   woodAreaPerTree: 90
-  maxTrees: 900
+  maxTrees: 1100
   places:
   - id: dorm_a
     osmName: "\u6587\u8F69\u82D17\u53F7\u697C"

@@ -62,6 +62,20 @@ namespace CampusRx.Editor.Automation
                     Shoot(cam, eye, eye - fwd * 5f + Vector3.down * 0.25f, $"view_{i++}_dorm_room.png");
                     Shoot(cam, wake.position + Vector3.up * 1.5f - fwd * 1.5f, wake.position + Vector3.up * 1.3f + fwd * 3f, $"view_{i++}_dorm_room_door.png");
                 }
+                // 樱花大道 grove.
+                var cherryBounds = new Bounds();
+                bool anyCherry = false;
+                foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                    if (r.name.StartsWith("Cherry_Canopies_") && r.GetComponent<MeshFilter>().sharedMesh.vertexCount > 0)
+                    {
+                        if (!anyCherry) { cherryBounds = r.bounds; anyCherry = true; } else cherryBounds.Encapsulate(r.bounds);
+                    }
+                if (anyCherry)
+                {
+                    var c = cherryBounds.center;
+                    Shoot(cam, c + new Vector3(-cherryBounds.extents.x * 1.4f, 18f, -cherryBounds.extents.z * 1.4f), c, $"view_{i++}_cherry_grove.png");
+                    Shoot(cam, c + new Vector3(-cherryBounds.extents.x * 0.3f, 1.6f, -cherryBounds.extents.z * 1.1f), c + Vector3.up * 2f, $"view_{i++}_cherry_ground.png");
+                }
                 foreach (var place in Object.FindObjectsByType<CampusRx.Core.CampusPlace>(FindObjectsSortMode.None))
                 {
                     if (i > 10) break;

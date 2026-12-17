@@ -500,6 +500,16 @@ namespace CampusRx.Editor.Campus
         {
             var doors = specs.Select(sp => sp.position + new Vector2(Mathf.Sin(sp.yaw * Mathf.Deg2Rad), Mathf.Cos(sp.yaw * Mathf.Deg2Rad)) * (sp.size.y * 0.5f)).ToList();
             var candidates = new List<Vector2>();
+            // Cherry grove first (dense grid with jitter), so the tree cap never starves it.
+            Vector2 cherryC = config.cherryCentre * config.positionScale;
+            float cherryR = config.cherryRadius * config.positionScale;
+            var jitter = new System.Random(4);
+            for (float gx = -cherryR; gx <= cherryR; gx += config.cherrySpacing)
+                for (float gy = -cherryR; gy <= cherryR; gy += config.cherrySpacing)
+                {
+                    var p = cherryC + new Vector2(gx, gy) + new Vector2((float)jitter.NextDouble() - 0.5f, (float)jitter.NextDouble() - 0.5f) * config.cherrySpacing * 0.5f;
+                    if ((p - cherryC).sqrMagnitude <= cherryR * cherryR) candidates.Add(p);
+                }
             var treeRoads = new HashSet<string> { "footway", "path", "pedestrian", "residential", "unclassified", "tertiary", "living_street" };
             foreach (var r in roads.Where(r => treeRoads.Contains(r.type)))
             {
@@ -561,11 +571,16 @@ namespace CampusRx.Editor.Campus
             {
                 var trunks = new MeshBuilder();
                 var canopies = new MeshBuilder();
+                var cherries = new MeshBuilder();
                 foreach (var p in chunk)
                 {
                     float scale = 0.85f + 0.3f * (float)rng.NextDouble();
+                    bool cherry = (p - cherryC).sqrMagnitude <= cherryR * cherryR;
                     trunks.AddBox(new Vector3(p.x, 1.4f * scale, p.y), new Vector3(0.4f, 2.8f, 0.4f) * scale);
-                    canopies.AddLowPolyCanopy(new Vector3(p.x, 3.9f * scale, p.y), 1.9f * scale, 1.8f * scale, (float)rng.NextDouble() * 60f);
+                    if (cherry) // wide, low crowns like the real 樱花
+                        cherries.AddLowPolyCanopy(new Vector3(p.x, 3.3f * scale, p.y), 2.5f * scale, 1.3f * scale, (float)rng.NextDouble() * 60f);
+                    else
+                        canopies.AddLowPolyCanopy(new Vector3(p.x, 3.9f * scale, p.y), 1.9f * scale, 1.8f * scale, (float)rng.NextDouble() * 60f);
                     var col = new GameObject("Trunk").AddComponent<BoxCollider>();
                     col.transform.SetParent(colliders);
                     col.transform.position = new Vector3(p.x, 1.4f, p.y);
@@ -575,6 +590,8 @@ namespace CampusRx.Editor.Campus
                 string key = $"{chunk.Key.x}_{chunk.Key.y}";
                 AddMeshObject(root, $"Trunks_{key}", trunks.ToMesh($"Trunks_{key}"), mats.grey.trunk, meshes, collider: false);
                 AddMeshObject(root, $"Canopies_{key}", canopies.ToMesh($"Canopies_{key}"), mats.grey.canopy, meshes, collider: false);
+                var cherryMat = config.cherryBloom ? GreyboxKit.LoadOrCreateMaterial("M_Grey_Canopy_Cherry", new Color(0.98f, 0.82f, 0.88f)) : mats.grey.canopy;
+                AddMeshObject(root, $"Cherry_Canopies_{key}", cherries.ToMesh($"Cherry_{key}"), cherryMat, meshes, collider: false);
             }
             Debug.Log($"[Campus Rx] Trees: {accepted.Count} placed from {candidates.Count} candidates.");
         }

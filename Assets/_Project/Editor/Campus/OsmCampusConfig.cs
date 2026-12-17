@@ -65,7 +65,17 @@ namespace CampusRx.Editor.Campus
         [Min(0f)] public float treeClearance = 2.5f;
         [Tooltip("One tree per this many square metres inside wood / scrub areas.")]
         [Min(10f)] public float woodAreaPerTree = 90f;
-        [Min(0)] public int maxTrees = 900;
+        [Min(0)] public int maxTrees = 1100;
+
+        [Header("樱花大道 cherry grove (by 精业路, Reference/樱花大道.jpeg)")]
+        [Tooltip("Centre of the grove, REAL metres (same frame as CampusOsm.json).")]
+        public Vector2 cherryCentre = new Vector2(140f, 320f);
+        [Tooltip("Radius of the grove, real metres.")]
+        [Min(0f)] public float cherryRadius = 70f;
+        [Tooltip("Grid spacing of the grove's trees, game metres.")]
+        [Min(2f)] public float cherrySpacing = 4.5f;
+        [Tooltip("Pink blossom (spring) or green leaves.")]
+        public bool cherryBloom = true;
 
         [Header("Gameplay places")]
         public OsmPlaceMapping[] places =
