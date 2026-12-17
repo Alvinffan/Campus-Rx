@@ -393,6 +393,28 @@ namespace CampusRx.Editor.Automation
             onMesh = npcs.Count(n => n.GetComponent<NavMeshAgent>() is { isOnNavMesh: true } || n.IsHidden);
             Check(onMesh == npcs.Length, $"NPCs still on NavMesh after time jumps ({onMesh}/{npcs.Length})");
 
+            // --- Roommates go to bed at night (lying on their backs) ---
+            if (roommates.Length > 0)
+            {
+                session.Clock.JumpTo(session.Clock.Now.Next(23 * 60 + 50));
+                yield return 2.5f;
+                var body = roommates[0].transform.Find("Body");
+                Check(body != null && Vector3.Dot(body.up, Vector3.up) < 0.2f, $"roommate lies down at night ({(body != null ? body.eulerAngles.ToString() : "no body")})");
+                if (body != null)
+                {
+                    // A temporary camera over the aisle looking at the sleeper.
+                    var camGo = new GameObject("_NightShotCam");
+                    var cam = camGo.AddComponent<Camera>();
+                    cam.depth = 100f; cam.nearClipPlane = 0.05f; cam.fieldOfView = 70f;
+                    // Looking down at the bed from just under the ceiling, a little towards the feet.
+                    camGo.transform.position = body.position + Vector3.up * 0.95f + body.up * 0.45f;
+                    camGo.transform.LookAt(body.position - body.up * 0.1f);
+                    yield return 0.3f;
+                    yield return Screenshot("roommates_night");
+                    Object.Destroy(camGo);
+                }
+            }
+
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");
         }
