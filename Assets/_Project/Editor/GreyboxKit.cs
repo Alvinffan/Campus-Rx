@@ -219,6 +219,16 @@ namespace CampusRx.Editor
             SetRef(pc, "settings", settings);
             SetRef(pc, "inputActions", inputActions);
             SetRef(pc, "cameraTransform", camGo.transform);
+            var hider = player.AddComponent<HideWhenCameraClose>();
+            SetRef(hider, "settings", settings);
+            SetRef(hider, "cameraTransform", camGo.transform);
+            SetRef(hider, "target", camTarget);
+            var so = new SerializedObject(hider);
+            var list = so.FindProperty("renderers");
+            list.arraySize = 2;
+            list.GetArrayElementAtIndex(0).objectReferenceValue = body.GetComponent<Renderer>();
+            list.GetArrayElementAtIndex(1).objectReferenceValue = nose.GetComponent<Renderer>();
+            so.ApplyModifiedPropertiesWithoutUndo();
             return player;
         }
 

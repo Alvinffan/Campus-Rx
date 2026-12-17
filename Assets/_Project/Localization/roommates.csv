@@ -1,0 +1,20 @@
+key,zh-Hans,en
+# Roommates (Scripts/Interactions/Roommate). {0} = name, {1} = line / favor
+interact.chat_roommate,和室友聊天,Chat with roommate
+roommate.say,{0}：{1},{0}: {1}
+roommate.favor_up,和{0}关系更好了（人情值 +{1}）,You and {0} get along better (favour +{1})
+roommate.boss.line.1,今晚开黑吗？我请夜宵。,Gaming tonight? Late-night snacks on me.
+roommate.boss.line.2,药理学那个老师点名可勤快了，别翘。,That pharmacology teacher LOVES roll call. Don't skip.
+roommate.boss.line.3,二食堂的麻辣香锅yyds。,The spicy hot pot at Canteen 2 is the best. Period.
+roommate.boss.line.4,宿舍卫生检查周五，谁拖地？,Room inspection Friday. Who's mopping?
+roommate.boss.line.5,学长说期末前去图书馆占座要六点起。,A senior said you need to be up at six to grab a library seat before finals.
+roommate.jay.line.1,我刚在镜湖边看到天鹅一家上岸散步了！,I just saw the swan family walking on the path by the lake!
+roommate.jay.line.2,有事群里说，点名我帮你盯着。,"Message the group if you need me. I'll watch for roll call."
+roommate.jay.line.3,你欠我的奶茶什么时候兑现？,When do I get that bubble tea you owe me?
+roommate.jay.line.4,我打算加入中药社，一起吗？,I'm joining the TCM club. Coming?
+roommate.jay.line.5,实验报告借我参考一下呗～,Lend me your lab report for 'reference'~
+roommate.lin.line.1,嘘……我在背有机化学的反应式。,Shh... I'm memorising organic chemistry reactions.
+roommate.lin.line.2,图书馆三楼有个靠窗位置能看到湖。,The third floor of the library has a window seat with a lake view.
+roommate.lin.line.3,楼下那只大橘又胖了。,That big orange cat downstairs got even fatter.
+roommate.lin.line.4,早八真的起不来……,Eight a.m. classes are impossible...
+roommate.lin.line.5,樱花开的时候一定要去樱花大道拍照。,We have to take photos on Cherry Blossom Avenue when they bloom.

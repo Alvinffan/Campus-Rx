@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CampusRx.Editor.Campus
@@ -44,7 +45,15 @@ namespace CampusRx.Editor.Campus
         };
 
         /// <returns>The player's ladder (gets the Bed component) and the wake point in the aisle in front of it.</returns>
-        public static (GameObject ladder, Transform wakePoint) Build(Transform props, float w, float d, float storeyHeight, float wallThickness, Mats m)
+        public struct Result
+        {
+            public GameObject ladder;
+            public Transform wakePoint;
+            /// <summary>Seat (at the desk) and bed (on the mattress) points of the three roommates' units.</summary>
+            public List<(Transform seat, Transform bed)> roommateSpots;
+        }
+
+        public static Result Build(Transform props, float w, float d, float storeyHeight, float wallThickness, Mats m)
         {
             float h = storeyHeight - 0.02f;
             // Room centre: left part of the building, against the back wall.
@@ -103,6 +112,7 @@ namespace CampusRx.Editor.Campus
 
             // Two units per side: the balcony-end unit first, then the door-end unit, then a wardrobe.
             GameObject playerLadder = null;
+            var spots = new List<(Transform seat, Transform bed)>();
             int index = 0;
             foreach (float side in new[] { -1f, 1f })
             {
@@ -118,6 +128,11 @@ namespace CampusRx.Editor.Campus
                         playerLadder = ladder;
                         ladder.name = "Ladder_Player";
                     }
+                    else
+                    {
+                        var unitT = ladder.transform.parent;
+                        spots.Add((unitT.Find("SeatPoint"), unitT.Find("BedPoint")));
+                    }
                     index++;
                 }
                 float wz = roomBackZ + 0.05f + 2f * UnitLength + WardrobeLength * 0.5f;
@@ -129,7 +144,7 @@ namespace CampusRx.Editor.Campus
             wake.SetParent(room, false);
             var lp = playerLadder.transform.localPosition;
             wake.localPosition = new Vector3(roomX, 0.05f, lp.z - 0.4f);
-            return (playerLadder, wake);
+            return new Result { ladder = playerLadder, wakePoint = wake, roommateSpots = spots };
         }
 
         /// <returns>The unit's ladder.</returns>
@@ -159,7 +174,16 @@ namespace CampusRx.Editor.Campus
             GreyboxKit.LocalBlock(unit, "Shelf", new Vector3(shelfX, 1.3f, z), new Vector3(0.28f, 0.03f, UnitLength - 0.2f), m.wood, collider: false);
             GreyboxKit.LocalBlock(unit, "Shelf_Back", new Vector3(wallX + (side < 0f ? 0.01f : -0.01f), 1.2f, z), new Vector3(0.02f, 0.9f, UnitLength - 0.1f), m.wood, collider: false);
             float chairX = aisleX + (side < 0f ? -0.05f : 0.05f);
-            GreyboxKit.LocalBlock(unit, "Chair", new Vector3(chairX - (side < 0f ? 0.2f : -0.2f), 0.23f, z - 0.3f), new Vector3(0.42f, 0.45f, 0.42f), m.frame, collider: false);
+            var chairPos = new Vector3(chairX - (side < 0f ? 0.2f : -0.2f), 0.23f, z - 0.3f);
+            GreyboxKit.LocalBlock(unit, "Chair", chairPos, new Vector3(0.42f, 0.45f, 0.42f), m.frame, collider: false);
+            // Where a roommate sits (facing the desk / wall) and sleeps (on the mattress, head to the wall end).
+            var seat = new GameObject("SeatPoint").transform;
+            seat.SetParent(unit, false);
+            seat.localPosition = new Vector3(chairPos.x, 0f, chairPos.z);
+            seat.localRotation = Quaternion.Euler(0f, side < 0f ? -90f : 90f, 0f);
+            var bedPoint = new GameObject("BedPoint").transform;
+            bedPoint.SetParent(unit, false);
+            bedPoint.localPosition = new Vector3(x, BedDeck + 0.2f, z);
 
             // Ladder at the door end of the bed (this is where you "go to bed").
             var ladder = new GameObject("Ladder");

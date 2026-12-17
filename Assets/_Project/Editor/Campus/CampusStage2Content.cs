@@ -67,7 +67,7 @@ namespace CampusRx.Editor.Campus
                 switch (spec.kind)
                 {
                     case BuildingKind.Dorm:
-                        BuildDormRoom(props, spec, w, d, ctx.layout.floorHeight, ctx.layout.wallThickness, balance, save);
+                        BuildDormRoom(props, spec, w, d, ctx.layout.floorHeight, ctx.layout.wallThickness, balance, save, systems.session);
                         break;
                     case BuildingKind.Teaching:
                         BuildClassroom(props, spec.id, w, d, balance, save, matProp);
@@ -127,9 +127,12 @@ namespace CampusRx.Editor.Campus
         // Building-local space: +Z is the door wall, origin is the ground-floor centre.
 
         static void BuildDormRoom(Transform props, BuildingSpec spec, float w, float d, float storeyHeight, float wallThickness,
-            InteractionBalance balance, SaveService save)
+            InteractionBalance balance, SaveService save, GameSession session)
         {
-            var (ladder, wake) = DormRoomBuilder.Build(props, w, d, storeyHeight, wallThickness, DormRoomBuilder.LoadMats());
+            var room = DormRoomBuilder.Build(props, w, d, storeyHeight, wallThickness, DormRoomBuilder.LoadMats());
+            var ladder = room.ladder;
+            var wake = room.wakePoint;
+            RoommateSetup.Build(props, room.roommateSpots, balance, session);
             var component = ladder.AddComponent<Bed>();
             GreyboxKit.SetRef(component, "balance", balance);
             GreyboxKit.SetRef(component, "saveService", save);

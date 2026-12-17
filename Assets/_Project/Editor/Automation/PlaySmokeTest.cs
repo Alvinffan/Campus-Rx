@@ -174,6 +174,23 @@ namespace CampusRx.Editor.Automation
                 yield return Screenshot("cat");
             }
 
+            // --- Roommates: three in the dorm, chatting raises favor once a day ---
+            var roommates = Object.FindObjectsByType<Roommate>();
+            Check(roommates.Length == 3, $"three roommates in the dorm ({roommates.Length})");
+            if (roommates.Length > 0)
+            {
+                int favorBefore = session.Stats.favor;
+                StandAt(roommates[0]);
+                roommates[0].Interact(session);
+                roommates[0].Interact(session);
+                Check(session.Stats.favor > favorBefore && session.Stats.favor <= favorBefore + 5, $"chatting with a roommate raises favor once ({favorBefore} -> {session.Stats.favor})");
+                var room = roommates[0].transform.parent;
+                var lookFrom = Object.FindAnyObjectByType<Bed>().transform.position;
+                session.TeleportPlayer(new Vector3(lookFrom.x, 0.05f, lookFrom.z) - roommates[0].transform.parent.parent.forward * 0.6f, roommates[0].transform.parent.parent.eulerAngles.y + 180f);
+                yield return 0.6f;
+                yield return Screenshot("roommates");
+            }
+
             // --- Phone: apps, roll call while skipping Monday 08:00 pharmacology ---
             var phoneService = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
             var phoneView = Object.FindAnyObjectByType<CampusRx.Phone.PhoneView>();

@@ -31,6 +31,14 @@ namespace CampusRx.Interactions
         [Tooltip("Mood gained from a daytime nap.")]
         public float napMoodGain = 2f;
 
+        [Header("Roommates (dorm)")]
+        [Tooltip("人情值 gained from the first chat with each roommate per day.")]
+        [Min(0)] public int roommateChatFavor = 2;
+        public ClockTime roommateBedtime = new ClockTime(23, 30);
+        public ClockTime roommateWakeTime = new ClockTime(7, 10);
+        [Tooltip("Lines per roommate in the string table: roommate.<id>.line.1 .. N")]
+        [Min(1)] public int roommateLineCount = 5;
+
         [Header("Class (classroom seat)")]
         [Tooltip("A class can be joined this many in-game minutes before it starts.")]
         [Min(0)] public int earlyArrivalMinutes = 15;

@@ -42,6 +42,9 @@ namespace CampusRx.Player
         [Min(0.5f)] public float interactRadius = 2.0f;
         [Tooltip("How far off the facing direction an interactable may be, degrees.")]
         [Range(10f, 180f)] public float interactMaxAngle = 75f;
+
+        [Tooltip("Hide the player's body (shadow stays) when the camera is closer than this to the head, metres.")]
+        [Min(0f)] public float hideBodyCameraDistance = 0.9f;
     }
 }
 
