@@ -70,7 +70,7 @@ namespace CampusRx.Editor.Campus
         [Header("Gameplay places")]
         public OsmPlaceMapping[] places =
         {
-            new OsmPlaceMapping("dorm_a", "文轩苑7号楼", BuildingKind.Dorm, 6, true, new Vector2(16f, 10f)),
+            new OsmPlaceMapping("dorm_a", "文轩苑7号楼", BuildingKind.Dorm, 6, true, new Vector2(16f, 11f)),
             new OsmPlaceMapping("dorm_b", "文萃苑1号楼", BuildingKind.Dorm, 6, false, new Vector2(12f, 8f)),
             new OsmPlaceMapping("dorm_c", "文枢苑2号楼", BuildingKind.Dorm, 6, false, new Vector2(12f, 8f)),
             new OsmPlaceMapping("teaching", "求知楼 / 教学楼A", BuildingKind.Teaching, 5, true, new Vector2(26f, 18f)),

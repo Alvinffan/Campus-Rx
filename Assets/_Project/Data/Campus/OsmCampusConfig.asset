@@ -54,7 +54,7 @@ MonoBehaviour:
     kind: 0
     floors: 6
     enterable: 1
-    minSize: {x: 16, y: 10}
+    minSize: {x: 16, y: 11}
   - id: dorm_b
     osmName: "\u6587\u8403\u82D11\u53F7\u697C"
     kind: 0

@@ -53,6 +53,15 @@ namespace CampusRx.Editor.Automation
                     Shoot(cam, t.position - t.forward * 6f + Vector3.up * 3f, t.position + t.forward * 10f + Vector3.up * 1.5f, $"view_{i++}_player.png");
                     Shoot(cam, t.position + Vector3.up * 60f - t.forward * 60f, t.position + t.forward * 40f, $"view_{i++}_player_high.png");
                 }
+                var room = GameObject.Find("DormRoom_404");
+                var wake = room != null ? room.transform.Find("WakePoint") : null;
+                if (wake != null)
+                {
+                    Vector3 fwd = room.transform.forward; // building door direction
+                    Vector3 eye = wake.position + fwd * 1.6f + Vector3.up * 1.55f;
+                    Shoot(cam, eye, eye - fwd * 5f + Vector3.down * 0.25f, $"view_{i++}_dorm_room.png");
+                    Shoot(cam, wake.position + Vector3.up * 1.5f - fwd * 1.5f, wake.position + Vector3.up * 1.3f + fwd * 3f, $"view_{i++}_dorm_room_door.png");
+                }
                 foreach (var place in Object.FindObjectsByType<CampusRx.Core.CampusPlace>(FindObjectsSortMode.None))
                 {
                     if (i > 10) break;

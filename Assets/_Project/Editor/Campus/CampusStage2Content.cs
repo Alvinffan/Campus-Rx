@@ -27,7 +27,6 @@ namespace CampusRx.Editor.Campus
             var hudStyle = GreyboxKit.LoadOrCreate<HudStyle>($"{DataDir}/UI/HudStyle.asset");
             var reminderConfig = GreyboxKit.LoadOrCreate<ClassReminderConfig>($"{DataDir}/UI/ClassReminderConfig.asset");
             var matProp = GreyboxKit.LoadOrCreateMaterial("M_Grey_Prop", new Color(0.62f, 0.50f, 0.38f));
-            var matBed = GreyboxKit.LoadOrCreateMaterial("M_Grey_Bed", new Color(0.55f, 0.65f, 0.80f));
             var matCounter = GreyboxKit.LoadOrCreateMaterial("M_Grey_Counter", new Color(0.85f, 0.85f, 0.82f));
 
             // --- Save ---
@@ -68,7 +67,7 @@ namespace CampusRx.Editor.Campus
                 switch (spec.kind)
                 {
                     case BuildingKind.Dorm:
-                        BuildDormRoom(props, spec, w, d, balance, save, matBed, matProp);
+                        BuildDormRoom(props, spec, w, d, ctx.layout.floorHeight, ctx.layout.wallThickness, balance, save);
                         break;
                     case BuildingKind.Teaching:
                         BuildClassroom(props, spec.id, w, d, balance, save, matProp);
@@ -127,28 +126,16 @@ namespace CampusRx.Editor.Campus
 
         // Building-local space: +Z is the door wall, origin is the ground-floor centre.
 
-        static void BuildDormRoom(Transform props, BuildingSpec spec, float w, float d, InteractionBalance balance,
-            SaveService save, Material matBed, Material matProp)
+        static void BuildDormRoom(Transform props, BuildingSpec spec, float w, float d, float storeyHeight, float wallThickness,
+            InteractionBalance balance, SaveService save)
         {
-            // A 四人间 corner by the back wall: four beds, one of them yours.
-            float backZ = -d * 0.5f + 1.2f;
-            for (int i = 0; i < 4; i++)
-            {
-                float x = -w * 0.5f + 2.5f + i * 2.6f;
-                var bed = GreyboxKit.LocalBlock(props, i == 0 ? "Bed_Player" : $"Bed_{i}", new Vector3(x, 0.3f, backZ), new Vector3(1.0f, 0.6f, 2.0f), matBed);
-                if (i != 0)
-                    continue;
-                var wake = new GameObject("WakePoint").transform;
-                wake.SetParent(props, false);
-                wake.localPosition = new Vector3(x, 0.05f, backZ + 2.2f);
-                var component = bed.AddComponent<Bed>();
-                GreyboxKit.SetRef(component, "balance", balance);
-                GreyboxKit.SetRef(component, "saveService", save);
-                GreyboxKit.SetRef(component, "wakePoint", wake);
-                SetString(component, "placeId", spec.id);
-                SetFloat(component, "wakeYaw", spec.yaw); // wake up facing the door
-            }
-            GreyboxKit.LocalBlock(props, "Desk_Row", new Vector3(-w * 0.5f + 6.4f, 0.38f, backZ + 3.6f), new Vector3(9.5f, 0.75f, 0.7f), matProp);
+            var (ladder, wake) = DormRoomBuilder.Build(props, w, d, storeyHeight, wallThickness, DormRoomBuilder.LoadMats());
+            var component = ladder.AddComponent<Bed>();
+            GreyboxKit.SetRef(component, "balance", balance);
+            GreyboxKit.SetRef(component, "saveService", save);
+            GreyboxKit.SetRef(component, "wakePoint", wake);
+            SetString(component, "placeId", spec.id);
+            SetFloat(component, "wakeYaw", spec.yaw); // wake up facing the door
         }
 
         static void BuildClassroom(Transform props, string placeId, float w, float d, InteractionBalance balance,
