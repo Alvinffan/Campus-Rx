@@ -36,7 +36,7 @@ namespace CampusRx.Editor.Campus
         sealed class Mats
         {
             public CampusGreyboxBuilder.Materials grey;
-            public Material apartments, university, other, railing;
+            public Material apartments, university, other, railing, roof;
             public Dictionary<string, Material> areas;
         }
 
@@ -124,7 +124,11 @@ namespace CampusRx.Editor.Campus
             buildingsRoot.SetParent(env);
             var gameplay = new CampusGameplayBuilder.Context { campusRoot = env, layout = layout, settings = settings, inputActions = inputActions };
             foreach (var spec in specs)
-                gameplay.buildingRoots[spec.id] = CampusGreyboxBuilder.BuildBuilding(buildingsRoot, layout, spec, mats.grey);
+            {
+                var root = CampusGreyboxBuilder.BuildBuilding(buildingsRoot, layout, spec, mats.grey);
+                gameplay.buildingRoots[spec.id] = root;
+                AddFacadeShell(root, spec, layout, mats, meshes);
+            }
             var footprints = new List<List<Vector2>>();
             var otherRoot = new GameObject("Other_Buildings").transform;
             otherRoot.SetParent(buildingsRoot);
@@ -397,6 +401,29 @@ namespace CampusRx.Editor.Campus
             AddMeshObject(root, "Road_Surface", builder.ToMesh("Road_Surface"), mats.grey.road, meshes, collider: false);
         }
 
+        /// <summary>Windowed facade over a gameplay building's upper floors (the cube stays as the collider).</summary>
+        static void AddFacadeShell(Transform root, BuildingSpec spec, CampusLayout layout, Mats mats, List<Mesh> meshes)
+        {
+            var upper = root.Find("Upper_Floors");
+            float bottom = layout.floorHeight;
+            if (upper == null) { upper = root.Find("Mass"); bottom = 0f; }
+            if (upper == null || !upper.TryGetComponent<MeshRenderer>(out var cubeRenderer)) return;
+            cubeRenderer.enabled = false;
+            float hx = spec.size.x * 0.5f + 0.02f, hz = spec.size.y * 0.5f + 0.02f;
+            var rect = new List<Vector2> { new Vector2(-hx, -hz), new Vector2(hx, -hz), new Vector2(hx, hz), new Vector2(-hx, hz) };
+            var builder = new MeshBuilder();
+            builder.AddExtrusion(rect, bottom, Mathf.Max(1, spec.floors) * layout.floorHeight);
+            var kindColor = mats.grey.buildings[spec.kind].GetColor("_BaseColor");
+            var facade = spec.kind == BuildingKind.Dorm ? mats.apartments
+                : FacadeTextures.Material($"M_Facade_{spec.kind}", Color.Lerp(kindColor, Color.white, 0.45f));
+            var go = new GameObject("Facade");
+            go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = builder.ToMesh($"Facade_{spec.id}");
+            go.AddComponent<MeshRenderer>().sharedMaterials = new[] { facade, mats.roof };
+            go.isStatic = true;
+            meshes.Add(go.GetComponent<MeshFilter>().sharedMesh);
+        }
+
         static void BuildExtrusion(Transform parent, OsmBuilding b, List<Vector2> fp, OsmCampusConfig config, Mats mats, List<Mesh> meshes)
         {
             int levels = b.levels > 0 ? b.levels
@@ -410,7 +437,7 @@ namespace CampusRx.Editor.Campus
             string label = string.IsNullOrEmpty(b.name) ? $"Building_{b.osmId}" : b.name;
             var mat = b.name.Contains("号楼") || b.type == "apartments" ? mats.apartments
                     : b.type == "university" ? mats.university : mats.other;
-            AddMeshObject(parent, label, builder.ToMesh(label), mat, meshes, collider: true);
+            AddMeshObject(parent, label, builder.ToMesh(label), new[] { mat, mats.roof }, meshes, collider: true);
         }
 
         static Transform BuildGates(Transform env, OsmCampusData data, List<Vector2> boundary, List<Road> roads, Mats mats, float ps)
@@ -574,14 +601,17 @@ namespace CampusRx.Editor.Campus
                 Object.DestroyImmediate(go.GetComponent<Renderer>());
         }
 
-        static void AddMeshObject(Transform parent, string name, Mesh mesh, Material mat, List<Mesh> meshes, bool collider)
+        static void AddMeshObject(Transform parent, string name, Mesh mesh, Material mat, List<Mesh> meshes, bool collider) =>
+            AddMeshObject(parent, name, mesh, new[] { mat }, meshes, collider);
+
+        static void AddMeshObject(Transform parent, string name, Mesh mesh, Material[] mats, List<Mesh> meshes, bool collider)
         {
             if (mesh.vertexCount == 0) return;
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = mat;
+            mr.sharedMaterials = mats;
             if (!collider)
                 mr.shadowCastingMode = ShadowCastingMode.Off;
             if (collider)
@@ -607,10 +637,11 @@ namespace CampusRx.Editor.Campus
             var m = new Mats
             {
                 grey = grey,
-                apartments = grey.buildings[BuildingKind.Dorm],
-                university = grey.buildings[BuildingKind.Teaching],
-                other = GreyboxKit.LoadOrCreateMaterial("M_Grey_OtherBuilding", new Color(0.74f, 0.73f, 0.70f)),
+                apartments = FacadeTextures.Material("M_Facade_Dorm", new Color(0.93f, 0.86f, 0.74f)),
+                university = FacadeTextures.Material("M_Facade_University", new Color(0.84f, 0.87f, 0.92f)),
+                other = FacadeTextures.Material("M_Facade_Other", new Color(0.86f, 0.85f, 0.82f)),
                 railing = GreyboxKit.LoadOrCreateMaterial("M_Grey_Railing", new Color(0.85f, 0.85f, 0.82f)),
+                roof = GreyboxKit.LoadOrCreateMaterial("M_Grey_Roof", new Color(0.62f, 0.62f, 0.62f)),
                 areas = new Dictionary<string, Material>(),
             };
             foreach (var kv in AreaStyles)
