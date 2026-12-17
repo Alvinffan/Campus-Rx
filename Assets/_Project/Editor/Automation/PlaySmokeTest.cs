@@ -257,6 +257,32 @@ namespace CampusRx.Editor.Automation
                     "giving up marks you absent (counselor message)");
             }
 
+            // --- 送外卖: order -> rack -> dorm ---
+            var delivery = Object.FindAnyObjectByType<CampusRx.Errands.DeliveryService>();
+            Check(delivery != null, "delivery service exists");
+            if (delivery != null)
+            {
+                session.Clock.SetTime(new GameTime(0, 11 * 60 + 5));
+                if (delivery.Current == CampusRx.Errands.DeliveryService.State.None)
+                    delivery.PostOrder(session.Clock.Now);
+                Check(delivery.Current == CampusRx.Errands.DeliveryService.State.Waiting, "delivery order posted");
+                var rack = Object.FindAnyObjectByType<CampusRx.Errands.DeliveryRack>();
+                StandAt(rack);
+                rack.Interact(session);
+                Check(delivery.Current == CampusRx.Errands.DeliveryService.State.Carrying && session.NavigationTargetId == delivery.TargetPlaceId, "picked up, map shows target");
+                yield return 0.3f;
+                yield return Screenshot("delivery_pickup");
+                int money = session.Stats.money;
+                var drop = Object.FindObjectsByType<CampusRx.Errands.DeliveryDropPoint>().FirstOrDefault(d => d.IsAvailable(session));
+                Check(drop != null, "target dorm has a drop point");
+                if (drop != null)
+                {
+                    StandAt(drop);
+                    drop.Interact(session);
+                    Check(delivery.Current == CampusRx.Errands.DeliveryService.State.None && session.Stats.money > money, $"delivered, paid ({money} -> {session.Stats.money})");
+                }
+            }
+
             // --- Lunch at canteen_1 (Monday 12:00) ---
             session.Clock.SetTime(new GameTime(0, 12 * 60));
             var counter = Object.FindAnyObjectByType<CanteenCounter>();

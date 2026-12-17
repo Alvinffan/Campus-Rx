@@ -118,6 +118,9 @@ namespace CampusRx.Core
         /// <summary>Show a localized HUD message: <c>Toast("toast.saved")</c>.</summary>
         public void Toast(string key, params object[] args) => ToastRequested?.Invoke(Loc.Get(key, args));
 
+        /// <summary>Place id the phone map highlights over the next class (e.g. a delivery target); null = none.</summary>
+        public string NavigationTargetId { get; set; }
+
         /// <summary>A full-screen UI (the phone) has focus: movement, camera and interaction pause, time keeps running.</summary>
         public bool UiOpen { get; private set; }
         public event Action<bool> UiOpenChanged;

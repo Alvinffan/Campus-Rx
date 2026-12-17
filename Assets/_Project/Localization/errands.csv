@@ -1,0 +1,15 @@
+key,zh-Hans,en
+# 送外卖 (Scripts/Errands). {0} place {1} pay {2} minutes {3} tip
+phone.thread.errand,校园跑腿群,Campus Errands
+phone.sender.errand,跑腿小助手,Errand Bot
+phone.sender.customer,下单同学,Customer
+interact.pickup_delivery,取外卖,Pick up delivery
+interact.deliver,送达外卖,Hand over delivery
+delivery.order,新单！南门外卖架 → {0}，报酬 ¥{1}，{2} 分钟内送到再加小费 ¥{3}。,"New order! Gate rack → {0}. Pays ¥{1}; deliver within {2} min for a ¥{3} tip."
+delivery.picked_up,拿到外卖了！{1} 分钟内送到 {0}（手机地图有标记）,"Got it! Deliver to {0} within {1} min (marked on the phone map)"
+delivery.done_on_time,准时送达！收入 ¥{0},Delivered on time! Earned ¥{0}
+delivery.done_late,送晚了……只拿到 ¥{0},Late... you only get ¥{0}
+delivery.thanks,收到啦，谢谢同学！好评～,"Got it, thanks! Five stars~"
+delivery.complain,饭都凉了……下次快点哈。,The food's cold... be quicker next time.
+delivery.expired,外卖单被别人抢走了。,Someone else took the delivery order.
+delivery.spoiled,外卖放了一晚上，订单取消了。,The delivery sat overnight. Order cancelled.

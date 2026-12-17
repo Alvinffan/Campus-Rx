@@ -376,8 +376,8 @@ namespace CampusRx.Phone
         void RefreshMapLabels(GameTime now)
         {
             if (session.Campus == null) return;
-            string target = null;
-            if (session.Schedule != null)
+            string target = session.NavigationTargetId;
+            if (target == null && session.Schedule != null)
             {
                 if (session.Schedule.TryGetCurrent(now, out var cur)) target = cur.placeId;
                 else if (session.Schedule.TryGetNext(now, out var next, out var at) && at.Day == now.Day) target = next.placeId;

@@ -36,6 +36,7 @@ namespace CampusRx.Phone
         public const string Dorm = "dorm";
         public const string Class = "class";
         public const string Counselor = "counselor";
-        public static readonly string[] All = { Dorm, Class, Counselor };
+        public const string Errand = "errand";
+        public static readonly string[] All = { Dorm, Class, Counselor, Errand };
     }
 }
