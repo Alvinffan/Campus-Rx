@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/Campus.unity
+    guid: 5eb844d300c474d8baa69a4c9907ad14
+  - enabled: 1
     path: Assets/_Project/Scenes/Stage0_Playground.unity
     guid: e447e5015427d44d6bde31a3e6254e63
   - enabled: 1

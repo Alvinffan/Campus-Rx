@@ -41,12 +41,13 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 
 ## 工作方式
 
-- Unity 编辑器通常开着：改完脚本后切回 Unity 让它编译，在 `~/Library/Logs/Unity/Editor.log` 里查编译错误。
+- Unity 编辑器通常开着：改完脚本后切回 Unity 让它编译，在项目内 `Logs/Editor.log` 里查编译错误（Unity 6.7 起日志写在项目里，不在 `~/Library/Logs/Unity/`）。
 - 不要编辑 `Library/`、`Temp/`、`*.csproj`、`*.sln`（自动生成）。新建/移动资源时连同 `.meta` 一起处理。
 - 场景/预制体是 YAML，尽量用编辑器脚本（`Assets/_Project/Editor/`）生成或修改，不手改 YAML。
 - 每周五合并到 `main`，打 tag `v0.x-weekN`，并导出一个能运行的版本。
 
 ## 当前进度
 
-- 阶段 0（搭环境）：进行中。可运行测试场景由菜单 **Campus Rx → Stage 0 → Build Playground Scene** 生成。
+- 阶段 0（搭环境）：完成。测试场景由菜单 **Campus Rx → Stage 0 → Build Playground Scene** 生成。
+- 阶段 1（灰盒校园）：菜单 **Campus Rx → Stage 1 → Build Greybox Campus** 按 `Data/Campus/CampusLayout.asset` 生成 `Scenes/Campus.unity`，并报告步行时间（宿舍→博学楼目标 60–90 秒）。改布局只改这个资源再重新生成，不手改场景。
 - 操作：WASD / 左摇杆移动，Shift 冲刺，空格跳，鼠标 / 右摇杆转视角，Esc 释放鼠标。
