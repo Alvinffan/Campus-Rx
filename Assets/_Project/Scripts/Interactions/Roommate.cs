@@ -61,6 +61,7 @@ namespace CampusRx.Interactions
             asleep = shouldSleep;
             var spot = asleep ? bed : seat;
             if (spot == null) return;
+            SetSleepyFace(asleep);
             if (asleep)
                 body.SetPositionAndRotation(spot.position + Vector3.up * 0.42f, Quaternion.Euler(-90f, 0f, 0f)); // on the back, along the bed
             else
@@ -85,6 +86,23 @@ namespace CampusRx.Interactions
         }
 
 #if UNITY_EDITOR
+        CampusRx.Characters.CharacterRig rig;
+        CampusRx.Characters.FaceStyle awakeFace;
+        bool faceKnown;
+
+        /// <summary>Closed eyes in bed, the character's own face otherwise.</summary>
+        void SetSleepyFace(bool sleeping)
+        {
+            if (rig == null) rig = body.GetComponentInChildren<CampusRx.Characters.CharacterRig>();
+            if (rig == null || rig.Appearance == null) return;
+            if (!faceKnown) { awakeFace = rig.Appearance.face; faceKnown = true; }
+            var want = sleeping ? CampusRx.Characters.FaceStyle.Sleepy : awakeFace;
+            if (rig.Appearance.face == want) return;
+            var look = rig.Appearance.Clone();
+            look.face = want;
+            rig.Apply(look);
+        }
+
         public void Configure(GameSession owner, InteractionBalance settings, string name, string linePrefix, Transform seatPoint, Transform bedPoint, Transform bodyTransform)
         {
             session = owner; balance = settings; nameKey = name; lineKeyPrefix = linePrefix; seat = seatPoint; bed = bedPoint; body = bodyTransform;
