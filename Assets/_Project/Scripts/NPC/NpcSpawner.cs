@@ -1,0 +1,196 @@
+using System.Collections.Generic;
+using CampusRx.Core;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace CampusRx.NPC
+{
+    /// <summary>
+    /// Spawns the campus students at Start as placeholder primitives (capsule body + facing "nose"),
+    /// each with a NavMeshAgent and an <see cref="NpcAgent"/>, placed where their routine says they should be now.
+    /// Needs a baked NavMesh in the scene.
+    /// </summary>
+    public sealed class NpcSpawner : MonoBehaviour
+    {
+        [SerializeField] GameSession session;
+        [SerializeField] NpcPopulation population;
+        [Tooltip("Optional base material (URP Lit). Tinted per body colour. Empty = Unity's default material.")]
+        [SerializeField] Material bodyMaterial;
+
+        readonly List<NpcAgent> spawned = new List<NpcAgent>();
+        readonly List<Material> createdMaterials = new List<Material>();
+
+        public IReadOnlyList<NpcAgent> Spawned => spawned;
+
+        void Start()
+        {
+            if (session == null || population == null || session.Clock == null)
+            {
+                Debug.LogError($"[Campus Rx] {nameof(NpcSpawner)} on '{name}' needs a GameSession (with a clock) and an NpcPopulation.", this);
+                enabled = false;
+                return;
+            }
+            Spawn();
+        }
+
+        void OnDestroy()
+        {
+            foreach (var m in createdMaterials)
+                if (m != null)
+                    Destroy(m);
+            createdMaterials.Clear();
+        }
+
+        void Spawn()
+        {
+            int count = population.ClampedCount;
+            if (count == 0)
+                return;
+            if (population.routines == null || population.routines.Length == 0)
+            {
+                Debug.LogError($"[Campus Rx] {nameof(NpcPopulation)} '{population.name}' has no routines.", this);
+                return;
+            }
+
+            // Meshes / default material from throwaway primitives, so the visuals carry no colliders at all.
+            var tmpCapsule = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            var tmpCube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            tmpCapsule.SetActive(false);
+            tmpCube.SetActive(false);
+            var capsuleMesh = tmpCapsule.GetComponent<MeshFilter>().sharedMesh;
+            var cubeMesh = tmpCube.GetComponent<MeshFilter>().sharedMesh;
+            var baseMaterial = bodyMaterial != null ? bodyMaterial : tmpCapsule.GetComponent<MeshRenderer>().sharedMaterial;
+            Destroy(tmpCapsule);
+            Destroy(tmpCube);
+
+            // One material per colour (shared between NPCs) keeps the SRP Batcher happy.
+            var colors = population.bodyColors;
+            int colorCount = colors != null && colors.Length > 0 ? colors.Length : 1;
+            var bodyMats = new Material[colorCount];
+            for (int i = 0; i < colorCount; i++)
+                bodyMats[i] = CreateTinted(baseMaterial, colors != null && colors.Length > 0 ? colors[i] : Color.white, "NPC_Body_" + i);
+            var noseMat = CreateTinted(baseMaterial, population.noseColor, "NPC_Nose");
+
+            var rng = population.randomSeed != 0 ? new System.Random(population.randomSeed) : new System.Random();
+            var filter = new NavMeshQueryFilter { agentTypeID = population.agentTypeId, areaMask = NavMesh.AllAreas };
+            var campus = session.Campus;
+            int failed = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                var routine = PickRoutine(rng);
+                string home = PickHome(rng);
+                Vector3 start = transform.position;
+                if (campus != null && campus.TryGet(home, out var homePlace))
+                    start = homePlace.Entrance;
+                if (!NavMesh.SamplePosition(start, out var hit, Mathf.Max(population.navSampleRadius, 10f), filter))
+                {
+                    failed++;
+                    continue;
+                }
+
+                var color = bodyMats[colorCount > 1 ? rng.Next(colorCount) : 0];
+                SpawnOne(i, hit.position, routine, home, rng, capsuleMesh, cubeMesh, color, noseMat);
+            }
+
+            if (failed > 0)
+                Debug.LogError($"[Campus Rx] {nameof(NpcSpawner)}: {failed} NPC(s) not spawned - no NavMesh near their home dorm. Bake the NavMeshSurface.", this);
+        }
+
+        void SpawnOne(int index, Vector3 position, NpcRoutine routine, string home, System.Random rng,
+            Mesh capsuleMesh, Mesh cubeMesh, Material bodyMat, Material noseMat)
+        {
+            var p = population;
+            var go = new GameObject("NPC_" + index.ToString("00"));
+            go.transform.SetParent(transform, false);
+            go.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
+
+            var shadows = p.castShadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            var body = CreateVisual("Body", go.transform, capsuleMesh, bodyMat, shadows,
+                new Vector3(0f, p.bodyHeight * 0.5f, 0f),
+                new Vector3(p.bodyRadius * 2f, p.bodyHeight * 0.5f, p.bodyRadius * 2f));
+            var nose = CreateVisual("Facing_Marker", go.transform, cubeMesh, noseMat, UnityEngine.Rendering.ShadowCastingMode.Off,
+                new Vector3(0f, p.bodyHeight * 0.83f, p.bodyRadius), p.noseSize);
+
+            Collider bodyCollider = null;
+            if (p.bodyCollider)
+            {
+                var capsule = go.AddComponent<CapsuleCollider>();
+                capsule.height = p.bodyHeight;
+                capsule.radius = p.bodyRadius;
+                capsule.center = new Vector3(0f, p.bodyHeight * 0.5f, 0f);
+                var rb = go.AddComponent<Rigidbody>();
+                rb.isKinematic = true;
+                rb.useGravity = false;
+                bodyCollider = capsule;
+            }
+
+            // Added after the object sits on the NavMesh, so the agent binds to it immediately.
+            var agent = go.AddComponent<NavMeshAgent>();
+            agent.agentTypeID = p.agentTypeId;
+            agent.radius = p.agentRadius;
+            agent.height = p.agentHeight;
+            agent.baseOffset = 0f;
+            agent.speed = Mathf.Lerp(p.walkSpeedRange.x, p.walkSpeedRange.y, (float)rng.NextDouble());
+            agent.angularSpeed = p.angularSpeed;
+            agent.acceleration = p.acceleration;
+            agent.stoppingDistance = p.stoppingDistance;
+            agent.autoBraking = true;
+            agent.obstacleAvoidanceType = p.avoidanceQuality;
+            int lo = Mathf.Clamp(Mathf.Min(p.avoidancePriorityRange.x, p.avoidancePriorityRange.y), 0, 99);
+            int hi = Mathf.Clamp(Mathf.Max(p.avoidancePriorityRange.x, p.avoidancePriorityRange.y), 0, 99);
+            agent.avoidancePriority = rng.Next(lo, hi + 1);
+
+            var npc = go.AddComponent<NpcAgent>();
+            npc.Initialize(session, p, routine, home, rng.Next(), new[] { body, nose }, bodyCollider);
+            spawned.Add(npc);
+        }
+
+        static Renderer CreateVisual(string objectName, Transform parent, Mesh mesh, Material material,
+            UnityEngine.Rendering.ShadowCastingMode shadows, Vector3 localPosition, Vector3 localScale)
+        {
+            var go = new GameObject(objectName);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.transform.localScale = localScale;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var meshRenderer = go.AddComponent<MeshRenderer>();
+            meshRenderer.sharedMaterial = material;
+            meshRenderer.shadowCastingMode = shadows;
+            return meshRenderer;
+        }
+
+        Material CreateTinted(Material source, Color color, string materialName)
+        {
+            var m = new Material(source) { name = materialName, color = color };
+            createdMaterials.Add(m);
+            return m;
+        }
+
+        NpcRoutine PickRoutine(System.Random rng)
+        {
+            float total = 0f;
+            foreach (var w in population.routines)
+                if (w != null && w.routine != null)
+                    total += Mathf.Max(0f, w.weight);
+            NpcRoutine last = null;
+            float roll = (float)rng.NextDouble() * total;
+            foreach (var w in population.routines)
+            {
+                if (w == null || w.routine == null)
+                    continue;
+                last = w.routine;
+                roll -= Mathf.Max(0f, w.weight);
+                if (roll < 0f)
+                    return w.routine;
+            }
+            return last;
+        }
+
+        string PickHome(System.Random rng)
+        {
+            var homes = population.homeDormIds;
+            return homes != null && homes.Length > 0 ? homes[rng.Next(homes.Length)] : null;
+        }
+    }
+}

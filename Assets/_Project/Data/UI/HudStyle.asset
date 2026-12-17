@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5de9be3e1d2a2419a9f76df6ed45c55b, type: 3}
+  m_Name: HudStyle
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.UI.HudStyle
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 0.5
+  sortingOrder: 100
+  fontNames:
+  - PingFang SC
+  - Hiragino Sans GB
+  - Microsoft YaHei
+  - Noto Sans CJK SC
+  - Arial Unicode MS
+  - Arial
+  fontBaseSize: 32
+  clockFontSize: 40
+  weekFontSize: 24
+  classLineFontSize: 24
+  statsFontSize: 26
+  promptFontSize: 30
+  toastFontSize: 26
+  lineHeight: 1.45
+  textColor: {r: 1, g: 1, b: 1, a: 1}
+  classLineColor: {r: 1, g: 0.87, b: 0.45, a: 1}
+  promptColor: {r: 1, g: 1, b: 1, a: 1}
+  outlineColor: {r: 0, g: 0, b: 0, a: 0.75}
+  outlineDistance: {x: 1.5, y: -1.5}
+  energyBarBackColor: {r: 0, g: 0, b: 0, a: 0.45}
+  energyBarColor: {r: 0.45, g: 0.85, b: 0.4, a: 1}
+  energyBarLowColor: {r: 0.95, g: 0.4, b: 0.3, a: 1}
+  toastBackColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.75}
+  toastTextColor: {r: 1, g: 1, b: 1, a: 1}
+  promptBackColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.6}
+  fadeColor: {r: 0, g: 0, b: 0, a: 1}
+  screenMargin: {x: 40, y: 30}
+  statsWidth: 320
+  energyBarHeight: 10
+  energyBarGap: 4
+  clockWidth: 700
+  promptBottomOffset: 150
+  boxPadding: {x: 22, y: 8}
+  toastTopOffset: 150
+  toastSpacing: 50
+  toastSeconds: 3.5
+  toastFadeInSeconds: 0.15
+  toastFadeOutSeconds: 0.6
+  maxToasts: 3
+  toastSlideSharpness: 12
+  fadeSeconds: 0.35

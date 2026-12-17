@@ -1,0 +1,31 @@
+key,zh-Hans,en
+# Interaction prompts
+interact.sleep,睡觉,Sleep
+interact.attend_class,上课,Attend class
+interact.eat,打饭,Get food
+# Meals (InteractionBalance.meals)
+meal.breakfast,早饭,Breakfast
+meal.lunch,午饭,Lunch
+meal.dinner,晚饭,Dinner
+# Bed / save. {0} = week, {1} = weekday name
+toast.not_sleepy,还不困呢～{0:00}:{1:00} 以后再来躺平吧,"Not sleepy yet. Come back after {0:00}:{1:00}"
+toast.slept_saved,一觉睡到自然醒！已存档 · 第{0}周 {1},"Slept like a log! Saved · Week {0}, {1}"
+toast.napped_saved,眯了一会儿，满血复活一半 · 已存档 · 第{0}周 {1},"Power nap done · Saved · Week {0}, {1}"
+toast.slept,一觉睡到自然醒！第{0}周 {1},"Slept like a log! Week {0}, {1}"
+toast.napped,眯了一会儿，精神多了 · 第{0}周 {1},"Power nap done · Week {0}, {1}"
+toast.save_failed,存档失败了……再睡一次试试？,Couldn't save... try sleeping again?
+toast.loaded,欢迎回来 · 第{0}周 {1} {2:00}:{3:00},"Welcome back · Week {0}, {1} {2:00}:{3:00}"
+toast.save_deleted,[开发] 存档已删除,[Dev] Save deleted
+# Class. {0} = course name
+toast.class_done,《{0}》上完啦 · 学分 +{1},"Finished {0} · Credits +{1}"
+toast.class_done_late,迟到溜进教室……《{0}》学分只有 +{1},"Snuck in late... {0} · Credits only +{1}"
+toast.class_already,《{0}》今天已经上过了，再坐也不加学分哦,"You already took {0} today. No extra credits for sitting here."
+toast.class_none,这里现在没课，空教室自习也行～,"No class here right now. Nice spot to self-study, though."
+toast.class_none_next_today,这里现在没课 · 下一节《{0}》今天 {1:00}:{2:00},"No class here now · Next: {0} today at {1:00}:{2:00}"
+toast.class_none_next,这里现在没课 · 下一节《{0}》{1} {2:00}:{3:00},"No class here now · Next: {0} on {1} at {2:00}:{3:00}"
+# Canteen. {0} = meal name
+toast.ate,{0}吃饱啦！饭卡 -¥{1},"{0} hits the spot! Card -¥{1}"
+toast.canteen_no_money,饭卡余额不足……要 ¥{0}，卡里只剩 ¥{1},"Not enough on your meal card... need ¥{0}, have ¥{1}"
+toast.canteen_closed,窗口关着呢，阿姨还没上班,"Counter's closed. The canteen staff aren't in yet."
+toast.canteen_closed_next,还没到饭点 · {0} {1:00}:{2:00} 开饭,"Not mealtime yet · {0} starts at {1:00}:{2:00}"
+toast.canteen_closed_tomorrow,今天的饭点都过啦 · 明天{0} {1:00}:{2:00} 开饭,"Meals are over for today · {0} tomorrow at {1:00}:{2:00}"

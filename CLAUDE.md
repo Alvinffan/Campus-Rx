@@ -32,12 +32,17 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 ## 代码规范（必须遵守）
 
 1. **数值不写死**：速度、时间、概率、价格、好感度阈值等都放进 `Data/` 下的 ScriptableObject 或 JSON，代码里只读取。示例：`PlayerConfig`。
-2. **中英双语**：任何玩家可见的文字（UI、对话、任务、题库、图鉴）都走 Unity Localization 字符串表，代码里不出现写死的中文或英文显示文字。日志 / 调试文字可以用英文。
+2. **中英双语**：任何玩家可见的文字（UI、对话、任务、题库、图鉴）都走字符串表，代码里不出现写死的中文或英文显示文字。日志 / 调试文字可以用英文。
+   - 目前用自己的 CSV 表：`Assets/_Project/Localization/*.csv`（表头 `key,zh-Hans,en`，`#` 开头是注释），代码用 `Loc.Get("key", args)`。每个模块一张表（core / hud / interactions / npc ...），键名带模块前缀。
+   - 没直接用 Localization 包是因为它的字符串表要走 Addressables（异步 + 额外打包步骤）。以后要换时，这些 CSV 可直接导入 Localization 包的表。
+   - 菜单 **Campus Rx → Checks → Run Smoke Tests** 会检查代码和配置里用到的键是否都在表里、每种语言都有文字。
 3. **性能预算**：中端 PC 1080p 稳定 60 帧。NPC 数量、阴影距离、植被密度做成可调参数；不要在 `Update` 里用 `Find*` / `GetComponent` / 分配内存。
 4. 小游戏各自独立场景，通过统一接口接入：开始 → 结算 → 返回奖励，不直接改主线状态。
 5. 内容尺度：无血腥、无打斗伤害；冲突用恶作剧、口角、被抓扣分代替。动物实验只做模拟教学流程。
 6. 类、字段用 `PascalCase` / `camelCase`，私有序列化字段用 `[SerializeField]` 而不是 public；一个文件一个主要类型。
 7. 场景里的对象引用用序列化字段拖拽或编辑器工具赋值，不在运行时按名字查找。
+8. **进入播放模式不重载域**（Enter Play Mode Options 开着）：静态可变状态不会自动清空，必须在 `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` 里手动重置，能不用静态就不用。
+9. 玩法脚本通过 `GameSession` 拿时钟、课表、属性、地点（`CampusDirectory`），通过 `session.Toast(key)` 发提示，长动作（睡觉、上课）用 `session.SetBusy(true/false)` 包起来（HUD 会黑屏过渡）。
 
 ## 工作方式
 
@@ -45,9 +50,12 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 不要编辑 `Library/`、`Temp/`、`*.csproj`、`*.sln`（自动生成）。新建/移动资源时连同 `.meta` 一起处理。
 - 场景/预制体是 YAML，尽量用编辑器脚本（`Assets/_Project/Editor/`）生成或修改，不手改 YAML。
 - 每周五合并到 `main`，打 tag `v0.x-weekN`，并导出一个能运行的版本。
+- **自动化（给 Claude Code 用）**：`Editor/Automation/EditorBridge.cs` 监视 `Temp/EditorBridge/cmd.txt`，每行一条命令，结果写到 `Temp/EditorBridge/result.txt`。命令：`refresh`（编译）、`menu <菜单路径>`（自动确认弹窗）、`open <场景>`、`play <秒>`（播放并收集报错）、`call <命名空间.类.静态方法>`。Unity 在后台也能执行，不用切窗口。
 
 ## 当前进度
 
 - 阶段 0（搭环境）：完成。测试场景由菜单 **Campus Rx → Stage 0 → Build Playground Scene** 生成。
 - 阶段 1（灰盒校园）：菜单 **Campus Rx → Stage 1 → Build Greybox Campus** 按 `Data/Campus/CampusLayout.asset` 生成 `Scenes/Campus.unity`，并报告步行时间（宿舍→博学楼目标 60–90 秒）。改布局只改这个资源再重新生成，不手改场景。
-- 操作：WASD / 左摇杆移动，Shift 冲刺，空格跳，鼠标 / 右摇杆转视角，Esc 释放鼠标。
+- 阶段 2（一天能过完）：进行中。时钟、课表、属性、地点、交互基础已完成；场景内容由 `Editor/Campus/CampusGameplayBuilder.cs`、`CampusStage2Content.cs` 生成，最后烘焙 NavMesh。
+- 开发快捷键（编辑器内）：F1 切换中英文，F2 时间快进，F3 跳过 1 小时。
+- 操作：WASD / 左摇杆移动，Shift 冲刺，空格跳，鼠标 / 右摇杆转视角，E 交互，Esc 释放鼠标。

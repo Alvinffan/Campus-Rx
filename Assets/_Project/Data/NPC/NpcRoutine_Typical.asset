@@ -1,0 +1,147 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 862bf42a366504efe8e89a4f0ce0e78d, type: 3}
+  m_Name: NpcRoutine_Typical
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.NPC.NpcRoutine
+  classSkipChance: 0
+  classLeadMinutes: 30
+  steps:
+  - id: sleep
+    start:
+      hour: 0
+      minute: 0
+    days: 127
+    target: 0
+    placeId: 
+    placeIds: []
+    fallback: 0
+    enterBuilding: 1
+  - id: breakfast
+    start:
+      hour: 6
+      minute: 50
+    days: 31
+    target: 2
+    placeId: 
+    placeIds:
+    - canteen_1
+    - canteen_2
+    fallback: 0
+    enterBuilding: 1
+  - id: morning_class
+    start:
+      hour: 7
+      minute: 30
+    days: 31
+    target: 3
+    placeId: library
+    placeIds: []
+    fallback: 1
+    enterBuilding: 1
+  - id: weekend_breakfast
+    start:
+      hour: 8
+      minute: 0
+    days: 96
+    target: 2
+    placeId: 
+    placeIds:
+    - canteen_1
+    - canteen_2
+    fallback: 0
+    enterBuilding: 1
+  - id: weekend_outing
+    start:
+      hour: 9
+      minute: 0
+    days: 96
+    target: 2
+    placeId: 
+    placeIds:
+    - library
+    - museum
+    fallback: 0
+    enterBuilding: 1
+  - id: lunch
+    start:
+      hour: 11
+      minute: 40
+    days: 127
+    target: 2
+    placeId: 
+    placeIds:
+    - canteen_1
+    - canteen_2
+    fallback: 0
+    enterBuilding: 1
+  - id: afternoon_class
+    start:
+      hour: 13
+      minute: 20
+    days: 31
+    target: 3
+    placeId: library
+    placeIds: []
+    fallback: 1
+    enterBuilding: 1
+  - id: weekend_lake
+    start:
+      hour: 13
+      minute: 20
+    days: 96
+    target: 4
+    placeId: 
+    placeIds: []
+    fallback: 0
+    enterBuilding: 1
+  - id: dinner
+    start:
+      hour: 17
+      minute: 30
+    days: 127
+    target: 2
+    placeId: 
+    placeIds:
+    - canteen_1
+    - canteen_2
+    fallback: 0
+    enterBuilding: 1
+  - id: evening_lake
+    start:
+      hour: 18
+      minute: 30
+    days: 127
+    target: 4
+    placeId: 
+    placeIds: []
+    fallback: 0
+    enterBuilding: 1
+  - id: evening_study
+    start:
+      hour: 20
+      minute: 0
+    days: 31
+    target: 1
+    placeId: library
+    placeIds: []
+    fallback: 0
+    enterBuilding: 1
+  - id: back_to_dorm
+    start:
+      hour: 21
+      minute: 30
+    days: 127
+    target: 0
+    placeId: 
+    placeIds: []
+    fallback: 0
+    enterBuilding: 1

@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dbc06c145b464bffb42bc6d75329977, type: 3}
+  m_Name: InteractionBalance
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Interactions.InteractionBalance
+  blackoutSeconds: 0.6
+  settleSeconds: 0.3
+  pauseClockWhileBusy: 1
+  sleepFrom:
+    hour: 21
+    minute: 0
+  wakeTime:
+    hour: 7
+    minute: 0
+  tiredEnergyThreshold: 25
+  sleepMoodGain: 5
+  napMinutes: 180
+  napEnergy: 40
+  napMoodGain: 2
+  earlyArrivalMinutes: 15
+  lateGraceMinutes: 10
+  classCredits: 2
+  lateCreditMultiplier: 0.5
+  classEnergyCost: 10
+  classMoodChange: -2
+  mealMinutes: 30
+  meals:
+  - nameKey: meal.breakfast
+    open:
+      hour: 6
+      minute: 30
+    close:
+      hour: 9
+      minute: 0
+    price: 6
+    energy: 20
+    mood: 3
+  - nameKey: meal.lunch
+    open:
+      hour: 11
+      minute: 0
+    close:
+      hour: 13
+      minute: 30
+    price: 15
+    energy: 35
+    mood: 5
+  - nameKey: meal.dinner
+    open:
+      hour: 17
+      minute: 0
+    close:
+      hour: 19
+      minute: 30
+    price: 15
+    energy: 35
+    mood: 5

@@ -1,0 +1,22 @@
+key,zh-Hans,en
+# Clock (HudView). {0} weekday name, {1} hour, {2} minute
+hud.clock,{0} {1:D2}:{2:D2},{0} {1:D2}:{2:D2}
+# {0} week number, {1} period name
+hud.week_period,第{0}周 · {1},Week {0} · {1}
+hud.week,第{0}周,Week {0}
+# Class line. {0} course, {1} place; class_next adds {2} day label, {3} hour, {4} minute
+hud.class_now,正在上课：{0} · {1},In class: {0} · {1}
+hud.class_next,下一节：{0} · {1} · {2} {3:D2}:{4:D2},Next: {0} · {1} · {2} {3:D2}:{4:D2}
+hud.today,今天,Today
+hud.tomorrow,明天,Tomorrow
+# Stats
+hud.stat_credits,学分 {0},Credits {0}
+hud.stat_energy,体力 {0}/{1},Energy {0}/{1}
+hud.stat_mood,心情 {0},Mood {0}
+hud.stat_money,金钱 ¥{0},Money ¥{0}
+# Interaction prompt. {0} verb from the interactable's PromptKey
+hud.prompt,[E] {0},[E] {0}
+# Class reminders (ClassReminder). {0} minutes, {1} course, {2} place
+hud.class_reminder,还有{0}分钟就是{1}了！赶紧往{2}冲～,"{1} starts in {0} min at {2}. Better hurry!"
+# {0} course, {1} place
+hud.class_started,{1}的{0}开始了！点名不等人哦,"{0} just started at {1}. Roll call waits for no one!"

@@ -1,0 +1,200 @@
+using System.Collections;
+using System.IO;
+using System.Linq;
+using CampusRx.Core;
+using CampusRx.Interactions;
+using CampusRx.NPC;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace CampusRx.Editor.Automation
+{
+    /// <summary>
+    /// Plays through a school day in the Campus scene (editor Play Mode only): eat lunch, attend a class,
+    /// sleep and save, and checks the numbers after each step. Started by EditorBridge "playtest".
+    /// Uses Find* freely: test code, not gameplay. Runs as an editor-driven coroutine
+    /// (editor scripts can't be attached to scene objects): yield null = next frame, yield a float = wait that many real seconds.
+    /// </summary>
+    internal sealed class PlaySmokeTest
+    {
+        GameSession session;
+        int failures;
+        readonly System.Collections.Generic.Stack<IEnumerator> stack = new System.Collections.Generic.Stack<IEnumerator>();
+        double resumeAt;
+
+        public static void Start()
+        {
+            Application.runInBackground = true; // the editor is usually unfocused while an agent runs this
+            var test = new PlaySmokeTest();
+            test.stack.Push(test.Run());
+            UnityEditor.EditorApplication.update += test.Step;
+        }
+
+        void Step()
+        {
+            if (!Application.isPlaying || stack.Count == 0)
+            {
+                UnityEditor.EditorApplication.update -= Step;
+                return;
+            }
+            if (UnityEditor.EditorApplication.timeSinceStartup < resumeAt)
+                return;
+            var top = stack.Peek();
+            bool more;
+            try
+            {
+                more = top.MoveNext();
+            }
+            catch (System.Exception e)
+            {
+                failures++;
+                Debug.LogError($"[Smoke] FAIL exception: {e}");
+                stack.Clear();
+                return;
+            }
+            if (!more)
+            {
+                stack.Pop();
+                return;
+            }
+            switch (top.Current)
+            {
+                case IEnumerator nested:
+                    stack.Push(nested);
+                    break;
+                case float seconds:
+                    resumeAt = UnityEditor.EditorApplication.timeSinceStartup + seconds;
+                    break;
+            }
+        }
+
+        void Check(bool ok, string what)
+        {
+            if (ok)
+                Debug.Log($"[Smoke] PASS {what}");
+            else
+            {
+                failures++;
+                Debug.LogError($"[Smoke] FAIL {what}");
+            }
+        }
+
+        static int shot;
+
+        /// <summary>Game view screenshot to Temp/EditorBridge/shot_N_label.png (for an agent to look at).</summary>
+        static IEnumerator Screenshot(string label)
+        {
+            Directory.CreateDirectory("Temp/EditorBridge");
+            string path = $"Temp/EditorBridge/shot_{++shot}_{label}.png";
+            ScreenCapture.CaptureScreenshot(path);
+            yield return 0.5f;
+            Debug.Log($"[Smoke] screenshot {path}");
+        }
+
+        IEnumerator WaitWhileBusy()
+        {
+            double timeout = UnityEditor.EditorApplication.timeSinceStartup + 10.0;
+            yield return null;
+            while (session.IsBusy && UnityEditor.EditorApplication.timeSinceStartup < timeout)
+                yield return null;
+            Check(!session.IsBusy, "action finished within 10 s");
+        }
+
+        void StandAt(Component target)
+        {
+            var p = target.transform.position;
+            session.TeleportPlayer(new Vector3(p.x, 0.05f, p.z) + target.transform.forward * 1f, 0f);
+        }
+
+        IEnumerator Run()
+        {
+            yield return 1f;
+            session = Object.FindAnyObjectByType<GameSession>();
+            Check(session != null, "GameSession exists");
+            if (session == null)
+                yield break;
+            var save = Object.FindAnyObjectByType<SaveService>();
+            save?.DeleteSave();
+
+            // --- Clock runs ---
+            var t0 = session.Clock.Now;
+            yield return 2.5f;
+            Check(session.Clock.Now - t0 >= 2, $"clock advances ({t0} -> {session.Clock.Now})");
+            yield return Screenshot("start");
+
+            // --- NPCs ---
+            var npcs = Object.FindObjectsByType<NpcAgent>();
+            Check(npcs.Length > 0, $"NPCs spawned ({npcs.Length})");
+            int onMesh = npcs.Count(n => n.GetComponent<NavMeshAgent>() is { isOnNavMesh: true } || n.IsHidden);
+            Check(onMesh == npcs.Length, $"NPCs on NavMesh or inside a building ({onMesh}/{npcs.Length})");
+
+            // --- Lunch at canteen_1 (Monday 12:00) ---
+            session.Clock.SetTime(new GameTime(0, 12 * 60));
+            var counter = Object.FindAnyObjectByType<CanteenCounter>();
+            Check(counter != null, "canteen counter exists");
+            if (counter != null)
+            {
+                StandAt(counter);
+                var before = session.Stats.Clone();
+                var tBefore = session.Clock.Now;
+                counter.Interact(session);
+                yield return WaitWhileBusy();
+                yield return Screenshot("after_lunch");
+                Check(session.Stats.money < before.money, $"lunch costs money ({before.money} -> {session.Stats.money})");
+                Check(session.Stats.energy > before.energy, $"lunch restores energy ({before.energy:0} -> {session.Stats.energy:0})");
+                Check(session.Clock.Now - tBefore == 30, $"lunch takes 30 min ({tBefore} -> {session.Clock.Now})");
+            }
+
+            // --- Afternoon class in 博学楼 (Monday 14:00 中药学基础, arrive 13:55) ---
+            session.Clock.SetTime(new GameTime(0, 13 * 60 + 55));
+            var seat = Object.FindObjectsByType<ClassroomSeat>()
+                .FirstOrDefault(s => s.transform.root.name == "Campus" && s.GetComponentInParent<CampusPlace>()?.PlaceId == "teaching");
+            Check(seat != null, "teaching building seat exists");
+            if (seat != null)
+            {
+                StandAt(seat);
+                int credits = session.Stats.credits;
+                yield return Screenshot("classroom_prompt");
+                seat.Interact(session);
+                yield return WaitWhileBusy();
+                yield return Screenshot("after_class");
+                Check(session.Stats.credits > credits, $"class gives credits ({credits} -> {session.Stats.credits})");
+                Check(session.Clock.Now == new GameTime(0, 15 * 60 + 40), $"class ends 15:40 ({session.Clock.Now})");
+                int again = session.Stats.credits;
+                seat.Interact(session);
+                yield return WaitWhileBusy();
+                Check(session.Stats.credits == again, "same class can't be attended twice");
+            }
+
+            // --- Sleep in dorm A at 22:00 ---
+            session.Clock.SetTime(new GameTime(0, 22 * 60));
+            var bed = Object.FindAnyObjectByType<Bed>();
+            Check(bed != null, "bed exists");
+            if (bed != null)
+            {
+                StandAt(bed);
+                bed.Interact(session);
+                yield return WaitWhileBusy();
+                Check(session.Clock.Now == new GameTime(1, 7 * 60), $"wake up Tuesday 07:00 ({session.Clock.Now})");
+                Check(session.Stats.energy >= session.StatsConfig.maxEnergy - 0.01f, $"energy full after sleep ({session.Stats.energy:0})");
+                Check(save != null && save.HasSave && File.ReadAllText(save.SavePath).Length > 0, "save file written");
+                if (save != null && save.TryLoad(out var data))
+                    Check(data.time == session.Clock.Now, $"save holds wake time ({data.time})");
+            }
+
+            CampusRx.Core.Loc.CycleLanguage();
+            yield return 0.3f;
+            yield return Screenshot("english");
+            CampusRx.Core.Loc.CycleLanguage();
+
+            // --- NPCs survive the jumps ---
+            yield return 1f;
+            npcs = Object.FindObjectsByType<NpcAgent>();
+            onMesh = npcs.Count(n => n.GetComponent<NavMeshAgent>() is { isOnNavMesh: true } || n.IsHidden);
+            Check(onMesh == npcs.Length, $"NPCs still on NavMesh after time jumps ({onMesh}/{npcs.Length})");
+
+            save?.DeleteSave(); // leave no test save behind for the next real play session
+            Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");
+        }
+    }
+}

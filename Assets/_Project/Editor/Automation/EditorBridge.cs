@@ -19,6 +19,7 @@ namespace CampusRx.Editor.Automation
     ///   menu Campus Rx/Stage 1/...   run a menu item with confirmation dialogs auto-accepted
     ///   open Assets/.../X.unity      open a scene
     ///   play 20                     enter Play Mode for 20 s, then report errors/exceptions logged meanwhile
+    ///   playtest 30                 like play, but runs PlaySmokeTest (plays through a school day) in the scene
     ///   call Namespace.Type.Method  call a public static method (string return value is reported)
     /// </summary>
     [InitializeOnLoad]
@@ -37,9 +38,18 @@ namespace CampusRx.Editor.Automation
         static double playUntil = -1;
         static bool capturing;
 
+        static bool playTestPending;
+
         static EditorBridge()
         {
             EditorApplication.update += Tick;
+            EditorApplication.playModeStateChanged += state =>
+            {
+                if (state != PlayModeStateChange.EnteredPlayMode || !playTestPending)
+                    return;
+                playTestPending = false;
+                PlaySmokeTest.Start();
+            };
         }
 
         static void Tick()
@@ -130,6 +140,13 @@ namespace CampusRx.Editor.Automation
                         playUntil = EditorApplication.timeSinceStartup + seconds + 2.0; // + time to enter play mode
                         EditorApplication.isPlaying = true;
                         return; // Finish() runs after play stops
+                    case "playtest":
+                        float testSeconds = float.TryParse(arg, out var ts) ? ts : 30f;
+                        StartCapture();
+                        playTestPending = true;
+                        playUntil = EditorApplication.timeSinceStartup + testSeconds + 2.0;
+                        EditorApplication.isPlaying = true;
+                        return;
                     case "call":
                         StartCapture();
                         object value = CallStatic(arg);

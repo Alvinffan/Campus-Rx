@@ -36,6 +36,12 @@ namespace CampusRx.Core
 
         public bool IsBusy { get; private set; }
 
+        /// <summary>
+        /// While true, time passing (ticks or jumps) doesn't drain energy. Scripted actions (sleep, class, meals)
+        /// set this around their clock jump so their own configured costs are the whole effect.
+        /// </summary>
+        public bool SuppressTimeDrain { get; set; }
+
         void Awake()
         {
             Loc.Init(localization);
@@ -62,14 +68,14 @@ namespace CampusRx.Core
 
         void OnMinute(GameTime time)
         {
-            if (statsConfig == null)
+            if (statsConfig == null || SuppressTimeDrain)
                 return;
             ModifyStats(energy: -statsConfig.energyDrainPerHour / 60f, notify: time.Minute == 0);
         }
 
         void OnJumped(GameTime from, GameTime to)
         {
-            if (statsConfig == null || to <= from)
+            if (statsConfig == null || to <= from || SuppressTimeDrain)
                 return;
             ModifyStats(energy: -statsConfig.energyDrainPerHour * (to - from) / 60f);
         }
