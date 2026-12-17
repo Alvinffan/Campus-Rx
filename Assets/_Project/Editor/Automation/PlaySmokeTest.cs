@@ -287,7 +287,10 @@ namespace CampusRx.Editor.Automation
                 Check(session.Stats.energy >= session.StatsConfig.maxEnergy - 0.01f, $"energy full after sleep ({session.Stats.energy:0})");
                 Check(save != null && save.HasSave && File.ReadAllText(save.SavePath).Length > 0, "save file written");
                 if (save != null && save.TryLoad(out var data))
+                {
                     Check(data.time == session.Clock.Now, $"save holds wake time ({data.time})");
+                    Check(data.phoneMessages != null && data.phoneMessages.Count > 0, $"save holds phone chats ({data.phoneMessages?.Count ?? 0})");
+                }
             }
 
             CampusRx.Core.Loc.CycleLanguage();

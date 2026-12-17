@@ -14,6 +14,8 @@ namespace CampusRx.Phone
     {
         [SerializeField] GameSession session;
         [SerializeField] PhoneConfig config;
+        [Tooltip("Optional: chats are saved and loaded with the game.")]
+        [SerializeField] SaveService saveService;
 
         readonly Dictionary<string, List<PhoneMessage>> threads = new Dictionary<string, List<PhoneMessage>>();
         readonly Dictionary<string, int> unread = new Dictionary<string, int>();
@@ -33,11 +35,63 @@ namespace CampusRx.Phone
             }
         }
 
+        void OnEnable()
+        {
+            if (saveService == null) return;
+            saveService.Saving += OnSaving;
+            saveService.Loaded += OnLoaded;
+        }
+
+        void OnDisable()
+        {
+            if (saveService == null) return;
+            saveService.Saving -= OnSaving;
+            saveService.Loaded -= OnLoaded;
+        }
+
         void Start()
         {
-            // First-day welcome messages.
+            // First-day welcome messages (a loaded save brings its own chats).
+            if (saveService != null && saveService.HasSave) return;
             Post(PhoneThreads.Class, "phone.sender.monitor", "phone.msg.welcome_class");
             Post(PhoneThreads.Dorm, "phone.sender.roommate1", "phone.msg.welcome_dorm");
+        }
+
+        void OnSaving(SaveData data)
+        {
+            data.phoneMessages.Clear();
+            foreach (var id in PhoneThreads.All)
+                foreach (var m in threads[id])
+                {
+                    var args = new string[m.args.Length];
+                    for (int i = 0; i < args.Length; i++)
+                        args[i] = System.Convert.ToString(m.args[i], System.Globalization.CultureInfo.InvariantCulture);
+                    data.phoneMessages.Add(new SavedPhoneMessage
+                    {
+                        threadId = m.threadId, senderKey = m.senderKey, textKey = m.textKey, args = args, time = m.time,
+                        expired = m.AwaitingReply || m.chosen == int.MaxValue,
+                    });
+                }
+        }
+
+        void OnLoaded(SaveData data)
+        {
+            foreach (var id in PhoneThreads.All)
+            {
+                threads[id].Clear();
+                unread[id] = 0;
+            }
+            if (data.phoneMessages != null)
+                foreach (var saved in data.phoneMessages)
+                {
+                    if (saved == null || !threads.TryGetValue(saved.threadId, out var list)) continue;
+                    list.Add(new PhoneMessage
+                    {
+                        threadId = saved.threadId, senderKey = saved.senderKey, textKey = saved.textKey,
+                        args = saved.args ?? Array.Empty<object>(), time = saved.time, chosen = saved.expired ? int.MaxValue : -1,
+                    });
+                }
+            Changed?.Invoke();
         }
 
         public IReadOnlyList<PhoneMessage> Thread(string id) => threads.TryGetValue(id, out var list) ? list : (IReadOnlyList<PhoneMessage>)Array.Empty<PhoneMessage>();

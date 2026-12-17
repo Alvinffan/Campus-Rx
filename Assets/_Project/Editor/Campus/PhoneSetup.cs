@@ -28,6 +28,7 @@ namespace CampusRx.Editor.Campus
             var service = systems.systems.AddComponent<PhoneService>();
             GreyboxKit.SetRef(service, "session", systems.session);
             GreyboxKit.SetRef(service, "config", phoneConfig);
+            GreyboxKit.SetRef(service, "saveService", save);
 
             var rollCall = systems.systems.AddComponent<RollCallService>();
             rollCall.Configure(systems.session, save, service, rollCallConfig);

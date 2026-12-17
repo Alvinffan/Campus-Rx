@@ -8,7 +8,7 @@ namespace CampusRx.Core
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int version;
         public GameTime time;
@@ -20,5 +20,20 @@ namespace CampusRx.Core
         public string wakePlaceId;
         public Vector3 wakePosition;
         public float wakeYaw;
+
+        [Header("Phone chats (v2)")]
+        public List<SavedPhoneMessage> phoneMessages = new List<SavedPhoneMessage>();
+    }
+
+    /// <summary>A chat message as stored in the save (replies can't be stored, so open questions come back expired).</summary>
+    [Serializable]
+    public sealed class SavedPhoneMessage
+    {
+        public string threadId;
+        public string senderKey;
+        public string textKey;
+        public string[] args;
+        public GameTime time;
+        public bool expired;
     }
 }
