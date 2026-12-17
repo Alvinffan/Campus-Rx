@@ -156,6 +156,18 @@ namespace CampusRx.Editor.Automation
                 yield return 1f;
                 yield return Screenshot("swans");
             }
+            var flock = Object.FindAnyObjectByType<CampusRx.Wildlife.SwanFlock>();
+            var walkEnd = flock != null ? flock.ForceShoreWalk() : null;
+            Check(walkEnd.HasValue, "swan family can walk on the lakeside path");
+            if (walkEnd.HasValue)
+            {
+                yield return 4f;
+                var swan = swanWatch[0].transform.position;
+                var eye = swan + (walkEnd.Value - swan).normalized * 4f;
+                session.TeleportPlayer(new Vector3(eye.x, 0.05f, eye.z), Quaternion.LookRotation(swan - eye).eulerAngles.y);
+                yield return 1f;
+                yield return Screenshot("swans_walking");
+            }
             var cats = Object.FindObjectsByType<CampusRx.Wildlife.CampusCat>();
             Check(cats.Length > 0, $"cats spawned ({cats.Length})");
             int catsOnMesh = cats.Count(c => c.GetComponent<NavMeshAgent>() is { isOnNavMesh: true });

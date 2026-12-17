@@ -56,6 +56,24 @@ namespace CampusRx.Wildlife
             }
         }
 
+        /// <summary>Tests / story: send the first family onto land now, starting at the shore. Returns the land point it walks to.</summary>
+        public Vector3? ForceShoreWalk()
+        {
+            if (shoreRoutes == null || shoreRoutes.Length == 0) return null;
+            foreach (var fam in families)
+            {
+                if (fam.members.Count < 2) continue;
+                fam.route = shoreRoutes[0];
+                var start = fam.route.points[Mathf.Min(1, fam.route.points.Length - 1)];
+                foreach (var b in fam.members) b.pos = start;
+                fam.mode = Mode.Walk;
+                fam.routeIndex = Mathf.Min(2, fam.route.points.Length - 1);
+                fam.routeDir = 1;
+                return fam.route.points[fam.route.points.Length - 1];
+            }
+            return null;
+        }
+
         void Start()
         {
             if (config == null || lake == null || lake.Length < 3)

@@ -179,6 +179,8 @@ namespace CampusRx.Editor.Campus
                             $"{roads.Count} roads, {water.Count} water bodies.\n" + RouteReport(config, systems, settings.walkSpeed, settings.sprintSpeed);
             Debug.Log($"[Campus Rx] Built {ScenePath} from OpenStreetMap data.\n{report}");
             GreyboxKit.Notify("Campus Rx - OSM campus built", report);
+            EditorUtility.UnloadUnusedAssetsImmediate(); // rebuilds leave old meshes behind; keep the 8 GB Mac happy
+            System.GC.Collect();
         }
 
         // ---------------------------------------------------------------- data
