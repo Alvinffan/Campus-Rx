@@ -156,6 +156,11 @@ namespace CampusRx.Editor.Automation
             }
 
             // --- Afternoon class in 博学楼 (Monday 14:00 中药学基础, arrive 13:55) ---
+            // The quiz waits for keyboard answers, so the core class flow is tested with it switched off.
+            var balanceAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<InteractionBalance>("Assets/_Project/Data/Interactions/InteractionBalance.asset");
+            bool quizWas = balanceAsset != null && balanceAsset.classQuizEnabled;
+            if (balanceAsset != null)
+                balanceAsset.classQuizEnabled = false;
             session.Clock.SetTime(new GameTime(0, 13 * 60 + 55));
             var seat = Object.FindObjectsByType<ClassroomSeat>()
                 .FirstOrDefault(s => s.transform.root.name == "Campus" && s.GetComponentInParent<CampusPlace>()?.PlaceId == "teaching");
@@ -175,6 +180,9 @@ namespace CampusRx.Editor.Automation
                 yield return WaitWhileBusy();
                 Check(session.Stats.credits == again, "same class can't be attended twice");
             }
+
+            if (balanceAsset != null)
+                balanceAsset.classQuizEnabled = quizWas;
 
             // --- Sleep in dorm A at 22:00 ---
             session.Clock.SetTime(new GameTime(0, 22 * 60));
