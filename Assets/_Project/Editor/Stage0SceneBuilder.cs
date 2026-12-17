@@ -17,10 +17,10 @@ namespace CampusRx.Editor
         [MenuItem("Campus Rx/Stage 0/Build Playground Scene")]
         public static void Build()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            if (!GreyboxKit.Unattended && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null &&
-                !EditorUtility.DisplayDialog("Campus Rx", $"{ScenePath} already exists. Rebuild it?", "Rebuild", "Cancel"))
+                !GreyboxKit.Confirm($"{ScenePath} already exists. Rebuild it?", "Rebuild"))
                 return;
 
             // New scene first, then load assets (see GreyboxKit.TryLoadCommon).

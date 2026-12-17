@@ -21,6 +21,18 @@ namespace CampusRx.Editor
         public const string MaterialsDir = Root + "/Art/Materials";
         public const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
 
+        /// <summary>Set by EditorBridge while it runs a menu item: dialogs auto-accept instead of blocking.</summary>
+        public static bool Unattended;
+
+        public static bool Confirm(string message, string ok = "OK", string cancel = "Cancel") =>
+            Unattended || EditorUtility.DisplayDialog("Campus Rx", message, ok, cancel);
+
+        public static void Notify(string title, string message)
+        {
+            if (!Unattended)
+                EditorUtility.DisplayDialog(title, message, "OK");
+        }
+
         /// <summary>
         /// Loads the assets every greybox scene needs. Call this AFTER EditorSceneManager.NewScene:
         /// NewScene(Single) unloads unused assets, which turns earlier references into nulls.
@@ -31,7 +43,8 @@ namespace CampusRx.Editor
             inputActions = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath);
             if (inputActions != null)
                 return true;
-            EditorUtility.DisplayDialog("Campus Rx", $"Input actions not found at {InputActionsPath}.", "OK");
+            Notify("Campus Rx", $"Input actions not found at {InputActionsPath}.");
+            Debug.LogError($"[Campus Rx] Input actions not found at {InputActionsPath}.");
             return false;
         }
 

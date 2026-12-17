@@ -1,0 +1,38 @@
+key,zh-Hans,en
+# Weekdays
+weekday.0,周一,Mon
+weekday.1,周二,Tue
+weekday.2,周三,Wed
+weekday.3,周四,Thu
+weekday.4,周五,Fri
+weekday.5,周六,Sat
+weekday.6,周日,Sun
+# Day periods (TimeConfig)
+period.early_morning,清晨,Early morning
+period.morning_class,早课,Morning classes
+period.lunch,午饭,Lunch
+period.afternoon_class,下午课,Afternoon classes
+period.dinner,晚饭,Dinner
+period.evening,晚上自由,Free evening
+period.night,深夜,Late night
+# Courses (ClassSchedule)
+course.pharmacology,药理学,Pharmacology
+course.organic_chem,有机化学,Organic Chemistry
+course.tcm_basics,中药学基础,Basics of Chinese Materia Medica
+course.pharmaceutics_lab,药剂学实验,Pharmaceutics Lab
+course.english,大学英语,College English
+# Places (CampusPlace ids)
+place.dorm_a,学生公寓 A,Dorm A
+place.dorm_b,学生公寓 B,Dorm B
+place.dorm_c,学生公寓 C,Dorm C
+place.teaching,博学楼,Boxue Building
+place.canteen_1,一食堂,Canteen 1
+place.canteen_2,二食堂,Canteen 2
+place.lab,新实验大楼,New Lab Building
+place.library,图书馆,Library
+place.museum,本草馆,Herbarium Museum
+place.gate,南门,South Gate
+# Session toasts
+toast.low_energy,好累……该去吃饭或者睡觉了,"So tired... time to eat or sleep"
+toast.dev_fast_on,[开发] 时间快进 ×{0},[Dev] Fast-forward ×{0}
+toast.dev_fast_off,[开发] 时间恢复正常,[Dev] Normal speed

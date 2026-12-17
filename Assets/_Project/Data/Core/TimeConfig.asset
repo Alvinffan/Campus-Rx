@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0773919e439f7463d87d815fca6ef484, type: 3}
+  m_Name: TimeConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Core.TimeConfig
+  realSecondsPerGameMinute: 1
+  startDay: 0
+  startTime:
+    hour: 7
+    minute: 0
+  maxMinutesPerFrame: 5
+  devFastForwardMultiplier: 10
+  devSkipMinutes: 60
+  periods:
+  - id: early_morning
+    start:
+      hour: 6
+      minute: 0
+    nameKey: period.early_morning
+  - id: morning_class
+    start:
+      hour: 8
+      minute: 0
+    nameKey: period.morning_class
+  - id: lunch
+    start:
+      hour: 11
+      minute: 40
+    nameKey: period.lunch
+  - id: afternoon_class
+    start:
+      hour: 14
+      minute: 0
+    nameKey: period.afternoon_class
+  - id: dinner
+    start:
+      hour: 17
+      minute: 30
+    nameKey: period.dinner
+  - id: evening
+    start:
+      hour: 18
+      minute: 30
+    nameKey: period.evening
+  - id: night
+    start:
+      hour: 23
+      minute: 0
+    nameKey: period.night

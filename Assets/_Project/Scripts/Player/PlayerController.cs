@@ -1,3 +1,4 @@
+using CampusRx.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,6 +16,8 @@ namespace CampusRx.Player
         [SerializeField] InputActionAsset inputActions;
         [Tooltip("Camera used to decide which way is 'forward'. Defaults to Camera.main.")]
         [SerializeField] Transform cameraTransform;
+        [Tooltip("Optional. While the session is busy (sleeping, in class) movement input is ignored.")]
+        [SerializeField] GameSession session;
 
         CharacterController controller;
         InputAction moveAction;
@@ -61,8 +64,9 @@ namespace CampusRx.Player
                 return;
 
             float dt = Time.deltaTime;
-            Vector2 input = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
-            bool sprinting = sprintAction.IsPressed();
+            bool busy = session != null && session.IsBusy;
+            Vector2 input = busy ? Vector2.zero : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
+            bool sprinting = !busy && sprintAction.IsPressed();
 
             // Speed: ease toward target so starts/stops don't feel robotic.
             float targetSpeed = input.sqrMagnitude > 0.0001f
@@ -86,7 +90,7 @@ namespace CampusRx.Player
             {
                 if (verticalVelocity < 0f)
                     verticalVelocity = settings.groundedStickForce;
-                if (jumpAction.WasPressedThisFrame())
+                if (!busy && jumpAction.WasPressedThisFrame())
                     verticalVelocity = Mathf.Sqrt(settings.jumpHeight * -2f * settings.gravity);
             }
             verticalVelocity += settings.gravity * dt;

@@ -1,0 +1,136 @@
+using System;
+using UnityEngine;
+
+namespace CampusRx.Core
+{
+    /// <summary>
+    /// The running game: owns the player's stats, holds references to the clock, timetable and campus,
+    /// and is the one object gameplay scripts talk to. One per gameplay scene; wired by the campus builder.
+    /// </summary>
+    [DefaultExecutionOrder(-100)]
+    public sealed class GameSession : MonoBehaviour
+    {
+        [SerializeField] GameClock clock;
+        [SerializeField] ClassSchedule schedule;
+        [SerializeField] StatsConfig statsConfig;
+        [SerializeField] LocalizationConfig localization;
+        [SerializeField] CampusDirectory campus;
+        [SerializeField] Transform player;
+
+        PlayerStats stats;
+        bool lowEnergyWarned;
+
+        public GameClock Clock => clock;
+        public ClassSchedule Schedule => schedule;
+        public StatsConfig StatsConfig => statsConfig;
+        public CampusDirectory Campus => campus;
+        public Transform Player => player;
+        /// <summary>Read-only view; change stats through <see cref="ModifyStats"/> / <see cref="SetStats"/>.</summary>
+        public PlayerStats Stats => stats;
+
+        public event Action StatsChanged;
+        /// <summary>A short, already-localized message for the HUD.</summary>
+        public event Action<string> ToastRequested;
+        /// <summary>True while a scripted action (sleeping, attending class) runs: player input should pause.</summary>
+        public event Action<bool> BusyChanged;
+
+        public bool IsBusy { get; private set; }
+
+        void Awake()
+        {
+            Loc.Init(localization);
+            stats = statsConfig != null ? statsConfig.CreateStartingStats() : new PlayerStats();
+            if (clock == null || schedule == null || statsConfig == null || localization == null)
+                Debug.LogError($"[Campus Rx] {nameof(GameSession)} on '{name}' is missing references (clock / schedule / stats / localization).", this);
+        }
+
+        void OnEnable()
+        {
+            if (clock == null)
+                return;
+            clock.MinuteChanged += OnMinute;
+            clock.Jumped += OnJumped;
+        }
+
+        void OnDisable()
+        {
+            if (clock == null)
+                return;
+            clock.MinuteChanged -= OnMinute;
+            clock.Jumped -= OnJumped;
+        }
+
+        void OnMinute(GameTime time)
+        {
+            if (statsConfig == null)
+                return;
+            ModifyStats(energy: -statsConfig.energyDrainPerHour / 60f, notify: time.Minute == 0);
+        }
+
+        void OnJumped(GameTime from, GameTime to)
+        {
+            if (statsConfig == null || to <= from)
+                return;
+            ModifyStats(energy: -statsConfig.energyDrainPerHour * (to - from) / 60f);
+        }
+
+        /// <summary>Add (or subtract) stats, clamped to the config limits.</summary>
+        /// <param name="notify">Raise StatsChanged (pass false for tiny per-minute drains to avoid UI churn).</param>
+        public void ModifyStats(int credits = 0, float energy = 0f, float mood = 0f, int money = 0, bool notify = true)
+        {
+            stats.credits = Mathf.Max(0, stats.credits + credits);
+            stats.money = Mathf.Max(0, stats.money + money);
+            float maxEnergy = statsConfig != null ? statsConfig.maxEnergy : 100f;
+            float maxMood = statsConfig != null ? statsConfig.maxMood : 100f;
+            stats.energy = Mathf.Clamp(stats.energy + energy, 0f, maxEnergy);
+            stats.mood = Mathf.Clamp(stats.mood + mood, 0f, maxMood);
+
+            if (statsConfig != null)
+            {
+                if (stats.energy <= statsConfig.lowEnergyWarning && !lowEnergyWarned)
+                {
+                    lowEnergyWarned = true;
+                    Toast("toast.low_energy");
+                }
+                else if (stats.energy > statsConfig.lowEnergyWarning)
+                {
+                    lowEnergyWarned = false;
+                }
+            }
+            if (notify)
+                StatsChanged?.Invoke();
+        }
+
+        /// <summary>Replace all stats (loading a save).</summary>
+        public void SetStats(PlayerStats value)
+        {
+            stats = value != null ? value.Clone() : statsConfig.CreateStartingStats();
+            StatsChanged?.Invoke();
+        }
+
+        /// <summary>Show a localized HUD message: <c>Toast("toast.saved")</c>.</summary>
+        public void Toast(string key, params object[] args) => ToastRequested?.Invoke(Loc.Get(key, args));
+
+        /// <summary>Mark a scripted action as running (blocks interaction / movement).</summary>
+        public void SetBusy(bool busy)
+        {
+            if (IsBusy == busy)
+                return;
+            IsBusy = busy;
+            BusyChanged?.Invoke(busy);
+        }
+
+        /// <summary>Move the player (teleport): disables the CharacterController for the move.</summary>
+        public void TeleportPlayer(Vector3 position, float yaw)
+        {
+            if (player == null)
+                return;
+            var cc = player.GetComponent<CharacterController>();
+            if (cc != null)
+                cc.enabled = false;
+            player.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            if (cc != null)
+                cc.enabled = true;
+        }
+    }
+}

@@ -36,6 +36,12 @@ namespace CampusRx.Player
         [Tooltip("Lowest / highest camera pitch, degrees.")]
         public Vector2 cameraPitchRange = new Vector2(-10f, 60f);
         [Range(20f, 90f)] public float cameraFieldOfView = 55f;
+
+        [Header("Interaction")]
+        [Tooltip("How close an interactable must be, metres.")]
+        [Min(0.5f)] public float interactRadius = 2.0f;
+        [Tooltip("How far off the facing direction an interactable may be, degrees.")]
+        [Range(10f, 180f)] public float interactMaxAngle = 75f;
     }
 }
 

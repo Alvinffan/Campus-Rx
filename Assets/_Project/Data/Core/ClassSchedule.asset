@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 159aa4b506b2949269d8a792a2d5ec49, type: 3}
+  m_Name: ClassSchedule
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Core.ClassSchedule
+  sessions:
+  - courseId: pharmacology
+    nameKey: course.pharmacology
+    placeId: teaching
+    days: 21
+    start:
+      hour: 8
+      minute: 0
+    end:
+      hour: 9
+      minute: 40
+  - courseId: organic_chem
+    nameKey: course.organic_chem
+    placeId: teaching
+    days: 10
+    start:
+      hour: 8
+      minute: 0
+    end:
+      hour: 9
+      minute: 40
+  - courseId: tcm_basics
+    nameKey: course.tcm_basics
+    placeId: teaching
+    days: 5
+    start:
+      hour: 14
+      minute: 0
+    end:
+      hour: 15
+      minute: 40
+  - courseId: pharmaceutics_lab
+    nameKey: course.pharmaceutics_lab
+    placeId: lab
+    days: 10
+    start:
+      hour: 14
+      minute: 0
+    end:
+      hour: 16
+      minute: 30
+  - courseId: english
+    nameKey: course.english
+    placeId: teaching
+    days: 16
+    start:
+      hour: 10
+      minute: 0
+    end:
+      hour: 11
+      minute: 30

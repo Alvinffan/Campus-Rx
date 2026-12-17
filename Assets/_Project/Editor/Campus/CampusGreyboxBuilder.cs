@@ -38,10 +38,10 @@ namespace CampusRx.Editor.Campus
         [MenuItem("Campus Rx/Stage 1/Build Greybox Campus")]
         public static void Build()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            if (!GreyboxKit.Unattended && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null &&
-                !EditorUtility.DisplayDialog("Campus Rx", $"{ScenePath} already exists. Rebuild it?", "Rebuild", "Cancel"))
+                !GreyboxKit.Confirm($"{ScenePath} already exists. Rebuild it?", "Rebuild"))
                 return;
 
             // New scene first, then load assets (see GreyboxKit.TryLoadCommon).
@@ -64,7 +64,8 @@ namespace CampusRx.Editor.Campus
             // South gate + main road.
             var gateNode = MakeNode(layout.southGate, layout.ringRoadRadius);
             nodes[GateId] = gateNode;
-            BuildGate(env, layout, mats, gateNode);
+            var gateRoot = BuildGate(env, layout, mats, gateNode);
+            var gameplay = new CampusGameplayBuilder.Context { campusRoot = env, layout = layout, settings = settings, inputActions = inputActions, gateRoot = gateRoot };
             spurs.Add((gateNode.door, gateNode.ringPoint, layout.mainRoadWidth));
 
             // Buildings + spur roads.
@@ -74,6 +75,8 @@ namespace CampusRx.Editor.Campus
             foreach (var spec in layout.buildings)
             {
                 var root = BuildBuilding(buildingsRoot, layout, spec, mats);
+                if (!string.IsNullOrEmpty(spec.id))
+                    gameplay.buildingRoots[spec.id] = root;
                 Vector3 doorWorld = root.TransformPoint(0f, 0f, spec.size.y * 0.5f);
                 var node = MakeNode(new Vector2(doorWorld.x, doorWorld.z), layout.ringRoadRadius);
                 if (!string.IsNullOrEmpty(spec.id))
@@ -97,6 +100,12 @@ namespace CampusRx.Editor.Campus
             }
             var player = GreyboxKit.CreatePlayerRig(spawnPos, spawnYaw, settings, inputActions, mats.player, mats.marker);
 
+            // Stage 2 systems: clock, session, places, interaction; then the NavMesh over everything.
+            gameplay.player = player;
+            var systems = CampusGameplayBuilder.Build(gameplay);
+            CampusStage2Content.Build(gameplay, systems);
+            CampusGameplayBuilder.BakeNavMesh(env);
+
             GreyboxKit.EnsureFolder(GreyboxKit.Root + "/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
             GreyboxKit.AddSceneToBuildFirst(ScenePath);
@@ -104,7 +113,7 @@ namespace CampusRx.Editor.Campus
 
             string report = RouteReport(layout, nodes, settings.walkSpeed, settings.sprintSpeed);
             Debug.Log($"[Campus Rx] Built {ScenePath}.\n{report}");
-            EditorUtility.DisplayDialog("Campus Rx - greybox campus built", report, "OK");
+            GreyboxKit.Notify("Campus Rx - greybox campus built", report);
         }
 
         // ---------------------------------------------------------------- layout pieces
@@ -172,7 +181,7 @@ namespace CampusRx.Editor.Campus
             }
         }
 
-        static void BuildGate(Transform env, CampusLayout layout, Materials mats, RingNode gate)
+        static Transform BuildGate(Transform env, CampusLayout layout, Materials mats, RingNode gate)
         {
             var roads = env.Find("Roads");
             Road(roads, "Main_Road", gate.door, gate.ringPoint, layout.mainRoadWidth, 0.012f, mats.road);
@@ -187,6 +196,7 @@ namespace CampusRx.Editor.Campus
             GreyboxKit.LocalBlock(root, "Pillar_L", new Vector3(-half, 3f, 0f), new Vector3(2f, 6f, 2f), mats.gate);
             GreyboxKit.LocalBlock(root, "Pillar_R", new Vector3(half, 3f, 0f), new Vector3(2f, 6f, 2f), mats.gate);
             GreyboxKit.LocalBlock(root, "Beam", new Vector3(0f, 6.6f, 0f), new Vector3(half * 2f + 2f, 1.2f, 1.5f), mats.gate);
+            return root;
         }
 
         static Transform BuildBuilding(Transform parent, CampusLayout layout, BuildingSpec spec, Materials mats)
