@@ -258,12 +258,12 @@ MonoBehaviour:
   - Arial Unicode MS
   - Arial
   fontBaseSize: 32
-  titleFontSize: 30
-  bodyFontSize: 34
+  titleFontSize: 34
+  bodyFontSize: 42
   readingFontSize: 56
-  optionFontSize: 32
-  feedbackFontSize: 28
-  hintFontSize: 22
+  optionFontSize: 40
+  feedbackFontSize: 34
+  hintFontSize: 28
   backdropColor: {r: 0, g: 0, b: 0, a: 0.55}
   frameColor: {r: 0.62, g: 0.66, b: 0.68, a: 1}
   boardColor: {r: 0.95, g: 0.96, b: 0.95, a: 0.98}
@@ -272,8 +272,8 @@ MonoBehaviour:
   goodColor: {r: 0.16, g: 0.58, b: 0.28, a: 1}
   okColor: {r: 0.78, g: 0.55, b: 0.1, a: 1}
   badColor: {r: 0.8, g: 0.24, b: 0.2, a: 1}
-  dimColor: {r: 0.14, g: 0.17, b: 0.19, a: 0.35}
-  hintColor: {r: 0.14, g: 0.17, b: 0.19, a: 0.6}
+  dimColor: {r: 0.14, g: 0.17, b: 0.19, a: 0.5}
+  hintColor: {r: 0.14, g: 0.17, b: 0.19, a: 0.85}
   gaugeBackColor: {r: 0.8, g: 0.83, b: 0.85, a: 1}
   gaugeFillColor: {r: 0.35, g: 0.62, b: 0.8, a: 1}
   targetBandColor: {r: 0.3, g: 0.75, b: 0.4, a: 0.45}
@@ -284,6 +284,6 @@ MonoBehaviour:
   gaugeSize: {x: 1000, y: 46}
   gaugeTop: 330
   vesselSize: {x: 150, y: 190}
-  optionSpacing: 74
+  optionSpacing: 88
   optionsTop: 300
   feedbackTop: 600

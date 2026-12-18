@@ -32,12 +32,12 @@ namespace CampusRx.MiniGames.Lab
         [Header("Font")]
         public string[] fontNames = { "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Arial Unicode MS", "Arial" };
         [Min(8)] public int fontBaseSize = 32;
-        [Min(8)] public int titleFontSize = 30;
-        [Min(8)] public int bodyFontSize = 34;
+        [Min(8)] public int titleFontSize = 34;
+        [Min(8)] public int bodyFontSize = 42;
         [Min(8)] public int readingFontSize = 56;
-        [Min(8)] public int optionFontSize = 32;
-        [Min(8)] public int feedbackFontSize = 28;
-        [Min(8)] public int hintFontSize = 22;
+        [Min(8)] public int optionFontSize = 40;
+        [Min(8)] public int feedbackFontSize = 34;
+        [Min(8)] public int hintFontSize = 28;
 
         [Header("Colours")]
         public Color backdropColor = new Color(0f, 0f, 0f, 0.55f);
@@ -48,8 +48,8 @@ namespace CampusRx.MiniGames.Lab
         public Color goodColor = new Color(0.16f, 0.58f, 0.28f, 1f);
         public Color okColor = new Color(0.78f, 0.55f, 0.10f, 1f);
         public Color badColor = new Color(0.80f, 0.24f, 0.20f, 1f);
-        public Color dimColor = new Color(0.14f, 0.17f, 0.19f, 0.35f);
-        public Color hintColor = new Color(0.14f, 0.17f, 0.19f, 0.6f);
+        public Color dimColor = new Color(0.14f, 0.17f, 0.19f, 0.5f);
+        public Color hintColor = new Color(0.14f, 0.17f, 0.19f, 0.85f);
         public Color gaugeBackColor = new Color(0.80f, 0.83f, 0.85f, 1f);
         public Color gaugeFillColor = new Color(0.35f, 0.62f, 0.80f, 1f);
         public Color targetBandColor = new Color(0.30f, 0.75f, 0.40f, 0.45f);
@@ -62,7 +62,7 @@ namespace CampusRx.MiniGames.Lab
         public Vector2 gaugeSize = new Vector2(1000f, 46f);
         [Min(0f)] public float gaugeTop = 330f;
         public Vector2 vesselSize = new Vector2(150f, 190f);
-        [Min(10f)] public float optionSpacing = 74f;
+        [Min(10f)] public float optionSpacing = 88f;
         [Min(0f)] public float optionsTop = 300f;
         [Min(0f)] public float feedbackTop = 600f;
     }
