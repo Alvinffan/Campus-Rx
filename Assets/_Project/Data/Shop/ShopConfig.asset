@@ -121,6 +121,15 @@ MonoBehaviour:
     mood: 0
     outfitId: hand_sheet_music
     unlockQuest: club
+  - id: umbrella
+    nameKey: shop.item.umbrella
+    noteKey: shop.note_umbrella
+    kind: 3
+    price: 25
+    energy: 0
+    mood: 0
+    outfitId: 
+    unlockQuest: 
   open:
     hour: 7
     minute: 0
@@ -133,11 +142,11 @@ MonoBehaviour:
   bikeSeatLift: 0.22
   bikePedalAngle: 35
   bikePedalPerMetre: 0.9
-  panelSize: {x: 780, y: 860}
+  panelSize: {x: 780, y: 980}
   titleFontSize: 36
   rowFontSize: 26
   noteFontSize: 18
-  rowHeight: 60
+  rowHeight: 58
   panelColor: {r: 0.97, g: 0.96, b: 0.93, a: 0.97}
   headerColor: {r: 0.16, g: 0.42, b: 0.62, a: 1}
   textColor: {r: 0.15, g: 0.14, b: 0.12, a: 1}

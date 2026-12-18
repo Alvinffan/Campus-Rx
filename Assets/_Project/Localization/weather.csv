@@ -1,0 +1,5 @@
+key,zh-Hans,en
+# 天气 (WeatherService)
+weather.wet,下雨了，没带伞……淋湿了心情变差（校园超市有伞卖）,"It's raining and you have no umbrella… getting wet sours your mood (the Campus Mart sells them)"
+weather.umbrella,下雨了，撑起了伞,"It's raining: umbrella up"
+broadcast.rain,天气预报：今天 {0}:{1:00} 左右有阵雨，出门记得带伞。,"Weather: showers around {0}:{1:00} today, take an umbrella."

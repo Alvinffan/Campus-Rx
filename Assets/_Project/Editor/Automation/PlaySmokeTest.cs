@@ -301,6 +301,96 @@ namespace CampusRx.Editor.Automation
             view.Apply();
         }
 
+        IEnumerator RunWeather()
+        {
+            var weather = Object.FindAnyObjectByType<CampusRx.Weather.WeatherService>();
+            var shop = Object.FindAnyObjectByType<CampusRx.Shop.ShopService>();
+            var window = Object.FindAnyObjectByType<CampusRx.Shop.ShopCounter>();
+            Check(weather != null && shop != null && window != null, "weather service exists");
+            if (weather == null || shop == null || window == null) yield break;
+            int rainyDays = 0;
+            for (int d = 0; d < 30; d++) if (weather.ForecastFor(d, out _, out _)) rainyDays++;
+            Check(rainyDays >= 3 && rainyDays <= 20 && !weather.ForecastFor(0, out _, out _) && !weather.ForecastFor(1, out _, out _),
+                $"some days have showers, the first two are dry ({rainyDays}/30)");
+            session.Clock.SetTime(new GameTime(0, 15 * 60));
+            Vector3 outside = window.Position + window.transform.forward * 3f;
+            if (NavMesh.SamplePosition(outside, out var hit, 3f, NavMesh.AllAreas)) outside = hit.position;
+            session.TeleportPlayer(outside + Vector3.up * 0.05f, window.transform.eulerAngles.y + 180f);
+            shop.DebugReset();
+            weather.DebugForce(true);
+            weather.DebugSnap();
+            yield return 0.8f;
+            var lighting = Object.FindAnyObjectByType<DayLighting>();
+            Check(weather.IsRaining && !weather.Indoors && (lighting == null || lighting.Overcast > 0.3f), $"forced shower: raining outdoors, sky overcast ({lighting?.Overcast:0.00})");
+            yield return Screenshot("rain");
+            float mood = session.Stats.mood;
+            session.Clock.JumpTo(session.Clock.Now.AddMinutes(20));
+            yield return 0.3f;
+            Check(session.Stats.mood < mood, $"getting wet lowers mood ({mood:0.0} -> {session.Stats.mood:0.0})");
+            session.ModifyStats(money: 50);
+            var umbrellaItem = shop.Config.items.FirstOrDefault(i => i.id == CampusRx.Weather.WeatherService.UmbrellaId);
+            Check(umbrellaItem != null && shop.Buy(umbrellaItem) == CampusRx.Shop.ShopService.BuyResult.Bought, "umbrella bought at the mart");
+            yield return 0.4f;
+            Check(weather.UmbrellaOpen, "umbrella opens over the player in the rain");
+            yield return Screenshot("umbrella");
+            mood = session.Stats.mood;
+            session.Clock.JumpTo(session.Clock.Now.AddMinutes(20));
+            yield return 0.3f;
+            Check(session.Stats.mood >= mood - 0.01f, $"with an umbrella the rain doesn't hurt ({mood:0.0} -> {session.Stats.mood:0.0})");
+            var dorm = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "dorm_a");
+            if (dorm != null)
+            {
+                session.TeleportPlayer(dorm.Inside + Vector3.up * 0.05f, 0f);
+                yield return 0.6f;
+                Check(weather.Indoors && !weather.UmbrellaOpen, "indoors: no umbrella, rain muffled");
+            }
+            weather.DebugForce(null);
+            weather.DebugSnap();
+            shop.DebugReset();
+        }
+
+        IEnumerator RunLibrary()
+        {
+            var desks = Object.FindObjectsByType<LibraryDesk>();
+            var study = desks.FirstOrDefault(d => d.DeskMode == LibraryDesk.Mode.Study);
+            var job = desks.FirstOrDefault(d => d.DeskMode == LibraryDesk.Mode.Job);
+            var interactor = Object.FindAnyObjectByType<CampusRx.Player.PlayerInteractor>();
+            Check(study != null && job != null, "library study and work-study boards exist");
+            if (study == null || job == null || interactor == null) yield break;
+            LibraryDesk.DebugReset();
+            session.Clock.SetTime(new GameTime(0, 18 * 60 + 30));
+            session.ModifyStats(energy: 100f);
+            bool stood = StandFacing(study.Position, 1.0f, study.transform.forward);
+            yield return 0.4f;
+            Check(stood && interactor.Current == study, $"E prompt at the study board ({(interactor.Current != null ? interactor.Current.name : "none")})");
+            yield return Screenshot("library_boards");
+            var t0 = session.Clock.Now; float e0 = session.Stats.energy;
+            yield return PressKey(UnityEngine.InputSystem.Key.E);
+            yield return WaitWhileBusy();
+            Check(session.Clock.Now - t0 >= 90 && session.Stats.energy < e0 && LibraryDesk.StudySessions == 1,
+                $"self-study takes 90 min and tires you ({t0} -> {session.Clock.Now}, energy {e0:0} -> {session.Stats.energy:0}, sessions {LibraryDesk.StudySessions})");
+            int credits = session.Stats.credits;
+            study.Interact(session);
+            yield return WaitWhileBusy();
+            Check(session.Stats.credits == credits + 1, $"every 2nd study session gives a credit ({credits} -> {session.Stats.credits})");
+
+            session.Clock.SetTime(new GameTime(0, 18 * 60 + 30));
+            session.ModifyStats(energy: 100f);
+            int money = session.Stats.money;
+            job.Interact(session);
+            yield return WaitWhileBusy();
+            Check(session.Stats.money > money, $"work-study pays ({money} -> {session.Stats.money})");
+            money = session.Stats.money;
+            session.Clock.SetTime(new GameTime(0, 18 * 60 + 30));
+            job.Interact(session);
+            yield return WaitWhileBusy();
+            Check(session.Stats.money == money && !session.IsBusy, "only one work-study shift a day");
+            session.Clock.SetTime(new GameTime(0, 23 * 60));
+            job.Interact(session);
+            yield return 0.2f;
+            Check(!session.IsBusy, "the library is closed late at night");
+        }
+
         IEnumerator RunShop()
         {
             var shop = Object.FindAnyObjectByType<CampusRx.Shop.ShopService>();
@@ -523,10 +613,16 @@ namespace CampusRx.Editor.Automation
                             Check(thief.TimesSpooked > 0 && thief.IsFleeing, $"thief: approaching from the front spooks him (spooked {thief.TimesSpooked})");
                         }
                         Debug.Log($"[Smoke] thief spooked {thief.TimesSpooked} times before the photo");
-                        for (float t = 0f; t < 20f && !thief.IsAvailable(session); t += 0.2f)
-                            yield return 0.2f;
-                        StandFacing(thief.transform.position, 1.3f, -thief.transform.forward);
-                        yield return 0.3f;
+                        // He keeps walking: try a few times to get behind him while he is calm.
+                        for (int attempt = 0; attempt < 4; attempt++)
+                        {
+                            for (float t = 0f; t < 20f && !thief.IsAvailable(session); t += 0.2f)
+                                yield return 0.2f;
+                            StandFacing(thief.transform.position, 1.2f, -thief.transform.forward);
+                            yield return 0.25f;
+                            if (interactor.Current is CampusRx.Errands.DeliveryThief) break;
+                            Debug.Log($"[Smoke] thief photo attempt {attempt + 1}: prompt {(interactor.Current != null ? interactor.Current.name : "none")}, available {thief.IsAvailable(session)}");
+                        }
                         Check(interactor.Current is CampusRx.Errands.DeliveryThief, $"thief: photo prompt from behind ({(interactor.Current != null ? interactor.Current.name : "none")})");
                         yield return Screenshot("quest_thief_photo");
                         if (interactor.Current is CampusRx.Errands.DeliveryThief)
@@ -998,6 +1094,12 @@ namespace CampusRx.Editor.Automation
                 Check(guide.Current == CampusRx.Tutorial.TutorialGuide.Step.Done, $"attending class finishes the class step ({guide.Current})");
             }
 
+            // --- Rain and the umbrella ---
+            yield return RunWeather();
+
+            // --- Library: self-study and the work-study job (evening, day 0) ---
+            yield return RunLibrary();
+
             // --- Settings menu (Esc) ---
             yield return RunSettings();
 
@@ -1046,9 +1148,9 @@ namespace CampusRx.Editor.Automation
                         var camGo = new GameObject("_NavShotCam");
                         var navCam = camGo.AddComponent<Camera>();
                         navCam.fieldOfView = 60f;
-                        Vector3 p0 = navLine.GetPosition(0), p8 = navLine.GetPosition(Mathf.Min(10, navLine.positionCount - 1));
+                        Vector3 p0 = navLine.GetPosition(Mathf.Min(6, navLine.positionCount - 1)), p8 = navLine.GetPosition(Mathf.Min(24, navLine.positionCount - 1));
                         Vector3 dir = p8 - p0; dir.y = 0f;
-                        CampusRx.Editor.Automation.SceneShots.Shoot(navCam, p0 - dir.normalized * 4f + Vector3.up * 5f, p8, "navigation_line.png");
+                        CampusRx.Editor.Automation.SceneShots.Shoot(navCam, p0 - dir.normalized * 6f + Vector3.up * 14f, (p0 + p8) * 0.5f, "navigation_line.png");
                         Object.Destroy(camGo);
                     }
                     GameSettings.NavigationLine = false;

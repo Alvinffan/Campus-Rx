@@ -18,7 +18,7 @@ namespace CampusRx.UI
         [SerializeField] HudStyle style;
         [SerializeField] InputActionAsset inputActions;
 
-        public const int MaxRows = 12;
+        public const int MaxRows = 14;
 
         InputAction navigateAction, submitAction, cancelAction;
         Font font;
@@ -140,7 +140,7 @@ namespace CampusRx.UI
                 string note;
                 if (!onSale) note = Loc.Get("shop.locked_note", questKey != null ? Loc.Get(questKey) : "?");
                 else if (item.kind == ShopItemKind.Snack) note = Loc.Get("canteen.effect", Mathf.RoundToInt(item.energy), Mathf.RoundToInt(item.mood));
-                else note = string.IsNullOrEmpty(item.noteKey) ? Loc.Get(item.kind == ShopItemKind.Bike ? "shop.note_bike" : "shop.note_outfit") : Loc.Get(item.noteKey);
+                else note = string.IsNullOrEmpty(item.noteKey) ? Loc.Get(item.kind == ShopItemKind.Bike ? "shop.note_bike" : item.kind == ShopItemKind.Gear ? "shop.note_gear" : "shop.note_outfit") : Loc.Get(item.noteKey);
                 notes[i].text = note;
                 prices[i].text = owned ? Loc.Get("shop.owned_tag") : Loc.Get("canteen.price", item.price);
                 prices[i].color = owned ? config.ownedColor : afford && onSale ? config.priceColor : config.mutedColor;

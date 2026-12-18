@@ -209,6 +209,8 @@ namespace CampusRx.Editor.Campus
             QuestSetup.Build(gameplay, systems);
             NavigationSetup.Build(systems);
             ShopBuilder.Wire(shopPlaced, systems, inputActions);
+            LibrarySetup.Build(systems);
+            WeatherSetup.Build(systems);
             if (clubStage != null) ClubStageBuilder.Wire(clubStage, systems);
             DormChoresSetup.WirePhone();
             {
@@ -256,6 +258,8 @@ namespace CampusRx.Editor.Campus
                     Object.FindAnyObjectByType<CampusRx.Quests.QuestService>(),
                     AssetDatabase.LoadAssetAtPath<CampusRx.Interactions.CanteenMenu>(GreyboxKit.Root + "/Data/Interactions/CanteenMenu.asset"));
                 EditorUtility.SetDirty(broadcast);
+                var weatherService = systems.systems.GetComponent<CampusRx.Weather.WeatherService>();
+                if (weatherService != null) GreyboxKit.SetRef(broadcast, "weather", weatherService);
             }
             {
                 // 设置 / pause menu (Esc).

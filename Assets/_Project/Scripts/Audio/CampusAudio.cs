@@ -203,8 +203,8 @@ namespace CampusRx.Audio
                     src.volume = Mathf.MoveTowards(src.volume, cv, dt * 0.25f);
             }
 
-            // Birds around the player.
-            if (day && player != null)
+            // Birds around the player (they keep quiet in the rain).
+            if (day && player != null && CampusRx.Weather.WeatherService.RainAmount < 0.3f)
             {
                 birdTimer -= dt;
                 if (birdTimer <= 0f)

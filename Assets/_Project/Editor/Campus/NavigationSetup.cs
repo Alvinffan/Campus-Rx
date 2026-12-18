@@ -52,6 +52,7 @@ namespace CampusRx.Editor.Campus
             mat.SetTexture("_BaseMap", tex);
             mat.SetTexture("_MainTex", tex);
             mat.SetColor("_BaseColor", Color.white);
+            mat.SetFloat("_Cull", 0f); // double-sided: a flat line seen from above either way
             mat.renderQueue = 2450; // after opaque ground, so it isn't z-fought away
             EditorUtility.SetDirty(mat);
             return mat;

@@ -85,6 +85,11 @@ namespace CampusRx.Shop
                     Own(item);
                     session.Toast("shop.bought_bike");
                     break;
+                case ShopItemKind.Gear:
+                    session.ModifyStats(money: -item.price);
+                    Own(item);
+                    session.Toast("shop.bought_gear", Loc.Get(item.nameKey));
+                    break;
             }
             QuestEvents.Raise("shop.buy");
             Changed?.Invoke();

@@ -15,6 +15,8 @@ namespace CampusRx.UI
     public sealed class CampusBroadcast : MonoBehaviour
     {
         [SerializeField] GameSession session;
+        [Tooltip("Optional: adds a shower forecast to the morning broadcast.")]
+        [SerializeField] CampusRx.Weather.WeatherService weather;
         [SerializeField] BroadcastConfig config;
         [SerializeField] HudStyle style;
         [SerializeField] QuestService quests;
@@ -126,6 +128,8 @@ namespace CampusRx.UI
             var now = session.Clock.Now;
             if (slot.nextClass && session.Schedule != null && session.Schedule.TryGetNext(now, out var next, out var startsAt) && startsAt.Day == now.Day)
                 lines.Add(Loc.Get("broadcast.next_class", Loc.Get(next.nameKey), Loc.Get("place." + next.placeId), next.start.hour, next.start.minute));
+            if (slot.nextClass && weather != null && weather.ForecastFor(now.Day, out int rainStart, out _) && rainStart > now.MinuteOfDay - 30)
+                lines.Add(Loc.Get("broadcast.rain", rainStart / 60, rainStart % 60));
             if (slot.canteenTip && canteenMenu != null && canteenMenu.dishes != null)
             {
                 var pool = new List<Dish>();

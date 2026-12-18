@@ -12,6 +12,8 @@ namespace CampusRx.Shop
         Outfit,
         /// <summary>The bicycle (B to ride).</summary>
         Bike,
+        /// <summary>Gear kept once bought (the umbrella opens by itself in the rain).</summary>
+        Gear,
     }
 
     [Serializable]
@@ -51,11 +53,11 @@ namespace CampusRx.Shop
         public float bikePedalPerMetre = 0.9f;
 
         [Header("Window look")]
-        public Vector2 panelSize = new Vector2(780f, 860f);
+        public Vector2 panelSize = new Vector2(780f, 980f);
         [Min(8)] public int titleFontSize = 36;
         [Min(8)] public int rowFontSize = 26;
         [Min(8)] public int noteFontSize = 18;
-        [Min(10f)] public float rowHeight = 60f;
+        [Min(10f)] public float rowHeight = 58f;
         public Color panelColor = new Color(0.97f, 0.96f, 0.93f, 0.97f);
         public Color headerColor = new Color(0.16f, 0.42f, 0.62f, 1f);
         public Color textColor = new Color(0.15f, 0.14f, 0.12f, 1f);

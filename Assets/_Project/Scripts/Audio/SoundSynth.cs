@@ -157,6 +157,37 @@ namespace CampusRx.Audio
         }
 
         /// <summary>Campus radio jingle: four soft rising chime notes (C E G C), like a PA "ding-dong".</summary>
+        /// <summary>Seamless 6 s rain: soft low rumble + bright hiss + scattered drop ticks, tail cross-faded into the head.</summary>
+        public static AudioClip RainLoop(int sr)
+        {
+            float len = 6f, fade = 0.5f;
+            int n = Mathf.CeilToInt(len * sr), f = Mathf.CeilToInt(fade * sr);
+            var d = new float[n + f];
+            var rng = new System.Random(777);
+            float lp = 0f, lp2 = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float w = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (w - lp) * 0.05f;            // low rumble
+                lp2 += (w - lp2) * 0.5f;           // hiss (w - lp2 = high-passed)
+                d[i] = lp * 0.9f + (w - lp2) * 0.18f;
+            }
+            for (int k = 0; k < 220; k++)          // drops on leaves and paving
+            {
+                int at = rng.Next(d.Length - 2000);
+                float amp = 0.05f + (float)rng.NextDouble() * 0.12f, freq = 1800f + (float)rng.NextDouble() * 2600f;
+                for (int j = 0; j < 600; j++)
+                    d[at + j] += amp * Mathf.Exp(-j / 90f) * Mathf.Sin(2f * Mathf.PI * freq * j / sr);
+            }
+            var outp = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                outp[i] = d[i];
+                if (i < f) { float a = i / (float)f; outp[i] = d[i] * a + d[n + i] * (1f - a); }
+            }
+            return Make("Synth_Rain", outp, sr);
+        }
+
         public static AudioClip BroadcastJingle(int sr)
         {
             int[] notes = { 72, 76, 79, 84 };

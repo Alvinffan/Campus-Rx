@@ -19,6 +19,11 @@ namespace CampusRx.Core
 
         /// <summary>Current lamp glow multiplier (0 by day, up to the curve's peak at night).</summary>
         public float LampGlow { get; private set; }
+
+        /// <summary>0 = clear, 1 = heavy rain: dims the sun, greys the sky, ambient and fog (set by the weather).</summary>
+        public float Overcast { get; set; }
+
+        static readonly Color OvercastGrey = new Color(0.55f, 0.58f, 0.62f);
         static readonly int SkyZenithId = Shader.PropertyToID("_CampusSkyZenith");
         static readonly int SkyHorizonId = Shader.PropertyToID("_CampusSkyHorizon");
         Material lampMaterial;
@@ -74,6 +79,16 @@ namespace CampusRx.Core
             Apply(shownHour);
         }
 
+        /// <summary>Towards a flat grey of the same brightness (a bit darker) as the overcast grows.</summary>
+        Color Grey(Color c)
+        {
+            if (Overcast <= 0.001f) return c;
+            float lum = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+            var g = OvercastGrey * (lum / 0.58f) * 0.8f;
+            g.a = c.a;
+            return Color.Lerp(c, g, Overcast * 0.85f);
+        }
+
         void Apply(float hour)
         {
             float t = hour / 24f;
@@ -82,17 +97,18 @@ namespace CampusRx.Core
                 float yaw = config.sunYawAtNoon + (hour - 12f) * config.yawPerHour;
                 sun.transform.rotation = Quaternion.Euler(config.sunPitch.Evaluate(hour), yaw, 0f);
                 float intensity = config.sunIntensity.Evaluate(hour);
+                intensity *= Mathf.Lerp(1f, 0.3f, Overcast);
                 sun.intensity = intensity;
                 sun.color = config.sunColor.Evaluate(t);
                 sun.shadows = intensity > 0.02f && GameSettings.Shadows ? LightShadows.Soft : LightShadows.None;
             }
-            RenderSettings.ambientSkyColor = config.ambientSky.Evaluate(t);
-            RenderSettings.ambientEquatorColor = config.ambientEquator.Evaluate(t);
-            RenderSettings.ambientGroundColor = config.ambientGround.Evaluate(t);
-            RenderSettings.fogColor = config.fogColor.Evaluate(t);
+            RenderSettings.ambientSkyColor = Grey(config.ambientSky.Evaluate(t));
+            RenderSettings.ambientEquatorColor = Grey(config.ambientEquator.Evaluate(t));
+            RenderSettings.ambientGroundColor = Grey(config.ambientGround.Evaluate(t));
+            RenderSettings.fogColor = Grey(config.fogColor.Evaluate(t));
             if (skyMaterial != null)
             {
-                Color zenith = config.skyZenith.Evaluate(t), horizon = config.skyHorizon.Evaluate(t);
+                Color zenith = Grey(config.skyZenith.Evaluate(t)), horizon = Grey(config.skyHorizon.Evaluate(t));
                 skyMaterial.SetColor("_Zenith", zenith);
                 skyMaterial.SetColor("_Horizon", horizon);
                 Shader.SetGlobalColor(SkyZenithId, zenith); // water reflections (CampusRx/Water)

@@ -56,3 +56,14 @@ interact.photo_thief,偷偷拍下他,Snap a photo of him
 thief.spotted,他好像发现你了，快步走开了……从背后悄悄靠近试试,"He noticed you and walked off… try sneaking up from behind"
 thief.photo_taken,咔嚓！拍到了他的正脸和外卖袋,Click! Got his face and the takeaway bag
 interact.queue_join,排队,Join the line
+# 图书馆 自习 / 勤工助学 (LibraryDesk)
+interact.study,去图书馆自习,Study in the library
+interact.library_job,勤工助学：整理书架,Work-study: shelve books
+library.sign_study,自习室,Study Room
+library.sign_job,勤工助学,Work-Study
+library.closed,图书馆还没开（开放 {0}:{1:00}–{2}:{3:00}）,The library is closed (open {0}:{1:00}–{2}:{3:00})
+library.too_tired,太累了，看不进去……先去休息一下吧,Too tired to focus… get some rest first
+library.job_done_today,今天的班已经排满了，明天再来吧,Today's shifts are full; come back tomorrow
+library.study_done,在图书馆自习了 {0} 分钟（累计 {1} 次）,Studied in the library for {0} min (session {1})
+library.study_credit,在图书馆自习了 {0} 分钟，复习有效果：学分 +1（累计 {1} 次）,"Studied for {0} min and it paid off: +1 credit (session {1})"
+library.job_paid,整理了两个小时书架，拿到 ¥{0} 勤工助学补贴,"Two hours of shelving books: ¥{0} work-study pay"

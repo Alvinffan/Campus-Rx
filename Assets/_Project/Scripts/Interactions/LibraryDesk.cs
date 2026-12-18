@@ -1,0 +1,119 @@
+using System.Collections.Generic;
+using CampusRx.Core;
+using UnityEngine;
+
+namespace CampusRx.Interactions
+{
+    /// <summary>
+    /// At the library door: <see cref="Mode.Study"/> (自习: time passes, energy and mood down, every few sessions a
+    /// credit) or <see cref="Mode.Job"/> (勤工助学: shelve books for pay, once a day). Totals are saved in SaveData.flags.
+    /// </summary>
+    public sealed class LibraryDesk : ScriptedInteractable
+    {
+        public enum Mode { Study, Job }
+
+        [SerializeField] Mode mode;
+        [SerializeField] LibraryConfig config;
+        [SerializeField] SaveService save;
+
+        const string StudyFlag = "library.study=", JobFlag = "library.job=";
+
+        /// <summary>Study sessions so far, and job shifts on <see cref="jobDay"/>.</summary>
+        static int studySessions, jobShifts, jobDay = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { studySessions = 0; jobShifts = 0; jobDay = -1; }
+
+        public static int StudySessions => studySessions;
+        public Mode DeskMode => mode;
+
+        public override string PromptKey => mode == Mode.Study ? "interact.study" : "interact.library_job";
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            if (save == null || mode != Mode.Study) return; // one desk owns the save data
+            save.Saving += OnSaving;
+            save.Loaded += OnLoaded;
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            if (save == null || mode != Mode.Study) return;
+            save.Saving -= OnSaving;
+            save.Loaded -= OnLoaded;
+        }
+
+        void OnSaving(SaveData data)
+        {
+            data.flags.RemoveAll(f => f.StartsWith(StudyFlag) || f.StartsWith(JobFlag));
+            data.flags.Add(StudyFlag + studySessions);
+            data.flags.Add(JobFlag + jobDay + ":" + jobShifts);
+        }
+
+        void OnLoaded(SaveData data)
+        {
+            studySessions = 0; jobShifts = 0; jobDay = -1;
+            if (data.flags == null) return;
+            foreach (var f in data.flags)
+            {
+                if (f.StartsWith(StudyFlag)) int.TryParse(f.Substring(StudyFlag.Length), out studySessions);
+                else if (f.StartsWith(JobFlag))
+                {
+                    var parts = f.Substring(JobFlag.Length).Split(':');
+                    if (parts.Length == 2) { int.TryParse(parts[0], out jobDay); int.TryParse(parts[1], out jobShifts); }
+                }
+            }
+        }
+
+        public override void Interact(GameSession session)
+        {
+            if (!CanStart(session) || config == null) return;
+            var now = session.Clock.Now;
+            if (!config.IsOpenAt(now.MinuteOfDay))
+            {
+                session.Toast("library.closed", config.open.hour, config.open.minute, config.close.hour, config.close.minute);
+                return;
+            }
+            if (mode == Mode.Study)
+            {
+                if (session.Stats.energy < config.studyMinEnergy) { session.Toast("library.too_tired"); return; }
+            }
+            else
+            {
+                if (jobDay == now.Day && jobShifts >= config.jobShiftsPerDay) { session.Toast("library.job_done_today"); return; }
+                if (session.Stats.energy < config.jobMinEnergy) { session.Toast("library.too_tired"); return; }
+            }
+            RunScripted(session);
+        }
+
+        protected override void ApplyScripted(GameSession session)
+        {
+            var now = session.Clock.Now;
+            if (mode == Mode.Study)
+            {
+                JumpClockWithoutDrain(session, now.AddMinutes(config.studyMinutes));
+                studySessions++;
+                int credit = studySessions % config.studySessionsPerCredit == 0 ? 1 : 0;
+                session.ModifyStats(credits: credit, energy: config.studyEnergy, mood: config.studyMood);
+                QueueToast(credit > 0 ? "library.study_credit" : "library.study_done", config.studyMinutes, studySessions);
+                CampusRx.Quests.QuestEvents.Raise("library.study");
+            }
+            else
+            {
+                if (jobDay != now.Day) { jobDay = now.Day; jobShifts = 0; }
+                jobShifts++;
+                JumpClockWithoutDrain(session, now.AddMinutes(config.jobMinutes));
+                session.ModifyStats(money: config.jobPay, energy: config.jobEnergy, mood: config.jobMood);
+                QueueToast("library.job_paid", config.jobPay);
+                CampusRx.Quests.QuestEvents.Raise("library.job");
+            }
+        }
+
+#if UNITY_EDITOR
+        public void Configure(Mode deskMode, LibraryConfig settings, SaveService saveService) { mode = deskMode; config = settings; save = saveService; }
+        public static void DebugReset() { studySessions = 0; jobShifts = 0; jobDay = -1; }
+#endif
+    }
+}
