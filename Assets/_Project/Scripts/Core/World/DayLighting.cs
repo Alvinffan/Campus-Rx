@@ -16,6 +16,9 @@ namespace CampusRx.Core
         [SerializeField] Renderer[] lampRenderers;
 
         float shownHour = -1f;
+
+        /// <summary>Current lamp glow multiplier (0 by day, up to the curve's peak at night).</summary>
+        public float LampGlow { get; private set; }
         Material lampMaterial;
         Material skyMaterial;
 
@@ -98,6 +101,7 @@ namespace CampusRx.Core
                     skyMaterial.SetColor("_SunColor", sun.color);
                 }
             }
+            LampGlow = config.lampGlow.Evaluate(hour);
             if (lampMaterial != null)
                 lampMaterial.SetColor("_EmissionColor", config.lampColor * config.lampGlow.Evaluate(hour));
         }

@@ -175,6 +175,23 @@ namespace CampusRx.Editor.Campus
             PhoneSetup.Build(gameplay, systems);
             DeliverySetup.Build(gameplay, systems);
             WardrobeSetup.Build(gameplay, systems);
+            // Banks are invisible walls; a toast explains them when the player walks up to the water.
+            var shore = env.Find("Water").gameObject.AddComponent<CampusRx.Core.ShoreWarning>();
+            GreyboxKit.SetRef(shore, "session", systems.session);
+            {
+                var so = new SerializedObject(shore);
+                var pts = so.FindProperty("points");
+                var starts = so.FindProperty("starts");
+                pts.arraySize = water.Sum(w => w.pts.Count);
+                starts.arraySize = water.Count;
+                int k = 0;
+                for (int i = 0; i < water.Count; i++)
+                {
+                    starts.GetArrayElementAtIndex(i).intValue = k;
+                    foreach (var q in water[i].pts) pts.GetArrayElementAtIndex(k++).vector2Value = q;
+                }
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
             WildlifeBuilder.Build(systems.session, water, roads.Select(r => (r.type, r.width, r.pts)).ToList(), footprints, boundary, WaterHeight, config.swanLake);
 
             SaveMeshes(meshes);

@@ -109,6 +109,20 @@ namespace CampusRx.Editor.Campus
                 prop.arraySize = lamps.Length;
                 for (int i = 0; i < lamps.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = lamps[i];
                 so.ApplyModifiedPropertiesWithoutUndo();
+                // A few real point lights that follow the lamps nearest the player at night.
+                var lampCols = ctx.campusRoot.GetComponentsInChildren<BoxCollider>(true).Where(c => c.name == "Lamp").ToArray();
+                var pool = RenderSettings.sun.gameObject.AddComponent<LampLightPool>();
+                GreyboxKit.SetRef(pool, "session", result.session);
+                GreyboxKit.SetRef(pool, "lighting", lighting);
+                var pso = new SerializedObject(pool);
+                var lp = pso.FindProperty("lamps");
+                lp.arraySize = lampCols.Length;
+                for (int i = 0; i < lampCols.Length; i++)
+                {
+                    var c = lampCols[i].transform.position;
+                    lp.GetArrayElementAtIndex(i).vector3Value = new Vector3(c.x, 3.1f, c.z);
+                }
+                pso.ApplyModifiedPropertiesWithoutUndo();
             }
             var dev = result.systems.AddComponent<DevHotkeys>();
             GreyboxKit.SetRef(dev, "session", result.session);

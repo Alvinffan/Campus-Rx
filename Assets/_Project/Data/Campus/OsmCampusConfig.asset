@@ -42,7 +42,7 @@ MonoBehaviour:
     width: 2
   - highway: steps
     width: 2.5
-  bankWallHeight: 1.2
+  bankWallHeight: 2.6
   boundaryWallHeight: 2.4
   treeSpacing: 9
   treeClearance: 2.5

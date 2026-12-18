@@ -59,7 +59,7 @@ namespace CampusRx.Editor.Campus
         };
 
         [Header("Water, walls, trees")]
-        [Min(0.5f)] public float bankWallHeight = 1.2f;
+        [Min(0.5f)] public float bankWallHeight = 2.6f;
         [Min(1f)] public float boundaryWallHeight = 2.4f;
         [Min(3f)] public float treeSpacing = 9f;
         [Min(0f)] public float treeClearance = 2.5f;
