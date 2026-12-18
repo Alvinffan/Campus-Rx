@@ -35,6 +35,12 @@ namespace CampusRx.Core
         public Gradient fogColor = G((0f, "#1C2436"), (0.24f, "#2A3248"), (0.29f, "#D8C8C0"), (0.36f, "#DCE6EA"),
             (0.7f, "#DCE6EA"), (0.77f, "#E3C2A8"), (0.82f, "#2A3248"), (1f, "#1C2436"));
 
+        [Header("Street lamps")]
+        [Tooltip("Emission multiplier of the lamp glass over the day (lit from dusk to dawn).")]
+        public AnimationCurve lampGlow = new AnimationCurve(
+            new Keyframe(0f, 2.5f), new Keyframe(6f, 2.5f), new Keyframe(7f, 0.15f), new Keyframe(18f, 0.15f), new Keyframe(19f, 2.5f), new Keyframe(24f, 2.5f));
+        public Color lampColor = new Color(1f, 0.86f, 0.6f);
+
         [Tooltip("How fast the light follows the clock (per second); time jumps snap instantly.")]
         [Min(0.1f)] public float blendSpeed = 1.5f;
 

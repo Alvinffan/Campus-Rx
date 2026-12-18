@@ -102,6 +102,13 @@ namespace CampusRx.Editor.Campus
                 GreyboxKit.SetRef(lighting, "clock", result.clock);
                 GreyboxKit.SetRef(lighting, "sun", RenderSettings.sun);
                 GreyboxKit.SetRef(lighting, "config", GreyboxKit.LoadOrCreate<DayLightingConfig>(GreyboxKit.Root + "/Data/Core/DayLightingConfig.asset"));
+                var lamps = ctx.campusRoot.GetComponentsInChildren<MeshRenderer>(true)
+                    .Where(r => r.sharedMaterial != null && r.sharedMaterial.name == "M_Prop_LampGlow").ToArray();
+                var so = new SerializedObject(lighting);
+                var prop = so.FindProperty("lampRenderers");
+                prop.arraySize = lamps.Length;
+                for (int i = 0; i < lamps.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = lamps[i];
+                so.ApplyModifiedPropertiesWithoutUndo();
             }
             var dev = result.systems.AddComponent<DevHotkeys>();
             GreyboxKit.SetRef(dev, "session", result.session);

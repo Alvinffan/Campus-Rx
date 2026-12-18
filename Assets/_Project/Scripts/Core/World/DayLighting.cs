@@ -12,8 +12,25 @@ namespace CampusRx.Core
         [SerializeField] GameClock clock;
         [SerializeField] Light sun;
         [SerializeField] DayLightingConfig config;
+        [Tooltip("Merged street-lamp glass renderers; they share one runtime material whose glow follows the clock.")]
+        [SerializeField] Renderer[] lampRenderers;
 
         float shownHour = -1f;
+        Material lampMaterial;
+
+        void Awake()
+        {
+            if (lampRenderers == null || lampRenderers.Length == 0 || lampRenderers[0] == null) return;
+            lampMaterial = new Material(lampRenderers[0].sharedMaterial) { name = "LampGlow (runtime)" };
+            lampMaterial.EnableKeyword("_EMISSION");
+            foreach (var r in lampRenderers)
+                if (r != null) r.sharedMaterial = lampMaterial;
+        }
+
+        void OnDestroy()
+        {
+            if (lampMaterial != null) Destroy(lampMaterial);
+        }
 
         void OnEnable()
         {
@@ -60,6 +77,8 @@ namespace CampusRx.Core
             RenderSettings.ambientEquatorColor = config.ambientEquator.Evaluate(t);
             RenderSettings.ambientGroundColor = config.ambientGround.Evaluate(t);
             RenderSettings.fogColor = config.fogColor.Evaluate(t);
+            if (lampMaterial != null)
+                lampMaterial.SetColor("_EmissionColor", config.lampColor * config.lampGlow.Evaluate(hour));
         }
     }
 }

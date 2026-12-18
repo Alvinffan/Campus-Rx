@@ -417,6 +417,21 @@ namespace CampusRx.Editor.Automation
                     camGo.transform.LookAt(body.position - body.up * 0.15f, body.up);
                     yield return 0.3f;
                     yield return Screenshot("roommates_night");
+                    // Outdoors at night: a street lamp should glow against the dark sky.
+                    var lampCols = GameObject.Find("Prop_Colliders");
+                    Transform lamp = null;
+                    if (lampCols != null)
+                        for (int k = 0; k < lampCols.transform.childCount && lamp == null; k++)
+                            if (lampCols.transform.GetChild(k).name == "Lamp") lamp = lampCols.transform.GetChild(k);
+                    if (lamp != null)
+                    {
+                        cam.fieldOfView = 60f;
+                        Vector3 basePos = new Vector3(lamp.position.x, 0f, lamp.position.z);
+                        camGo.transform.position = basePos + new Vector3(6f, 2.2f, 6f);
+                        camGo.transform.LookAt(basePos + Vector3.up * 2.5f);
+                        yield return 0.3f;
+                        yield return Screenshot("lamp_night");
+                    }
                     Object.Destroy(camGo);
                 }
             }
