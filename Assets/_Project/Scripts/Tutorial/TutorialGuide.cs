@@ -116,7 +116,7 @@ namespace CampusRx.Tutorial
             if (step == Step.Done && hideAt > 0f && Time.unscaledTime >= hideAt)
                 SetStep(Step.Finished);
 
-            bool want = step != Step.Finished && Time.unscaledTime >= showAt && !session.IsBusy;
+            bool want = step != Step.Finished && Time.unscaledTime >= showAt && !session.IsBusy && GameSettings.TutorialHints;
             float target = want ? 1f : 0f;
             group.alpha = Mathf.MoveTowards(group.alpha, target, Time.unscaledDeltaTime / config.fadeSeconds);
             if (want && !shown)

@@ -159,20 +159,20 @@ namespace CampusRx.Audio
         {
             if (bellSource == null)
                 return;
-            bellSource.PlayOneShot(bell, config.bellVolume * config.masterVolume);
+            bellSource.PlayOneShot(bell, config.bellVolume * config.masterVolume * GameSettings.EffectsVolume);
             BellsRung++;
         }
 
         void OnToast(string _)
         {
             if (ui != null)
-                ui.PlayOneShot(toast, config.toastVolume * config.masterVolume);
+                ui.PlayOneShot(toast, config.toastVolume * config.masterVolume * GameSettings.EffectsVolume);
         }
 
         void OnPosted(PhoneMessage _)
         {
             if (ui != null)
-                ui.PlayOneShot(notify, config.notifyVolume * config.masterVolume);
+                ui.PlayOneShot(notify, config.notifyVolume * config.masterVolume * GameSettings.EffectsVolume);
         }
 
         // ------------------------------------------------------------------ per frame
@@ -187,7 +187,7 @@ namespace CampusRx.Audio
             bool nightTime = hour >= config.nightFromHour || hour < config.birdHours.x;
 
             // Night loop fades with the hour.
-            float target = nightTime ? config.nightVolume * config.masterVolume : 0f;
+            float target = nightTime ? config.nightVolume * config.masterVolume * GameSettings.AmbienceVolume : 0f;
             nightSource.volume = Mathf.MoveTowards(nightSource.volume, target, dt / config.nightFade * Mathf.Max(0.01f, config.nightVolume));
 
             // Canteen murmur: full at meal times, quiet otherwise.
@@ -198,7 +198,7 @@ namespace CampusRx.Audio
                 if (config.canteenMealHours != null)
                     foreach (var m in config.canteenMealHours)
                         if (h >= m.x && h < m.y) { meal = true; break; }
-                float cv = config.canteenVolume * config.masterVolume * (meal ? 1f : config.canteenOffHoursFactor);
+                float cv = config.canteenVolume * config.masterVolume * GameSettings.AmbienceVolume * (meal ? 1f : config.canteenOffHoursFactor);
                 foreach (var src in canteenSources)
                     src.volume = Mathf.MoveTowards(src.volume, cv, dt * 0.25f);
             }
@@ -213,7 +213,7 @@ namespace CampusRx.Audio
                     Vector2 dir = Random.insideUnitCircle.normalized * Random.Range(config.birdDistance.x, config.birdDistance.y);
                     birdSource.transform.position = player.transform.position + new Vector3(dir.x, Random.Range(4f, 10f), dir.y);
                     birdSource.pitch = Random.Range(0.9f, 1.15f);
-                    birdSource.PlayOneShot(birds[Random.Range(0, birds.Length)], config.birdVolume * config.masterVolume);
+                    birdSource.PlayOneShot(birds[Random.Range(0, birds.Length)], config.birdVolume * config.masterVolume * GameSettings.AmbienceVolume);
                     BirdsPlayed++;
                 }
             }
@@ -234,7 +234,7 @@ namespace CampusRx.Audio
                     {
                         strideLeft = config.strideLength * Mathf.Lerp(1f, 1.4f, Mathf.InverseLerp(3f, 7f, speed));
                         stepSource.pitch = Random.Range(config.footstepPitch.x, config.footstepPitch.y);
-                        stepSource.PlayOneShot(steps[stepIndex++ % steps.Length], config.footstepVolume * config.masterVolume);
+                        stepSource.PlayOneShot(steps[stepIndex++ % steps.Length], config.footstepVolume * config.masterVolume * GameSettings.EffectsVolume);
                         StepsPlayed++;
                     }
                 }

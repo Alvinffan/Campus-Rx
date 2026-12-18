@@ -84,7 +84,7 @@ namespace CampusRx.Core
                 float intensity = config.sunIntensity.Evaluate(hour);
                 sun.intensity = intensity;
                 sun.color = config.sunColor.Evaluate(t);
-                sun.shadows = intensity > 0.02f ? LightShadows.Soft : LightShadows.None;
+                sun.shadows = intensity > 0.02f && GameSettings.Shadows ? LightShadows.Soft : LightShadows.None;
             }
             RenderSettings.ambientSkyColor = config.ambientSky.Evaluate(t);
             RenderSettings.ambientEquatorColor = config.ambientEquator.Evaluate(t);

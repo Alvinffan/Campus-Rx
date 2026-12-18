@@ -197,7 +197,7 @@ namespace CampusRx.MiniGames.Rhythm
                     hitClips.Add(RhythmSynth.Hit("Lane" + degree, RhythmSynth.Midi(song.tonic + 12 + RhythmSynth.Degree(degree)), false, config.sampleRate));
 
             music.clip = backing;
-            music.volume = config.musicVolume;
+            music.volume = config.musicVolume * CampusRx.Core.GameSettings.MusicVolume;
             startDsp = AudioSettings.dspTime + 0.15;
             lastDsp = AudioSettings.dspTime;
             songTime = -0.15f;
@@ -309,7 +309,7 @@ namespace CampusRx.MiniGames.Rhythm
                 {
                     var n = notes[i];
                     var clip = Dub ? hitClips[n.token % hitClips.Count] : hitClips[n.lane % hitClips.Count];
-                    sfx.PlayOneShot(clip, config.hitVolume);
+                    sfx.PlayOneShot(clip, config.hitVolume * CampusRx.Core.GameSettings.EffectsVolume);
                 }
             }
             view.Judgement.text = Loc.Get(GradeKeys[(int)grade]);

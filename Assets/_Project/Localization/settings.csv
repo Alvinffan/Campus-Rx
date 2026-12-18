@@ -1,0 +1,32 @@
+key,zh-Hans,en
+# 设置菜单 (SettingsView)
+settings.title,设置,Settings
+settings.keys,↑↓ 选择 · ←→ 调整 · Enter 确认 · Esc 返回游戏,↑↓ Select · ←→ Change · Enter Confirm · Esc Back to game
+settings.row.master,主音量,Master volume
+settings.row.music,音乐,Music
+settings.row.effects,音效,Sound effects
+settings.row.ambience,环境音,Ambience
+settings.row.language,语言,Language
+settings.row.mouse,镜头灵敏度,Camera sensitivity
+settings.row.invert_y,反转镜头上下,Invert camera Y
+settings.row.display,显示模式,Display mode
+settings.row.vsync,垂直同步,V-Sync
+settings.row.frame_cap,帧率上限,Frame rate limit
+settings.row.shadows,阴影,Shadows
+settings.row.view_distance,视野距离,View distance
+settings.row.hints,新手引导提示,Tutorial hints
+settings.row.reset,恢复默认设置,Reset to defaults
+settings.row.resume,返回游戏,Resume
+settings.row.quit,退出游戏（进度在睡觉时保存）,Quit game (progress saves when you sleep)
+settings.on,开,On
+settings.off,关,Off
+settings.fullscreen,全屏,Fullscreen
+settings.windowed,窗口,Windowed
+settings.fps,{0} 帧,{0} FPS
+settings.unlimited,不限制,Unlimited
+settings.view.0,近,Near
+settings.view.1,中,Medium
+settings.view.2,远,Far
+settings.lang.zh-Hans,简体中文,简体中文
+settings.lang.en,English,English
+settings.reset_done,已恢复默认设置,Settings reset to defaults

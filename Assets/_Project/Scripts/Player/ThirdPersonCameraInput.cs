@@ -1,3 +1,4 @@
+using CampusRx.Core;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -63,9 +64,9 @@ namespace CampusRx.Player
             Vector2 look = lookAction.ReadValue<Vector2>();
             bool fromMouse = lookAction.activeControl?.device is Pointer;
             Vector2 delta = fromMouse
-                ? look * settings.mouseSensitivity
-                : look * (settings.gamepadLookSpeed * Time.deltaTime);
-            if (settings.invertY)
+                ? look * (settings.mouseSensitivity * GameSettings.MouseSensitivity)
+                : look * (settings.gamepadLookSpeed * GameSettings.MouseSensitivity * Time.deltaTime);
+            if (settings.invertY != GameSettings.InvertY)
                 delta.y = -delta.y;
 
             orbital.HorizontalAxis.Value = Mathf.Repeat(orbital.HorizontalAxis.Value + delta.x + 180f, 360f) - 180f;
@@ -79,7 +80,7 @@ namespace CampusRx.Player
             var mouse = Mouse.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
                 LockCursor(false);
-            else if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
+            else if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked && (session == null || !session.UiOpen))
                 LockCursor(true);
         }
 

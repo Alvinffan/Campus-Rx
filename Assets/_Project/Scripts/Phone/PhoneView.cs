@@ -114,7 +114,7 @@ namespace CampusRx.Phone
 
         void Update()
         {
-            if (phoneAction != null && phoneAction.WasPressedThisFrame() && (open || !session.IsBusy))
+            if (phoneAction != null && phoneAction.WasPressedThisFrame() && (open || (!session.IsBusy && !session.UiOpen)))
                 SetOpen(!open);
             if (open && session.IsBusy)
                 SetOpen(false);

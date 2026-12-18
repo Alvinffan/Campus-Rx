@@ -75,6 +75,8 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 教室（按 Reference/images (2).jpeg）：白墙 + 木护墙板，两块绿色黑板夹中间投影幕，灰色课桌，吊顶灯带 + 多台吸顶空调。
 - 新手引导（2026-12-18）：`Scripts/Tutorial/TutorialGuide`（Game Systems 上），屏幕上方提示条：走几步 → Tab 开手机 → E 互动 → 去上课（世界事件 `class.attend`）→ 自由时间。进度存 SaveData.flags（`tutorial.step.*`），旧存档没有该 flag 视为已完成；新游戏（删存档）重新开始。设置 `Data/Core/TutorialConfig.asset`，文字 `Localization/tutorial.csv`。
 - 食堂环境声：`CampusAudio` 在每个食堂（AudioConfig.canteenPlaceIds）放一个 3D 循环人声 + 餐具声（SoundSynth.CanteenLoop 合成），饭点（canteenMealHours）全音量，其他时间降低。
+- 设置菜单（2026-12-18）：Esc / 手柄 Start 打开（`Scripts/UI/SettingsView`，游戏暂停），主音量 / 音乐 / 音效 / 环境音、语言、镜头灵敏度 / 反转 Y、显示模式、垂直同步、帧率上限、阴影、视野距离、新手引导提示、恢复默认、退出。数值存 PlayerPrefs（`Scripts/Core/Settings/GameSettings`，不进存档），默认值和选项在 `Data/Core/SettingsConfig.asset`，文字 `Localization/settings.csv`。新增声音要乘对应的 `GameSettings.*Volume`。
+- 性能：生成校园最后一步 `MeshMerger` 把每栋楼的纯装饰静态方块按材质合并（渲染器 4043 → 1313）。性能检查 EditorBridge `perftest 100` → `Temp/EditorBridge/perf.txt`（各地点帧时间 / draw call / 三角面、热点分组、GC 来源）。目前游戏脚本每帧基本零分配（约 9 KB/帧是编辑器自身开销）。
 - 小游戏场景搭建共用 `Editor/MiniGames/MiniGameSceneKit.cs`（注意：NewScene 会卸载之前加载的资源，配置要在回调里重新 Load）。
 - 用户决定（2026-12-18）：
   - 楼名全部用虚构名（风格类似「求知楼 / 文轩苑」）：明德苑 7 栋、知行苑 1 栋、弘毅苑 2 栋、致远楼、博济实验楼、本草馆、明镜湖。代码 / OsmCampusConfig 里的真实楼名只用于匹配 OSM 数据，玩家看不到；玩家可见文字只在 CSV 里改。

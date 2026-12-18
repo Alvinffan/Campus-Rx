@@ -22,8 +22,8 @@ phone.keys_map,← → 切换   ↑ ↓ 缩放   Esc 关闭,← → switch   ↑
 phone.keys_app,← → 切换   Esc 关闭,← → switch   Esc close
 phone.keys_list,← → 切换   ↑ ↓ 选择   回车 打开   Esc 关闭,← → switch   ↑ ↓ select   Enter open   Esc close
 phone.keys_thread,↑ ↓ 选择回复   回车 发送   Esc 返回,↑ ↓ pick reply   Enter send   Esc back
-phone.hint,[Tab] 手机,[Tab] Phone
-phone.hint_unread,[Tab] 手机 · {0} 条未读,[Tab] Phone · {0} unread
+phone.hint,[Tab] 手机 · [Esc] 设置,[Tab] Phone · [Esc] Settings
+phone.hint_unread,[Tab] 手机 · {0} 条未读 · [Esc] 设置,[Tab] Phone · {0} unread · [Esc] Settings
 # Timetable. {0} weekday {1} week
 phone.tt.today,今天 {0} · 第{1}周,Today: {0} · Week {1}
 phone.tt.attended,✓ 已签到,✓ Attended

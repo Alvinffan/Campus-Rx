@@ -255,6 +255,47 @@ namespace CampusRx.Editor.Automation
             return false;
         }
 
+        IEnumerator RunSettings()
+        {
+            var view = Object.FindAnyObjectByType<CampusRx.UI.SettingsView>();
+            Check(view != null, "settings menu exists");
+            if (view == null) yield break;
+            // Snapshot the real options so the test leaves the player's settings alone.
+            float master = GameSettings.MasterVolume, music = GameSettings.MusicVolume, fx = GameSettings.EffectsVolume, amb = GameSettings.AmbienceVolume, mouse = GameSettings.MouseSensitivity;
+            bool invert = GameSettings.InvertY, full = GameSettings.Fullscreen, vsync = GameSettings.VSync, shadows = GameSettings.Shadows, hints = GameSettings.TutorialHints;
+            int cap = GameSettings.FrameCapIndex, dist = GameSettings.ViewDistanceIndex;
+            string lang = Loc.CurrentLanguage;
+
+            yield return PressKey(UnityEngine.InputSystem.Key.Escape);
+            yield return 0.2f;
+            var t0 = session.Clock.Now;
+            Check(view.IsOpen && session.UiOpen, "Esc opens the settings menu");
+            Check(Time.timeScale == 0f && session.Clock.Paused, $"the game pauses while it is open (timeScale {Time.timeScale})");
+            yield return Screenshot("settings");
+            view.Change(CampusRx.UI.SettingsView.RowIndex("Master"), -1);
+            Check(Mathf.Abs(AudioListener.volume - (master - 0.1f)) < 0.02f || master < 0.05f, $"master volume follows the menu ({master:0.00} -> {AudioListener.volume:0.00})");
+            for (int i = 0; i < 12; i++) view.Change(CampusRx.UI.SettingsView.RowIndex("Effects"), -1);
+            Check(GameSettings.EffectsVolume == 0f, "sound effects can be turned off");
+            view.Change(CampusRx.UI.SettingsView.RowIndex("Language"), 1);
+            Check(Loc.CurrentLanguage != lang, $"language switches ({lang} -> {Loc.CurrentLanguage})");
+            yield return Screenshot("settings_english");
+            view.Change(CampusRx.UI.SettingsView.RowIndex("Language"), -1);
+            Check(Loc.CurrentLanguage == lang, "language switches back");
+            view.Change(CampusRx.UI.SettingsView.RowIndex("Shadows"), 1);
+            Check(GameSettings.Shadows != shadows, "shadows toggle");
+            yield return 1.5f;
+            Check(session.Clock.Now == t0, $"no game time passes while paused ({t0} -> {session.Clock.Now})");
+            yield return PressKey(UnityEngine.InputSystem.Key.Escape);
+            yield return 0.2f;
+            Check(!view.IsOpen && !session.UiOpen && Time.timeScale == 1f && !session.Clock.Paused, "Esc closes it and the game resumes");
+
+            GameSettings.MasterVolume = master; GameSettings.MusicVolume = music; GameSettings.EffectsVolume = fx; GameSettings.AmbienceVolume = amb;
+            GameSettings.MouseSensitivity = mouse; GameSettings.InvertY = invert; GameSettings.Fullscreen = full; GameSettings.VSync = vsync;
+            GameSettings.Shadows = shadows; GameSettings.TutorialHints = hints; GameSettings.FrameCapIndex = cap; GameSettings.ViewDistanceIndex = dist;
+            GameSettings.Save();
+            view.Apply();
+        }
+
         IEnumerator RunQuests()
         {
             var quests = Object.FindAnyObjectByType<CampusRx.Quests.QuestService>();
@@ -711,6 +752,9 @@ namespace CampusRx.Editor.Automation
                 CampusRx.Quests.QuestEvents.Raise("class.attend");
                 Check(guide.Current == CampusRx.Tutorial.TutorialGuide.Step.Done, $"attending class finishes the class step ({guide.Current})");
             }
+
+            // --- Settings menu (Esc) ---
+            yield return RunSettings();
 
             // --- Dorm chores (值日) ---
             yield return RunDormChores();

@@ -229,6 +229,18 @@ namespace CampusRx.Editor.Campus
                     Object.FindAnyObjectByType<CampusRx.Core.SaveService>());
                 EditorUtility.SetDirty(guide);
             }
+            {
+                // 设置 / pause menu (Esc).
+                var settingsView = systems.systems.AddComponent<CampusRx.UI.SettingsView>();
+                var mainCam = Camera.main != null ? Camera.main : Object.FindAnyObjectByType<Camera>();
+                settingsView.Configure(systems.session,
+                    GreyboxKit.LoadOrCreate<CampusRx.Core.SettingsConfig>(GreyboxKit.Root + "/Data/Core/SettingsConfig.asset"),
+                    GreyboxKit.LoadOrCreate<CampusRx.UI.HudStyle>(GreyboxKit.Root + "/Data/UI/HudStyle.asset"),
+                    inputActions,
+                    systems.systems.GetComponent<CampusRx.MiniGames.MiniGameRunner>(),
+                    mainCam);
+                EditorUtility.SetDirty(settingsView);
+            }
             // Banks are invisible walls; a toast explains them when the player walks up to the water.
             var shore = env.Find("Water").gameObject.AddComponent<CampusRx.Core.ShoreWarning>();
             GreyboxKit.SetRef(shore, "session", systems.session);
