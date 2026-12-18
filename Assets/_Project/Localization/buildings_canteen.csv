@@ -1,0 +1,15 @@
+key,zh-Hans,en
+# Canteen signage (Editor/Campus/Buildings/Canteen*.cs, WorldSign). Tower names are vertical: one character per line.
+canteen.sign_1,第\n一\n食\n堂,Canteen\nNo. 1
+canteen.sign_2,第\n二\n食\n堂,Canteen\nNo. 2
+canteen.banner,好好吃饭 · 按时上课,Eat well · Get to class
+canteen.banner_menu,一荤两素 · 米饭管够,Rice refills are free
+canteen.window_rice,米饭套餐,Rice Sets
+canteen.window_noodles,面食,Noodles
+canteen.window_malatang,麻辣烫,Malatang
+canteen.window_dumplings,饺子馄饨,Dumplings
+canteen.window_halal,清真窗口,Halal
+canteen.window_stirfry,小炒,Stir-fry
+canteen.window_roast,烧腊饭,Roast Meat Rice
+canteen.window_porridge,粥品点心,Porridge & Buns
+canteen.window_drinks,饮品水果,Drinks & Fruit

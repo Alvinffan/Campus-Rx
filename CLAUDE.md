@@ -67,3 +67,12 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 下一步：阶段 3 美术风格选定（等用户）；手机消息存档；更多支线任务；NPC 宿舍室友实体。
 - 开发快捷键（编辑器内）：F1 切换中英文，F2 时间快进，F3 跳过 1 小时。
 - 操作：WASD / 左摇杆移动，Shift 冲刺，空格跳，鼠标 / 右摇杆转视角，E 交互，Esc 释放鼠标。
+
+## 换电脑 / 新机器上手
+
+1. 安装 Unity Hub + **Unity 6000.7.1f1**（加 Windows Build Support 可选）；装 Git 和 Git LFS（`git lfs install`）。
+2. `git clone <仓库地址> ~/UnityProjects/Campus-Rx`，用 Unity Hub 打开（首次导入较久）。
+3. `Reference/` 不在 Git 里（仓库公开，照片有版权）：从旧电脑拷 `Campus-Rx-Reference.zip` 解压到项目根目录。
+4. 在 Unity 里依次跑：**Campus Rx → Mini Games → Build Class Quiz Scene**，再 **Campus Rx → Stage 1 → Build Campus From OSM**（会重新生成不进 Git 的 `Scenes/Campus_Meshes.asset`）。
+5. 打开 `Scenes/Campus.unity` 点 Play。
+6. Claude Code 自动化脚本在 `Tools/claude/`：`ucompile.sh`（编译并报错）、`ubridge.sh "<命令>"`（发 EditorBridge 命令并等结果）、`uq.sh`（多个 agent 共用编辑器时排队加锁）。路径都相对仓库，换机器直接能用。

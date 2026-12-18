@@ -1,0 +1,4 @@
+key,zh-Hans,en
+# Lab building signs (Editor/Campus/Buildings/LabBuilding.cs, LabInterior.cs)
+buildings_lab.sign,药学实验楼,Pharmacy Lab Building
+buildings_lab.sign_room,药剂学实验室,Pharmaceutics Lab

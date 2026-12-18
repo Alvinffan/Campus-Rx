@@ -57,7 +57,7 @@ namespace CampusRx.Editor.Automation
                     Shoot(cam, t.position - t.forward * 6f + Vector3.up * 3f, t.position + t.forward * 10f + Vector3.up * 1.5f, $"view_{i++}_player.png");
                     Shoot(cam, t.position + Vector3.up * 60f - t.forward * 60f, t.position + t.forward * 40f, $"view_{i++}_player_high.png");
                 }
-                var room = GameObject.Find("DormRoom_404");
+                var room = GameObject.Find("DormRoom_309");
                 var wake = room != null ? room.transform.Find("WakePoint") : null;
                 if (wake != null)
                 {
@@ -104,7 +104,7 @@ namespace CampusRx.Editor.Automation
                 if (nameOut != null)
                 {
                     var g = nameOut.transform.parent;
-                    Shoot(cam, g.position + g.forward * 16f + Vector3.up * 2.2f, g.position + Vector3.up * 4.5f, "props_gate.png");
+                    Shoot(cam, g.position - g.forward * 24f + Vector3.up * 1.8f, g.position + g.forward * 8f + Vector3.up * 4f, "props_gate.png");
                 }
                 var desk = GameObject.Find("Desk_1_1");
                 if (desk != null)

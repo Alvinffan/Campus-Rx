@@ -194,6 +194,16 @@ namespace CampusRx.Editor.Campus
             }
             WildlifeBuilder.Build(systems.session, water, roads.Select(r => (r.type, r.width, r.pts)).ToList(), footprints, boundary, WaterHeight, config.swanLake);
 
+            // Interiors and other builders may make meshes without registering them; anything not yet an
+            // asset would otherwise be written inline into Campus.unity (tens of MB), so sweep them up here.
+            var known = new HashSet<Mesh>(meshes);
+            foreach (var go in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+            {
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+                    if (mf.sharedMesh != null && !AssetDatabase.Contains(mf.sharedMesh) && known.Add(mf.sharedMesh)) meshes.Add(mf.sharedMesh);
+                foreach (var mc in go.GetComponentsInChildren<MeshCollider>(true))
+                    if (mc.sharedMesh != null && !AssetDatabase.Contains(mc.sharedMesh) && known.Add(mc.sharedMesh)) meshes.Add(mc.sharedMesh);
+            }
             SaveMeshes(meshes);
             CampusGameplayBuilder.BakeNavMesh(env);
 

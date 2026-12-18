@@ -106,6 +106,42 @@ namespace CampusRx.Editor.Automation
             session.TeleportPlayer(new Vector3(p.x, 0.05f, p.z) + target.transform.forward * 1f, 0f);
         }
 
+        /// <summary>Like StandAt, but keeps the target's floor height (the dorm room is on the 3rd floor).</summary>
+        void StandOnFloor(Component target)
+        {
+            var p = target.transform.position;
+            session.TeleportPlayer(p + Vector3.up * 0.05f + target.transform.forward * 1f, 0f);
+        }
+
+        /// <summary>Walks the player up the dorm staircase (StairPath_* waypoints) with the CharacterController.</summary>
+        IEnumerator WalkDormStairs()
+        {
+            var stairs = GameObject.Find("Dorm_Stairs");
+            var player = GameObject.FindWithTag("Player");
+            var cc = player != null ? player.GetComponent<CharacterController>() : null;
+            Check(stairs != null && cc != null, "dorm staircase and player controller exist");
+            if (stairs == null || cc == null) yield break;
+            var points = Enumerable.Range(0, stairs.transform.childCount).Select(i => stairs.transform.GetChild(i))
+                .Where(t => t.name.StartsWith("StairPath_")).OrderBy(t => int.Parse(t.name.Substring(10))).Select(t => t.position).ToList();
+            session.TeleportPlayer(points[0], 0f);
+            yield return 0.3f;
+            for (int k = 1; k < points.Count; k++)
+            {
+                for (int step = 0; step < 400; step++)
+                {
+                    var to = points[k] - player.transform.position;
+                    to.y = 0f;
+                    if (to.magnitude < 0.15f) break;
+                    cc.Move(to.normalized * Mathf.Min(0.06f, to.magnitude) + Vector3.down * 0.03f);
+                    yield return null;
+                }
+            }
+            yield return 0.3f;
+            float y = player.transform.position.y, want = points[points.Count - 1].y;
+            Check(Mathf.Abs(y - want) < 0.4f, $"walked up the dorm stairs to the 3rd floor (y {y:0.00}, want {want:0.00})");
+            yield return Screenshot("dorm_stairs_top");
+        }
+
         IEnumerator Run()
         {
             shot = 0; // static survives between playtests (domain reload is off)
@@ -193,13 +229,14 @@ namespace CampusRx.Editor.Automation
             if (roommates.Length > 0)
             {
                 int favorBefore = session.Stats.favor;
-                StandAt(roommates[0]);
+                yield return WalkDormStairs();
+                StandOnFloor(roommates[0]);
                 roommates[0].Interact(session);
                 roommates[0].Interact(session);
                 Check(session.Stats.favor > favorBefore && session.Stats.favor <= favorBefore + 5, $"chatting with a roommate raises favor once ({favorBefore} -> {session.Stats.favor})");
                 var room = roommates[0].transform.parent;
                 var lookFrom = Object.FindAnyObjectByType<Bed>().transform.position;
-                session.TeleportPlayer(new Vector3(lookFrom.x, 0.05f, lookFrom.z) - roommates[0].transform.parent.parent.forward * 0.6f, roommates[0].transform.parent.parent.eulerAngles.y + 180f);
+                session.TeleportPlayer(new Vector3(lookFrom.x, lookFrom.y + 0.05f, lookFrom.z) - roommates[0].transform.parent.parent.forward * 0.6f, roommates[0].transform.parent.parent.eulerAngles.y + 180f);
                 yield return 0.6f;
                 yield return Screenshot("roommates");
             }
@@ -212,7 +249,7 @@ namespace CampusRx.Editor.Automation
             if (wardrobe != null && wardrobeView != null && playerRig != null)
             {
                 var wp = wardrobe.Position;
-                session.TeleportPlayer(new Vector3(wp.x, 0.05f, wp.z), 0f);
+                session.TeleportPlayer(new Vector3(wp.x, wp.y + 0.05f, wp.z), 0f);
                 yield return 0.3f;
                 string topBefore = playerRig.Appearance.top;
                 wardrobe.Interact(session);
@@ -258,7 +295,7 @@ namespace CampusRx.Editor.Automation
                 yield return 0.3f;
                 yield return Screenshot("phone_map");
 
-                StandAt(Object.FindAnyObjectByType<Bed>());
+                StandOnFloor(Object.FindAnyObjectByType<Bed>());
                 session.Clock.SetTime(new GameTime(0, 8 * 60 + 15));
                 if (!rollCall.HasActiveRollCall && session.Schedule.TryGetCurrent(session.Clock.Now, out var cls))
                     rollCall.Trigger(cls, session.Clock.Now);
@@ -285,7 +322,7 @@ namespace CampusRx.Editor.Automation
                 }
 
                 // Again, but give up: counselor message.
-                StandAt(Object.FindAnyObjectByType<Bed>());
+                StandOnFloor(Object.FindAnyObjectByType<Bed>());
                 int counselorBefore = phoneService.Thread(CampusRx.Phone.PhoneThreads.Counselor).Count;
                 if (session.Schedule.TryGetCurrent(session.Clock.Now, out var cls2))
                     rollCall.Trigger(cls2, session.Clock.Now);
@@ -374,7 +411,7 @@ namespace CampusRx.Editor.Automation
             Check(bed != null, "bed exists");
             if (bed != null)
             {
-                StandAt(bed);
+                StandOnFloor(bed);
                 bed.Interact(session);
                 yield return WaitWhileBusy();
                 Check(session.Clock.Now == new GameTime(1, 7 * 60), $"wake up Tuesday 07:00 ({session.Clock.Now})");

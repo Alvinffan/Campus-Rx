@@ -22,7 +22,7 @@ namespace CampusRx.Editor.Campus
 
             var rackRoot = new GameObject("外卖架").transform;
             rackRoot.SetParent(ctx.campusRoot);
-            rackRoot.SetPositionAndRotation(ctx.gateRoot.TransformPoint(new Vector3(6f, 0f, 4f)), ctx.gateRoot.rotation);
+            rackRoot.SetPositionAndRotation(ctx.gateRoot.TransformPoint(new Vector3(12f, 0f, 2f)), ctx.gateRoot.rotation);
             GreyboxKit.LocalBlock(rackRoot, "Shelf", new Vector3(0f, 0.75f, 0f), new Vector3(2.4f, 1.5f, 0.6f), shelfMat);
             GreyboxKit.PlaceCharacter(rackRoot, "Courier", new Vector3(1.9f, 0f, 0.7f), -20f, "courier");
             for (int i = 0; i < 4; i++)

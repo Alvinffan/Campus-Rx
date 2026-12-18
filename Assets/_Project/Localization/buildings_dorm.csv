@@ -1,0 +1,4 @@
+key,zh-Hans,en
+# Dorm building (Editor/Campus/Buildings/Dorm/DormShell). {0} = room number
+dorm.door_plate,{0},{0}
+dorm.building_name,文轩苑 7 号楼,Wenxuan Hall 7

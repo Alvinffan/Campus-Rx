@@ -1,33 +1,43 @@
-using CampusRx.Core;
-using CampusRx.Interactions;
+using System.Linq;
+using CampusRx.Editor.Automation;
+using UnityEditor;
 using UnityEngine;
 
 namespace CampusRx.Editor.Campus
 {
-    /// <summary>Canteen (食堂, Reference/2食堂*, 食堂内部.jpeg).</summary>
+    /// <summary>Canteen (食堂, Reference/2食堂*, 食堂内部.jpeg). Exterior: CanteenExterior; dining hall: CanteenInterior.</summary>
     internal static class CanteenBuilding
     {
-        /// <summary>Outside of the building. Return false to keep the default windowed facade shell.</summary>
-        public static bool BuildExterior(ExteriorContext ctx) => false;
+        /// <summary>Outside of the building (both canteens share it; only canteen_1 is enterable).</summary>
+        public static bool BuildExterior(ExteriorContext ctx)
+        {
+            CanteenExterior.Build(ctx);
+            return true;
+        }
 
         /// <summary>EditorBridge: call CampusRx.Editor.Campus.CanteenBuilding.Preview → Temp/EditorBridge/preview/canteen_1_*.png</summary>
-        public static void Preview() => CampusRx.Editor.Automation.PreviewKit.Orbit(CampusRx.Editor.Automation.PreviewKit.Begin("canteen_1", interior: true), "canteen_1");
+        public static void Preview()
+        {
+            var root = PreviewKit.Begin("canteen_1", interior: true);
+            if (root == null) return;
+            // Load every CSV (the saved LocalizationConfig only lists tables known at the last campus build).
+            var config = ScriptableObject.CreateInstance<CampusRx.Core.LocalizationConfig>();
+            config.tables = AssetDatabase.FindAssets("t:TextAsset", new[] { GreyboxKit.Root + "/Localization" })
+                .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith(".csv"))
+                .Select(AssetDatabase.LoadAssetAtPath<TextAsset>).ToArray();
+            CampusRx.Core.Loc.Init(config);
+            PreviewKit.InitSigns();
+            PreviewKit.Orbit(root, "canteen_1");
+            var layout = AssetDatabase.LoadAssetAtPath<CampusLayout>(OsmCampusBuilder.LayoutPath);
+            var spec = layout.buildings.First(b => b.id == "canteen_1");
+            float w = spec.size.x, d = spec.size.y;
+            PreviewKit.Shoot(new Vector3(0f, 1.7f, d * 0.5f + 9f), new Vector3(0f, 5f, 0f), "canteen_1_entrance", 65f);
+            PreviewKit.Shoot(new Vector3(0f, 2.2f, d * 0.5f - 1f), new Vector3(0f, 1.2f, -d * 0.5f), "canteen_1_hall", 70f);
+            PreviewKit.Shoot(new Vector3(w * 0.5f - 2f, 2.6f, d * 0.5f - 2f), new Vector3(-w * 0.2f, 1f, -d * 0.3f), "canteen_1_hall_corner", 70f);
+            PreviewKit.Shoot(new Vector3(1.5f, 1.8f, -d * 0.5f + 6f), new Vector3(0f, 1.5f, -d * 0.5f + 2f), "canteen_1_counter", 60f);
+        }
 
         /// <summary>Inside of the building (props, interactions). Building-local: +Z = door wall, origin = ground-floor centre.</summary>
-        public static void BuildInterior(InteriorContext ctx) =>
-            BuildCanteen(ctx.props, ctx.w, ctx.d, ctx.balance, ctx.matCounter, ctx.matProp);
-
-        static void BuildCanteen(Transform props, float w, float d, InteractionBalance balance, Material matCounter, Material matProp)
-        {
-            var counter = GreyboxKit.LocalBlock(props, "Counter", new Vector3(0f, 0.5f, -d * 0.5f + 2.5f), new Vector3(10f, 1f, 1f), matCounter);
-            var point = new GameObject("OrderPoint").transform;
-            point.SetParent(props, false);
-            point.localPosition = new Vector3(0f, 0f, -d * 0.5f + 3.4f);
-            var component = counter.AddComponent<CanteenCounter>();
-            GreyboxKit.SetRef(component, "balance", balance);
-            GreyboxKit.SetRef(component, "interactionPoint", point);
-            for (int i = 0; i < 3; i++)
-                GreyboxKit.LocalBlock(props, $"Table_{i}", new Vector3(-8f + i * 8f, 0.38f, 3f), new Vector3(3f, 0.75f, 1.2f), matProp);
-        }
+        public static void BuildInterior(InteriorContext ctx) => CanteenInterior.Build(ctx);
     }
 }

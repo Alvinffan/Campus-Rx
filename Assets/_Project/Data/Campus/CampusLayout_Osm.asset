@@ -33,7 +33,7 @@ MonoBehaviour:
     kind: 0
     position: {x: 31.568378, y: -100.3581}
     yaw: 179.93524
-    size: {x: 16, y: 11}
+    size: {x: 30, y: 16}
     floors: 6
     enterable: 1
   - id: dorm_b
