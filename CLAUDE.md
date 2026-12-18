@@ -55,7 +55,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 ## 当前进度
 
 - 阶段 0（搭环境）：完成。测试场景由菜单 **Campus Rx → Stage 0 → Build Playground Scene** 生成。
-- 阶段 1（灰盒校园）：菜单 **Campus Rx → Stage 1 → Build Campus From OSM** 用真实校园 OpenStreetMap 数据（`Data/Campus/CampusOsm.json`，由 `Tools/osm_to_campus_json.py` 从 `Reference/cpu_campus.osm` 生成）生成 `Scenes/Campus.unity`：建筑轮廓挤出、道路、镜湖/明湖/河、桥、树。位置按 `Data/Campus/OsmCampusConfig.asset` 的 positionScale（0.42）压缩，玩法建筑（宿舍/教学楼/食堂/实验楼…）在 config 的 places 里映射到真实楼名，生成可进入的灰盒楼。最后在 NavMesh 上实测步行时间（宿舍→教学楼目标 60–90 秒）。改布局只改 config 再重新生成，不手改场景。旧的环湖布局在 Stage 1 → Legacy。地图数据署名见 `CREDITS.md`（ODbL，必须保留）。
+- 阶段 1（灰盒校园）：菜单 **Campus Rx → Stage 1 → Build Campus From OSM** 用真实校园 OpenStreetMap 数据（`Data/Campus/CampusOsm.json`，由 `Tools/osm_to_campus_json.py` 从 `Reference/cpu_campus.osm` 生成）生成 `Scenes/Campus.unity`：建筑轮廓挤出、道路、镜湖/明湖/河、桥、树。位置按 `Data/Campus/OsmCampusConfig.asset` 的 positionScale（0.42）压缩，玩法建筑（宿舍/教学楼/食堂/实验楼…）在 config 的 places 里映射到真实楼名，生成可进入的灰盒楼。最后在 NavMesh 上实测步行时间（宿舍→教学楼目标 60–90 秒）。改布局只改 config 再重新生成，不手改场景。生成的网格 `Scenes/Campus_Meshes.asset`（约 23 MB）不进 Git：拉下仓库后先跑一次 Build Campus From OSM。旧的环湖布局在 Stage 1 → Legacy。地图数据署名见 `CREDITS.md`（ODbL，必须保留）。
 - 截图检查：EditorBridge `call CampusRx.Editor.Automation.SceneShots.All` → `Temp/EditorBridge/map_top.png` 等。
 - 阶段 2（一天能过完）：核心完成 —— 时钟/课表/属性、HUD、床睡觉存档、上课（含课堂提问小游戏，51 题）、食堂、16 个按课表走动的 NPC（可聊天）。先跑 **Campus Rx → Mini Games → Build Class Quiz Scene**，再跑 Stage 1 → Build Campus From OSM 生成校园。自动试玩：EditorBridge `playtest 75`。
 - 宿舍：玩家房间是窄长四人间（上床下桌 + 阳台，按 `Reference/宿舍3.jpeg`），`Editor/Campus/DormRoomBuilder.cs`；睡觉交互在自己床的梯子上。
