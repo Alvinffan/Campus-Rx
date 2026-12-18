@@ -213,6 +213,7 @@ namespace CampusRx.Editor.Campus
             WeatherSetup.Build(systems);
             WeeklyTestSetup.Build(systems);
             ParcelSetup.Build(shopPlaced, systems);
+            DormCurfewSetup.Build(systems);
             AchievementSetup.Build(systems);
             if (clubStage != null) ClubStageBuilder.Wire(clubStage, systems);
             DormChoresSetup.WirePhone();

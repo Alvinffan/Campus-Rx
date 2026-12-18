@@ -789,6 +789,37 @@ namespace CampusRx.Editor.Automation
             session.Clock.Paused = paused;
         }
 
+        IEnumerator RunCurfew()
+        {
+            var curfew = Object.FindAnyObjectByType<DormCurfew>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var dorm = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "dorm_a");
+            Check(curfew != null && phone != null && dorm != null, "dorm curfew service exists");
+            if (curfew == null || phone == null || dorm == null) yield break;
+            bool paused = session.Clock.Paused;
+            session.Clock.SetTime(new GameTime(0, 22 * 60 + 45));
+            session.Clock.Paused = true;
+            Vector3 away = dorm.Entrance - dorm.transform.position; away.y = 0f;
+            Vector3 outside = dorm.Entrance + away.normalized * 6f;
+            if (NavMesh.SamplePosition(outside, out var hit, 4f, NavMesh.AllAreas)) outside = hit.position;
+            session.TeleportPlayer(outside + Vector3.up * 0.05f, 0f);
+            curfew.DebugReset();
+            yield return 0.8f;
+            Check(phone.Thread(CampusRx.Phone.PhoneThreads.Dorm).Any(m => m.textKey == "curfew.reminder"), "still out at 22:45: a roommate reminds you of the curfew");
+            session.Clock.SetTime(new GameTime(0, 23 * 60 + 20));
+            yield return 0.6f;
+            int late = curfew.LateCount; float mood = session.Stats.mood;
+            session.TeleportPlayer(dorm.Inside + Vector3.up * 0.05f, 0f);
+            yield return 0.8f;
+            Check(curfew.LateCount == late + 1 && session.Stats.mood < mood, $"back after 23:00: the dorm auntie scolds you ({late} -> {curfew.LateCount}, mood {mood:0} -> {session.Stats.mood:0})");
+            session.TeleportPlayer(outside + Vector3.up * 0.05f, 0f);
+            yield return 0.6f;
+            session.TeleportPlayer(dorm.Inside + Vector3.up * 0.05f, 0f);
+            yield return 0.6f;
+            Check(curfew.LateCount == late + 1, "only one late-return penalty a night");
+            session.Clock.Paused = paused;
+        }
+
         IEnumerator RunLabGame(string course = "pharmaceutics_lab", string expectId = null, string shotPrefix = "lab")
         {
             var labDef = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.LabSceneBuilder.DefinitionPath);
@@ -1246,6 +1277,9 @@ namespace CampusRx.Editor.Automation
 
             // --- Parcel station (校园驿站) next to the mart ---
             yield return RunParcel();
+
+            // --- Dorm curfew (门禁) ---
+            yield return RunCurfew();
 
             // --- Settings menu (Esc) ---
             yield return RunSettings();

@@ -157,3 +157,11 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 4
     secret: 0
+  - id: night_owl
+    titleKey: achievement.night_owl
+    descriptionKey: achievement.night_owl.desc
+    eventId: dorm.curfew
+    count: 1
+    rewardMoney: 0
+    rewardMood: 0
+    secret: 1

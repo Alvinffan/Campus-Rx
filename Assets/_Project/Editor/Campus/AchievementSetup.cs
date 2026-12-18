@@ -33,6 +33,7 @@ namespace CampusRx.Editor.Campus
                 A("exam_ace", "exam.ace", 1, 20, 5f),
                 A("exam_regular", "exam.taken", 4, 0, 4f),
                 A("parcel_regular", "parcel.pickup", 5, 0, 4f),
+                A("night_owl", "dorm.curfew", 1, 0, 0f, secret: true),
             };
             var list = new List<Achievement>(config.achievements ?? new Achievement[0]);
             foreach (var d in defaults)

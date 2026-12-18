@@ -67,3 +67,7 @@ library.job_done_today,今天的班已经排满了，明天再来吧,Today's shi
 library.study_done,在图书馆自习了 {0} 分钟（累计 {1} 次）,Studied in the library for {0} min (session {1})
 library.study_credit,在图书馆自习了 {0} 分钟，复习有效果：学分 +1（累计 {1} 次）,"Studied for {0} min and it paid off: +1 credit (session {1})"
 library.job_paid,整理了两个小时书架，拿到 ¥{0} 勤工助学补贴,"Two hours of shelving books: ¥{0} work-study pay"
+# 宿舍门禁 (Scripts/Interactions/DormCurfew)
+curfew.reminder,人呢？{0}:{1:00} 门禁了，宿管阿姨可不等人啊！,"Where are you? Curfew's at {0}:{1:00} and the dorm auntie won't wait!"
+curfew.late,宿管阿姨：“几点了还回来？下次早点！”（登记了晚归）,"Dorm auntie: “Do you know what time it is? Earlier next time!” (late return logged)"
+curfew.counselor,同学，宿管反映你已经晚归 {0} 次了。注意作息和安全，有事可以随时找我聊聊。,"The dorm staff say you've come back late {0} times. Please mind your sleep and safety; come and talk to me any time."
