@@ -4,7 +4,7 @@ interact.wardrobe,打开衣柜,Open wardrobe
 toast.wardrobe_changed,换好衣服啦,Outfit changed
 wardrobe.title,衣柜,Wardrobe
 wardrobe.none,（不戴）,(none)
-wardrobe.keys,↑↓ 选择  ←→ 更换  Enter 确定  Esc 取消,↑↓ select  ←→ change  Enter confirm  Esc cancel
+wardrobe.keys,↑↓/WS 选部位   ←→/AD 换下一件   Enter 确定   Esc 取消,↑↓/WS pick slot   ←→/AD next item   Enter confirm   Esc cancel
 wardrobe.skin_n,肤色 {0},Skin tone {0}
 wardrobe.row.0,发型,Hair
 wardrobe.row.1,上衣,Top

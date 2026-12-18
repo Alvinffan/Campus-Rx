@@ -175,6 +175,20 @@ namespace CampusRx.Characters
             return Loc.Get("face." + (int)working.face);
         }
 
+        /// <summary>"3/12": position of the current choice in its row.</summary>
+        string CountText(int r)
+        {
+            var catalog = playerRig.Catalog;
+            if (r < SkinRow)
+            {
+                var list = options[r];
+                return $"{Mathf.Max(0, list.IndexOf(working.Get((OutfitSlot)r))) + 1}/{list.Count}";
+            }
+            if (r == SkinRow)
+                return $"{Mathf.Max(0, Array.FindIndex(catalog.skinTones, c => Same(c, working.skin))) + 1}/{catalog.skinTones.Length}";
+            return $"{Mathf.Max(0, Array.IndexOf(Faces, working.face)) + 1}/{Faces.Length}";
+        }
+
         void Refresh()
         {
             if (!open || panel == null) return;
@@ -184,8 +198,9 @@ namespace CampusRx.Characters
             for (int r = 0; r < RowCount; r++)
             {
                 string label = Loc.Get("wardrobe.row." + r);
-                if (r == row) sb.Append("<color=#").Append(sel).Append(">▶ ").Append(label).Append("    ◀ ").Append(ValueText(r)).Append(" ▶</color>");
-                else sb.Append("    ").Append(label).Append("    ").Append(ValueText(r));
+                string mute = ColorUtility.ToHtmlStringRGB(config.mutedColor);
+                if (r == row) sb.Append("<color=#").Append(sel).Append(">▶ ").Append(label).Append("    ◀ ").Append(ValueText(r)).Append(" ▶  ").Append(CountText(r)).Append("</color>");
+                else sb.Append("    ").Append(label).Append("    ").Append(ValueText(r)).Append("  <color=#").Append(mute).Append(">").Append(CountText(r)).Append("</color>");
                 sb.Append('\n');
             }
             bodyText.text = sb.ToString();
