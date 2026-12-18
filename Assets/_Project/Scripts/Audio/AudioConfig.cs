@@ -13,6 +13,7 @@ namespace CampusRx.Audio
         public AudioClip[] footstepClips;
         public AudioClip notifyClip;
         public AudioClip toastClip;
+        public AudioClip canteenLoopClip;
 
         [Header("Volumes")]
         [Range(0f, 1f)] public float masterVolume = 0.8f;
@@ -37,6 +38,15 @@ namespace CampusRx.Audio
         [Range(0, 23)] public int nightFromHour = 19;
         [Tooltip("Seconds to fade the night loop in or out.")]
         [Min(0.1f)] public float nightFade = 4f;
+
+        [Header("Canteen ambience (3D murmur at each canteen; louder at meal times)")]
+        public string[] canteenPlaceIds = { "canteen_1", "canteen_2" };
+        [Range(0f, 1f)] public float canteenVolume = 0.45f;
+        [Tooltip("Meal times in hours (e.g. 11.0–13.0); outside them the murmur drops to canteenOffHoursFactor.")]
+        public Vector2[] canteenMealHours = { new Vector2(6.5f, 8.5f), new Vector2(11f, 13f), new Vector2(17f, 19f) };
+        [Range(0f, 1f)] public float canteenOffHoursFactor = 0.2f;
+        [Tooltip("Murmur is full within min and silent beyond max metres of the canteen.")]
+        public Vector2 canteenDistance = new Vector2(6f, 40f);
 
         [Header("Footsteps")]
         [Tooltip("Metres between steps when walking (sprinting scales with speed).")]

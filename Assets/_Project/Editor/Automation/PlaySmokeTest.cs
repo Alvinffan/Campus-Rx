@@ -602,6 +602,7 @@ namespace CampusRx.Editor.Automation
                 Check(campusAudio.StepsPlayed > 0, $"footsteps played while walking ({campusAudio.StepsPlayed})");
                 Check(campusAudio.BirdsPlayed > 0, $"birds sing during the day ({campusAudio.BirdsPlayed})");
                 Check(campusAudio.BellsRung > 0, $"class bell rang ({campusAudio.BellsRung})");
+                Check(campusAudio.CanteenSources >= 1, $"canteen murmur sources placed ({campusAudio.CanteenSources})");
             }
 
             // --- Tutorial (新手引导) ---

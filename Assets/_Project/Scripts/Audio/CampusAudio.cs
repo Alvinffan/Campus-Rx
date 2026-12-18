@@ -17,7 +17,8 @@ namespace CampusRx.Audio
         [SerializeField] PhoneService phone;
         [SerializeField] PlayerController player;
 
-        AudioClip bell, night, notify, toast;
+        AudioClip bell, night, notify, toast, canteen;
+        AudioSource[] canteenSources = System.Array.Empty<AudioSource>();
         AudioClip[] birds, steps;
         AudioSource ui, bellSource, nightSource, birdSource, stepSource;
         float birdTimer;
@@ -29,6 +30,7 @@ namespace CampusRx.Audio
         public int BellsRung { get; private set; }
         public int StepsPlayed { get; private set; }
         public int BirdsPlayed { get; private set; }
+        public int CanteenSources => canteenSources.Length;
 
         void Awake()
         {
@@ -39,6 +41,7 @@ namespace CampusRx.Audio
             night = config.nightLoopClip != null ? config.nightLoopClip : SoundSynth.NightLoop(sr);
             notify = config.notifyClip != null ? config.notifyClip : SoundSynth.Notify(sr);
             toast = config.toastClip != null ? config.toastClip : SoundSynth.Toast(sr);
+            canteen = config.canteenLoopClip != null ? config.canteenLoopClip : SoundSynth.CanteenLoop(sr);
             birds = config.birdClips != null && config.birdClips.Length > 0 ? config.birdClips : MakeBirds(sr);
             steps = config.footstepClips != null && config.footstepClips.Length > 0 ? config.footstepClips : MakeSteps(sr);
 
@@ -110,6 +113,27 @@ namespace CampusRx.Audio
         {
             if (nightSource != null)
                 nightSource.Play();
+            // One looping 3D murmur per canteen, at the place marker.
+            if (config != null && session != null && session.Campus != null && config.canteenPlaceIds != null)
+            {
+                var list = new System.Collections.Generic.List<AudioSource>();
+                foreach (var id in config.canteenPlaceIds)
+                {
+                    if (!session.Campus.TryGet(id, out var place))
+                        continue;
+                    var src = Source("Canteen_" + id, true);
+                    src.transform.position = place.transform.position + Vector3.up * 2f;
+                    src.clip = canteen;
+                    src.loop = true;
+                    src.minDistance = config.canteenDistance.x;
+                    src.maxDistance = config.canteenDistance.y;
+                    src.volume = 0f;
+                    src.time = Random.Range(0f, canteen.length * 0.9f);
+                    src.Play();
+                    list.Add(src);
+                }
+                canteenSources = list.ToArray();
+            }
         }
 
         // ------------------------------------------------------------------ events
@@ -165,6 +189,19 @@ namespace CampusRx.Audio
             // Night loop fades with the hour.
             float target = nightTime ? config.nightVolume * config.masterVolume : 0f;
             nightSource.volume = Mathf.MoveTowards(nightSource.volume, target, dt / config.nightFade * Mathf.Max(0.01f, config.nightVolume));
+
+            // Canteen murmur: full at meal times, quiet otherwise.
+            if (canteenSources.Length > 0)
+            {
+                float h = session.Clock.Now.MinuteOfDay / 60f;
+                bool meal = false;
+                if (config.canteenMealHours != null)
+                    foreach (var m in config.canteenMealHours)
+                        if (h >= m.x && h < m.y) { meal = true; break; }
+                float cv = config.canteenVolume * config.masterVolume * (meal ? 1f : config.canteenOffHoursFactor);
+                foreach (var src in canteenSources)
+                    src.volume = Mathf.MoveTowards(src.volume, cv, dt * 0.25f);
+            }
 
             // Birds around the player.
             if (day && player != null)

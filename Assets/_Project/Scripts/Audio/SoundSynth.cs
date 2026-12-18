@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CampusRx.Audio
 {
     /// <summary>
-    /// Procedural placeholder sounds (no audio files needed): a four-note school chime, bird chirps, a cricket loop,
+    /// Procedural placeholder sounds (no audio files needed): a four-note school chime, bird chirps, a cricket loop, a canteen murmur,
     /// footstep scuffs and two UI blips. Replace with recordings via <see cref="AudioConfig"/> when available.
     /// </summary>
     public static class SoundSynth
@@ -97,6 +97,63 @@ namespace CampusRx.Audio
                 }
             }
             return Make("Synth_Night", d, sr);
+        }
+
+        /// <summary>
+        /// Seamless 8 s canteen murmur: a dozen "voices" (noise through two formant resonators, gated into syllables
+        /// and phrases) plus occasional dish and tray clinks. The tail is cross-faded into the head so it loops.
+        /// </summary>
+        public static AudioClip CanteenLoop(int sr)
+        {
+            float len = 8f, fade = 1f;
+            int n = Mathf.CeilToInt(len * sr), total = n + Mathf.CeilToInt(fade * sr);
+            var d = new float[total];
+            var rng = new System.Random(4242);
+            float R() => (float)rng.NextDouble();
+            for (int v = 0; v < 12; v++)
+            {
+                float f1 = 350f + 500f * R(), f2 = 1100f + 1100f * R();
+                float syl = 3.5f + 2.5f * R();            // syllables per second
+                float gain = 0.4f + 0.6f * R();
+                float y1 = 0, y2 = 0, z1 = 0, z2 = 0;
+                float r = 0.985f;
+                float c1 = 2f * r * Mathf.Cos(2f * Mathf.PI * f1 / sr), c2 = 2f * r * Mathf.Cos(2f * Mathf.PI * f2 / sr), rr = r * r;
+                float phraseEnd = 0f, pauseEnd = R() * 2f;
+                bool speaking = false;
+                for (int i = 0; i < total; i++)
+                {
+                    float t = i / (float)sr;
+                    if (speaking && t > phraseEnd) { speaking = false; pauseEnd = t + 0.3f + 1.5f * R(); }
+                    else if (!speaking && t > pauseEnd) { speaking = true; phraseEnd = t + 0.8f + 2.2f * R(); }
+                    float env = speaking ? Mathf.Pow(Mathf.Abs(Mathf.Sin(Mathf.PI * syl * t + v)), 1.5f) : 0f;
+                    float x = (R() * 2f - 1f) * env;
+                    float y = x + c1 * y1 - rr * y2; y2 = y1; y1 = y;
+                    float z = x + c2 * z1 - rr * z2; z2 = z1; z1 = z;
+                    d[i] += gain * (y * 0.06f + z * 0.03f);
+                }
+            }
+            // Dish / tray clinks.
+            for (int k = 0; k < 14; k++)
+            {
+                int start = (int)(R() * (total - sr * 0.4f));
+                float f = 1800f + 2600f * R(), amp = 0.25f + 0.4f * R(), decay = 18f + 20f * R();
+                for (int i = 0; i < (int)(0.4f * sr); i++)
+                {
+                    float t = i / (float)sr;
+                    float e = Mathf.Exp(-t * decay);
+                    d[start + i] += amp * e * (Mathf.Sin(2f * Mathf.PI * f * t) + 0.5f * Mathf.Sin(2f * Mathf.PI * f * 2.76f * t));
+                }
+            }
+            // Fold the extra second back over the start so the loop point is seamless.
+            int fn = total - n;
+            var outp = new float[n];
+            for (int i = 0; i < n; i++) outp[i] = d[i];
+            for (int i = 0; i < fn; i++)
+            {
+                float a = i / (float)fn;
+                outp[i] = d[i] * a + d[n + i] * (1f - a);
+            }
+            return Make("Synth_Canteen", outp, sr);
         }
 
         /// <summary>A footstep scuff: low thump plus a short burst of filtered noise.</summary>
