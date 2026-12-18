@@ -1,0 +1,48 @@
+key,zh-Hans,en
+# 食堂点菜 (CanteenMenuView / CanteenCounter / CanteenMenu)
+canteen.menu_title,今日{0}菜单,Today's {0} menu
+canteen.money,余额 ¥{0},Balance ¥{0}
+canteen.keys,↑↓ 选菜 · Enter 打饭 · Esc 离开,↑↓ Choose · Enter Order · Esc Leave
+canteen.effect,体力 +{0} · 心情 +{1},Energy +{0} · Mood +{1}
+canteen.price,¥{0},¥{0}
+canteen.dark,点了「{0}」，阿姨今天创新成了「{1}」……心情变差了,"You ordered {0}, but today's ""innovation"" was {1}… Mood down"
+canteen.ate_unlocked,吃了{0}（¥{1}）。阿姨记住你了：二食堂隐藏菜单已解锁！,Ate {0} (¥{1}). The serving auntie remembers you: secret menu unlocked!
+# 早饭
+dish.soymilk_youtiao,豆浆油条,Soy milk & youtiao
+dish.soymilk_youtiao.note,经典搭配，八点上课前的灵魂,The classic fuel before an 8 a.m. class
+dish.xiaolongbao,小笼包,Xiaolongbao
+dish.xiaolongbao.note,先咬个小口，不然烫嘴,Bite a small hole first or burn your tongue
+dish.egg_pancake,鸡蛋饼,Egg pancake
+dish.egg_pancake.note,加辣加葱，阿姨手速飞快,Chili and scallion; the auntie is lightning fast
+dish.congee,白粥咸菜,Congee & pickles
+dish.congee.note,便宜，养胃，没什么味道,"Cheap, gentle, tastes of nothing"
+# 一食堂
+dish.tomato_egg_rice,番茄炒蛋盖饭,Tomato & egg on rice
+dish.tomato_egg_rice.note,永远不会出错的选择,You can never go wrong
+dish.braised_pork,红烧肉套餐,Braised pork set
+dish.braised_pork.note,肥瘦相间，期末周续命,Fat and lean in balance — exam-week survival
+dish.spicy_pot,麻辣香锅,Spicy stir-fry pot
+dish.spicy_pot.note,称重计价，越吃越想加,"Priced by weight, you always add more"
+dish.plain_noodles,清汤面,Clear soup noodles
+dish.plain_noodles.note,省钱月末专用,For the end of the month
+dish.malatang,麻辣烫,Malatang
+dish.malatang.note,自己夹菜，排队最长的窗口,Pick your own; longest queue in the hall
+# 二食堂（南京风味）
+dish.duck_blood_soup,鸭血粉丝汤,Duck blood vermicelli soup
+dish.duck_blood_soup.note,来南京必吃，汤头鲜得掉眉毛,"A Nanjing must, the broth is unreal"
+dish.salted_duck_rice,盐水鸭饭,Salted duck rice
+dish.salted_duck_rice.note,皮白肉嫩，南京人的骄傲,"Pale skin, tender meat, Nanjing pride"
+dish.pidu_noodles,皮肚面,Fried pork skin noodles
+dish.pidu_noodles.note,皮肚吸饱了汤汁,The pork skin soaks up all the broth
+dish.beef_potstickers,牛肉锅贴,Beef potstickers
+dish.beef_potstickers.note,底部焦脆，小心汤汁,"Crispy bottoms, careful of the juice"
+dish.duck_oil_shaobing,鸭油烧饼,Duck-oil sesame bun
+dish.duck_oil_shaobing.note,一口下去满嘴香,One bite and you're hooked
+dish.auntie_special,阿姨私房糖醋排骨,Auntie's secret sweet & sour ribs
+dish.auntie_special.note,不在菜单上，熟客才有,"Not on the menu, regulars only"
+# 黑暗料理
+dish.dark.watermelon_pork,西瓜炒肉,Watermelon stir-fried pork
+dish.dark.mooncake_pepper,月饼炒青椒,Mooncake with green peppers
+dish.dark.strawberry_egg,草莓炒鸡蛋,Strawberry scrambled eggs
+dish.dark.sweet_tofu_pudding_chili,甜豆花加辣油,Sweet tofu pudding with chili oil
+dish.dark.banana_rice,香蕉盖浇饭,Banana on rice

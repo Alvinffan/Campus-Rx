@@ -39,6 +39,9 @@ namespace CampusRx.Core
         public int choresNextRoundDay;
         public int choresRoundDay = -1;
         public List<int> choresTrash = new List<int>();
+
+        // Canteens (no version bump: missing = empty). "canteen_2=7" = meals eaten there.
+        public List<string> canteenMeals = new List<string>();
     }
 
     /// <summary>A chat message as stored in the save (replies can't be stored, so open questions come back expired).</summary>

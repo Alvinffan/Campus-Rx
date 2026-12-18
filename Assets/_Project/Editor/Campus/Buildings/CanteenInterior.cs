@@ -74,6 +74,7 @@ namespace CampusRx.Editor.Campus
             var component = counter.AddComponent<CanteenCounter>();
             GreyboxKit.SetRef(component, "balance", ctx.balance);
             GreyboxKit.SetRef(component, "interactionPoint", point);
+            CampusStage2Content.SetString(component, "canteenId", ctx.spec.id);
             float sideL = WindowWidth * 0.5f - 0.2f;
             Block(props, "ServingLine_L", new Vector3(-(ix + sideL) * 0.5f, counterH * 0.5f, counterZ), new Vector3(ix - sideL, counterH, counterDepth), counterFront, true);
             Block(props, "ServingLine_R", new Vector3((ix + sideL) * 0.5f, counterH * 0.5f, counterZ), new Vector3(ix - sideL, counterH, counterDepth), counterFront, true);

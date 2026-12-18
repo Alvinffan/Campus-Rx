@@ -75,7 +75,7 @@ MonoBehaviour:
     yaw: -68.504944
     size: {x: 27.247705, y: 39.374393}
     floors: 3
-    enterable: 0
+    enterable: 1
   - id: lab
     objectName: "\u836F\u5B66\u9662\u5B9E\u9A8C\u697C"
     kind: 3

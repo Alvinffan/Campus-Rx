@@ -1,0 +1,193 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 748f903b2358442168471582546e6446, type: 3}
+  m_Name: CanteenMenu
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Interactions.CanteenMenu
+  dishes:
+  - nameKey: dish.soymilk_youtiao
+    noteKey: dish.soymilk_youtiao.note
+    price: 4
+    energy: 22
+    mood: 2
+    meals:
+    - meal.breakfast
+    canteens: []
+    hidden: 0
+  - nameKey: dish.xiaolongbao
+    noteKey: dish.xiaolongbao.note
+    price: 6
+    energy: 26
+    mood: 4
+    meals:
+    - meal.breakfast
+    canteens: []
+    hidden: 0
+  - nameKey: dish.egg_pancake
+    noteKey: dish.egg_pancake.note
+    price: 5
+    energy: 25
+    mood: 3
+    meals:
+    - meal.breakfast
+    canteens: []
+    hidden: 0
+  - nameKey: dish.congee
+    noteKey: dish.congee.note
+    price: 3
+    energy: 18
+    mood: 1
+    meals:
+    - meal.breakfast
+    canteens: []
+    hidden: 0
+  - nameKey: dish.tomato_egg_rice
+    noteKey: dish.tomato_egg_rice.note
+    price: 10
+    energy: 38
+    mood: 3
+    meals:
+    - meal.lunch
+    - meal.dinner
+    canteens:
+    - canteen_1
+    hidden: 0
+  - nameKey: dish.braised_pork
+    noteKey: dish.braised_pork.note
+    price: 15
+    energy: 45
+    mood: 6
+    meals:
+    - meal.lunch
+    - meal.dinner
+    canteens:
+    - canteen_1
+    hidden: 0
+  - nameKey: dish.spicy_pot
+    noteKey: dish.spicy_pot.note
+    price: 18
+    energy: 42
+    mood: 8
+    meals:
+    - meal.lunch
+    - meal.dinner
+    canteens:
+    - canteen_1
+    hidden: 0
+  - nameKey: dish.plain_noodles
+    noteKey: dish.plain_noodles.note
+    price: 8
+    energy: 32
+    mood: 1
+    meals:
+    - meal.lunch
+    - meal.dinner
+    canteens:
+    - canteen_1
+    hidden: 0
+  - nameKey: dish.malatang
+    noteKey: dish.malatang.note
+    price: 14
+    energy: 40
+    mood: 6
+    meals:
+    - meal.lunch
+    - meal.dinner
+    canteens:
+    - canteen_1
+    hidden: 0
+  - nameKey: dish.duck_blood_soup
+    noteKey: dish.duck_blood_soup.note
+    price: 12
+    energy: 38
+    mood: 7
+    meals:
+    - meal.lunch
+    - meal.dinner
+    canteens:
+    - canteen_2
+    hidden: 0
+  - nameKey: dish.salted_duck_rice
+    noteKey: dish.salted_duck_rice.note
+    price: 16
+    energy: 45
+    mood: 8
+    meals:
+    - meal.lunch
+    - meal.dinner
+    canteens:
+    - canteen_2
+    hidden: 0
+  - nameKey: dish.pidu_noodles
+    noteKey: dish.pidu_noodles.note
+    price: 13
+    energy: 40
+    mood: 6
+    meals:
+    - meal.lunch
+    - meal.dinner
+    canteens:
+    - canteen_2
+    hidden: 0
+  - nameKey: dish.beef_potstickers
+    noteKey: dish.beef_potstickers.note
+    price: 10
+    energy: 34
+    mood: 5
+    meals:
+    - meal.lunch
+    - meal.dinner
+    canteens:
+    - canteen_2
+    hidden: 0
+  - nameKey: dish.duck_oil_shaobing
+    noteKey: dish.duck_oil_shaobing.note
+    price: 5
+    energy: 18
+    mood: 4
+    meals:
+    - meal.lunch
+    - meal.dinner
+    canteens:
+    - canteen_2
+    hidden: 0
+  - nameKey: dish.auntie_special
+    noteKey: dish.auntie_special.note
+    price: 9
+    energy: 50
+    mood: 12
+    meals:
+    - meal.lunch
+    - meal.dinner
+    canteens:
+    - canteen_2
+    hidden: 1
+  hiddenUnlockMeals: 5
+  darkChance: 0.06
+  darkDishKeys:
+  - dish.dark.watermelon_pork
+  - dish.dark.mooncake_pepper
+  - dish.dark.strawberry_egg
+  - dish.dark.sweet_tofu_pudding_chili
+  - dish.dark.banana_rice
+  darkMood: -6
+  darkEnergyFactor: 0.6
+  panelSize: {x: 720, y: 700}
+  titleFontSize: 36
+  rowFontSize: 28
+  noteFontSize: 20
+  rowHeight: 72
+  panelColor: {r: 0.97, g: 0.95, b: 0.9, a: 0.97}
+  headerColor: {r: 0.18, g: 0.48, b: 0.36, a: 1}
+  textColor: {r: 0.15, g: 0.14, b: 0.12, a: 1}
+  mutedColor: {r: 0.5, g: 0.48, b: 0.44, a: 1}
+  priceColor: {r: 0.8, g: 0.3, b: 0.18, a: 1}
+  selectedColor: {r: 1, g: 0.85, b: 0.45, a: 0.55}

@@ -229,6 +229,7 @@ namespace CampusRx.Editor.Campus
                     Object.FindAnyObjectByType<CampusRx.Core.SaveService>());
                 EditorUtility.SetDirty(guide);
             }
+            CanteenMenuSetup.Build(systems, inputActions);
             {
                 // 设置 / pause menu (Esc).
                 var settingsView = systems.systems.AddComponent<CampusRx.UI.SettingsView>();

@@ -77,6 +77,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 食堂环境声：`CampusAudio` 在每个食堂（AudioConfig.canteenPlaceIds）放一个 3D 循环人声 + 餐具声（SoundSynth.CanteenLoop 合成），饭点（canteenMealHours）全音量，其他时间降低。
 - 设置菜单（2026-12-18）：Esc / 手柄 Start 打开（`Scripts/UI/SettingsView`，游戏暂停），主音量 / 音乐 / 音效 / 环境音、语言、镜头灵敏度 / 反转 Y、显示模式、垂直同步、帧率上限、阴影、视野距离、新手引导提示、恢复默认、退出。数值存 PlayerPrefs（`Scripts/Core/Settings/GameSettings`，不进存档），默认值和选项在 `Data/Core/SettingsConfig.asset`，文字 `Localization/settings.csv`。新增声音要乘对应的 `GameSettings.*Volume`。
 - 性能：生成校园最后一步 `MeshMerger` 把每栋楼的纯装饰静态方块按材质合并（渲染器 4043 → 1313）。性能检查 EditorBridge `perftest 100` → `Temp/EditorBridge/perf.txt`（各地点帧时间 / draw call / 三角面、热点分组、GC 来源）。目前游戏脚本每帧基本零分配（约 9 KB/帧是编辑器自身开销）。
+- 食堂点菜（2026-12-18）：柜台 E 打开当前饭点菜单（`Scripts/UI/CanteenMenuView`，↑↓ Enter Esc），菜品在 `Data/Interactions/CanteenMenu.asset`（空时写入默认；菜单 Campus Rx → Interactions → Reset Canteen Menu To Defaults）：早饭两食堂通用，一食堂家常菜，二食堂南京菜（鸭血粉丝汤、盐水鸭饭、皮肚面、牛肉锅贴、鸭油烧饼），二食堂吃满 hiddenUnlockMeals 次解锁隐藏菜；darkChance 概率吃到「黑暗料理」（心情下降，世界事件 `canteen.dark`）。每家食堂吃饭次数存 SaveData.canteenMeals。二食堂现在可进入（OsmCampusConfig places）。文字 `Localization/canteen.csv`。
 - 小游戏场景搭建共用 `Editor/MiniGames/MiniGameSceneKit.cs`（注意：NewScene 会卸载之前加载的资源，配置要在回调里重新 Load）。
 - 用户决定（2026-12-18）：
   - 楼名全部用虚构名（风格类似「求知楼 / 文轩苑」）：明德苑 7 栋、知行苑 1 栋、弘毅苑 2 栋、致远楼、博济实验楼、本草馆、明镜湖。代码 / OsmCampusConfig 里的真实楼名只用于匹配 OSM 数据，玩家看不到；玩家可见文字只在 CSV 里改。

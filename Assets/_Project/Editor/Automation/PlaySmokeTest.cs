@@ -674,19 +674,50 @@ namespace CampusRx.Editor.Automation
 
             // --- Lunch at canteen_1 (Monday 12:00) ---
             session.Clock.SetTime(new GameTime(0, 12 * 60));
-            var counter = Object.FindAnyObjectByType<CanteenCounter>();
-            Check(counter != null, "canteen counter exists");
-            if (counter != null)
+            var counters = Object.FindObjectsByType<CanteenCounter>();
+            var counter = counters.FirstOrDefault(c => c.CanteenId == "canteen_1") ?? counters.FirstOrDefault();
+            var menuView = Object.FindAnyObjectByType<CampusRx.UI.CanteenMenuView>();
+            Check(counter != null && menuView != null, "canteen counter and menu exist");
+            if (counter != null && menuView != null)
             {
                 StandAt(counter);
                 var before = session.Stats.Clone();
                 var tBefore = session.Clock.Now;
                 counter.Interact(session);
+                yield return 0.3f;
+                Check(menuView.IsOpen && menuView.ShownCount >= 4, $"一食堂 lunch menu opens ({menuView.ShownCount} dishes)");
+                yield return Screenshot("canteen_menu");
+                yield return PressKey(UnityEngine.InputSystem.Key.DownArrow);
+                yield return PressKey(UnityEngine.InputSystem.Key.Enter);
+                yield return 0.2f;
+                Check(!menuView.IsOpen, "Enter orders the dish");
                 yield return WaitWhileBusy();
                 yield return Screenshot("after_lunch");
                 Check(session.Stats.money < before.money, $"lunch costs money ({before.money} -> {session.Stats.money})");
                 Check(session.Stats.energy > before.energy, $"lunch restores energy ({before.energy:0} -> {session.Stats.energy:0})");
-                Check(session.Clock.Now - tBefore == 30, $"lunch takes 30 min ({tBefore} -> {session.Clock.Now})");
+                Check(session.Clock.Now - tBefore >= 30 && session.Clock.Now - tBefore <= 32, $"lunch takes 30 min (+ ordering time) ({tBefore} -> {session.Clock.Now})");
+            }
+            var counter2 = counters.FirstOrDefault(c => c.CanteenId == "canteen_2");
+            Check(counter2 != null, "二食堂 counter exists");
+            if (counter2 != null && menuView != null)
+            {
+                int money0 = session.Stats.money;
+                counter2.Interact(session);
+                yield return 0.3f;
+                int plain = menuView.ShownCount;
+                Check(menuView.IsOpen && plain >= 4, $"二食堂 menu opens ({plain} dishes)");
+                yield return PressKey(UnityEngine.InputSystem.Key.Escape);
+                yield return 0.3f;
+                var settingsView = Object.FindAnyObjectByType<CampusRx.UI.SettingsView>();
+                Check(!menuView.IsOpen && session.Stats.money == money0 && (settingsView == null || !settingsView.IsOpen), "Esc leaves the menu without paying (and doesn't open settings)");
+                CanteenCounter.DebugSetMeals("canteen_2", 5);
+                counter2.Interact(session);
+                yield return 0.3f;
+                Check(menuView.ShownCount == plain + 1, $"secret dish after 5 meals ({plain} -> {menuView.ShownCount})");
+                yield return Screenshot("canteen2_secret_menu");
+                menuView.Cancel();
+                CanteenCounter.DebugSetMeals("canteen_2", 0);
+                yield return 0.2f;
             }
 
             // --- Afternoon class in 博学楼 (Monday 14:00 中药学基础, arrive 13:55) ---

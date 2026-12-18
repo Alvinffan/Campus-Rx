@@ -83,7 +83,7 @@ MonoBehaviour:
     osmName: "\u5B66\u751F\u7B2C\u4E8C\u98DF\u5802"
     kind: 2
     floors: 3
-    enterable: 0
+    enterable: 1
     minSize: {x: 20, y: 16}
   - id: lab
     osmName: "\u836F\u5B66\u9662\u5B9E\u9A8C\u697C"
