@@ -33,7 +33,10 @@ namespace CampusRx.Editor.Automation
                 cam.nearClipPlane = 1f; cam.farClipPlane = 600f;
                 cam.clearFlags = CameraClearFlags.SolidColor;
                 cam.backgroundColor = Color.black;
+                bool fogWas = RenderSettings.fog;
+                RenderSettings.fog = false; // exponential fog would wash out a view from this high up
                 Render(cam, 2048, 2048, "map_top.png");
+                RenderSettings.fog = fogWas;
             }
             finally { Object.DestroyImmediate(go); }
         }
@@ -80,7 +83,7 @@ namespace CampusRx.Editor.Automation
                 // Street props and the classroom (scene-sheet restyle checks).
                 var props = GameObject.Find("Prop_Colliders");
                 if (props != null)
-                    foreach (string kind in new[] { "Bench", "Vending" })
+                    foreach (string kind in new[] { "Bench", "Vending", "Bikes" })
                         for (int k = 0; k < props.transform.childCount; k++)
                         {
                             var t = props.transform.GetChild(k);

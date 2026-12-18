@@ -71,7 +71,10 @@ namespace CampusRx.Editor.Campus
                 cam.clearFlags = CameraClearFlags.SolidColor;
                 cam.backgroundColor = new Color(0.82f, 0.84f, 0.80f);
                 cam.targetTexture = rt;
+                bool fogWas = RenderSettings.fog;
+                RenderSettings.fog = false; // exponential fog would wash out a view from this high up
                 cam.Render();
+                RenderSettings.fog = fogWas;
                 RenderTexture.active = rt;
                 var tex = new Texture2D(MapResolution, MapResolution, TextureFormat.RGB24, false);
                 tex.ReadPixels(new Rect(0, 0, MapResolution, MapResolution), 0, 0);

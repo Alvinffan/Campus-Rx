@@ -68,3 +68,5 @@
   - 路灯灯罩按时间发光（傍晚 19 点亮、早上 7 点灭，曲线在 DayLightingConfig.lampGlow），试玩新增 shot_16_lamp_night.png。
   - 待改：夜空是纯黑（程序天空太阳落下后就黑），可以换成深蓝夜空 + 星星；路灯只是灯罩亮，不照地面（真点光源太多会卡，可以只给玩家附近几盏开灯）。
 - [见下条提交] 夜空：自写天空盒 `CampusRx/Sky`（渐变天空 + 太阳光斑 + 夜里星星），颜色随时间由 DayLighting 驱动，早晨地平线偏粉橙，夜里深蓝带星星。
+- [见下条提交] 图书馆玻璃幕墙（白色楼板 + 整片玻璃，`FacadeTextures.CurtainWall`）；宿舍门口停一排自行车（每栋 6 辆，OsmCampusConfig.bikesPerDorm）。
+  - 修：加雾后俯拍的手机地图 `Art/UI/CampusMap.png` 和 map_top.png 整个发白，现在俯拍时临时关雾。

@@ -16,6 +16,7 @@ namespace CampusRx.Editor.Campus
             public Vector2 position;
             public float yaw;
             public bool vending;
+            public bool bikes;
         }
 
         sealed class Batch
@@ -32,6 +33,7 @@ namespace CampusRx.Editor.Campus
 
         sealed class Kit
         {
+            public Material bikeFrame, tyre, saddle;
             public Material metal, wood, glow, lid, binBlue, binGreen, binRed, binGrey, vendBody, vendWindow, vendDark;
         }
 
@@ -52,6 +54,9 @@ namespace CampusRx.Editor.Campus
                 vendBody = GreyboxKit.LoadOrCreateMaterial("M_Prop_VendingBody", new Color(0.18f, 0.36f, 0.31f)),
                 vendWindow = GreyboxKit.LoadOrCreateMaterial("M_Prop_VendingWindow", new Color(0.85f, 0.89f, 0.89f)),
                 vendDark = GreyboxKit.LoadOrCreateMaterial("M_Prop_VendingDark", new Color(0.12f, 0.25f, 0.21f)),
+                bikeFrame = GreyboxKit.LoadOrCreateMaterial("M_Prop_BikeFrame", new Color(0.37f, 0.50f, 0.56f)),
+                tyre = GreyboxKit.LoadOrCreateMaterial("M_Prop_Tyre", new Color(0.18f, 0.20f, 0.21f)),
+                saddle = GreyboxKit.LoadOrCreateMaterial("M_Prop_Saddle", new Color(0.54f, 0.46f, 0.38f)),
             };
             if (kit.glow.HasProperty("_EmissionColor"))
             {
@@ -153,6 +158,26 @@ namespace CampusRx.Editor.Campus
                 vending++;
             }
 
+            // A row of parked bikes on the other side of each dorm door, in front of the wall.
+            int bikes = 0;
+            foreach (var d in doors.Where(d => d.bikes))
+            {
+                Vector3 f3 = Quaternion.Euler(0f, d.yaw, 0f) * Vector3.forward, r3 = Quaternion.Euler(0f, d.yaw, 0f) * Vector3.right;
+                Vector2 f = new Vector2(f3.x, f3.z), right = new Vector2(r3.x, r3.z);
+                for (int k = 0; k < config.bikesPerDorm; k++)
+                {
+                    var p = d.position - right * (3.2f + k * 0.75f) + f * 1.1f;
+                    if (water.Any(w => PolygonUtil.Contains(w, p))) continue;
+                    // Parked perpendicular to the wall, front wheel towards it, slight random angle.
+                    float yaw = d.yaw + 90f + ((k * 37) % 11 - 5);
+                    Bike(batch, kit, p, yaw);
+                    bikes++;
+                }
+                var mid = d.position - right * (3.2f + (config.bikesPerDorm - 1) * 0.375f) + f * 1.1f;
+                Collider(colliders, "Bikes", mid, d.yaw, new Vector3(config.bikesPerDorm * 0.75f, 1.0f, 1.7f));
+                spots.Add(mid);
+            }
+
             foreach (var kv in batch.All)
             {
                 var mesh = kv.Value.ToMesh($"Props_{kv.Key.Item2.name}_{kv.Key.Item1.x}_{kv.Key.Item1.y}");
@@ -164,7 +189,7 @@ namespace CampusRx.Editor.Campus
                 go.isStatic = true;
                 meshes.Add(mesh);
             }
-            Debug.Log($"[Campus Rx] Street props: {lamps} lamps, {benches} benches, {vending} vending machines.");
+            Debug.Log($"[Campus Rx] Street props: {lamps} lamps, {benches} benches, {vending} vending machines, {bikes} bikes.");
             return spots;
         }
 
@@ -216,6 +241,37 @@ namespace CampusRx.Editor.Campus
             var d = b.For(p, k.vendDark);
             Box(d, p, yaw, new Vector3(0.33f, 1.3f, 0.38f), new Vector3(0.14f, 0.36f, 0.02f));
             Box(d, p, yaw, new Vector3(-0.05f, 0.3f, 0.38f), new Vector3(0.55f, 0.18f, 0.02f));
+        }
+
+        /// <summary>A city bike: octagonal wheels, diamond frame, saddle and handlebar (local x = along the bike).</summary>
+        static void Bike(Batch b, Kit k, Vector2 p, float yaw)
+        {
+            var tyre = b.For(p, k.tyre);
+            var frame = b.For(p, k.bikeFrame);
+            const float r = 0.33f, wheelBase = 0.52f;
+            foreach (float wx in new[] { -wheelBase, wheelBase })
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i * Mathf.PI / 4f + Mathf.PI / 8f;
+                    var c = new Vector3(wx + Mathf.Cos(a) * r, r + Mathf.Sin(a) * r, 0f);
+                    var rot = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg + 90f);
+                    tyre.AddOrientedBox(new Vector3(p.x, 0f, p.y) + Quaternion.Euler(0f, yaw, 0f) * c, new Vector3(0.27f, 0.05f, 0.04f), rot);
+                }
+            void Bar(Vector3 a, Vector3 c, float thick)
+            {
+                var rotY = Quaternion.Euler(0f, yaw, 0f);
+                Vector3 d = c - a;
+                var rot = rotY * Quaternion.FromToRotation(Vector3.right, d.normalized);
+                frame.AddOrientedBox(new Vector3(p.x, 0f, p.y) + rotY * ((a + c) * 0.5f), new Vector3(d.magnitude, thick, thick), rot);
+            }
+            Vector3 rear = new Vector3(-wheelBase, r, 0f), front = new Vector3(wheelBase, r, 0f);
+            Vector3 crank = new Vector3(-0.05f, r, 0f), seat = new Vector3(-0.2f, 0.82f, 0f), head = new Vector3(0.36f, 0.86f, 0f);
+            Bar(rear, crank, 0.035f); Bar(rear, seat, 0.03f); Bar(crank, seat, 0.04f);
+            Bar(crank, head, 0.04f); Bar(seat, head, 0.035f); Bar(head, front, 0.035f);
+            Bar(head, head + new Vector3(-0.05f, 0.14f, 0f), 0.03f);
+            Box(b.For(p, k.saddle), p, yaw, new Vector3(-0.22f, 0.88f, 0f), new Vector3(0.22f, 0.05f, 0.12f));
+            Box(frame, p, yaw, new Vector3(0.31f, 1.0f, 0f), new Vector3(0.04f, 0.03f, 0.5f));      // handlebar
+            Box(b.For(p, k.saddle), p, yaw, new Vector3(0.5f, 0.88f, 0f), new Vector3(0.24f, 0.18f, 0.3f)); // basket
         }
 
         static void Collider(Transform parent, string name, Vector2 p, float yaw, Vector3 size)

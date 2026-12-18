@@ -125,6 +125,7 @@ namespace CampusRx.Editor.Campus
             E("M_Facade_Canteen", "#E9DFD2"),
             E("M_Facade_Lab", "#DFE5E1"),
             E("M_Facade_Library", "#E4E2DC"),
+            E("M_Facade_Library_Glass", "#F4F4F2"),  // 玻璃幕墙 (texture carries the glass colour)
             E("M_Facade_Museum", "#E3DCCF"),
             E("M_Grey_Dorm", "#D9CDB8"),
             E("M_Grey_Teaching", "#C9C6BE"),
@@ -158,6 +159,9 @@ namespace CampusRx.Editor.Campus
             E("M_Prop_VendingBody", "#2F5D50"),
             E("M_Prop_VendingWindow", "#D9E2E3"),
             E("M_Prop_VendingDark", "#1E3F36"),
+            E("M_Prop_BikeFrame", "#5F7F8E"),
+            E("M_Prop_Tyre", "#2F3336"),
+            E("M_Prop_Saddle", "#8A7660"),
             // Classroom (标准教室)
             E("M_Class_DeskTop", "#C9A27A"),
             E("M_Class_DeskFront", "#A9835E"),

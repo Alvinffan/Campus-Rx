@@ -27,9 +27,42 @@ namespace CampusRx.Editor.Campus
             return mat;
         }
 
-        static Texture2D Texture()
+        const string CurtainPath = GreyboxKit.Root + "/Art/Textures/T_Facade_CurtainWall.png";
+
+        /// <summary>
+        /// Glass curtain wall (library in the 「场景设定」 sheet): a white floor slab band per storey and
+        /// full-height glass with mullions between. Keep the tint near white so the glass keeps its colour.
+        /// </summary>
+        public static Material CurtainWall(string name, Color tint)
         {
-            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath);
+            var mat = GreyboxKit.LoadOrCreateMaterial(name, tint);
+            var tex = Texture(CurtainPath, (x, y) =>
+            {
+                var slab = new Color(0.90f, 0.89f, 0.86f);
+                var mullion = new Color(0.82f, 0.81f, 0.78f);
+                var glass = new Color(0.56f, 0.66f, 0.71f);
+                var glassHi = new Color(0.72f, 0.80f, 0.83f);
+                if (y <= 9) return slab;                        // floor slab band
+                if (x <= 1 || x >= 62 || x == 31 || x == 32) return mullion;
+                if (y == 40) return mullion;                    // transom
+                float sheen = (x + y * 0.6f) % 64f;
+                return Color.Lerp(glass, glassHi, (y - 10) / 108f + (sheen < 6f ? 0.25f : 0f));
+            });
+            if (mat.mainTexture != tex)
+            {
+                mat.mainTexture = tex;
+                mat.mainTextureScale = new Vector2(1f / BayWidth, 1f / StoreyHeight);
+            }
+            mat.SetFloat("_Smoothness", 0.65f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static Texture2D Texture() => Texture(TexturePath, null);
+
+        static Texture2D Texture(string texturePath, System.Func<int, int, Color> paint)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
             if (tex != null) return tex;
             const int w = 64, h = 64;
             var t = new Texture2D(w, h, TextureFormat.RGB24, false);
@@ -49,21 +82,22 @@ namespace CampusRx.Editor.Campus
                     if (inGlass && (x == 32 || x == 33)) c = frame;  // mullion
                     if (x >= 11 && x <= 53 && y >= 15 && y <= 17) c = sill;
                     if (y <= 1) c = sill; // storey line
+                    if (paint != null) c = paint(x, y);
                     t.SetPixel(x, y, c);
                 }
             t.Apply();
-            GreyboxKit.EnsureFolder(Path.GetDirectoryName(TexturePath).Replace('\\', '/'));
-            File.WriteAllBytes(TexturePath, t.EncodeToPNG());
+            GreyboxKit.EnsureFolder(Path.GetDirectoryName(texturePath).Replace('\\', '/'));
+            File.WriteAllBytes(texturePath, t.EncodeToPNG());
             Object.DestroyImmediate(t);
-            AssetDatabase.ImportAsset(TexturePath, ImportAssetOptions.ForceUpdate);
-            if (AssetImporter.GetAtPath(TexturePath) is TextureImporter importer)
+            AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceUpdate);
+            if (AssetImporter.GetAtPath(texturePath) is TextureImporter importer)
             {
                 importer.wrapMode = TextureWrapMode.Repeat;
                 importer.filterMode = FilterMode.Bilinear;
                 importer.mipmapEnabled = true;
                 importer.SaveAndReimport();
             }
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath);
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
         }
     }
 }

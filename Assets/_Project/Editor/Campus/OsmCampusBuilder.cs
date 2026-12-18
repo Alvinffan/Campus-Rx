@@ -158,6 +158,7 @@ namespace CampusRx.Editor.Campus
                 position = sp.position + new Vector2(Mathf.Sin(sp.yaw * Mathf.Deg2Rad), Mathf.Cos(sp.yaw * Mathf.Deg2Rad)) * (sp.size.y * 0.5f),
                 yaw = sp.yaw,
                 vending = sp.kind == BuildingKind.Dorm || sp.kind == BuildingKind.Canteen,
+                bikes = sp.kind == BuildingKind.Dorm,
             }).ToList();
             var propSpots = StreetPropsBuilder.Build(env, config, roads.Select(r => (r.pts, r.width)).ToList(),
                 water.Select(w => w.pts).ToList(), footprints, boundary, propDoors, meshes);
@@ -427,6 +428,7 @@ namespace CampusRx.Editor.Campus
             builder.AddExtrusion(rect, bottom, Mathf.Max(1, spec.floors) * layout.floorHeight);
             var kindColor = mats.grey.buildings[spec.kind].GetColor("_BaseColor");
             var facade = spec.kind == BuildingKind.Dorm ? mats.apartments
+                : spec.kind == BuildingKind.Library ? FacadeTextures.CurtainWall("M_Facade_Library_Glass", Color.white)
                 : FacadeTextures.Material($"M_Facade_{spec.kind}", Color.Lerp(kindColor, Color.white, 0.45f));
             var go = new GameObject("Facade");
             go.transform.SetParent(root, false);

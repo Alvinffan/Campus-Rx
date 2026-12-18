@@ -80,6 +80,8 @@ namespace CampusRx.Editor.Campus
         [Tooltip("Spacing of benches along lake and river shores, game metres.")]
         [Min(4f)] public float benchSpacing = 28f;
         [Min(0)] public int maxBenches = 90;
+        [Tooltip("Parked bikes beside each dorm door.")]
+        [Min(0)] public int bikesPerDorm = 6;
 
         [Header("樱花大道 cherry grove (by 精业路, Reference/樱花大道.jpeg)")]
         [Tooltip("Centre of the grove, REAL metres (same frame as CampusOsm.json).")]
