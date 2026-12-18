@@ -172,6 +172,75 @@ namespace CampusRx.Editor.Campus
 
         static Vector3 V(Vector2 p, float y) => new Vector3(p.x, y, p.y);
 
+        /// <summary>
+        /// White portal-frame pergola (廊架) running from the bank out over a lakeside platform (亲水平台),
+        /// Reference/图书馆镜湖2.jpeg (left) and 图书馆和镜湖.png. Placed on the shore across the lake from
+        /// <paramref name="facing"/> (the library), where there is open water in front.
+        /// </summary>
+        public static List<Vector2> BuildLakePergola(Transform parent, List<Vector2> lake, Vector2 facing, OsmCampusConfig config, Materials mats, List<Mesh> meshes)
+        {
+            if (lake == null || lake.Count < 3) return null;
+            // Shore edge whose inward normal points best at the library across the water, with open water in front.
+            int best = -1; float bestScore = float.MinValue;
+            for (int i = 0; i < lake.Count; i++)
+            {
+                Vector2 e0 = lake[i], e1 = lake[(i + 1) % lake.Count];
+                if (Vector2.Distance(e0, e1) < 1f) continue;
+                Vector2 mid = (e0 + e1) * 0.5f, dir = (e1 - e0).normalized, nn = new Vector2(-dir.y, dir.x);
+                if (!PolygonUtil.Contains(lake, mid + nn * 0.5f)) nn = -nn;
+                bool open = true;
+                for (float k = 3f; k <= 18f && open; k += 3f) open = PolygonUtil.Contains(lake, mid + nn * k);
+                if (!open) continue;
+                Vector2 toLib = facing - mid;
+                float score = Vector2.Dot(nn, toLib.normalized) * 100f + toLib.magnitude * 0.2f;
+                if (score > bestScore) { bestScore = score; best = i; }
+            }
+            if (best < 0) return null;
+            Vector2 a = lake[best], b = lake[(best + 1) % lake.Count];
+            Vector2 shore = (a + b) * 0.5f, along = (b - a).normalized, n = new Vector2(-along.y, along.x);
+            if (!PolygonUtil.Contains(lake, shore + n * 0.5f)) n = -n; // n → water
+            float outW = config.pergolaPlatformDepth, inL = config.pergolaLength - outW, halfW = config.pergolaWidth * 0.5f;
+            Vector3 N = new Vector3(n.x, 0f, n.y), S = new Vector3(along.x, 0f, along.y), O = new Vector3(shore.x, 0f, shore.y);
+            Vector3 P(float s, float lateral, float y) => O + N * s + S * lateral + Vector3.up * y;
+
+            var deck = new MeshBuilder();
+            var frame = new MeshBuilder();
+            // Platform over the water: a slab with a stone apron down to the bed.
+            float top = 0.06f, bed = config.waterLevel - config.waterDepth;
+            deck.AddQuad(P(-0.5f, -halfW - 0.6f, top), P(-0.5f, halfW + 0.6f, top), P(outW, halfW + 0.6f, top), P(outW, -halfW - 0.6f, top), Vector3.up);
+            foreach (var (p0, p1, outward) in new[]
+            {
+                (P(outW, -halfW - 0.6f, 0f), P(outW, halfW + 0.6f, 0f), N),
+                (P(0f, halfW + 0.6f, 0f), P(outW, halfW + 0.6f, 0f), S),
+                (P(outW, -halfW - 0.6f, 0f), P(0f, -halfW - 0.6f, 0f), -S),
+            })
+                frame.AddQuad(p0 + Vector3.up * bed, p1 + Vector3.up * bed, p1 + Vector3.up * top, p0 + Vector3.up * top, outward);
+            // Portal frames every pergolaSpacing from inland to the platform edge, tied by two top beams.
+            float h = config.pergolaHeight, sp = Mathf.Max(1.2f, config.pergolaSpacing);
+            Quaternion rot = Quaternion.LookRotation(N, Vector3.up);
+            int count = Mathf.Max(2, Mathf.RoundToInt(config.pergolaLength / sp) + 1);
+            for (int i = 0; i < count; i++)
+            {
+                float s = -inL + config.pergolaLength * i / (count - 1);
+                foreach (float lat in new[] { -halfW, halfW })
+                    frame.AddOrientedBox(P(s, lat, h * 0.5f), new Vector3(0.32f, h, 0.32f), rot);
+                frame.AddOrientedBox(P(s, 0f, h - 0.2f), new Vector3(config.pergolaWidth + 0.6f, 0.4f, 0.32f), rot);
+            }
+            foreach (float lat in new[] { -halfW * 0.5f, halfW * 0.5f })
+                frame.AddOrientedBox(P(-inL * 0.5f + outW * 0.5f, lat, h + 0.15f), new Vector3(0.22f, 0.3f, config.pergolaLength + 1.2f), rot);
+
+            var root = new GameObject("Lake_Pergola").transform;
+            root.SetParent(parent, false);
+            OsmCampusBuilder.AddMeshObject(root, "Platform", deck.ToMesh("Pergola_Platform"), mats.bridge, meshes, collider: true);
+            OsmCampusBuilder.AddMeshObject(root, "Frames", frame.ToMesh("Pergola_Frames"), mats.rail, meshes, collider: false);
+            var fr = root.Find("Frames");
+            if (fr != null) fr.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.On;
+            // Footprint (with a margin) so trees and props keep clear of it.
+            Vector2 F(float s, float lat) { var p = P(s, lat, 0f); return new Vector2(p.x, p.z); }
+            float g = 2f;
+            return new List<Vector2> { F(-inL - g, -halfW - g), F(-inL - g, halfW + g), F(outW + g, halfW + g), F(outW + g, -halfW - g) };
+        }
+
         // ------------------------------------------------------------ bridges
 
         /// <summary>Deck height above the road ends at position s ∈ [-L/2, L/2] (smooth hump, flat ends).</summary>

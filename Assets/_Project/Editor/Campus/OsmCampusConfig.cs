@@ -76,6 +76,14 @@ namespace CampusRx.Editor.Campus
         [Min(0.5f)] public float bridgePostSpacing = 1.5f;
         [Min(0.3f)] public float bridgeRailHeight = 0.85f;
 
+        [Header("Lakeside pergola (廊架 + 亲水平台) on the swan lake, on the shore across the water from this building")]
+        public string pergolaFacingBuilding = "library";
+        [Min(2f)] public float pergolaLength = 14f;
+        [Min(1f)] public float pergolaPlatformDepth = 5f;
+        [Min(1f)] public float pergolaWidth = 4f;
+        [Min(2f)] public float pergolaHeight = 4.2f;
+        [Min(1.2f)] public float pergolaSpacing = 2.4f;
+
         [Header("Water, walls, trees")]
         [Min(0.5f)] public float bankWallHeight = 2.6f;
         [Min(1f)] public float boundaryWallHeight = 2.4f;

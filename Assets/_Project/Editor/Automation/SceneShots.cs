@@ -59,6 +59,27 @@ namespace CampusRx.Editor.Automation
                     Shoot(cam, c + f * 45f + r * 35f + Vector3.up * 3f, c + Vector3.up * 10f, "library_corner.png");
                     Shoot(cam, c - f * 80f - r * 40f + Vector3.up * 6f, c + Vector3.up * 10f, "library_back.png");
                     Shoot(cam, c + f * 70f + Vector3.up * 40f, c, "library_aerial.png");
+                    for (int k = 0; k < 8; k++) // ring from 140 m away: find the across-the-lake view of the photos
+                    {
+                        var d = Quaternion.Euler(0f, k * 45f, 0f) * f;
+                        Shoot(cam, c + d * 140f + Vector3.up * 6f, c + Vector3.up * 10f, $"library_ring_{k}.png");
+                    }
+                    Shoot(cam, c + Vector3.up * 260f + f * 1f, c, "library_top.png");
+                    var museum = GameObject.Find("Museum_Exterior");
+                    if (museum != null)
+                    {
+                        var b = museum.GetComponent<Renderer>().bounds;
+                        var mf = museum.transform.parent != null ? museum.transform.parent.forward : Vector3.forward;
+                        Shoot(cam, b.center + mf * 32f + Vector3.up * 2f + museum.transform.right * 8f, b.center, "library_museum.png");
+                    }
+                    var pergola = GameObject.Find("Lake_Pergola");
+                    if (pergola != null)
+                    {
+                        var b = pergola.transform.Find("Frames").GetComponent<Renderer>().bounds;
+                        Shoot(cam, b.center + new Vector3(14f, 4f, 10f), b.center, "library_pergola.png");
+                        Shoot(cam, b.center + Vector3.up * 45f + Vector3.forward * 0.1f, b.center, "library_pergola_top.png");
+                        Shoot(cam, b.center + (c - b.center).normalized * -25f + Vector3.up * 8f, c + Vector3.up * 8f, "library_from_pergola.png");
+                    }
                 }
             }
             finally { Object.DestroyImmediate(go); }

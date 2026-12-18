@@ -241,8 +241,8 @@ namespace CampusRx.Editor.Campus
             E("M_Grey_Area_parking", "#A3A098"),
             // Buildings: off-white blocks, glass bands, grey roofs; dorms a little warmer
             E("M_Facade_Dorm", "#EDE4D6"),
-            E("M_Facade_University", "#E4E2DC"),
-            E("M_Facade_Other", "#DEDBD4"),
+            E("M_Facade_University", "#9EA0A1"),
+            E("M_Facade_Other", "#ABA9A4"),
             E("M_Facade_Teaching", "#E6E5E0"),
             E("M_Facade_Canteen", "#E9DFD2"),
             E("M_Facade_Lab", "#DFE5E1"),

@@ -57,9 +57,9 @@ MonoBehaviour:
   - material: M_Facade_Dorm
     color: {r: 0.92941177, g: 0.89411765, b: 0.8392157, a: 1}
   - material: M_Facade_University
-    color: {r: 0.89411765, g: 0.8862745, b: 0.8627451, a: 1}
+    color: {r: 0.61960787, g: 0.627451, b: 0.6313726, a: 1}
   - material: M_Facade_Other
-    color: {r: 0.87058824, g: 0.85882354, b: 0.83137256, a: 1}
+    color: {r: 0.67058825, g: 0.6627451, b: 0.6431373, a: 1}
   - material: M_Facade_Teaching
     color: {r: 0.9019608, g: 0.8980392, b: 0.8784314, a: 1}
   - material: M_Facade_Canteen
@@ -67,7 +67,7 @@ MonoBehaviour:
   - material: M_Facade_Lab
     color: {r: 0.8745098, g: 0.8980392, b: 0.88235295, a: 1}
   - material: M_Facade_Library
-    color: {r: 0.89411765, g: 0.8862745, b: 0.8627451, a: 1}
+    color: {r: 0.61960787, g: 0.627451, b: 0.6313726, a: 1}
   - material: M_Facade_Museum
     color: {r: 0.8901961, g: 0.8627451, b: 0.8117647, a: 1}
   - material: M_Grey_Dorm

@@ -24,6 +24,8 @@ namespace CampusRx.UI
         [SerializeField, Min(8)] int fontSize = 96;
         [Tooltip("Height of one line of text in metres.")]
         [SerializeField, Min(0.05f)] float letterHeight = 0.8f;
+        [Tooltip("Stack the characters top to bottom (vertical Chinese name boards).")]
+        [SerializeField] bool vertical;
 
         Font font;
         bool ownsFont;
@@ -71,7 +73,8 @@ namespace CampusRx.UI
             tm.color = Color.white;
             // TextMesh characterSize 1 at fontSize N gives a line roughly N/10 units tall.
             tm.characterSize = letterHeight * 10f / fontSize;
-            tm.text = string.IsNullOrEmpty(textArg) ? Loc.Get(textKey) : Loc.Get(textKey, textArg);
+            string text = string.IsNullOrEmpty(textArg) ? Loc.Get(textKey) : Loc.Get(textKey, textArg);
+            tm.text = vertical ? string.Join("\n", text.ToCharArray()) : text;
             if (shader != null)
             {
                 if (material == null) material = new Material(shader) { name = "WorldSign (runtime)", hideFlags = HideFlags.DontSave };

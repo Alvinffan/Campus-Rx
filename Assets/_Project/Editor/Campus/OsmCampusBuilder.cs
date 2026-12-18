@@ -148,6 +148,14 @@ namespace CampusRx.Editor.Campus
             }
             foreach (var s in specs)
                 footprints.Add(SpecCorners(s, 0f));
+            // Lakeside pergola; its footprint keeps trees and props clear.
+            var pergolaLake = water.FirstOrDefault(w => w.name == config.swanLake).pts;
+            var pergolaTarget = specs.FirstOrDefault(sp => sp.id == config.pergolaFacingBuilding);
+            if (pergolaLake != null && pergolaTarget != null)
+            {
+                var pergolaFootprint = WaterBuilder.BuildLakePergola(env, pergolaLake, pergolaTarget.position, config, WaterBuilder.LoadMaterials(), meshes);
+                if (pergolaFootprint != null) footprints.Add(pergolaFootprint);
+            }
 
             // --- Gates, boundary, trees ---
             var gateRoot = BuildGates(env, data, boundary, roads, mats, ps);

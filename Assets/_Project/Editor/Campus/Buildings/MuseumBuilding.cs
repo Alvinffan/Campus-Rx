@@ -9,7 +9,7 @@ namespace CampusRx.Editor.Campus
     /// </summary>
     internal static class MuseumBuilding
     {
-        const int Stone = 0, StoneLight = 1, GlassDark = 2, GlassLight = 3, Paving = 4;
+        const int Stone = 0, StoneLight = 1, GlassDark = 2, GlassLight = 3, Paving = 4, DarkWall = 5;
         const float HighEnd = 15.5f, LowEnd = 8.5f, RoofThickness = 0.8f;
 
         public static void Build(ExteriorContext ctx)
@@ -19,7 +19,7 @@ namespace CampusRx.Editor.Campus
             float Under(float x) => Roof(x) - RoofThickness + 0.02f;
             float Zero(float x) => 0f;
             const int n = 16;
-            var kit = new LibraryMeshKit(5);
+            var kit = new LibraryMeshKit(7);
 
             // body: dark glass front (set back under the roof edge), stone sides and back
             kit.Sub = Stone;
@@ -29,8 +29,9 @@ namespace CampusRx.Editor.Campus
             kit.Swept(x => Roof(x) - RoofThickness, Roof, -hw, hw, n, -hd, hd, alongX: true, bottom: true);
             // solid stone panel at the tall end, thin fin at the low end
             float panel = Mathf.Min(3.4f, W * 0.18f);
-            kit.Sub = StoneLight;
+            kit.Sub = DarkWall; // dark grey name panel (Reference/图书馆和镜湖.png, right edge)
             kit.Swept(Zero, Under, -hw, -hw + panel, 2, -hd, hd, alongX: true);
+            kit.Sub = StoneLight;
             kit.Swept(Zero, Under, hw - 0.5f, hw, 1, -hd, hd, alongX: true);
             // floor slab bands across the glass, and a plinth
             kit.Box(new Vector3(-hw + panel, 4.1f, hd - 1.25f), new Vector3(hw - 0.5f, 4.7f, hd - 0.9f));
@@ -43,16 +44,26 @@ namespace CampusRx.Editor.Campus
             // ground floor entrance: lighter glass doors
             kit.Sub = GlassLight;
             kit.Box(new Vector3(-1.5f, 0.5f, hd - 1.2f), new Vector3(1.5f, 3.4f, hd - 1.1f));
-            // abstract plaques of the vertical name sign on the stone panel
-            kit.Sub = GlassDark;
-            float px = -hw + panel * 0.5f, top = Roof(px) - RoofThickness - 2.2f;
-            for (int i = 0; i < 5; i++)
-                kit.Box(new Vector3(px - 0.5f, top - i * 1.35f - 1f, hd), new Vector3(px + 0.5f, top - i * 1.35f, hd + 0.05f));
+            float px = -hw + panel * 0.5f, top = Roof(px) - RoofThickness - 1.2f;
             // paving in front
             kit.Sub = Paving;
             kit.Box(new Vector3(-hw, 0f, hd - 0.8f), new Vector3(hw, 0.04f, hd + 3.5f));
 
             LibraryBuilding.AddObject(ctx, "Museum_Exterior", kit.ToMesh($"Museum_{ctx.spec.id}"), LibraryBuilding.Materials(), collider: true);
+
+            // vertical white name on the dark panel
+            var sign = new GameObject("Museum_Sign");
+            sign.transform.SetParent(ctx.root, false);
+            sign.transform.localPosition = new Vector3(px, top - 2.6f, hd + 0.06f);
+            sign.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            sign.AddComponent<TextMesh>();
+            var so = new UnityEditor.SerializedObject(sign.AddComponent<CampusRx.UI.WorldSign>());
+            so.FindProperty("textKey").stringValue = "building.museum.sign";
+            so.FindProperty("shader").objectReferenceValue = Shader.Find("CampusRx/WorldText");
+            so.FindProperty("letterHeight").floatValue = 1.1f;
+            so.FindProperty("vertical").boolValue = true;
+            so.FindProperty("color").colorValue = new Color(0.93f, 0.93f, 0.90f);
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

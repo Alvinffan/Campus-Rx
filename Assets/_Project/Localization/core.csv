@@ -32,6 +32,7 @@ place.lab,博济实验楼,Boji Lab Building
 place.library,图书馆,Library
 building.library.sign,图书馆,LIBRARY
 place.museum,本草馆,Bencao Museum
+building.museum.sign,本草馆,MUSEUM
 place.gate,南门,South Gate
 # Session toasts
 toast.low_energy,好累……该去吃饭或者睡觉了,"So tired... time to eat or sleep"

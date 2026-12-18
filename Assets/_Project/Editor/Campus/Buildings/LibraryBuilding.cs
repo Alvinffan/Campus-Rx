@@ -152,14 +152,19 @@ namespace CampusRx.Editor.Campus
                 face.Box(kit, -fl - 0.4f, -fl + 1.6f, ph - 0.2f, crownTop, -0.3f, 0.45f);
                 face.Box(kit, fl - 1.6f, fl + 0.4f, ph - 0.2f, crownTop, -0.3f, 0.45f);
             }
-            // Sides (Reference/下载 (1).jpeg): blue-grey curtain wall with thin dark aluminium mullions.
-            var curtain = Bays(Mathf.Max(6, Mathf.RoundToInt(tower[1].length / 1.8f)), 1.6f, 0.14f, 0.5f);
-            tower[1].Grid(kit, Metal, curtain, y0, TowerRows, TowerRowHeight, 0.18f, tr);
-            tower[3].Grid(kit, Metal, curtain, y0, TowerRows, TowerRowHeight, 0.18f, tr);
+            // Sides (Reference/图书馆和镜湖.png): solid light stone with one recessed slot of windows near the middle.
+            float sl = tower[1].length;
+            var slot = new[] { -(sl * 0.5f - 1.6f), 3.2f, -(sl * 0.5f - 1.6f) };
+            tower[1].Grid(kit, StoneLight, slot, y0, TowerRows, TowerRowHeight, 1.2f, tr);
+            tower[3].Grid(kit, StoneLight, slot, y0, TowerRows, TowerRowHeight, 1.2f, tr);
             // underside / ring band at the podium line, crown band, roof
             kit.Sub = StoneLight;
             kit.Box(new Vector3(-tx - 0.4f, ph - 0.2f, zb - 0.4f), new Vector3(tx + 0.4f, y0, zf + 0.4f), bottom: true);
-            kit.Box(new Vector3(-tx - 1.1f, yTop, zb - 1.1f), new Vector3(tx + 1.1f, crownTop, zf + 0.45f), bottom: true); // thick overhanging cornice
+            kit.Box(new Vector3(-tx - 0.3f, yTop, zb - 0.3f), new Vector3(tx + 0.3f, crownTop, zf + 0.45f), bottom: true); // thin top band
+            kit.Sub = Metal; // rooftop railing
+            for (float xx = -tx + 0.3f; xx <= tx - 0.3f; xx += 1.5f)
+                kit.Box(new Vector3(xx - 0.03f, crownTop, zf - 0.2f), new Vector3(xx + 0.03f, crownTop + 1.1f, zf - 0.14f));
+            kit.Box(new Vector3(-tx + 0.3f, crownTop + 1.05f, zf - 0.22f), new Vector3(tx - 0.3f, crownTop + 1.12f, zf - 0.12f));
             kit.Sub = Stone;
             float zLen = zf - zb;
             kit.Box(new Vector3(-tx * 0.45f, crownTop, zb + zLen * 0.3f), new Vector3(tx * 0.5f, crownTop + 3.2f, zb + zLen * 0.62f));
@@ -253,6 +258,20 @@ namespace CampusRx.Editor.Campus
             so.FindProperty("letterHeight").floatValue = 1.5f;
             so.FindProperty("color").colorValue = new Color(0.86f, 0.68f, 0.32f);
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // vertical 「图书馆」 high on the right-hand stone side, towards the front (as in the lake photo)
+            var sideSign = new GameObject("Library_Sign_Side");
+            sideSign.transform.SetParent(ctx.root, false);
+            sideSign.transform.localPosition = new Vector3(tx + 0.06f, yTop - 3.2f, zf - (zf - zb) * 0.22f);
+            sideSign.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
+            sideSign.AddComponent<TextMesh>();
+            var so2 = new UnityEditor.SerializedObject(sideSign.AddComponent<CampusRx.UI.WorldSign>());
+            so2.FindProperty("textKey").stringValue = "building.library.sign";
+            so2.FindProperty("shader").objectReferenceValue = Shader.Find("CampusRx/WorldText");
+            so2.FindProperty("letterHeight").floatValue = 1.0f;
+            so2.FindProperty("vertical").boolValue = true;
+            so2.FindProperty("color").colorValue = new Color(0.42f, 0.40f, 0.38f);
+            so2.ApplyModifiedPropertiesWithoutUndo();
         }
 
         internal static GameObject AddObject(ExteriorContext ctx, string name, Mesh mesh, Material[] mats, bool collider)
