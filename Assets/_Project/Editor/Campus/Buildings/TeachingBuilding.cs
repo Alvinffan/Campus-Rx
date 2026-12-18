@@ -223,7 +223,7 @@ namespace CampusRx.Editor.Campus
             float z0 = -ClassHalfDepth, z1 = ClassHalfDepth;
             var plaster = GreyboxKit.LoadOrCreateMaterial("M_Teach_Plaster", new Color(0.93f, 0.92f, 0.89f));
             var wood = GreyboxKit.LoadOrCreateMaterial("M_Teach_WoodPanel", new Color(0.78f, 0.62f, 0.45f));
-            var deskTop = GreyboxKit.LoadOrCreateMaterial("M_Teach_DeskTop", new Color(0.92f, 0.91f, 0.88f));
+            var deskTop = GreyboxKit.LoadOrCreateMaterial("M_Teach_DeskTopGrey", new Color(0.70f, 0.71f, 0.72f));
             var deskPanel = GreyboxKit.LoadOrCreateMaterial("M_Teach_DeskPanel", new Color(0.80f, 0.79f, 0.76f));
             var chair = GreyboxKit.LoadOrCreateMaterial("M_Teach_Chair", new Color(0.85f, 0.45f, 0.24f));
             var metal = GreyboxKit.LoadOrCreateMaterial("M_Teach_Railing", new Color(0.16f, 0.17f, 0.18f));
@@ -258,12 +258,18 @@ namespace CampusRx.Editor.Campus
 
             // Front wall: wood panelling, podium, blackboard, projector screen with a slide, TVs, lectern, clock.
             float fz = z0 + 0.02f;
-            Block(room, "FrontWall_Panel", new Vector3(0, CeilingY * 0.5f, fz), new Vector3(2f * W2, CeilingY, 0.04f), wood);
+            // White plastered front wall with a low wood wainscot (reference: two green boards flanking a central screen).
+            Block(room, "FrontWall_Panel", new Vector3(0, CeilingY * 0.5f, fz), new Vector3(2f * W2, CeilingY, 0.04f), plaster);
+            Block(room, "FrontWall_Wainscot", new Vector3(0, 0.45f, fz + 0.01f), new Vector3(2f * W2, 0.9f, 0.04f), wood);
             float podiumW = Mathf.Min(14f, 2f * W2 - 3f);
             Block(room, "Podium", new Vector3(0, PodiumH * 0.5f, z0 + PodiumDepth * 0.5f), new Vector3(podiumW, PodiumH, PodiumDepth), wood, collider: true);
-            Block(room, "Blackboard_Frame", new Vector3(0, 1.85f, fz + 0.04f), new Vector3(9.2f, 1.5f, 0.05f), frame);
-            Block(room, "Blackboard", new Vector3(0, 1.85f, fz + 0.07f), new Vector3(9f, 1.3f, 0.03f), board);
-            Block(room, "ChalkTray", new Vector3(0, 1.12f, fz + 0.12f), new Vector3(9f, 0.04f, 0.1f), frame);
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                float bx = sx * 4.1f;
+                Block(room, "Blackboard_Frame", new Vector3(bx, 1.85f, fz + 0.04f), new Vector3(3.8f, 1.5f, 0.05f), frame);
+                Block(room, "Blackboard", new Vector3(bx, 1.85f, fz + 0.07f), new Vector3(3.6f, 1.3f, 0.03f), board);
+                Block(room, "ChalkTray", new Vector3(bx, 1.12f, fz + 0.12f), new Vector3(3.6f, 0.04f, 0.1f), frame);
+            }
             Block(room, "Screen_Case", new Vector3(0, 3.22f, fz + 0.2f), new Vector3(4.2f, 0.14f, 0.16f), frame);
             Block(room, "Screen", new Vector3(0, 2.15f, fz + 0.16f), new Vector3(4f, 2.0f, 0.02f), screen);
             Block(room, "Slide_Title", new Vector3(0, 2.85f, fz + 0.18f), new Vector3(3.4f, 0.3f, 0.01f), slideBar);
@@ -271,12 +277,16 @@ namespace CampusRx.Editor.Campus
                 Block(room, "Slide_Line", new Vector3(-0.4f + (i % 2) * 0.3f, 2.4f - i * 0.28f, fz + 0.18f), new Vector3(2.4f - (i % 2) * 0.6f, 0.08f, 0.01f), deskPanel);
             foreach (float sx in new[] { -1f, 1f })
             {
-                Block(room, "TV_Frame", new Vector3(sx * 6.6f, 2.1f, fz + 0.06f), new Vector3(1.7f, 1.0f, 0.08f), metal);
-                Block(room, "TV_Screen", new Vector3(sx * 6.6f, 2.1f, fz + 0.11f), new Vector3(1.6f, 0.9f, 0.01f), tv);
+                float tvx = sx * Mathf.Min(7.4f, W2 - 1.2f);
+                if (Mathf.Abs(tvx) - 0.85f > 6.0f)
+                {
+                    Block(room, "TV_Frame", new Vector3(tvx, 2.1f, fz + 0.06f), new Vector3(1.7f, 1.0f, 0.08f), metal);
+                    Block(room, "TV_Screen", new Vector3(tvx, 2.1f, fz + 0.11f), new Vector3(1.6f, 0.9f, 0.01f), tv);
+                }
                 Block(room, "Speaker", new Vector3(sx * 5.3f, 3.0f, fz + 0.1f), new Vector3(0.25f, 0.4f, 0.2f), metal);
             }
-            Block(room, "Clock", new Vector3(-3.2f, 3.05f, fz + 0.05f), new Vector3(0.4f, 0.4f, 0.04f), screen);
-            Block(room, "Clock_Rim", new Vector3(-3.2f, 3.05f, fz + 0.03f), new Vector3(0.46f, 0.46f, 0.03f), metal);
+            Block(room, "Clock", new Vector3(-4.1f, 3.05f, fz + 0.05f), new Vector3(0.4f, 0.4f, 0.04f), screen);
+            Block(room, "Clock_Rim", new Vector3(-4.1f, 3.05f, fz + 0.03f), new Vector3(0.46f, 0.46f, 0.03f), metal);
             float lx = 3.6f, lzz = z0 + 1.1f;
             Block(room, "Lectern", new Vector3(lx, PodiumH + 0.5f, lzz), new Vector3(1.3f, 1.0f, 0.75f), wood, collider: true);
             Block(room, "Lectern_Top", new Vector3(lx, PodiumH + 1.03f, lzz), new Vector3(1.4f, 0.05f, 0.85f), deskTop);
@@ -290,7 +300,11 @@ namespace CampusRx.Editor.Campus
                 for (int i = -2; i <= 2; i++)
                     Block(room, "LightStrip", new Vector3(i * 4.6f, CeilingY - 0.02f, z), new Vector3(1.4f, 0.04f, 0.22f), lightPanel);
             foreach (float sx in new[] { -1f, 1f })
-                Block(room, "AC_Cassette", new Vector3(sx * 5.5f, CeilingY - 0.05f, 1.5f), new Vector3(0.9f, 0.1f, 0.9f), screen);
+                for (float acz = z0 + 4.5f; acz < z1 - 1.5f; acz += 6.5f)
+                {
+                    Block(room, "AC_Cassette", new Vector3(sx * 6.9f, CeilingY - 0.05f, acz), new Vector3(0.9f, 0.1f, 0.9f), screen);
+                    Block(room, "AC_Grille", new Vector3(sx * 6.9f, CeilingY - 0.105f, acz), new Vector3(0.5f, 0.01f, 0.5f), deskPanel);
+                }
 
             // Windows along the left (exterior) wall with grey curtains gathered beside each.
             float wx = -W2 + 0.02f;
