@@ -60,6 +60,14 @@ namespace CampusRx.UI
             if (f == font && material != null) material.mainTexture = f.material.mainTexture;
         }
 
+        static bool IsCjk(string text)
+        {
+            foreach (char c in text)
+                if (c >= '\u2E80')
+                    return true;
+            return false;
+        }
+
         void Refresh()
         {
             if (!Loc.IsReady) return;
@@ -74,7 +82,21 @@ namespace CampusRx.UI
             // TextMesh characterSize 1 at fontSize N gives a line roughly N/10 units tall.
             tm.characterSize = letterHeight * 10f / fontSize;
             string text = string.IsNullOrEmpty(textArg) ? Loc.Get(textKey) : Loc.Get(textKey, textArg);
-            tm.text = vertical ? string.Join("\n", text.ToCharArray()) : text;
+            if (vertical && IsCjk(text))
+                tm.text = string.Join("\n", text.ToCharArray());
+            else if (vertical)
+            {
+                // Latin text on a vertical board: one word per line, shrunk so the longest word fits the width
+                // of one CJK character (letters stacked one per line read badly).
+                var words = text.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+                int longest = 1;
+                foreach (var w in words) longest = Mathf.Max(longest, w.Length);
+                float fit = Mathf.Min(1f, 1.05f / (longest * 0.62f));
+                tm.characterSize *= fit;
+                tm.text = string.Join("\n", words);
+            }
+            else
+                tm.text = text;
             if (shader != null)
             {
                 if (material == null) material = new Material(shader) { name = "WorldSign (runtime)", hideFlags = HideFlags.DontSave };
