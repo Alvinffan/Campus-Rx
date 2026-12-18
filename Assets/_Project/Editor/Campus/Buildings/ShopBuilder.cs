@@ -178,6 +178,8 @@ namespace CampusRx.Editor.Campus
             var basket = GreyboxKit.LoadOrCreateMaterial("M_Bike_Basket", new Color(0.85f, 0.85f, 0.82f));
             var bike = new GameObject("Bike").transform;
             bike.SetParent(player, false);
+            bike.localPosition = new Vector3(0f, 0f, 0.08f); // saddle under the rider's hips
+            var rim = GreyboxKit.LoadOrCreateMaterial("M_Bike_Rim", new Color(0.72f, 0.73f, 0.74f));
             const float r = 0.28f, wheelBase = 1.0f;
             var wheels = new List<Transform>();
             foreach (float z in new[] { -wheelBase * 0.5f, wheelBase * 0.5f })
@@ -192,15 +194,24 @@ namespace CampusRx.Editor.Campus
                 tyre.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
                 tyre.transform.localScale = new Vector3(r * 2f, 0.025f, r * 2f);
                 tyre.GetComponent<Renderer>().sharedMaterial = dark;
-                GreyboxKit.LocalBlock(hub, "Spoke", Vector3.zero, new Vector3(0.03f, r * 1.8f, 0.03f), metal, collider: false);
-                GreyboxKit.LocalBlock(hub, "Spoke2", Vector3.zero, new Vector3(0.03f, 0.03f, r * 1.8f), metal, collider: false);
+                // Light rim disc inside the tyre so the wheel reads as a ring, with dark spokes across it.
+                var rimDisc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                Object.DestroyImmediate(rimDisc.GetComponent<Collider>());
+                rimDisc.name = "Rim";
+                rimDisc.transform.SetParent(hub, false);
+                rimDisc.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                rimDisc.transform.localScale = new Vector3(r * 1.55f, 0.03f, r * 1.55f);
+                rimDisc.GetComponent<Renderer>().sharedMaterial = rim;
+                GreyboxKit.LocalBlock(hub, "Spoke", Vector3.zero, new Vector3(0.07f, r * 1.5f, 0.022f), metal, collider: false);
+                GreyboxKit.LocalBlock(hub, "Spoke2", Vector3.zero, new Vector3(0.07f, 0.022f, r * 1.5f), metal, collider: false);
+                GreyboxKit.LocalBlock(hub, "Hub", Vector3.zero, new Vector3(0.09f, 0.06f, 0.06f), metal, collider: false);
                 wheels.Add(hub);
             }
             Block(bike, "Frame_Down", new Vector3(0f, r + 0.12f, 0.12f), new Vector3(0.05f, 0.05f, 0.62f), Quaternion.Euler(-28f, 0f, 0f), frame);
-            Block(bike, "Frame_Seat", new Vector3(0f, r + 0.22f, -0.18f), new Vector3(0.05f, 0.5f, 0.05f), Quaternion.Euler(-15f, 0f, 0f), frame);
-            Block(bike, "Frame_Chain", new Vector3(0f, r + 0.02f, -0.3f), new Vector3(0.04f, 0.04f, 0.42f), Quaternion.identity, frame);
+            Block(bike, "Frame_Seat", new Vector3(0f, r + 0.22f, -0.08f), new Vector3(0.05f, 0.5f, 0.05f), Quaternion.Euler(-15f, 0f, 0f), frame);
+            Block(bike, "Frame_Chain", new Vector3(0f, r + 0.02f, -0.26f), new Vector3(0.04f, 0.04f, 0.5f), Quaternion.identity, frame);
             Block(bike, "Fork", new Vector3(0f, r + 0.28f, wheelBase * 0.5f - 0.05f), new Vector3(0.05f, 0.6f, 0.05f), Quaternion.Euler(15f, 0f, 0f), frame);
-            Block(bike, "Saddle", new Vector3(0f, r + 0.47f, -0.24f), new Vector3(0.14f, 0.05f, 0.24f), Quaternion.identity, dark);
+            Block(bike, "Saddle", new Vector3(0f, r + 0.47f, -0.14f), new Vector3(0.14f, 0.05f, 0.24f), Quaternion.identity, dark);
             Block(bike, "Handlebar", new Vector3(0f, r + 0.6f, wheelBase * 0.5f - 0.12f), new Vector3(0.5f, 0.04f, 0.04f), Quaternion.identity, metal);
             Block(bike, "Basket", new Vector3(0f, r + 0.45f, wheelBase * 0.5f + 0.12f), new Vector3(0.32f, 0.22f, 0.26f), Quaternion.identity, basket);
             Block(bike, "Fender", new Vector3(0f, r * 2f + 0.03f, -wheelBase * 0.5f), new Vector3(0.1f, 0.02f, 0.4f), Quaternion.identity, frame);

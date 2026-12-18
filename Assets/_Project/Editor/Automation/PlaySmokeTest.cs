@@ -463,6 +463,15 @@ namespace CampusRx.Editor.Automation
             UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.W));
             yield return 0.8f;
             yield return Screenshot("bike");
+            {
+                // Side view of the rider (pedalling pose, frame, wheels).
+                var camGo = new GameObject("_BikeShotCam");
+                var cam = camGo.AddComponent<Camera>();
+                cam.fieldOfView = 40f;
+                var pl = session.Player;
+                CampusRx.Editor.Automation.SceneShots.Shoot(cam, pl.position + pl.right * 3.2f + pl.forward * 0.6f + Vector3.up * 1.1f, pl.position + Vector3.up * 0.8f, "bike_side.png");
+                Object.Destroy(camGo);
+            }
             yield return 0.7f;
             UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
             yield return 0.3f;
