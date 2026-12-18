@@ -16,8 +16,10 @@ namespace CampusRx.Tutorial
         [Min(0.5f)] public float doneSeconds = 6f;
 
         [Header("Hint panel")]
-        public Vector2 panelPosition = new Vector2(0f, -96f);
-        public Vector2 panelSize = new Vector2(820f, 92f);
+        [Tooltip("Screen anchor of the panel (0,1 = top left, under the stats; toasts use the top centre).")]
+        public Vector2 panelAnchor = new Vector2(0f, 1f);
+        public Vector2 panelPosition = new Vector2(24f, -300f);
+        public Vector2 panelSize = new Vector2(640f, 110f);
         public int titleFontSize = 22;
         public int bodyFontSize = 30;
         public Color panelColor = new Color(0.08f, 0.10f, 0.12f, 0.72f);

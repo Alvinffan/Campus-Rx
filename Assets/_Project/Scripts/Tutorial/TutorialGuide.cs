@@ -206,16 +206,17 @@ namespace CampusRx.Tutorial
             scaler.matchWidthOrHeight = style.matchWidthOrHeight;
 
             var panel = UiBuild.CreateImage("Panel", root, config.panelColor);
-            UiBuild.Place(panel.rectTransform, new Vector2(0.5f, 1f), config.panelPosition, config.panelSize);
+            UiBuild.Place(panel.rectTransform, config.panelAnchor, config.panelPosition, config.panelSize);
             group = panel.gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0f;
             group.blocksRaycasts = false;
             group.interactable = false;
 
-            titleText = UiBuild.CreateText("Title", panel.rectTransform, font, config.titleFontSize, config.titleColor, TextAnchor.UpperCenter, style);
-            UiBuild.Place(titleText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(config.panelSize.x - 20f, config.titleFontSize + 6f));
-            bodyText = UiBuild.CreateText("Body", panel.rectTransform, font, config.bodyFontSize, config.bodyColor, TextAnchor.LowerCenter, style);
-            UiBuild.Place(bodyText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(config.panelSize.x - 20f, config.bodyFontSize + 8f));
+            titleText = UiBuild.CreateText("Title", panel.rectTransform, font, config.titleFontSize, config.titleColor, TextAnchor.UpperLeft, style);
+            UiBuild.Place(titleText.rectTransform, new Vector2(0f, 1f), new Vector2(16f, -10f), new Vector2(config.panelSize.x - 32f, config.titleFontSize + 6f));
+            bodyText = UiBuild.CreateText("Body", panel.rectTransform, font, config.bodyFontSize, config.bodyColor, TextAnchor.UpperLeft, style);
+            bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UiBuild.Place(bodyText.rectTransform, new Vector2(0f, 1f), new Vector2(16f, -config.titleFontSize - 20f), new Vector2(config.panelSize.x - 32f, config.panelSize.y - config.titleFontSize - 24f));
         }
 
 #if UNITY_EDITOR

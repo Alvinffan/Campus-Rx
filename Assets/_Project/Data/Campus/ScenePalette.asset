@@ -267,3 +267,17 @@ MonoBehaviour:
     tint: {r: 0.76862746, g: 0.41568628, b: 0.3529412, a: 1}
     normalStrength: 0.5
     smoothness: 0.08
+  - material: M_Sports_Turf
+    albedo: {fileID: 2800000, guid: ecb5f928886f14040a5cbc88f75912bf, type: 3}
+    normal: {fileID: 2800000, guid: 84ce96be3e2b84010a312fa5bed2c161, type: 3}
+    tileMetres: 2
+    tint: {r: 0.6117647, g: 0.8117647, b: 0.5176471, a: 1}
+    normalStrength: 1
+    smoothness: 0.1
+  - material: M_Sports_TurfStripe
+    albedo: {fileID: 2800000, guid: ecb5f928886f14040a5cbc88f75912bf, type: 3}
+    normal: {fileID: 2800000, guid: 84ce96be3e2b84010a312fa5bed2c161, type: 3}
+    tileMetres: 2
+    tint: {r: 0.7058824, g: 0.8784314, b: 0.6039216, a: 1}
+    normalStrength: 1
+    smoothness: 0.1

@@ -120,6 +120,7 @@ namespace CampusRx.Editor.Automation
                 var cam = go.AddComponent<Camera>();
                 UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
                 cam.fieldOfView = 60f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
+                PreviewKit.InitSigns();
                 var track = GameObject.Find("SportsGround/Track");
                 if (track == null) { Debug.LogWarning("[Campus Rx] No SportsGround/Track in the scene."); return; }
                 var b = track.GetComponent<Renderer>().bounds;
@@ -137,6 +138,14 @@ namespace CampusRx.Editor.Automation
                     Shoot(cam, s + Vector3.up * 6f, c, "sports_from_stand.png");
                 }
                 Shoot(cam, c + Vector3.up * 1.7f + Vector3.right * (b.extents.x * 0.85f), c + Vector3.up * 1.2f, "sports_track_level.png");
+                var sign = GameObject.Find("SportsGround/Stand_Sign");
+                if (sign != null)
+                {
+                    var tm = sign.GetComponent<TextMesh>();
+                    var mr = sign.GetComponent<MeshRenderer>();
+                    Debug.Log($"[Campus Rx] Stand sign: text='{tm.text}' size={tm.characterSize} enabled={mr.enabled} mat={(mr.sharedMaterial != null ? mr.sharedMaterial.name : "null")} bounds={mr.bounds} fwd={sign.transform.forward}");
+                    Shoot(cam, sign.transform.position - sign.transform.forward * 8f + Vector3.up * 0.5f, sign.transform.position, "sports_sign.png");
+                }
             }
             finally { Object.DestroyImmediate(go); }
         }

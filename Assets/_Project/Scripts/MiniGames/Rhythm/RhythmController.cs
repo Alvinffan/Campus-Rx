@@ -360,7 +360,10 @@ namespace CampusRx.MiniGames.Rhythm
             for (int i = 0; i < notes.Count; i++)
                 if (state[i] == 0)
                     Judge(i, Grade.Perfect);
-            songTime = songLength;
+            // songTime follows the DSP clock every frame, so go straight to the results.
+            StopAudio();
+            view.HideAllNotes();
+            Enter(Phase.Results);
         }
 
         /// <summary>Test hook: leave the intro / results now.</summary>
