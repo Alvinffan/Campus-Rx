@@ -156,6 +156,26 @@ namespace CampusRx.Audio
             return Make("Synth_Canteen", outp, sr);
         }
 
+        /// <summary>Campus radio jingle: four soft rising chime notes (C E G C), like a PA "ding-dong".</summary>
+        public static AudioClip BroadcastJingle(int sr)
+        {
+            int[] notes = { 72, 76, 79, 84 };
+            float step = 0.32f, len = notes.Length * step + 1.4f;
+            var d = new float[Mathf.CeilToInt(len * sr)];
+            for (int k = 0; k < notes.Length; k++)
+            {
+                float f = Midi(notes[k]);
+                int start = Mathf.RoundToInt(k * step * sr);
+                for (int i = start; i < d.Length; i++)
+                {
+                    float t = (i - start) / (float)sr;
+                    float env = Mathf.Min(1f, t * 60f) * Mathf.Exp(-t * 2.6f);
+                    d[i] += env * (Mathf.Sin(2f * Mathf.PI * f * t) + 0.25f * Mathf.Sin(4f * Mathf.PI * f * t));
+                }
+            }
+            return Make("Synth_Broadcast", d, sr);
+        }
+
         /// <summary>A footstep scuff: low thump plus a short burst of filtered noise.</summary>
         public static AudioClip Footstep(int variant, int sr)
         {

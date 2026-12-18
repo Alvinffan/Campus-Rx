@@ -767,6 +767,21 @@ namespace CampusRx.Editor.Automation
                 Check(campusAudio.CanteenSources >= 1, $"canteen murmur sources placed ({campusAudio.CanteenSources})");
             }
 
+            // --- Campus radio (校园广播) ---
+            var radio = Object.FindAnyObjectByType<CampusRx.UI.CampusBroadcast>();
+            Check(radio != null, "campus radio exists");
+            if (radio != null)
+            {
+                int aired = radio.Broadcasts;
+                session.Clock.SetTime(new GameTime(session.Clock.Now.Day, 12 * 60 + 9));
+                for (float t = 0f; t < 6f && radio.Broadcasts == aired; t += 0.2f)
+                    yield return 0.2f;
+                Check(radio.Broadcasts > aired && radio.IsOnAir, $"noon broadcast starts at 12:10 ({radio.CurrentLine})");
+                yield return Screenshot("radio");
+                yield return 5f;
+                Check(radio.IsOnAir && !string.IsNullOrEmpty(radio.CurrentLine), $"broadcast moves to the next line ({radio.CurrentLine})");
+            }
+
             // --- Tutorial (新手引导) ---
             var guide = Object.FindAnyObjectByType<CampusRx.Tutorial.TutorialGuide>();
             Check(guide != null, "tutorial guide exists");

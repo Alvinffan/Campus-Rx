@@ -231,6 +231,21 @@ namespace CampusRx.Editor.Campus
             }
             CanteenMenuSetup.Build(systems, inputActions);
             {
+                // 校园广播站: morning / noon / evening programme with a jingle and subtitles.
+                var bc = GreyboxKit.LoadOrCreate<CampusRx.UI.BroadcastConfig>(GreyboxKit.Root + "/Data/Core/BroadcastConfig.asset");
+                if (bc.newsKeys == null || bc.newsKeys.Length == 0)
+                {
+                    bc.newsKeys = System.Linq.Enumerable.Range(0, 7).Select(i => "broadcast.news." + i).ToArray();
+                    EditorUtility.SetDirty(bc);
+                }
+                var broadcast = systems.systems.AddComponent<CampusRx.UI.CampusBroadcast>();
+                broadcast.Configure(systems.session, bc,
+                    GreyboxKit.LoadOrCreate<CampusRx.UI.HudStyle>(GreyboxKit.Root + "/Data/UI/HudStyle.asset"),
+                    Object.FindAnyObjectByType<CampusRx.Quests.QuestService>(),
+                    AssetDatabase.LoadAssetAtPath<CampusRx.Interactions.CanteenMenu>(GreyboxKit.Root + "/Data/Interactions/CanteenMenu.asset"));
+                EditorUtility.SetDirty(broadcast);
+            }
+            {
                 // 设置 / pause menu (Esc).
                 var settingsView = systems.systems.AddComponent<CampusRx.UI.SettingsView>();
                 var mainCam = Camera.main != null ? Camera.main : Object.FindAnyObjectByType<Camera>();

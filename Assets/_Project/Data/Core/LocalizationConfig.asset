@@ -15,6 +15,7 @@ MonoBehaviour:
   defaultLanguage: zh-Hans
   tables:
   - {fileID: 4900000, guid: 93f85f52704e746f3ab6f273f150c8b9, type: 3}
+  - {fileID: 4900000, guid: adbdca76f3adc4796b314513dc6ac714, type: 3}
   - {fileID: 4900000, guid: ede596fe0d06b437f96f091cd06b7817, type: 3}
   - {fileID: 4900000, guid: b00394f9dbddb4e12ab7bab9a18708fd, type: 3}
   - {fileID: 4900000, guid: abd6b96e865544badaae5e9a0f4a7c44, type: 3}

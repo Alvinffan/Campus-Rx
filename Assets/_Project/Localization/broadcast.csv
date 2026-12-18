@@ -1,0 +1,18 @@
+key,zh-Hans,en
+# 校园广播站 (CampusBroadcast)
+broadcast.label,【校园广播】,[Campus Radio]
+broadcast.open.morning,早上好！这里是南方药科大学广播站，新的一天开始啦。,"Good morning! This is Nanfang Pharmaceutical University radio, a new day begins."
+broadcast.open.noon,中午好，午间广播时间到。吃饭别忘了带饭卡。,"Good afternoon, it's lunchtime radio. Don't forget your meal card."
+broadcast.open.evening,傍晚好，欢迎收听晚间校园广播。,"Good evening, welcome to the evening campus broadcast."
+broadcast.next_class,今天的下一节课：{0}，地点{1}，{2}:{3:00} 开始，别迟到哦。,"Next class today: {0} in {1}, starting {2}:{3:00}. Don't be late."
+broadcast.canteen_tip,今日推荐：{0}的「{1}」，去晚了可就没了！,"Today's pick: {1} at {0}. Go early, it sells out!"
+broadcast.club_tip,晚上 7 点到 10 点，社团舞台开放，音乐社和配音社等你来！,"From 7 to 10 p.m. the club stage is open — the band and the dubbing club are waiting for you!"
+broadcast.quest_hint,有同学在手机上求助：「{0}」，热心的同学看看手机吧。,"Someone is asking for help on their phone: ""{0}"" — check yours if you can lend a hand."
+broadcast.close,以上就是本次广播，祝大家学习顺利，天天开心！,"That's all for now. Study well and have a great day!"
+broadcast.news.0,明镜湖的黑天鹅一家又添了新成员，路过请不要投喂面包。,"The black swan family on the lake has new members. Please don't feed them bread."
+broadcast.news.1,图书馆三楼自习区本周开放到晚上十点，期中复习的同学注意啦。,"The library's third-floor study area is open until 10 p.m. this week — midterm revisers take note."
+broadcast.news.2,校园猫咪志愿者协会提醒：撸猫请轻柔，不要在猫咪附近奔跑。,"The campus cat volunteers remind you: pet gently and don't run near the cats."
+broadcast.news.3,本草馆新到一批中药材标本，欢迎同学们参观。,"The Bencao Museum has new herbal specimens on display. Come and visit."
+broadcast.news.4,二食堂阿姨提醒：常来的同学会有惊喜哦。,"The serving auntie at Canteen 2 says regulars may get a surprise."
+broadcast.news.5,宿舍楼本周进行卫生检查，请大家按时值日。,"Dorm hygiene checks this week. Please do your cleaning duty on time."
+broadcast.news.6,田径场晚间开放夜跑，注意安全，结伴同行。,"The sports ground is open for evening runs. Stay safe and go with friends."
