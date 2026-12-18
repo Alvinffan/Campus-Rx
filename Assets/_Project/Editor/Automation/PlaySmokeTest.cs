@@ -306,8 +306,13 @@ namespace CampusRx.Editor.Automation
                 yield break;
             session.Clock.JumpTo(session.Clock.Now.Next(10 * 60 + 30));
             yield return 0.3f;
-            foreach (var id in new[] { "meal", "book", "cats", "senior" })
+            foreach (var id in new[] { "meal", "book", "cats", "senior", "club", "run" })
             {
+                if (id == "run")
+                {
+                    session.Clock.JumpTo(session.Clock.Now.Next(17 * 60 + 5));
+                    yield return 0.3f;
+                }
                 var p = quests.Get(id);
                 var def = quests.Definition(id);
                 Check(p != null && p.status == CampusRx.Quests.QuestStatus.Offered, $"quest {id}: offered ({p?.status})");
@@ -350,7 +355,10 @@ namespace CampusRx.Editor.Automation
                             yield return PressKey(UnityEngine.InputSystem.Key.E);
                     }
                     else
-                        break;
+                    {
+                        // Other world events (club show ...) are covered by their own tests; raise them here.
+                        CampusRx.Quests.QuestEvents.Raise(step.eventId);
+                    }
                     yield return 0.3f;
                 }
                 Check(p.status == CampusRx.Quests.QuestStatus.Completed, $"quest {id}: completed ({p.status}, step {p.step}, count {p.count})");

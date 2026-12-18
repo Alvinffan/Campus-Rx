@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f763fa6adf03a4d1aa2b74c2d3a95ba0, type: 3}
+  m_Name: Quest_Run
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Quests.QuestDefinition
+  id: run
+  titleKey: quest.run.title
+  descriptionKey: quest.run.desc
+  phoneThread: dorm
+  senderKey: phone.sender.roommate3
+  offerTextKey: quest.run.offer
+  offerDay: 1
+  offerAt:
+    hour: 17
+    minute: 0
+  steps:
+  - kind: 0
+    objectiveKey: quest.run.step1
+    placeId: sports_ground
+    promptKey: quest.prompt.run
+    doneToastKey: quest.run.done
+    eventId: 
+    count: 1
+  - kind: 0
+    objectiveKey: quest.run.step2
+    placeId: dorm_a
+    promptKey: quest.prompt.back_from_run
+    doneToastKey: 
+    eventId: 
+    count: 1
+  reward:
+    credits: 0
+    money: 0
+    mood: 8
+    energy: -10
+    favor: 3
+  thanksTextKey: quest.run.thanks

@@ -59,3 +59,20 @@ quest.prompt.get_kit,取试剂盒,Pick up the kit
 quest.prompt.give_kit,交给学姐,Give it to Senior Chen
 quest.senior.got,拿到了，小心别摔着！,"Got it — careful, it's fragile!"
 quest.senior.thanks,太感谢了！下次实验课有不懂的随时问我～请你喝咖啡☕,"Thank you so much! Ask me anything before your next lab — coffee's on me ☕"
+# 社团招新 (club)
+quest.sender.band,音乐社社长,Band Club President
+quest.club.title,社团招新：上台试试！,Club Recruitment: Take the Stage!
+quest.club.desc,音乐社在招新：晚上去社团舞台演一首歌，让大家听听你的水平。,"The band club is recruiting: play a song on the club stage one evening and show what you've got."
+quest.club.offer,音乐社招新啦🎸 晚上 7 点后来社团舞台演一首，不管水平都欢迎！（手机 → 任务 接受）,"Band club recruiting 🎸 Come to the club stage after 7 p.m. and play one song — every level welcome! (Phone → Quests to accept)"
+quest.club.step1,在社团舞台完成一次音乐社演出,Perform once with the band on the club stage
+quest.club.thanks,太棒了！欢迎正式加入音乐社，下次汇演就靠你了～,"Awesome! Welcome to the band club — we're counting on you for the next show!"
+# 夜跑打卡 (run)
+quest.run.title,夜跑打卡,Evening Run Check-in
+quest.run.desc,小林约你去田径场夜跑，跑完一起回宿舍。,"Lin wants to go for an evening run at the sports ground, then head back to the dorm together."
+quest.run.offer,今晚去田径场夜跑不？跑完回来洗澡睡觉，健康生活从今天开始！（手机 → 任务 接受）,"Evening run at the sports ground tonight? Then shower and bed — healthy living starts today! (Phone → Quests to accept)"
+quest.run.step1,去田径场跑几圈,Run a few laps at the sports ground
+quest.run.step2,跑完回明德苑 7 栋,Head back to Mingde Dorm 7
+quest.prompt.run,开始夜跑,Start running
+quest.prompt.back_from_run,打卡完成,Check in
+quest.run.done,跑完 3 圈，出了一身汗！,"Three laps done, drenched in sweat!"
+quest.run.thanks,打卡成功💪 明天继续！,"Checked in 💪 Same time tomorrow!"

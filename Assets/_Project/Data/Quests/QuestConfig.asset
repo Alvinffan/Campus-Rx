@@ -17,6 +17,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7a5111f0ff2b549fca15df894fca3d63, type: 2}
   - {fileID: 11400000, guid: b296ebbc1c03343d9a0410cad68ae0fe, type: 2}
   - {fileID: 11400000, guid: 45deb74c1c9e44912bfd240b1adc5e0a, type: 2}
+  - {fileID: 11400000, guid: 05c26786933274a10b6650a1dfcee611, type: 2}
+  - {fileID: 11400000, guid: ae8e50bd611a5479db8a42d831b56063, type: 2}
   markerMaterial: {fileID: 2100000, guid: ec62c1873114c460d8a5fee65bd795ab, type: 2}
   markerSize: 0.35
   markerHeight: 1.6

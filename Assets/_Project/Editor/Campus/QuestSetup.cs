@@ -74,6 +74,26 @@ namespace CampusRx.Editor.Campus
                     };
                     q.reward = new QuestReward { money = 15, mood = 3, favor = 3 };
                 }),
+                Seed("Quest_Club", q =>
+                {
+                    q.id = "club"; Text(q, "club");
+                    q.phoneThread = PhoneThreads.Class; q.senderKey = "quest.sender.band";
+                    q.offerDay = 0; q.offerAt = new ClockTime(17, 30);
+                    q.steps = new[] { new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.club.step1", eventId = "club.band.perform", count = 1 } };
+                    q.reward = new QuestReward { mood = 6, favor = 2 };
+                }),
+                Seed("Quest_Run", q =>
+                {
+                    q.id = "run"; Text(q, "run");
+                    q.phoneThread = PhoneThreads.Dorm; q.senderKey = "phone.sender.roommate3";
+                    q.offerDay = 1; q.offerAt = new ClockTime(17, 0);
+                    q.steps = new[]
+                    {
+                        Place("quest.run.step1", "sports_ground", "quest.prompt.run", "quest.run.done"),
+                        Place("quest.run.step2", "dorm_a", "quest.prompt.back_from_run", null),
+                    };
+                    q.reward = new QuestReward { energy = -10, mood = 8, favor = 3 };
+                }),
             };
             EditorUtility.SetDirty(config);
 
