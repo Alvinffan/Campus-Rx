@@ -235,6 +235,22 @@ namespace CampusRx.Editor.Campus
             OsmCampusBuilder.AddMeshObject(root, "Frames", frame.ToMesh("Pergola_Frames"), mats.rail, meshes, collider: false);
             var fr = root.Find("Frames");
             if (fr != null) fr.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.On;
+            // The frame mesh has no collider (it includes the apron under the deck); posts get box colliders so the
+            // player walks between them, not through them.
+            var posts = new GameObject("Post_Colliders").transform;
+            posts.SetParent(root, false);
+            for (int i = 0; i < count; i++)
+            {
+                float s = -inL + config.pergolaLength * i / (count - 1);
+                foreach (float lat in new[] { -halfW, halfW })
+                {
+                    var post = new GameObject("Post").transform;
+                    post.SetParent(posts, false);
+                    post.SetPositionAndRotation(P(s, lat, h * 0.5f), rot);
+                    post.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.32f, h, 0.32f);
+                    post.gameObject.isStatic = true;
+                }
+            }
             // Footprint (with a margin) so trees and props keep clear of it.
             Vector2 F(float s, float lat) { var p = P(s, lat, 0f); return new Vector2(p.x, p.z); }
             float g = 2f;

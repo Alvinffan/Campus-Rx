@@ -274,7 +274,7 @@ namespace CampusRx.Editor.Campus
                 }
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
-            WildlifeBuilder.Build(systems.session, water, roads.Select(r => (r.type, r.width, r.pts)).ToList(), footprints, boundary, config.waterLevel, config.swanLake);
+            WildlifeBuilder.Build(systems.session, water, roads.Select(r => (r.type, r.width, r.pts)).ToList(), footprints, boundary, config.waterLevel, config.swanLake, meshes);
 
             {
                 // Draw calls: merge each building's decorative static cubes into one mesh per material.
@@ -610,6 +610,38 @@ namespace CampusRx.Editor.Campus
             var mat = dorm ? mats.apartments : b.type == "university" ? mats.universityTones[tone] : mats.other;
             AddMeshObject(parent, label, builder.ToMesh(label), new[] { mat, mats.roof }, meshes, collider: true);
             if (levels >= 2) AddRoofDetails(parent, label, fp, h, mats, meshes, idHash);
+            if (levels >= 2) AddFacadeTrim(parent, label, fp, levels, config.floorHeight, dorm, meshes, idHash);
+        }
+
+        /// <summary>
+        /// Breaks up the plain extrusions: a dark stone plinth (勒脚) round the ground floor, a projecting cornice
+        /// under the parapet and, on about half the blocks (all dorms), a light band at every floor slab.
+        /// </summary>
+        static void AddFacadeTrim(Transform parent, string label, List<Vector2> fp, int levels, float floorHeight, bool dorm, List<Mesh> meshes, int seed)
+        {
+            var plinth = new MeshBuilder();
+            var bands = new MeshBuilder();
+            float sign = PolygonUtil.SignedArea(fp) >= 0f ? 1f : -1f;
+            bool banded = dorm || seed % 2 == 0;
+            float h = levels * floorHeight;
+            for (int i = 0; i < fp.Count; i++)
+            {
+                Vector2 a = fp[i], b = fp[(i + 1) % fp.Count];
+                float len = Vector2.Distance(a, b);
+                if (len < 0.6f) continue;
+                Vector2 m = (a + b) * 0.5f, d = (b - a) / len, n = new Vector2(d.y, -d.x) * sign; // outward
+                var rot = Quaternion.LookRotation(new Vector3(d.x, 0f, d.y));
+                Vector3 At(float outward, float y) => new Vector3(m.x + n.x * outward, y, m.y + n.y * outward);
+                plinth.AddOrientedBox(At(0.06f, 0.45f), new Vector3(0.16f, 0.9f, len + 0.16f), rot);
+                bands.AddOrientedBox(At(0.10f, h - 0.25f), new Vector3(0.24f, 0.3f, len + 0.24f), rot); // cornice
+                if (banded)
+                    for (int k = 1; k < levels; k++)
+                        bands.AddOrientedBox(At(0.06f, k * floorHeight), new Vector3(0.14f, 0.16f, len + 0.14f), rot);
+            }
+            var plinthMat = GreyboxKit.LoadOrCreateMaterial("M_Facade_Plinth", new Color(0.36f, 0.36f, 0.35f));
+            var bandMat = GreyboxKit.LoadOrCreateMaterial("M_Facade_Band", new Color(0.86f, 0.85f, 0.82f));
+            AddMeshObject(parent, label + "_Plinth", plinth.ToMesh(label + "_Plinth"), plinthMat, meshes, collider: false);
+            AddMeshObject(parent, label + "_Bands", bands.ToMesh(label + "_Bands"), bandMat, meshes, collider: false);
         }
 
         /// <summary>Parapet along every roof edge and one or two stair / machine houses (屋顶楼梯间) on big roofs.</summary>

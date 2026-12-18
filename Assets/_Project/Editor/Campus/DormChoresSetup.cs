@@ -32,7 +32,7 @@ namespace CampusRx.Editor.Campus
                 Vector3 s = seat.position;
                 s.y = wake.y;
                 spots.Add(Vector3.Lerp(wake, s, 0.28f));
-                spots.Add(Vector3.Lerp(wake, s, 0.52f));
+                spots.Add(Vector3.Lerp(wake, s, 0.45f));
             }
 
             var paper = GreyboxKit.LoadOrCreateMaterial("M_Trash_Paper", new Color(0.92f, 0.91f, 0.88f));

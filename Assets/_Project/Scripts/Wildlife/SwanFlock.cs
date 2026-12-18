@@ -187,9 +187,28 @@ namespace CampusRx.Wildlife
                     }
                     break;
             }
-            // Height: on the water while inside the lake, on the path otherwise.
+            // Height: on the water while inside the lake, on the path otherwise, up the slipway in between.
             foreach (var b in fam.members)
-                b.pos.y = Contains(new Vector2(b.pos.x, b.pos.z)) ? waterHeight : 0.02f;
+            {
+                float y = Contains(new Vector2(b.pos.x, b.pos.z)) ? waterHeight : 0.02f;
+                if (fam.route != null && fam.route.points != null && fam.route.points.Length > 1 && fam.mode != Mode.Swim)
+                    y = Mathf.Max(y, SlipwayHeight(fam.route, b.pos, y));
+                b.pos.y = y;
+            }
+        }
+
+        /// <summary>Slipway surface: from <see cref="SlipwayStartDepth"/> under the water at points[0] up to the bank top at the shore (points[1]).</summary>
+        public const float SlipwayStartDepth = -0.15f, SlipwayTop = 0.06f;
+
+        float SlipwayHeight(SwanRoute route, Vector3 p, float fallback)
+        {
+            Vector3 a = route.points[0], b = route.points[1];
+            Vector3 ab = Flat(b - a), ap = Flat(p - a);
+            float len2 = ab.sqrMagnitude;
+            if (len2 < 0.01f) return fallback;
+            float t = Vector3.Dot(ap, ab) / len2;
+            if (t < 0f || t > 1f || (ap - ab * t).magnitude > 1.0f) return fallback;
+            return Mathf.Lerp(waterHeight + SlipwayStartDepth, SlipwayTop, t);
         }
 
         void Follow(Bird b, float dt)

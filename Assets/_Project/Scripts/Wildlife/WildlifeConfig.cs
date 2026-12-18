@@ -43,7 +43,7 @@ namespace CampusRx.Wildlife
         [Tooltip("Depth below the surface (min, max) in metres.")]
         public Vector2 koiDepth = new Vector2(0.08f, 0.3f);
         [Tooltip("Fish length (min, max) in metres.")]
-        public Vector2 koiLength = new Vector2(0.35f, 0.6f);
+        public Vector2 koiLength = new Vector2(0.4f, 0.7f);
         public Material[] koiMaterials;
 
         [Header("Cats")]

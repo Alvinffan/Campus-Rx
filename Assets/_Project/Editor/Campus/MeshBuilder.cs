@@ -15,6 +15,8 @@ namespace CampusRx.Editor.Campus
         /// <summary>Submesh new triangles go to (0 or 1). AddExtrusion uses 0 for walls, 1 for the roof.</summary>
         public int Submesh { get; set; }
 
+        public bool IsEmpty => verts.Count == 0;
+
         static Vector3 V(Vector2 p, float y) => new Vector3(p.x, y, p.y);
 
         /// <summary>Triangle with flat normal; winding fixed so the face points along <paramref name="outward"/>.</summary>

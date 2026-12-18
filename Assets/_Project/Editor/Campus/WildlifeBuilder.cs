@@ -24,7 +24,7 @@ namespace CampusRx.Editor.Campus
         }
 
         public static void Build(GameSession session, List<(string name, List<Vector2> pts)> water, List<(string type, float width, List<Vector2> pts)> roads,
-            List<List<Vector2>> footprints, List<Vector2> boundary, float waterHeight, string swanLake)
+            List<List<Vector2>> footprints, List<Vector2> boundary, float waterHeight, string swanLake, List<Mesh> meshes = null)
         {
             var config = GreyboxKit.LoadOrCreate<WildlifeConfig>(ConfigPath);
             if (config.swanBody == null) config.swanBody = GreyboxKit.LoadOrCreateMaterial("M_Swan_Black", new Color(0.06f, 0.06f, 0.07f));
@@ -72,6 +72,7 @@ namespace CampusRx.Editor.Campus
                 var flock = new GameObject($"Swans_{swanLake}").AddComponent<SwanFlock>();
                 flock.transform.SetParent(root);
                 var routes = ShoreRoutes(lake.pts, roads, 3);
+                if (meshes != null) BuildSlipways(flock.transform, routes, waterHeight, meshes);
                 flock.Configure(session, config, lake.pts.ToArray(), waterHeight + 0.01f, routes.ToArray());
                 Debug.Log($"[Campus Rx] Swans on {swanLake}: {routes.Count} shore routes.");
             }
@@ -83,6 +84,47 @@ namespace CampusRx.Editor.Campus
             spawner.Configure(session, config, spots.ToArray());
             Debug.Log($"[Campus Rx] Cats: {spots.Count} candidate spots, {config.catCount} cats.");
         }
+
+        /// <summary>
+        /// A granite slipway (斜坡) where each shore walk leaves the water, so the swans walk up out of the lake
+        /// instead of popping over the bank wall. Matches SwanFlock's ramp height (points[0] → points[1]).
+        /// </summary>
+        static void BuildSlipways(Transform parent, List<SwanRoute> routes, float waterHeight, List<Mesh> meshes)
+        {
+            var mat = GreyboxKit.LoadOrCreateMaterial("M_Water_Coping", new Color(0.92f, 0.91f, 0.88f));
+            var mb = new MeshBuilder();
+            foreach (var r in routes)
+            {
+                if (r.points == null || r.points.Length < 2) continue;
+                Vector3 a = r.points[0], b = r.points[1];
+                Vector3 along = b - a; along.y = 0f;
+                float len = along.magnitude;
+                if (len < 0.5f) continue;
+                Vector3 dir = along / len, side = Vector3.Cross(Vector3.up, dir) * SlipwayHalfWidth;
+                Vector3 lo = new Vector3(a.x, waterHeight + SwanFlock.SlipwayStartDepth, a.z), hi = new Vector3(b.x, SwanFlock.SlipwayTop, b.z);
+                Vector3 up = Vector3.Cross(dir, side).normalized;
+                if (up.y < 0f) up = -up;
+                mb.AddQuad(lo - side, lo + side, hi + side, hi - side, up);
+                // Side walls down to the bed so the ramp reads as solid stone.
+                float bed = waterHeight - 1.2f;
+                foreach (float k in new[] { -1f, 1f })
+                {
+                    Vector3 o = side * k;
+                    mb.AddQuad(lo + o + Vector3.up * (bed - lo.y), hi + o + Vector3.up * (bed - hi.y), hi + o, lo + o, (side * k).normalized);
+                }
+            }
+            if (mb.IsEmpty) return;
+            var go = new GameObject("Swan_Slipways");
+            go.transform.SetParent(parent, false);
+            var mesh = mb.ToMesh("Swan_Slipways");
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            go.isStatic = true;
+            meshes.Add(mesh);
+        }
+
+        const float SlipwayHalfWidth = 0.9f;
 
         static List<SwanRoute> ShoreRoutes(List<Vector2> lake, List<(string type, float width, List<Vector2> pts)> roads, int max)
         {
@@ -120,7 +162,7 @@ namespace CampusRx.Editor.Campus
                 Vector2 outward = (c.roadPt - v).normalized;
                 Vector2 inWater = v - outward * 2.5f;
                 if (!PolygonUtil.Contains(lake, inWater)) continue;
-                var pts = new List<Vector3> { V(inWater, 0.04f), V(v + outward * 0.8f, 0.02f), V(c.roadPt, 0.02f) };
+                var pts = new List<Vector3> { V(inWater, 0.04f), V(v, 0.06f), V(v + outward * 0.8f, 0.02f), V(c.roadPt, 0.02f) };
                 // Walk ~15 m along the path from there.
                 var road = roads[c.road].pts;
                 float left = 15f;

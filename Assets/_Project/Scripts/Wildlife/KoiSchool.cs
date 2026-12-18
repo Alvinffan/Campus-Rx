@@ -162,22 +162,29 @@ namespace CampusRx.Wildlife
             return inside;
         }
 
-        /// <summary>Unit-length koi facing +Z: tapered body of rings, a forked tail fin and a small dorsal fin.</summary>
+        /// <summary>
+        /// Unit-length koi facing +Z, built to read from above (how players see them): a body broadest at the
+        /// shoulders with a blunt snout, pectoral and pelvic fins spread sideways, a broad flowing tail fanned out
+        /// both flat and upright, and a long low dorsal fin.
+        /// </summary>
         static Mesh BuildFishMesh()
         {
-            const int rings = 9, around = 8;
+            const int rings = 11, around = 10;
             var v = new System.Collections.Generic.List<Vector3>();
             var tris = new System.Collections.Generic.List<int>();
             for (int r = 0; r < rings; r++)
             {
                 float t = r / (float)(rings - 1);           // 0 tail .. 1 head
-                float z = Mathf.Lerp(-0.42f, 0.5f, t);
-                float girth = Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Lerp(0.08f, 0.96f, t)), 0.7f);
-                float w = 0.11f * girth, h = 0.13f * girth;
+                float z = Mathf.Lerp(-0.40f, 0.5f, t);
+                // Thick from the shoulders (t ~ 0.72) forward, rounded snout, slim tail stalk.
+                float girth = t < 0.72f ? Mathf.Lerp(0.18f, 1f, Mathf.SmoothStep(0f, 1f, t / 0.72f)) : Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((t - 0.72f) / 0.28f, 2f)));
+                girth = Mathf.Max(girth, r == rings - 1 ? 0f : 0.12f);
+                float w = 0.12f * girth, h = 0.115f * girth;
                 for (int a = 0; a < around; a++)
                 {
                     float ang = a * Mathf.PI * 2f / around;
-                    v.Add(new Vector3(Mathf.Cos(ang) * w, Mathf.Sin(ang) * h, z));
+                    float y = Mathf.Sin(ang) * h;
+                    v.Add(new Vector3(Mathf.Cos(ang) * w, y < 0f ? y * 0.8f : y, z)); // flatter belly
                 }
             }
             for (int r = 0; r < rings - 1; r++)
@@ -187,13 +194,31 @@ namespace CampusRx.Wildlife
                     tris.Add(i0); tris.Add(i2); tris.Add(i1);
                     tris.Add(i1); tris.Add(i2); tris.Add(i3);
                 }
-            // Tail fin (double-sided fan) and dorsal fin.
-            int s = v.Count;
-            v.Add(new Vector3(0f, 0f, -0.40f)); v.Add(new Vector3(0f, 0.16f, -0.62f)); v.Add(new Vector3(0f, -0.14f, -0.60f)); v.Add(new Vector3(0f, 0f, -0.52f));
-            tris.AddRange(new[] { s, s + 1, s + 3, s, s + 3, s + 2 }); // one side; the material draws both
-            s = v.Count;
-            v.Add(new Vector3(0f, 0.12f, 0.12f)); v.Add(new Vector3(0f, 0.2f, -0.05f)); v.Add(new Vector3(0f, 0.1f, -0.15f));
-            tris.AddRange(new[] { s, s + 1, s + 2 });
+            void Tri(Vector3 p0, Vector3 p1, Vector3 p2)
+            {
+                int s0 = v.Count;
+                v.Add(p0); v.Add(p1); v.Add(p2);
+                tris.Add(s0); tris.Add(s0 + 1); tris.Add(s0 + 2); // the material draws both sides
+            }
+            // Tail: a broad flowing fan, mostly flat so it shows from above, with an upright lobe pair.
+            Vector3 root = new Vector3(0f, 0.01f, -0.38f);
+            Vector3 notch = new Vector3(0f, 0.015f, -0.56f);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Tri(root, new Vector3(0.16f * side, 0.03f, -0.70f), notch);
+                Tri(root, new Vector3(0.06f * side, 0.02f, -0.48f), new Vector3(0.16f * side, 0.03f, -0.70f));
+            }
+            Tri(root, new Vector3(0f, 0.12f, -0.64f), notch);
+            Tri(root, notch, new Vector3(0f, -0.09f, -0.62f));
+            // Pectoral fins behind the gills, spread sideways and a little down; small pelvic fins further back.
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Tri(new Vector3(0.09f * side, -0.04f, 0.26f), new Vector3(0.23f * side, -0.07f, 0.12f), new Vector3(0.08f * side, -0.05f, 0.14f));
+                Tri(new Vector3(0.07f * side, -0.06f, -0.02f), new Vector3(0.15f * side, -0.08f, -0.12f), new Vector3(0.06f * side, -0.06f, -0.10f));
+            }
+            // Long low dorsal fin.
+            Tri(new Vector3(0f, 0.11f, 0.18f), new Vector3(0f, 0.17f, 0.02f), new Vector3(0f, 0.07f, -0.22f));
+            Tri(new Vector3(0f, 0.11f, 0.18f), new Vector3(0f, 0.07f, -0.22f), new Vector3(0f, 0.10f, -0.05f));
             var m = new Mesh { name = "Koi (runtime)" };
             m.SetVertices(v);
             m.SetTriangles(tris, 0);

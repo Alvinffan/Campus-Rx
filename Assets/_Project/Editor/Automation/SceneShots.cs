@@ -91,6 +91,31 @@ namespace CampusRx.Editor.Automation
             }
         }
 
+        /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.SwanSlipways → swan_slipway_N.png.</summary>
+        public static void SwanSlipways()
+        {
+            var flock = Object.FindAnyObjectByType<CampusRx.Wildlife.SwanFlock>();
+            var so = flock != null ? new SerializedObject(flock) : null;
+            var routes = so?.FindProperty("shoreRoutes");
+            if (routes == null || routes.arraySize == 0) { Debug.LogWarning("[Campus Rx] No swan shore routes."); return; }
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                cam.fieldOfView = 55f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 200f;
+                for (int i = 0; i < routes.arraySize; i++)
+                {
+                    var pts = routes.GetArrayElementAtIndex(i).FindPropertyRelative("points");
+                    if (pts.arraySize < 2) continue;
+                    Vector3 a = pts.GetArrayElementAtIndex(0).vector3Value, b = pts.GetArrayElementAtIndex(1).vector3Value;
+                    Vector3 mid = (a + b) * 0.5f, along = b - a; along.y = 0f;
+                    Vector3 side = Vector3.Cross(Vector3.up, along.normalized);
+                    Shoot(cam, mid + side * 4f - along.normalized * 2f + Vector3.up * 2.2f, mid, $"swan_slipway_{i}.png");
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.ClubStage → club_stage_*.png.</summary>
         public static void ClubStage()
         {

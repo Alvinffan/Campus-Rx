@@ -42,7 +42,7 @@ MonoBehaviour:
   koiTurnRate: 60
   koiShoreLookAhead: 1.4
   koiDepth: {x: 0.08, y: 0.3}
-  koiLength: {x: 0.35, y: 0.6}
+  koiLength: {x: 0.4, y: 0.7}
   koiMaterials:
   - {fileID: 2100000, guid: b2c1999dfafce40e894b302789454c20, type: 2}
   - {fileID: 2100000, guid: bae684916a38a4ca88d37498af871bdc, type: 2}
