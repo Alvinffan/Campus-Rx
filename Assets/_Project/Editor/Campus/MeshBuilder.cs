@@ -128,6 +128,19 @@ namespace CampusRx.Editor.Campus
             }
         }
 
+        /// <summary>Flat-shaded box rotated by <paramref name="rot"/> (props placed at an angle).</summary>
+        public void AddOrientedBox(Vector3 centre, Vector3 size, Quaternion rot)
+        {
+            Vector3 h = size * 0.5f;
+            Vector3 P(float x, float y, float z) => centre + rot * new Vector3(x * h.x, y * h.y, z * h.z);
+            Vector3[] c = { P(-1, -1, -1), P(1, -1, -1), P(1, -1, 1), P(-1, -1, 1), P(-1, 1, -1), P(1, 1, -1), P(1, 1, 1), P(-1, 1, 1) };
+            Quad(c[4], c[5], c[6], c[7], rot * Vector3.up);
+            Quad(c[0], c[1], c[5], c[4], rot * Vector3.back);
+            Quad(c[1], c[2], c[6], c[5], rot * Vector3.right);
+            Quad(c[2], c[3], c[7], c[6], rot * Vector3.forward);
+            Quad(c[3], c[0], c[4], c[7], rot * Vector3.left);
+        }
+
         /// <summary>Smooth-shaded low-poly ellipsoid (lon x lat segments): soft rounded tree crowns.</summary>
         public void AddBlob(Vector3 centre, Vector3 radii, float yawDeg, int lon = 8, int lat = 5)
         {

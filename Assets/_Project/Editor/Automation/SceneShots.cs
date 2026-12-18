@@ -77,6 +77,25 @@ namespace CampusRx.Editor.Automation
                     Shoot(cam, c + new Vector3(-cherryBounds.extents.x * 1.4f, 18f, -cherryBounds.extents.z * 1.4f), c, $"view_{i++}_cherry_grove.png");
                     Shoot(cam, c + new Vector3(-cherryBounds.extents.x * 0.3f, 1.6f, -cherryBounds.extents.z * 1.1f), c + Vector3.up * 2f, $"view_{i++}_cherry_ground.png");
                 }
+                // Street props and the classroom (scene-sheet restyle checks).
+                var props = GameObject.Find("Prop_Colliders");
+                if (props != null)
+                    foreach (string kind in new[] { "Bench", "Vending" })
+                        for (int k = 0; k < props.transform.childCount; k++)
+                        {
+                            var t = props.transform.GetChild(k);
+                            if (t.name != kind) continue;
+                            Vector3 basePos = t.position - Vector3.up * t.position.y;
+                            Shoot(cam, basePos + t.forward * 4.5f + t.right * 2.5f + Vector3.up * 2.2f, basePos + Vector3.up * 0.7f, $"props_{kind.ToLowerInvariant()}.png");
+                            break;
+                        }
+                var desk = GameObject.Find("Desk_1_1");
+                if (desk != null)
+                {
+                    var t = desk.transform;
+                    Vector3 fwd = t.parent != null ? t.parent.forward : Vector3.forward;
+                    Shoot(cam, t.position + fwd * 3f + Vector3.up * 1.6f + t.right * 1.5f, t.position - fwd * 6f + Vector3.up * 0.6f, "props_classroom.png");
+                }
                 foreach (var place in Object.FindObjectsByType<CampusRx.Core.CampusPlace>(FindObjectsSortMode.None))
                 {
                     if (i > 10) break;

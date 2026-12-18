@@ -72,6 +72,15 @@ namespace CampusRx.Editor.Campus
         [Range(0, 1)] public float cedarShare = 0.12f;
         [Range(0, 1)] public float osmanthusShare = 0.18f;
 
+        [Header("Street props (lamps, benches, bins, vending machines)")]
+        [Min(4f)] public float lampSpacing = 26f;
+        [Tooltip("Only roads at least this wide (game metres) get lamps.")]
+        [Min(0f)] public float lampMinRoadWidth = 3f;
+        [Min(0)] public int maxLamps = 320;
+        [Tooltip("Spacing of benches along lake and river shores, game metres.")]
+        [Min(4f)] public float benchSpacing = 28f;
+        [Min(0)] public int maxBenches = 90;
+
         [Header("樱花大道 cherry grove (by 精业路, Reference/樱花大道.jpeg)")]
         [Tooltip("Centre of the grove, REAL metres (same frame as CampusOsm.json).")]
         public Vector2 cherryCentre = new Vector2(140f, 320f);

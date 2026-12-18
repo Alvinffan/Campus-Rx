@@ -153,7 +153,15 @@ namespace CampusRx.Editor.Campus
             var gateRoot = BuildGates(env, data, boundary, roads, mats, ps);
             gameplay.gateRoot = gateRoot;
             BuildBoundary(env, boundary, config);
-            BuildTrees(env, data, config, boundary, roads, water, footprints, specs, mats, meshes);
+            var propDoors = specs.Select(sp => new StreetPropsBuilder.Door
+            {
+                position = sp.position + new Vector2(Mathf.Sin(sp.yaw * Mathf.Deg2Rad), Mathf.Cos(sp.yaw * Mathf.Deg2Rad)) * (sp.size.y * 0.5f),
+                yaw = sp.yaw,
+                vending = sp.kind == BuildingKind.Dorm || sp.kind == BuildingKind.Canteen,
+            }).ToList();
+            var propSpots = StreetPropsBuilder.Build(env, config, roads.Select(r => (r.pts, r.width)).ToList(),
+                water.Select(w => w.pts).ToList(), footprints, boundary, propDoors, meshes);
+            BuildTrees(env, data, config, boundary, roads, water, footprints, specs, propSpots, mats, meshes);
 
             // --- Player, Stage 2 systems, NavMesh ---
             var spawnSpec = specs.FirstOrDefault(s => s.id == config.spawnBuildingId) ?? specs.First();
@@ -500,7 +508,7 @@ namespace CampusRx.Editor.Campus
         }
 
         static void BuildTrees(Transform env, OsmCampusData data, OsmCampusConfig config, List<Vector2> boundary, List<Road> roads,
-            List<(string name, List<Vector2> pts)> water, List<List<Vector2>> footprints, List<BuildingSpec> specs, Mats mats, List<Mesh> meshes)
+            List<(string name, List<Vector2> pts)> water, List<List<Vector2>> footprints, List<BuildingSpec> specs, List<Vector2> propSpots, Mats mats, List<Mesh> meshes)
         {
             var doors = specs.Select(sp => sp.position + new Vector2(Mathf.Sin(sp.yaw * Mathf.Deg2Rad), Mathf.Cos(sp.yaw * Mathf.Deg2Rad)) * (sp.size.y * 0.5f)).ToList();
             var candidates = new List<Vector2>();
@@ -554,6 +562,7 @@ namespace CampusRx.Editor.Campus
                 if (footprints.Any(f => PolygonUtil.Contains(f, p) || PolygonUtil.DistanceToOutline(f, p) < config.treeClearance)) continue;
                 if (roads.Any(r => NearRoad(p, r, 1.0f))) continue;
                 if (doors.Any(d => (d - p).sqrMagnitude < 36f)) continue; // keep doorways clear
+                if (propSpots.Any(q => (q - p).sqrMagnitude < 6.25f)) continue;
                 var c = Cell(p);
                 bool crowded = false;
                 for (int dx = -1; dx <= 1 && !crowded; dx++)

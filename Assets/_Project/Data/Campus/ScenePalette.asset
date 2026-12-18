@@ -16,6 +16,8 @@ MonoBehaviour:
   fogColor: {r: 0.8627451, g: 0.9019608, b: 0.91764706, a: 1}
   fogDensity: 0.0035
   sunColor: {r: 1, g: 0.95686275, b: 0.8784314, a: 1}
+  skyTint: {r: 0.49803922, g: 0.5019608, b: 0.52156866, a: 1}
+  skyGround: {r: 0.827451, g: 0.8666667, b: 0.8784314, a: 1}
   materials:
   - material: M_Grey_Ground
     color: {r: 0.5254902, g: 0.61960787, b: 0.4392157, a: 1}
@@ -107,3 +109,35 @@ MonoBehaviour:
     color: {r: 0.49019608, g: 0.5568628, b: 0.6117647, a: 1}
   - material: M_Dorm_Glass
     color: {r: 0.78431374, g: 0.8666667, b: 0.9098039, a: 1}
+  - material: M_Prop_Metal
+    color: {r: 0.24705882, g: 0.26666668, b: 0.2784314, a: 1}
+  - material: M_Prop_BenchWood
+    color: {r: 0.64705884, g: 0.46666667, b: 0.30588236, a: 1}
+  - material: M_Prop_LampGlow
+    color: {r: 0.9529412, g: 0.8901961, b: 0.6901961, a: 1}
+  - material: M_Prop_BinLid
+    color: {r: 0.5411765, g: 0.5529412, b: 0.5647059, a: 1}
+  - material: M_Prop_BinBlue
+    color: {r: 0.24705882, g: 0.43529412, b: 0.6509804, a: 1}
+  - material: M_Prop_BinGreen
+    color: {r: 0.30588236, g: 0.5411765, b: 0.32156864, a: 1}
+  - material: M_Prop_BinRed
+    color: {r: 0.72156864, g: 0.27058825, b: 0.22745098, a: 1}
+  - material: M_Prop_BinGrey
+    color: {r: 0.43137255, g: 0.44313726, b: 0.45490196, a: 1}
+  - material: M_Prop_VendingBody
+    color: {r: 0.18431373, g: 0.3647059, b: 0.3137255, a: 1}
+  - material: M_Prop_VendingWindow
+    color: {r: 0.8509804, g: 0.8862745, b: 0.8901961, a: 1}
+  - material: M_Prop_VendingDark
+    color: {r: 0.11764706, g: 0.24705882, b: 0.21176471, a: 1}
+  - material: M_Class_DeskTop
+    color: {r: 0.7882353, g: 0.63529414, b: 0.47843137, a: 1}
+  - material: M_Class_DeskFront
+    color: {r: 0.6627451, g: 0.5137255, b: 0.36862746, a: 1}
+  - material: M_Class_Chair
+    color: {r: 0.43529412, g: 0.5137255, b: 0.57254905, a: 1}
+  - material: M_Class_Blackboard
+    color: {r: 0.23921569, g: 0.3372549, b: 0.28627452, a: 1}
+  - material: M_Class_BoardFrame
+    color: {r: 0.5411765, g: 0.4627451, b: 0.3764706, a: 1}

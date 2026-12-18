@@ -138,6 +138,24 @@ namespace CampusRx.Editor.Campus
             E("M_Grey_Prop", "#B58A5E"),          // 木材
             E("M_Grey_Counter", "#ECEAE4"),
             E("M_Delivery_Rack", "#BFC4C6"),      // 智能外卖柜
+            // Street props (常用道具)
+            E("M_Prop_Metal", "#3F4447"),
+            E("M_Prop_BenchWood", "#A5774E"),
+            E("M_Prop_LampGlow", "#F3E3B0"),
+            E("M_Prop_BinLid", "#8A8D90"),
+            E("M_Prop_BinBlue", "#3F6FA6"),
+            E("M_Prop_BinGreen", "#4E8A52"),
+            E("M_Prop_BinRed", "#B8453A"),
+            E("M_Prop_BinGrey", "#6E7174"),
+            E("M_Prop_VendingBody", "#2F5D50"),
+            E("M_Prop_VendingWindow", "#D9E2E3"),
+            E("M_Prop_VendingDark", "#1E3F36"),
+            // Classroom (标准教室)
+            E("M_Class_DeskTop", "#C9A27A"),
+            E("M_Class_DeskFront", "#A9835E"),
+            E("M_Class_Chair", "#6F8392"),
+            E("M_Class_Blackboard", "#3D5649"),
+            E("M_Class_BoardFrame", "#8A7660"),
             // Dorm room
             E("M_Dorm_Wall", "#ECEAE4"),
             E("M_Dorm_Floor", "#C4B9A6"),
