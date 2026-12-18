@@ -435,6 +435,23 @@ namespace CampusRx.Editor.Automation
                 wardrobeView.Step(1);
                 yield return 0.4f;
                 yield return Screenshot("wardrobe");
+                // Real arrow-key presses must change clothes without moving the player or the camera.
+                {
+                    var kb = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+                    var cam = Camera.main != null ? Camera.main.transform : null;
+                    Vector3 p0 = session.Player.position, c0 = cam != null ? cam.position : Vector3.zero;
+                    Quaternion r0 = session.Player.rotation;
+                    foreach (var key in new[] { UnityEngine.InputSystem.Key.RightArrow, UnityEngine.InputSystem.Key.LeftArrow, UnityEngine.InputSystem.Key.DownArrow, UnityEngine.InputSystem.Key.UpArrow })
+                    {
+                        UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(key));
+                        yield return 0.4f;
+                        UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                        yield return 0.2f;
+                    }
+                    Vector3 p1 = session.Player.position, c1 = cam != null ? cam.position : Vector3.zero;
+                    Debug.Log($"[Smoke] wardrobe arrows: player moved {(p1 - p0).magnitude:0.000} m, turned {Quaternion.Angle(r0, session.Player.rotation):0.0}°, camera moved {(c1 - c0).magnitude:0.000} m, still open {wardrobeView.IsOpen}");
+                    Check((p1 - p0).magnitude < 0.05f && Quaternion.Angle(r0, session.Player.rotation) < 1f, "arrow keys in the wardrobe don't move the player");
+                }
                 string kept = playerRig.Appearance.top;
                 wardrobeView.Close(true);
                 Check(playerRig.Appearance.top == kept && !string.IsNullOrEmpty(playerRig.Appearance.hat), $"confirm keeps the new look (top {playerRig.Appearance.top}, hat {playerRig.Appearance.hat})");
