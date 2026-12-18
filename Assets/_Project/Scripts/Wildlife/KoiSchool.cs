@@ -77,7 +77,8 @@ namespace CampusRx.Wildlife
             if (mesh != null) Destroy(mesh);
         }
 
-        float R(float a, float b) => a + (b - a) * (float)rng.NextDouble();
+        // Lazily (re)created: survives a script reload while playing, which clears non-serialized fields.
+        float R(float a, float b) => a + (b - a) * (float)(rng ??= new System.Random(name.GetHashCode())).NextDouble();
 
         Vector2 RandomInside()
         {

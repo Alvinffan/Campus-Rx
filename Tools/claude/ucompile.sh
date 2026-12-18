@@ -4,7 +4,13 @@
 P=${0:A:h:h:h}
 LOG=$P/Logs/Editor.log
 N=$(( $(wc -l < $LOG | tr -d ' ') + 1 ))
-mkdir -p $P/Temp/EditorBridge && rm -f $P/Temp/EditorBridge/result.txt && echo refresh > $P/Temp/EditorBridge/cmd.txt
+mkdir -p $P/Temp/EditorBridge && rm -f $P/Temp/EditorBridge/result.txt
+# Unity ignores cmd.txt while playing: ask it to leave play mode first (EditorBridge writes state.txt).
+if [[ -f $P/Temp/EditorBridge/state.txt && "$(cat $P/Temp/EditorBridge/state.txt)" == playing ]]; then
+  touch $P/Temp/EditorBridge/stop
+  for i in {1..60}; do sleep 1; [[ "$(cat $P/Temp/EditorBridge/state.txt 2>/dev/null)" == idle ]] && break; done
+fi
+echo refresh > $P/Temp/EditorBridge/cmd.txt
 for i in {1..90}; do
   sleep 2
   NEW=$(tail -n +$N $LOG)

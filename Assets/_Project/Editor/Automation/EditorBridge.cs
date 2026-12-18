@@ -52,8 +52,28 @@ namespace CampusRx.Editor.Automation
             };
         }
 
+        /// <summary>Touch this file to leave play mode (works while playing, unlike cmd.txt).</summary>
+        const string StopPath = "Temp/EditorBridge/stop";
+
+        /// <summary>"playing" or "idle", rewritten when it changes, so scripts know when cmd.txt will be ignored.</summary>
+        const string StatePath = "Temp/EditorBridge/state.txt";
+        static int lastState = -1;
+
         static void Tick()
         {
+            int state = EditorApplication.isPlaying ? 1 : 0;
+            if (state != lastState)
+            {
+                lastState = state;
+                try { Directory.CreateDirectory(Dir); File.WriteAllText(StatePath, state == 1 ? "playing" : "idle"); } catch (IOException) { }
+            }
+            if (EditorApplication.isPlaying && File.Exists(StopPath))
+            {
+                try { File.Delete(StopPath); } catch (IOException) { }
+                Debug.Log("[Campus Rx] EditorBridge: stop file found, leaving play mode.");
+                EditorApplication.isPlaying = false;
+                return;
+            }
             if (playUntil > 0)
             {
                 if (EditorApplication.timeSinceStartup < playUntil)

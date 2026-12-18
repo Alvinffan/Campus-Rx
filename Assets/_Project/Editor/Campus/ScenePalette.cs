@@ -177,6 +177,8 @@ namespace CampusRx.Editor.Campus
             S("M_Road_Asphalt", "Asphalt031", 4f, "#C9C9C9", 0.6f, 0.12f),
             S("M_Grey_Area_parking", "Asphalt031", 4f, "#D6D6D6", 0.6f, 0.12f),
             S("M_Grey_Area_track", "Asphalt031", 3f, "#C46A5A", 0.5f, 0.08f),
+            S("M_Sports_Turf", "Grass004", 2f, "#9CCF84"),
+            S("M_Sports_TurfStripe", "Grass004", 2f, "#B4E09A"),
         };
 
         public static void ApplyAtmosphere()

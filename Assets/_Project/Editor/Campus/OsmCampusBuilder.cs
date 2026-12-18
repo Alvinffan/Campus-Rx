@@ -157,6 +157,8 @@ namespace CampusRx.Editor.Campus
                 var pergolaFootprint = WaterBuilder.BuildLakePergola(env, pergolaLake, pergolaTarget.position, config, WaterBuilder.LoadMaterials(), meshes);
                 if (pergolaFootprint != null) footprints.Add(pergolaFootprint);
             }
+            // 田径场: blue track, turf pitch, grandstand; basketball courts.
+            footprints.AddRange(SportsGroundBuilder.Build(env, data, config, meshes));
             // Club stage (music + dubbing clubs) on open ground near its building.
             ClubStageBuilder.Placed clubStage = null;
             foreach (var nearId in config.clubStageNearBuildings)
