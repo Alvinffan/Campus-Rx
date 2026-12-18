@@ -1,0 +1,54 @@
+using UnityEngine;
+
+namespace CampusRx.Core
+{
+    /// <summary>
+    /// Morning / noon / evening / night lighting over the game day. Curves and gradients are keyed by
+    /// hour of day (curves: x = 0..24; gradients: t = hour / 24). Used by <see cref="DayLighting"/>.
+    /// Colours follow the 「场景设定」 sheet: low-saturation daylight, warm sunrise and sunset, blue night.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Campus Rx/Day Lighting Config")]
+    public sealed class DayLightingConfig : ScriptableObject
+    {
+        [Header("Sun")]
+        public AnimationCurve sunIntensity = new AnimationCurve(
+            new Keyframe(0f, 0f), new Keyframe(5.8f, 0f), new Keyframe(6.6f, 0.55f), new Keyframe(8.5f, 1.3f),
+            new Keyframe(12f, 1.6f), new Keyframe(16.5f, 1.35f), new Keyframe(18.3f, 0.55f), new Keyframe(19.1f, 0f), new Keyframe(24f, 0f));
+        [Tooltip("Sun elevation in degrees; below 0 at night so the procedural sky goes dark.")]
+        public AnimationCurve sunPitch = new AnimationCurve(
+            new Keyframe(0f, -40f), new Keyframe(6f, -3f), new Keyframe(7f, 10f), new Keyframe(12.5f, 55f),
+            new Keyframe(18f, 10f), new Keyframe(19f, -3f), new Keyframe(24f, -40f));
+        [Tooltip("Sun compass direction at noon; it turns yawPerHour degrees each hour.")]
+        public float sunYawAtNoon = -35f;
+        public float yawPerHour = 15f;
+        public Gradient sunColor = G(
+            (0f, "#8FA3C8"), (0.24f, "#8FA3C8"), (0.28f, "#FFB98A"), (0.35f, "#FFE9CF"),
+            (0.5f, "#FFF4E0"), (0.71f, "#FFE2B8"), (0.77f, "#FF9F6B"), (0.8f, "#8FA3C8"));
+
+        [Header("Ambient (trilight) and fog")]
+        public Gradient ambientSky = G((0f, "#1C2540"), (0.24f, "#2A3352"), (0.29f, "#9A98AC"), (0.36f, "#B8C8D6"),
+            (0.7f, "#B8C8D6"), (0.77f, "#C29A8A"), (0.82f, "#2A3352"), (1f, "#1C2540"));
+        public Gradient ambientEquator = G((0f, "#161C2E"), (0.24f, "#1E2538"), (0.29f, "#8E8A90"), (0.36f, "#A9B2A6"),
+            (0.7f, "#A9B2A6"), (0.77f, "#A88C7A"), (0.82f, "#1E2538"), (1f, "#161C2E"));
+        public Gradient ambientGround = G((0f, "#0E1218"), (0.27f, "#3A3C38"), (0.36f, "#6E7A5E"), (0.72f, "#6E7A5E"),
+            (0.8f, "#2A2A2A"), (1f, "#0E1218"));
+        public Gradient fogColor = G((0f, "#1C2436"), (0.24f, "#2A3248"), (0.29f, "#D8C8C0"), (0.36f, "#DCE6EA"),
+            (0.7f, "#DCE6EA"), (0.77f, "#E3C2A8"), (0.82f, "#2A3248"), (1f, "#1C2436"));
+
+        [Tooltip("How fast the light follows the clock (per second); time jumps snap instantly.")]
+        [Min(0.1f)] public float blendSpeed = 1.5f;
+
+        static Gradient G(params (float t, string hex)[] keys)
+        {
+            var colours = new GradientColorKey[keys.Length];
+            for (int i = 0; i < keys.Length; i++)
+            {
+                ColorUtility.TryParseHtmlString(keys[i].hex, out var c);
+                colours[i] = new GradientColorKey(c, keys[i].t);
+            }
+            var g = new Gradient();
+            g.SetKeys(colours, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
+            return g;
+        }
+    }
+}

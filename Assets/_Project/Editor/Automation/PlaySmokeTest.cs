@@ -108,6 +108,7 @@ namespace CampusRx.Editor.Automation
 
         IEnumerator Run()
         {
+            shot = 0; // static survives between playtests (domain reload is off)
             yield return 1f;
             session = Object.FindAnyObjectByType<GameSession>();
             Check(session != null, "GameSession exists");

@@ -63,7 +63,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 手机：Tab / 手柄 Select 打开；课表（签到状态）、消息（宿舍群/班级群/辅导员，可选回复）、地图（以玩家为中心，↑↓ 缩放，下一节课地点高亮）。`Scripts/Phone/`。地图图片由生成校园时俯视渲染到 `Art/UI/CampusMap.png`。聊天记录随存档保存（SaveData v2）。
 - 翘课点名：翘课时按概率点名，室友在宿舍群报信 → 代答到（花人情值，可能被抓）/ 赶过去 / 躺平（缺勤扣学分、辅导员消息）。`Scripts/Interactions/RollCallService.cs` + `Data/Interactions/RollCallConfig.asset`。新属性「人情值」favor。
 - 角色：按「角色设定」画布方案 B（软萌 Q 版，2.5 头身、无描边、马卡龙色）用代码生成 3D 小人，`Scripts/Characters/`。`CharacterRig` 以设定图 SVG 坐标（160×200，地面 y=190）建形，顶点色 + 一个共享材质 `CampusRx/Toon`（`Art/Shaders/CampusToon.shader`）。换装数据：`CharacterAppearance`（发型/上衣/下装/鞋/帽子/眼镜/手持/背部 8 个槽 + 表情 + 体型），物品和角色预设在 `Data/Characters/OutfitCatalog.asset`。检查：EditorBridge `call CampusRx.Editor.Automation.SceneShots.CharacterLineup` → `Temp/EditorBridge/characters_front.png`。 衣柜：宿舍玩家侧衣柜 E 打开（`WardrobeView`），外观由 `PlayerOutfit` 存进 SaveData v3。
-- 场景配色：`Data/Campus/ScenePalette.asset`（`Editor/Campus/ScenePalette.cs`）按材质名统一取色 + 雾/天空，来源是画布「场景设定」页色板；`GreyboxKit.LoadOrCreateMaterial` 每次都会按它刷新颜色。街道道具 `Editor/Campus/StreetPropsBuilder.cs`（路灯/长椅/垃圾桶/售货机，数量间距在 OsmCampusConfig）。
+- 场景配色：`Data/Campus/ScenePalette.asset`（`Editor/Campus/ScenePalette.cs`）按材质名统一取色 + 雾/天空，来源是画布「场景设定」页色板；`GreyboxKit.LoadOrCreateMaterial` 每次都会按它刷新颜色。街道道具 `Editor/Campus/StreetPropsBuilder.cs`（路灯/长椅/垃圾桶/售货机，数量间距在 OsmCampusConfig）。昼夜光照 `DayLighting` + `Data/Core/DayLightingConfig.asset`；校门校名用 `WorldSign`（3D 文字，走本地化键）。
 - 下一步：阶段 3 美术风格选定（等用户）；手机消息存档；更多支线任务；NPC 宿舍室友实体。
 - 开发快捷键（编辑器内）：F1 切换中英文，F2 时间快进，F3 跳过 1 小时。
 - 操作：WASD / 左摇杆移动，Shift 冲刺，空格跳，鼠标 / 右摇杆转视角，E 交互，Esc 释放鼠标。

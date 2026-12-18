@@ -62,3 +62,7 @@
 - [见下条提交] 校门：花岗岩门柱 + 底座、门楣上下线脚、门楣两面深红衬线「南方药科大学」（`Scripts/UI/WorldSign.cs`，走本地化键 `campus.school_name`，英文 Nanfang Pharmaceutical University；新着色器 `CampusRx/WorldText` 有深度测试，背面字不会透出来）、门卫室；门口 14 m 内不种树；围墙在门洞处只留碰撞不显示。截图 `props_gate.png`。
   - 英文校名是我拟的，用户可以改 core.csv。
 - [见下条提交] 宿舍：四张床各自的床帘/被子颜色（蓝/粉/绿/陶土，色板 M_Dorm_Bedding_0..3）、叠好的被头和枕头、书架上数量不同的彩色书、桌上笔记本电脑或课本。室友夜间俯拍截图改成从正上方拍全身（截图编号现在是 shot_15_roommates_night.png）。
+- [见下条提交] 早中晚光照：`Scripts/Core/World/DayLighting.cs` 挂在 Sun 上，按游戏时钟平滑转太阳（夜里落到地平线下，天空自然变黑）、太阳颜色/强度、三色环境光和雾色；曲线和渐变在 `Data/Core/DayLightingConfig.asset`。跳时间（睡觉/上课）直接切过去。
+  - 人物卡通着色器加了附加光源（Forward+ 的 `_CLUSTER_LIGHT_LOOP`），夜里宿舍灯能照亮人物，之前是全黑。
+  - 修了自动试玩截图编号不清零（静态变量 + 关了域重载），现在每次都是 shot_1..15。
+  - 路灯夜里还不会更亮，后续可以按时间调发光强度。

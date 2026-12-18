@@ -96,6 +96,13 @@ namespace CampusRx.Editor.Campus
             GreyboxKit.SetRef(result.session, "localization", localization);
             GreyboxKit.SetRef(result.session, "campus", result.directory);
             GreyboxKit.SetRef(result.session, "player", ctx.player.transform);
+            if (RenderSettings.sun != null)
+            {
+                var lighting = RenderSettings.sun.gameObject.AddComponent<DayLighting>();
+                GreyboxKit.SetRef(lighting, "clock", result.clock);
+                GreyboxKit.SetRef(lighting, "sun", RenderSettings.sun);
+                GreyboxKit.SetRef(lighting, "config", GreyboxKit.LoadOrCreate<DayLightingConfig>(GreyboxKit.Root + "/Data/Core/DayLightingConfig.asset"));
+            }
             var dev = result.systems.AddComponent<DevHotkeys>();
             GreyboxKit.SetRef(dev, "session", result.session);
 

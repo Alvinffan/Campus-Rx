@@ -39,6 +39,8 @@ Shader "CampusRx/Toon"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -80,6 +82,18 @@ Shader "CampusRx/Toon"
                 float3 viewDir = normalize(GetWorldSpaceViewDir(i.positionWS));
                 half rim = pow(1.0h - saturate(dot(n, viewDir)), 4.0h) * _RimStrength * lit;
                 half3 col = direct + ambient + rim * light.color;
+                // Room lamps and other point/spot lights, with the same two-step toon ramp (the dorm at night).
+                #if defined(_ADDITIONAL_LIGHTS) || defined(_ADDITIONAL_LIGHTS_VERTEX) || defined(_CLUSTER_LIGHT_LOOP)
+                InputData inputData = (InputData)0;
+                inputData.positionWS = i.positionWS;
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                uint pixelLightCount = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(pixelLightCount)
+                    Light extra = GetAdditionalLight(lightIndex, i.positionWS);
+                    half extraLit = smoothstep(_ShadeStep - _ShadeSoftness, _ShadeStep + _ShadeSoftness, dot(n, extra.direction));
+                    col += albedo * lerp(_ShadeColor.rgb, 1.0h, extraLit) * extra.color * extra.distanceAttenuation;
+                LIGHT_LOOP_END
+                #endif
                 col = MixFog(col, i.fog);
                 return half4(col, 1);
             }
