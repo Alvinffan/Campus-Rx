@@ -70,6 +70,7 @@ namespace CampusRx.UI
             open = true;
             root.SetActive(true);
             session.SetUiOpen(true);
+            session.ToastSideOffset = config.panelSize.x * 0.5f + 30f;
             navigateAction?.Enable(); submitAction?.Enable(); cancelAction?.Enable();
             Refresh();
         }
@@ -80,6 +81,7 @@ namespace CampusRx.UI
             open = false;
             root.SetActive(false);
             session.SetUiOpen(false);
+            session.ToastSideOffset = 0f;
         }
 
         void Update()

@@ -109,7 +109,7 @@ namespace CampusRx.UI
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
-            toasts.Tick(dt);
+            toasts.Tick(dt, session != null ? session.ToastSideOffset : 0f);
 
             if (fadeAlpha != fadeTarget)
             {

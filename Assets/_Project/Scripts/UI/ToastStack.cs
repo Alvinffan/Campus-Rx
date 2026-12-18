@@ -15,15 +15,20 @@ namespace CampusRx.UI
             public Text text;
             public CanvasGroup group;
             public float age;
+            public float height;
         }
 
         readonly HudStyle style;
+        readonly RectTransform parent;
+        readonly float defaultHeight;
         readonly Slot[] slots;   // [0, count) are visible, oldest first; the rest are idle.
         int count;
 
         public ToastStack(RectTransform parent, Font font, HudStyle style)
         {
             this.style = style;
+            this.parent = parent;
+            defaultHeight = style.toastFontSize * style.lineHeight + style.boxPadding.y * 2f;
             int max = Mathf.Max(1, style.maxToasts);
             slots = new Slot[max];
             for (int i = 0; i < max; i++)
@@ -38,11 +43,19 @@ namespace CampusRx.UI
                 var text = UiBuild.CreateText("Text", rect, font, style.toastFontSize, style.toastTextColor, TextAnchor.MiddleCenter, style);
                 UiBuild.Stretch(text.rectTransform);
                 rect.gameObject.SetActive(false);
-                slots[i] = new Slot { rect = rect, text = text, group = group };
+                slots[i] = new Slot { rect = rect, text = text, group = group, height = defaultHeight };
             }
         }
 
-        float TargetY(int index) => style.toastTopOffset + index * style.toastSpacing;
+        // Beside a panel the toasts start lower, clear of the clock / next-class lines at the top right.
+        float TargetY(int index)
+        {
+            float y = style.toastTopOffset + (sideOffset > 0f ? 170f : 0f);
+            float gap = style.toastSpacing - defaultHeight;
+            for (int k = 0; k < index; k++)
+                y += (slots != null && slots[k] != null ? slots[k].height : defaultHeight) + gap;
+            return y;
+        }
 
         public void Push(string message)
         {
@@ -65,10 +78,23 @@ namespace CampusRx.UI
             slot.age = 0f;
             slot.text.text = message;
             slot.rect.gameObject.SetActive(true); // active before measuring, so the text finds its canvas scale
+            slot.text.horizontalOverflow = HorizontalWrapMode.Overflow;
             float width = slot.text.preferredWidth + style.boxPadding.x * 2f;
-            slot.rect.sizeDelta = new Vector2(width, slot.rect.sizeDelta.y);
+            float height = defaultHeight;
+            // Beside a panel there is only the right half of the screen: wrap long toasts onto more lines.
+            float maxWidth = parent.rect.width * 0.5f - sideOffset - 20f;
+            if (sideOffset > 0f && width > maxWidth && maxWidth > 120f)
+            {
+                width = maxWidth;
+                slot.text.horizontalOverflow = HorizontalWrapMode.Wrap;
+                var settings = slot.text.GetGenerationSettings(new Vector2(maxWidth - style.boxPadding.x * 2f, 0f));
+                float textHeight = slot.text.cachedTextGeneratorForLayout.GetPreferredHeight(message, settings) / slot.text.pixelsPerUnit;
+                height = Mathf.Max(defaultHeight, textHeight + style.boxPadding.y * 2f);
+            }
+            slot.height = height;
+            slot.rect.sizeDelta = new Vector2(width, height);
             // New toasts appear in place; older ones slide.
-            slot.rect.anchoredPosition = new Vector2(0f, -TargetY(count - 1));
+            slot.rect.anchoredPosition = new Vector2(sideOffset, -TargetY(count - 1));
             slot.group.alpha = 0f;
             slot.rect.SetAsLastSibling();
         }
@@ -90,8 +116,21 @@ namespace CampusRx.UI
                 RemoveAt(0);
         }
 
-        public void Tick(float deltaTime)
+        float sideOffset;
+
+        /// <param name="side">0 = centred; above 0 = left-aligned this far right of the screen centre.</param>
+        public void Tick(float deltaTime, float side = 0f)
         {
+            if (!Mathf.Approximately(side, sideOffset))
+            {
+                sideOffset = side;
+                foreach (var s in slots)
+                {
+                    s.rect.pivot = new Vector2(side > 0f ? 0f : 0.5f, s.rect.pivot.y);
+                }
+                for (int i = 0; i < slots.Length; i++)
+                    slots[i].rect.anchoredPosition = new Vector2(side, -TargetY(i));
+            }
             if (count == 0)
                 return;
             float life = style.toastSeconds;
@@ -118,7 +157,7 @@ namespace CampusRx.UI
                 var pos = s.rect.anchoredPosition;
                 float target = -TargetY(i);
                 if (!Mathf.Approximately(pos.y, target))
-                    s.rect.anchoredPosition = new Vector2(0f, Mathf.Lerp(pos.y, target, slide));
+                    s.rect.anchoredPosition = new Vector2(sideOffset, Mathf.Lerp(pos.y, target, slide));
             }
         }
     }

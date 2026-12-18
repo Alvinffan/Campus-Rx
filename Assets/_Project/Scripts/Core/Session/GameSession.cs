@@ -31,6 +31,11 @@ namespace CampusRx.Core
         public event Action StatsChanged;
         /// <summary>A short, already-localized message for the HUD.</summary>
         public event Action<string> ToastRequested;
+        /// <summary>
+        /// While a centred panel (shop, menu) is open, set this to the panel's half width: toasts then line up to the
+        /// right of it instead of covering it. 0 = centred.
+        /// </summary>
+        public float ToastSideOffset { get; set; }
         /// <summary>True while a scripted action (sleeping, attending class) runs: player input should pause.</summary>
         public event Action<bool> BusyChanged;
 
