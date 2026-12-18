@@ -1,0 +1,87 @@
+using CampusRx.Core;
+using UnityEngine;
+
+namespace CampusRx.UI
+{
+    /// <summary>
+    /// Localized 3D lettering on a building (school name on the gate, later plaques). Uses a legacy
+    /// <see cref="TextMesh"/> with a dynamic OS font, because no CJK TextMeshPro font asset exists yet.
+    /// The text follows the language setting.
+    /// </summary>
+    [ExecuteAlways]
+    [RequireComponent(typeof(TextMesh), typeof(MeshRenderer))]
+    public sealed class WorldSign : MonoBehaviour
+    {
+        [SerializeField] string textKey = "campus.school_name";
+        [Tooltip("OS fonts tried in order; serif first, to match the carved-name look of the sheet.")]
+        [SerializeField] string[] fontNames = { "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "PingFang SC", "Microsoft YaHei" };
+        [SerializeField] Color color = new Color(0.48f, 0.16f, 0.13f);
+        [Tooltip("CampusRx/WorldText: depth-tested font shader (the built-in GUI/Text one shows through walls).")]
+        [SerializeField] Shader shader;
+        [Tooltip("Font raster size; higher is sharper up close.")]
+        [SerializeField, Min(8)] int fontSize = 96;
+        [Tooltip("Height of one line of text in metres.")]
+        [SerializeField, Min(0.05f)] float letterHeight = 0.8f;
+
+        Font font;
+        bool ownsFont;
+        Material material;
+
+        void OnEnable()
+        {
+            Loc.LanguageChanged += Refresh;
+            Font.textureRebuilt += OnFontTexture;
+            Refresh();
+        }
+
+        void OnDisable()
+        {
+            Loc.LanguageChanged -= Refresh;
+            Font.textureRebuilt -= OnFontTexture;
+            if (ownsFont && font != null)
+            {
+                if (Application.isPlaying) Destroy(font); else DestroyImmediate(font);
+            }
+            font = null;
+            if (material != null)
+            {
+                if (Application.isPlaying) Destroy(material); else DestroyImmediate(material);
+            }
+            material = null;
+        }
+
+        // A dynamic font re-packs its atlas when new characters are requested.
+        void OnFontTexture(Font f)
+        {
+            if (f == font && material != null) material.mainTexture = f.material.mainTexture;
+        }
+
+        void Refresh()
+        {
+            if (!Loc.IsReady) return;
+            if (font == null)
+                font = UiFont.Create(fontNames, fontSize, out ownsFont);
+            var tm = GetComponent<TextMesh>();
+            tm.font = font;
+            tm.fontSize = fontSize;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = Color.white;
+            // TextMesh characterSize 1 at fontSize N gives a line roughly N/10 units tall.
+            tm.characterSize = letterHeight * 10f / fontSize;
+            tm.text = Loc.Get(textKey);
+            if (shader != null)
+            {
+                if (material == null) material = new Material(shader) { name = "WorldSign (runtime)", hideFlags = HideFlags.DontSave };
+                material.mainTexture = font.material.mainTexture;
+                material.color = color;
+                GetComponent<MeshRenderer>().sharedMaterial = material;
+            }
+            else
+            {
+                tm.color = color;
+                GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            }
+        }
+    }
+}

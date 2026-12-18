@@ -89,6 +89,20 @@ namespace CampusRx.Editor.Automation
                             Shoot(cam, basePos + t.forward * 4.5f + t.right * 2.5f + Vector3.up * 2.2f, basePos + Vector3.up * 0.7f, $"props_{kind.ToLowerInvariant()}.png");
                             break;
                         }
+                // Main gate with the localized school name (signs need Loc, which edit mode has not loaded).
+                if (!CampusRx.Core.Loc.IsReady)
+                    CampusRx.Core.Loc.Init(AssetDatabase.LoadAssetAtPath<CampusRx.Core.LocalizationConfig>("Assets/_Project/Data/Core/LocalizationConfig.asset"));
+                foreach (var sign in Object.FindObjectsByType<CampusRx.UI.WorldSign>(FindObjectsSortMode.None))
+                {
+                    sign.enabled = false;
+                    sign.enabled = true;
+                }
+                var nameOut = GameObject.Find("SchoolName_Out");
+                if (nameOut != null)
+                {
+                    var g = nameOut.transform.parent;
+                    Shoot(cam, g.position + g.forward * 16f + Vector3.up * 2.2f, g.position + Vector3.up * 4.5f, "props_gate.png");
+                }
                 var desk = GameObject.Find("Desk_1_1");
                 if (desk != null)
                 {

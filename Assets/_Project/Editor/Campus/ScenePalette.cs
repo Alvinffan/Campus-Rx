@@ -133,6 +133,10 @@ namespace CampusRx.Editor.Campus
             E("M_Grey_Fence", "#3F4447"),
             E("M_Grey_Gate", "#C9C6BE"),          // 花岗岩门楼
             E("M_Grey_Block", "#C9C6BE"),
+            E("M_Gate_Cap", "#D6D3CB"),
+            E("M_Gate_Trim", "#8F8C85"),
+            E("M_Gatehouse_Wall", "#E7E5DF"),
+            E("M_Gatehouse_Window", "#9DB4C1"),
             E("M_Grey_InteriorFloor", "#B9B4A9"), // 水磨石
             // Props
             E("M_Grey_Prop", "#B58A5E"),          // 木材

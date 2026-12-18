@@ -59,3 +59,5 @@
 - [d502e77] 道具：路灯（沿 ≥3 m 的路每 26 m 交替两侧）、湖边木长椅 + 四分类垃圾桶、宿舍/食堂门边自动售货机（`Editor/Campus/StreetPropsBuilder.cs`，每 80 m 一块合并网格）；教室课桌改成木桌面 + 灰蓝椅背、墨绿黑板配木框。检查图：`SceneShots.Views` → props_bench / props_vending / props_classroom.png。
 - 还没做：校门门楼（花岗岩色已换，但还是方块，缺深红校名牌和门卫室）、湖对岸图书馆的玻璃幕墙、自行车、宿舍被子每床不同颜色、晾衣服、早中晚三套光照预设。
 - 风格问题待用户定：画布场景页是「写实方向」，人物是 Q 版马卡龙。目前场景用了它的低饱和色板 + 圆润树形（折中），人物在低饱和背景里更显眼。如果要更写实或更卡通，只需要改 ScenePalette。
+- [见下条提交] 校门：花岗岩门柱 + 底座、门楣上下线脚、门楣两面深红衬线「南方药科大学」（`Scripts/UI/WorldSign.cs`，走本地化键 `campus.school_name`，英文 Nanfang Pharmaceutical University；新着色器 `CampusRx/WorldText` 有深度测试，背面字不会透出来）、门卫室；门口 14 m 内不种树；围墙在门洞处只留碰撞不显示。截图 `props_gate.png`。
+  - 英文校名是我拟的，用户可以改 core.csv。

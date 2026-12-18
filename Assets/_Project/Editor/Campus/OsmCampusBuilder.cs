@@ -152,7 +152,7 @@ namespace CampusRx.Editor.Campus
             // --- Gates, boundary, trees ---
             var gateRoot = BuildGates(env, data, boundary, roads, mats, ps);
             gameplay.gateRoot = gateRoot;
-            BuildBoundary(env, boundary, config);
+            BuildBoundary(env, boundary, config, data.gates.Select(g => new Vector2(g.x, g.y) * ps).ToList());
             var propDoors = specs.Select(sp => new StreetPropsBuilder.Door
             {
                 position = sp.position + new Vector2(Mathf.Sin(sp.yaw * Mathf.Deg2Rad), Mathf.Cos(sp.yaw * Mathf.Deg2Rad)) * (sp.size.y * 0.5f),
@@ -482,13 +482,51 @@ namespace CampusRx.Editor.Campus
                 float half = width * 0.5f + 1.5f;
                 bool isMain = g.kind == "main";
                 float h = isMain ? 6f : 4f;
-                GreyboxKit.LocalBlock(root, "Pillar_L", new Vector3(-half, h * 0.5f, 0f), new Vector3(2f, h, 2f), mats.grey.gate);
-                GreyboxKit.LocalBlock(root, "Pillar_R", new Vector3(half, h * 0.5f, 0f), new Vector3(2f, h, 2f), mats.grey.gate);
+                var cap = GreyboxKit.LoadOrCreateMaterial("M_Gate_Cap", new Color(0.84f, 0.83f, 0.80f));
+                var trim = GreyboxKit.LoadOrCreateMaterial("M_Gate_Trim", new Color(0.56f, 0.55f, 0.52f));
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    string n = sx < 0f ? "L" : "R";
+                    GreyboxKit.LocalBlock(root, $"Pillar_{n}", new Vector3(sx * half, h * 0.5f, 0f), new Vector3(2f, h, 2f), mats.grey.gate);
+                    GreyboxKit.LocalBlock(root, $"Pillar_{n}_Plinth", new Vector3(sx * half, 0.3f, 0f), new Vector3(2.4f, 0.6f, 2.4f), trim, collider: false);
+                }
                 if (isMain)
-                    GreyboxKit.LocalBlock(root, "Beam", new Vector3(0f, h + 0.6f, 0f), new Vector3(half * 2f + 2f, 1.2f, 1.5f), mats.grey.gate);
+                {
+                    float beamW = half * 2f + 3f;
+                    GreyboxKit.LocalBlock(root, "Beam", new Vector3(0f, h + 0.8f, 0f), new Vector3(beamW, 1.6f, 1.5f), mats.grey.gate);
+                    GreyboxKit.LocalBlock(root, "Beam_Cap", new Vector3(0f, h + 1.68f, 0f), new Vector3(beamW + 0.3f, 0.18f, 1.7f), cap, collider: false);
+                    GreyboxKit.LocalBlock(root, "Beam_Under", new Vector3(0f, h + 0.06f, 0f), new Vector3(beamW, 0.14f, 1.55f), trim, collider: false);
+                    // School name (fictional, localized) on both faces of the lintel.
+                    foreach (float sz in new[] { -1f, 1f })
+                    {
+                        var sign = new GameObject(sz < 0f ? "SchoolName_Out" : "SchoolName_In");
+                        sign.transform.SetParent(root, false);
+                        sign.transform.localPosition = new Vector3(0f, h + 0.85f, sz * 0.77f);
+                        sign.transform.localRotation = Quaternion.Euler(0f, sz < 0f ? 0f : 180f, 0f);
+                        sign.AddComponent<TextMesh>();
+                        var ws = sign.AddComponent<CampusRx.UI.WorldSign>();
+                        GreyboxKit.SetRef(ws, "shader", Shader.Find("CampusRx/WorldText"));
+                    }
+                    BuildGatehouse(root, new Vector3(-(half + 5f), 0f, 3f)); // the delivery rack stands on the other side
+                }
                 if (isMain || main == null) main = root;
             }
             return main;
+        }
+
+        /// <summary>门卫室 beside the main gate (also where delivery riders wait in the sheet).</summary>
+        static void BuildGatehouse(Transform gate, Vector3 local)
+        {
+            var wall = GreyboxKit.LoadOrCreateMaterial("M_Gatehouse_Wall", new Color(0.91f, 0.90f, 0.87f));
+            var glass = GreyboxKit.LoadOrCreateMaterial("M_Gatehouse_Window", new Color(0.62f, 0.71f, 0.76f));
+            var roof = GreyboxKit.LoadOrCreateMaterial("M_Gate_Trim", new Color(0.56f, 0.55f, 0.52f));
+            var root = new GameObject("Gatehouse").transform;
+            root.SetParent(gate, false);
+            root.localPosition = local;
+            GreyboxKit.LocalBlock(root, "Walls", new Vector3(0f, 1.5f, 0f), new Vector3(4.2f, 3f, 3.4f), wall);
+            GreyboxKit.LocalBlock(root, "Roof", new Vector3(0f, 3.1f, 0f), new Vector3(4.8f, 0.2f, 4.0f), roof, collider: false);
+            GreyboxKit.LocalBlock(root, "Window_Road", new Vector3(2.11f, 1.7f, 0f), new Vector3(0.04f, 1.0f, 2.2f), glass, collider: false);
+            GreyboxKit.LocalBlock(root, "Window_Out", new Vector3(0f, 1.7f, -1.71f), new Vector3(2.6f, 1.0f, 0.04f), glass, collider: false);
         }
 
         static Vector2 ClosestOnSegment(Vector2 p, Vector2 a, Vector2 b)
@@ -498,19 +536,43 @@ namespace CampusRx.Editor.Campus
             return a + ab * t;
         }
 
-        static void BuildBoundary(Transform env, List<Vector2> boundary, OsmCampusConfig config)
+        static void BuildBoundary(Transform env, List<Vector2> boundary, OsmCampusConfig config, List<Vector2> gates)
         {
             var root = new GameObject("Boundary").transform;
             root.SetParent(env);
             var fence = GreyboxKit.LoadOrCreateMaterial("M_Grey_Fence", new Color(0.36f, 0.38f, 0.40f));
+            const float gap = 9f; // half-width of the see-through opening at a gate (still blocks the player)
             for (int i = 0; i < boundary.Count; i++)
-                Wall(root, $"Wall_{i}", boundary[i], boundary[(i + 1) % boundary.Count], config.boundaryWallHeight, 0.3f, fence);
+            {
+                Vector2 a = boundary[i], b = boundary[(i + 1) % boundary.Count];
+                float len = Vector2.Distance(a, b);
+                if (len < 0.05f) continue;
+                Vector2 dir = (b - a) / len;
+                float cut0 = -1f, cut1 = -1f;
+                foreach (var g in gates)
+                {
+                    float t = Vector2.Dot(g - a, dir);
+                    if (t < -gap || t > len + gap || PolygonUtil.DistanceToSegment(g, a, b) > 6f) continue;
+                    cut0 = Mathf.Clamp(t - gap, 0f, len);
+                    cut1 = Mathf.Clamp(t + gap, 0f, len);
+                    break;
+                }
+                if (cut0 < 0f)
+                {
+                    Wall(root, $"Wall_{i}", a, b, config.boundaryWallHeight, 0.3f, fence);
+                    continue;
+                }
+                Wall(root, $"Wall_{i}_a", a, a + dir * cut0, config.boundaryWallHeight, 0.3f, fence);
+                Wall(root, $"Wall_{i}_gate", a + dir * cut0, a + dir * cut1, config.boundaryWallHeight, 0.3f, null);
+                Wall(root, $"Wall_{i}_b", a + dir * cut1, b, config.boundaryWallHeight, 0.3f, fence);
+            }
         }
 
         static void BuildTrees(Transform env, OsmCampusData data, OsmCampusConfig config, List<Vector2> boundary, List<Road> roads,
             List<(string name, List<Vector2> pts)> water, List<List<Vector2>> footprints, List<BuildingSpec> specs, List<Vector2> propSpots, Mats mats, List<Mesh> meshes)
         {
             var doors = specs.Select(sp => sp.position + new Vector2(Mathf.Sin(sp.yaw * Mathf.Deg2Rad), Mathf.Cos(sp.yaw * Mathf.Deg2Rad)) * (sp.size.y * 0.5f)).ToList();
+            var gateSpots = data.gates.Select(g => new Vector2(g.x, g.y) * config.positionScale).ToList();
             var candidates = new List<Vector2>();
             // Cherry grove first (dense grid with jitter), so the tree cap never starves it.
             Vector2 cherryC = config.cherryCentre * config.positionScale;
@@ -563,6 +625,7 @@ namespace CampusRx.Editor.Campus
                 if (roads.Any(r => NearRoad(p, r, 1.0f))) continue;
                 if (doors.Any(d => (d - p).sqrMagnitude < 36f)) continue; // keep doorways clear
                 if (propSpots.Any(q => (q - p).sqrMagnitude < 6.25f)) continue;
+                if (gateSpots.Any(g => (g - p).sqrMagnitude < 196f)) continue; // open forecourt at each gate
                 var c = Cell(p);
                 bool crowded = false;
                 for (int dx = -1; dx <= 1 && !crowded; dx++)

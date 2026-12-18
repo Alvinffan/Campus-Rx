@@ -36,3 +36,5 @@ place.gate,南门,South Gate
 toast.low_energy,好累……该去吃饭或者睡觉了,"So tired... time to eat or sleep"
 toast.dev_fast_on,[开发] 时间快进 ×{0},[Dev] Fast-forward ×{0}
 toast.dev_fast_off,[开发] 时间恢复正常,[Dev] Normal speed
+# Campus signage (fictional school name; never the real one)
+campus.school_name,南方药科大学,Nanfang Pharmaceutical University
