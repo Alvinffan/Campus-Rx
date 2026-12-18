@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 125fa78ec4dba47018f4862367a00492, type: 3}
+  m_Name: QuestConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Quests.QuestConfig
+  quests:
+  - {fileID: 11400000, guid: 3e2afd19a308d450991fdde215be83f8, type: 2}
+  - {fileID: 11400000, guid: 7a5111f0ff2b549fca15df894fca3d63, type: 2}
+  - {fileID: 11400000, guid: b296ebbc1c03343d9a0410cad68ae0fe, type: 2}
+  - {fileID: 11400000, guid: 45deb74c1c9e44912bfd240b1adc5e0a, type: 2}
+  markerMaterial: {fileID: 2100000, guid: ec62c1873114c460d8a5fee65bd795ab, type: 2}
+  markerSize: 0.35
+  markerHeight: 1.6
+  markerOutset: 1.2
+  markerSpinDegreesPerSecond: 90
+  markerBobAmplitude: 0.12

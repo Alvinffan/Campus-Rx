@@ -17,7 +17,8 @@ namespace CampusRx.Phone
     /// </summary>
     public sealed class PhoneView : MonoBehaviour
     {
-        enum App { Timetable, Messages, Map }
+        enum App { Timetable, Messages, Map, Quests }
+        const int AppCount = 4;
 
         [SerializeField] GameSession session;
         [SerializeField] PhoneService phone;
@@ -25,6 +26,8 @@ namespace CampusRx.Phone
         [SerializeField] HudStyle style;
         [SerializeField] SaveService saveService;
         [SerializeField] InputActionAsset inputActions;
+        [SerializeField] CampusRx.Quests.QuestService quests;
+        int questIndex;
 
         readonly string[] weekdayKeys = { "weekday.0", "weekday.1", "weekday.2", "weekday.3", "weekday.4", "weekday.5", "weekday.6" };
         readonly StringBuilder sb = new StringBuilder(512);
@@ -73,6 +76,7 @@ namespace CampusRx.Phone
         {
             if (!built) return;
             phone.Changed += Refresh;
+            if (quests != null) quests.Changed += Refresh;
             Loc.LanguageChanged += Refresh;
             subscribedClock = session.Clock;
             if (subscribedClock != null)
@@ -87,6 +91,7 @@ namespace CampusRx.Phone
         {
             if (!built) return;
             phone.Changed -= Refresh;
+            if (quests != null) quests.Changed -= Refresh;
             Loc.LanguageChanged -= Refresh;
             if (subscribedClock != null)
             {
@@ -164,7 +169,7 @@ namespace CampusRx.Phone
 
             if (left || right)
             {
-                app = (App)(((int)app + (right ? 1 : 2)) % 3);
+                app = (App)(((int)app + (right ? 1 : AppCount - 1)) % AppCount);
                 openThread = null;
                 phone.ViewingThread = null;
                 Refresh();
@@ -180,6 +185,11 @@ namespace CampusRx.Phone
             {
                 if (up && zoomIndex < ZoomLevels.Length - 1) zoomIndex++;
                 if (down && zoomIndex > 0) zoomIndex--;
+                return;
+            }
+            if (app == App.Quests)
+            {
+                HandleQuestInput(up, down, submit);
                 return;
             }
             if (app != App.Messages) return;
@@ -240,7 +250,7 @@ namespace CampusRx.Phone
         public void ShowApp(int index)
         {
             SetOpen(true);
-            app = (App)Mathf.Clamp(index, 0, 2);
+            app = (App)Mathf.Clamp(index, 0, AppCount - 1);
             openThread = null;
             Refresh();
         }
@@ -263,6 +273,8 @@ namespace CampusRx.Phone
             int unread = phone.TotalUnread;
             tabTexts[1].text = unread > 0 ? Loc.Get("phone.app.messages_unread", unread) : Loc.Get("phone.app.messages");
             tabTexts[2].text = Loc.Get("phone.app.map");
+            int offered = QuestCount(CampusRx.Quests.QuestStatus.Offered);
+            tabTexts[3].text = offered > 0 ? Loc.Get("phone.app.quests_new", offered) : Loc.Get("phone.app.quests");
 
             mapRoot.gameObject.SetActive(app == App.Map);
             switch (app)
@@ -270,9 +282,10 @@ namespace CampusRx.Phone
                 case App.Timetable: titleText.text = Loc.Get("phone.app.timetable"); bodyText.text = TimetableText(now); break;
                 case App.Messages: titleText.text = openThread == null ? Loc.Get("phone.app.messages") : Loc.Get("phone.thread." + openThread); bodyText.text = MessagesText(); break;
                 case App.Map: titleText.text = Loc.Get("phone.app.map"); bodyText.text = ""; RefreshMapLabels(now); UpdateMarker(); break;
+                case App.Quests: titleText.text = Loc.Get("phone.app.quests"); bodyText.text = QuestsText(); break;
             }
             keysText.text = Loc.Get(app == App.Messages ? (openThread == null ? "phone.keys_list" : "phone.keys_thread")
-                : app == App.Map ? "phone.keys_map" : "phone.keys_app");
+                : app == App.Map ? "phone.keys_map" : app == App.Quests ? "phone.keys_quests" : "phone.keys_app");
             if (open) hintText.text = "";
         }
 
@@ -498,12 +511,12 @@ namespace CampusRx.Phone
             // Tabs.
             var tabs = UiBuild.CreateRect("Tabs", screen);
             UiBuild.Place(tabs, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(w, tabH));
-            tabTexts = new Text[3];
-            tabBacks = new Image[3];
-            for (int i = 0; i < 3; i++)
+            tabTexts = new Text[AppCount];
+            tabBacks = new Image[AppCount];
+            for (int i = 0; i < AppCount; i++)
             {
                 tabBacks[i] = UiBuild.CreateImage($"Tab_{i}", tabs, config.tabBackColor);
-                UiBuild.Place(tabBacks[i].rectTransform, new Vector2(0f, 0f), new Vector2(i * w / 3f, 0f), new Vector2(w / 3f - 2f, tabH));
+                UiBuild.Place(tabBacks[i].rectTransform, new Vector2(0f, 0f), new Vector2(i * w / AppCount, 0f), new Vector2(w / AppCount - 2f, tabH));
                 tabTexts[i] = UiBuild.CreateText("Label", tabBacks[i].rectTransform, font, config.bodyFontSize, config.textColor, TextAnchor.MiddleCenter, null);
                 UiBuild.Stretch(tabTexts[i].rectTransform);
             }
@@ -518,11 +531,78 @@ namespace CampusRx.Phone
 
         Text keysText;
 
+        // ------------------------------------------------------------------ quests app
+
+        /// <summary>Quests shown in the app: active first, then offered, then completed.</summary>
+        readonly List<CampusRx.Quests.QuestProgress> questRows = new List<CampusRx.Quests.QuestProgress>();
+
+        int QuestCount(CampusRx.Quests.QuestStatus status)
+        {
+            if (quests == null) return 0;
+            int n = 0;
+            foreach (var q in quests.All) if (q.status == status) n++;
+            return n;
+        }
+
+        void CollectQuestRows()
+        {
+            questRows.Clear();
+            if (quests == null) return;
+            foreach (var status in new[] { CampusRx.Quests.QuestStatus.Active, CampusRx.Quests.QuestStatus.Offered, CampusRx.Quests.QuestStatus.Completed })
+                foreach (var q in quests.All)
+                    if (q.status == status) questRows.Add(q);
+            questIndex = questRows.Count == 0 ? 0 : Mathf.Clamp(questIndex, 0, questRows.Count - 1);
+        }
+
+        void HandleQuestInput(bool up, bool down, bool submit)
+        {
+            CollectQuestRows();
+            int n = questRows.Count;
+            if (n == 0) return;
+            if (up) { questIndex = (questIndex + n - 1) % n; Refresh(); }
+            if (down) { questIndex = (questIndex + 1) % n; Refresh(); }
+            if (submit && questRows[questIndex].status == CampusRx.Quests.QuestStatus.Offered)
+                quests.Accept(questRows[questIndex].id); // Changed → Refresh
+        }
+
+        string QuestsText()
+        {
+            CollectQuestRows();
+            sb.Clear();
+            if (questRows.Count == 0)
+                return Loc.Get("phone.quests.none");
+            for (int i = 0; i < questRows.Count; i++)
+            {
+                var q = questRows[i];
+                var def = quests.Definition(q.id);
+                if (def == null) continue;
+                bool sel = i == questIndex;
+                string state = Loc.Get("phone.quests.status." + q.status.ToString().ToLowerInvariant());
+                sb.Append(sel ? "▶ " : "   ").Append(Loc.Get(def.titleKey)).Append("  [").Append(state).Append("]\n");
+                if (!sel) continue;
+                sb.Append("   ").Append(Loc.Get(def.descriptionKey)).Append('\n');
+                var step = quests.CurrentStep(q);
+                if (q.status == CampusRx.Quests.QuestStatus.Active && step != null)
+                {
+                    sb.Append("   ").Append(Loc.Get("phone.quests.objective", Loc.Get(step.objectiveKey)));
+                    if (step.kind == CampusRx.Quests.QuestStepKind.Event && step.count > 1)
+                        sb.Append(" (").Append(q.count).Append('/').Append(step.count).Append(')');
+                    sb.Append('\n');
+                }
+                sb.Append("   ").Append(Loc.Get("phone.quests.reward", CampusRx.Quests.QuestService.RewardText(def.reward))).Append('\n');
+                if (q.status == CampusRx.Quests.QuestStatus.Offered)
+                    sb.Append("   ").Append(Loc.Get("phone.quests.accept_hint")).Append('\n');
+            }
+            return sb.ToString();
+        }
+
 #if UNITY_EDITOR
         public void Configure(GameSession owner, PhoneService service, PhoneConfig settings, HudStyle hudStyle, SaveService save, InputActionAsset actions)
         {
             session = owner; phone = service; config = settings; style = hudStyle; saveService = save; inputActions = actions;
         }
+
+        public void SetQuestService(CampusRx.Quests.QuestService service) => quests = service;
 #endif
     }
 }

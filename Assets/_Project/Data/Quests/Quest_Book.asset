@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f763fa6adf03a4d1aa2b74c2d3a95ba0, type: 3}
+  m_Name: Quest_Book
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Quests.QuestDefinition
+  id: book
+  titleKey: quest.book.title
+  descriptionKey: quest.book.desc
+  phoneThread: class
+  senderKey: phone.sender.monitor
+  offerTextKey: quest.book.offer
+  offerDay: 0
+  offerAt:
+    hour: 15
+    minute: 0
+  steps:
+  - kind: 0
+    objectiveKey: quest.book.step1
+    placeId: library
+    promptKey: quest.prompt.find_book
+    doneToastKey: quest.book.got
+    eventId: 
+    count: 1
+  - kind: 0
+    objectiveKey: quest.book.step2
+    placeId: teaching
+    promptKey: quest.prompt.give_book
+    doneToastKey: 
+    eventId: 
+    count: 1
+  reward:
+    credits: 0
+    money: 0
+    mood: 2
+    energy: 0
+    favor: 2
+  thanksTextKey: quest.book.thanks

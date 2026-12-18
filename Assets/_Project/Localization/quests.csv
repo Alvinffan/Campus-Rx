@@ -1,0 +1,61 @@
+key,zh-Hans,en
+# 支线任务 (Scripts/Quests). 手机「任务」应用 + 提示
+phone.app.quests,任务,Quests
+phone.app.quests_new,任务 ({0}),Quests ({0})
+phone.keys_quests,← → 切换   ↑ ↓ 选择   回车 接受   Esc 关闭,← → switch   ↑ ↓ select   Enter accept   Esc close
+phone.quests.none,暂时没有任务。留意手机消息～,No quests yet. Keep an eye on your messages.
+phone.quests.status.offered,可接,New
+phone.quests.status.active,进行中,Active
+phone.quests.status.completed,已完成,Done
+phone.quests.status.notoffered,未解锁,Locked
+phone.quests.objective,目标：{0},Goal: {0}
+phone.quests.reward,奖励：{0},Reward: {0}
+phone.quests.accept_hint,按回车接受,Press Enter to accept
+quest.toast.offered,新任务：{0}（手机 → 任务）,New quest: {0} (Phone → Quests)
+quest.toast.accepted,已接受：{0},Accepted: {0}
+quest.toast.next,下一步：{0},Next: {0}
+quest.toast.progress,{0}（{1}/{2}）,{0} ({1}/{2})
+quest.toast.completed,完成「{0}」 {1},"Finished ""{0}"" {1}"
+quest.reward.credits,{0} 学分,{0} credits
+quest.reward.money,{0} 元,¥{0}
+quest.reward.mood,{0} 心情,{0} mood
+quest.reward.energy,{0} 体力,{0} energy
+quest.reward.favor,{0} 人情,{0} favor
+quest.sender.senior,陈学姐,Senior Chen
+quest.sender.photo_club,摄影社社长,Photo Club President
+# 1 帮室友带饭
+quest.meal.title,帮阿杰带饭,Lunch Run for Jay
+quest.meal.desc,阿杰打游戏走不开，拜托你去一食堂帮他带份饭。,"Jay can't leave his game. Grab him lunch from Canteen 1."
+quest.meal.offer,兄弟！我在打排位走不开😭 帮我从一食堂带份饭呗，回来请你喝奶茶！（手机 → 任务 接受）,"Bro! I'm stuck in a ranked match 😭 Grab me lunch from Canteen 1? Bubble tea's on me! (Phone → Quests to accept)"
+quest.meal.step1,去一食堂打包饭菜,Get takeaway at Canteen 1
+quest.meal.step2,把饭带回明德苑 7 栋给阿杰,Bring the food back to Mingde Dorm 7
+quest.prompt.buy_meal,打包饭菜,Get takeaway
+quest.prompt.hand_meal,把饭给阿杰,Give Jay the food
+quest.meal.got,打包好了，趁热送回去！,Got it — hurry back while it's hot!
+quest.meal.thanks,好兄弟！饭到了，奶茶钱转你了🧋,You're a legend! Food's here — bubble tea money sent 🧋
+# 2 图书馆找书
+quest.book.title,找一本《药理学》,Find the Pharmacology Book
+quest.book.desc,班长要借《药理学》复习，请你去图书馆找一本，送到致远楼。,"The class monitor needs Pharmacology to revise. Find a copy at the library and bring it to Zhiyuan Hall."
+quest.book.offer,谁下午有空？帮我去图书馆借本《药理学》，送到致远楼给我，谢谢！（手机 → 任务 接受）,"Anyone free this afternoon? Please borrow Pharmacology from the library and bring it to me at Zhiyuan Hall. Thanks! (Phone → Quests to accept)"
+quest.book.step1,去图书馆找《药理学》,Find Pharmacology in the library
+quest.book.step2,把书送到致远楼交给班长,Bring the book to the monitor at Zhiyuan Hall
+quest.prompt.find_book,找书,Look for the book
+quest.prompt.give_book,把书交给班长,Give the monitor the book
+quest.book.got,在三楼角落找到了最后一本！,Found the last copy in a third-floor corner!
+quest.book.thanks,收到啦，你是全班最靠谱的人！,"Got it — you're the most reliable person in our class!"
+# 3 给猫拍照
+quest.cats.title,校园猫咪写真,Campus Cat Portraits
+quest.cats.desc,摄影社在征集校园猫照片：撸猫的时候顺手拍一张，拍满 3 只。,"The photo club wants campus cat photos: snap one each time you pet a cat. Three needed."
+quest.cats.offer,摄影社征稿📷 校园猫咪写真！撸猫时顺手拍一张，集满 3 张有奖～（手机 → 任务 接受）,"Photo club call 📷 Campus cat portraits! Snap one whenever you pet a cat — three wins a prize. (Phone → Quests to accept)"
+quest.cats.step1,撸猫并拍照,Pet cats and take their photos
+quest.cats.thanks,照片太可爱了！稿费已转，下期校报封面就用你的～,"These are adorable! Fee sent — your shot might make the next campus paper cover."
+# 4 帮学姐取东西
+quest.senior.title,学姐的试剂盒,Senior Chen's Reagent Kit
+quest.senior.desc,陈学姐在图书馆赶论文，请你去博济实验楼帮她取试剂盒。,"Senior Chen is writing her thesis at the library. Pick up her reagent kit from Boji Lab Building."
+quest.senior.offer,学弟学妹救急！我的试剂盒落在博济实验楼了，能帮我拿到图书馆吗？我在二楼自习区～（手机 → 任务 接受）,"Emergency! I left my reagent kit at Boji Lab Building. Could you bring it to me at the library? I'm in the 2F study area. (Phone → Quests to accept)"
+quest.senior.step1,去博济实验楼取试剂盒,Pick up the kit at Boji Lab Building
+quest.senior.step2,把试剂盒送到图书馆给学姐,Bring the kit to Senior Chen at the library
+quest.prompt.get_kit,取试剂盒,Pick up the kit
+quest.prompt.give_kit,交给学姐,Give it to Senior Chen
+quest.senior.got,拿到了，小心别摔着！,"Got it — careful, it's fragile!"
+quest.senior.thanks,太感谢了！下次实验课有不懂的随时问我～请你喝咖啡☕,"Thank you so much! Ask me anything before your next lab — coffee's on me ☕"

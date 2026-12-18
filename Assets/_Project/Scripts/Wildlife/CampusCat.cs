@@ -173,6 +173,7 @@ namespace CampusRx.Wildlife
             pettedDay = day;
             s.ModifyStats(mood: config.petMood);
             s.Toast("wildlife.cat_petted", name, config.petMood);
+            CampusRx.Quests.QuestEvents.Raise("cat.pet");
         }
     }
 }

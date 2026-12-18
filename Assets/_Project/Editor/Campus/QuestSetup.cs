@@ -1,0 +1,122 @@
+using CampusRx.Core;
+using CampusRx.Phone;
+using CampusRx.Quests;
+using UnityEditor;
+using UnityEngine;
+
+namespace CampusRx.Editor.Campus
+{
+    /// <summary>
+    /// Adds the side-quest system to the campus scene: QuestService on the systems object, the phone's 任务 app,
+    /// and the first four quests as assets in Data/Quests/ (created once; edit them in the Inspector afterwards —
+    /// rebuilding the campus never overwrites an existing quest asset).
+    /// </summary>
+    internal static class QuestSetup
+    {
+        const string Dir = GreyboxKit.Root + "/Data/Quests";
+        const string ConfigPath = Dir + "/QuestConfig.asset";
+
+        public static void Build(CampusGameplayBuilder.Context ctx, CampusGameplayBuilder.Result systems)
+        {
+            var phone = systems.systems.GetComponent<PhoneService>();
+            var save = systems.systems.GetComponent<SaveService>();
+            if (phone == null)
+            {
+                Debug.LogWarning("[Campus Rx] QuestSetup: no PhoneService in the scene; quests skipped.");
+                return;
+            }
+
+            var config = GreyboxKit.LoadOrCreate<QuestConfig>(ConfigPath);
+            config.markerMaterial = GreyboxKit.LoadOrCreateMaterial("M_Quest_Marker", new Color(1f, 0.78f, 0.2f));
+            config.quests = new[]
+            {
+                Seed("Quest_Meal", q =>
+                {
+                    q.id = "meal"; Text(q, "meal");
+                    q.phoneThread = PhoneThreads.Dorm; q.senderKey = "phone.sender.roommate2";
+                    q.offerDay = 0; q.offerAt = new ClockTime(11, 40);
+                    q.steps = new[]
+                    {
+                        Place("quest.meal.step1", "canteen_1", "quest.prompt.buy_meal", "quest.meal.got"),
+                        Place("quest.meal.step2", "dorm_a", "quest.prompt.hand_meal", null),
+                    };
+                    q.reward = new QuestReward { money = 15, mood = 3, favor = 3 };
+                }),
+                Seed("Quest_Cats", q =>
+                {
+                    q.id = "cats"; Text(q, "cats");
+                    q.phoneThread = PhoneThreads.Class; q.senderKey = "quest.sender.photo_club";
+                    q.offerDay = 0; q.offerAt = new ClockTime(9, 30);
+                    q.steps = new[] { new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.cats.step1", eventId = "cat.pet", count = 3 } };
+                    q.reward = new QuestReward { money = 20, mood = 5 };
+                }),
+                Seed("Quest_Book", q =>
+                {
+                    q.id = "book"; Text(q, "book");
+                    q.phoneThread = PhoneThreads.Class; q.senderKey = "phone.sender.monitor";
+                    q.offerDay = 0; q.offerAt = new ClockTime(15, 0);
+                    q.steps = new[]
+                    {
+                        Place("quest.book.step1", "library", "quest.prompt.find_book", "quest.book.got"),
+                        Place("quest.book.step2", "teaching", "quest.prompt.give_book", null),
+                    };
+                    q.reward = new QuestReward { mood = 2, favor = 2 };
+                }),
+                Seed("Quest_Senior", q =>
+                {
+                    q.id = "senior"; Text(q, "senior");
+                    q.phoneThread = PhoneThreads.Class; q.senderKey = "quest.sender.senior";
+                    q.offerDay = 1; q.offerAt = new ClockTime(10, 0);
+                    q.steps = new[]
+                    {
+                        Place("quest.senior.step1", "lab", "quest.prompt.get_kit", "quest.senior.got"),
+                        Place("quest.senior.step2", "library", "quest.prompt.give_kit", null),
+                    };
+                    q.reward = new QuestReward { money = 15, mood = 3, favor = 3 };
+                }),
+            };
+            EditorUtility.SetDirty(config);
+
+            var service = systems.systems.AddComponent<QuestService>();
+            service.Configure(systems.session, phone, save, config);
+            EditorUtility.SetDirty(service);
+
+            var view = Object.FindFirstObjectByType<PhoneView>(FindObjectsInactive.Include);
+            if (view != null)
+            {
+                view.SetQuestService(service);
+                EditorUtility.SetDirty(view);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        static QuestDefinition Seed(string file, System.Action<QuestDefinition> fill)
+        {
+            string path = $"{Dir}/{file}.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<QuestDefinition>(path);
+            if (existing != null) return existing;
+            var q = ScriptableObject.CreateInstance<QuestDefinition>();
+            fill(q);
+            System.IO.Directory.CreateDirectory(Dir);
+            AssetDatabase.CreateAsset(q, path);
+            return q;
+        }
+
+        static void Text(QuestDefinition q, string key)
+        {
+            q.titleKey = $"quest.{key}.title";
+            q.descriptionKey = $"quest.{key}.desc";
+            q.offerTextKey = $"quest.{key}.offer";
+            q.thanksTextKey = $"quest.{key}.thanks";
+        }
+
+        static QuestStep Place(string objective, string placeId, string prompt, string doneToast) => new QuestStep
+        {
+            kind = QuestStepKind.InteractAtPlace,
+            objectiveKey = objective,
+            placeId = placeId,
+            promptKey = prompt,
+            doneToastKey = doneToast,
+        };
+    }
+}
