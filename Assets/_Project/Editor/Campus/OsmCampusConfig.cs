@@ -61,6 +61,21 @@ namespace CampusRx.Editor.Campus
         [Tooltip("Road types surfaced with stone paving (人行道 / 广场铺地); every other type is asphalt.")]
         public string[] pavedRoadTypes = { "footway", "path", "pedestrian", "steps", "cycleway" };
 
+        [Header("Water (below the land) and stone arch bridges")]
+        [Tooltip("Water surface height (land is 0).")]
+        public float waterLevel = -0.5f;
+        [Min(0.2f)] public float waterDepth = 1.2f;
+        [Tooltip("Granite coping along the shore (covers the ground mesh steps).")]
+        [Min(0.1f)] public float bankCopingWidth = 0.5f;
+        public float bankCopingHeight = 0.06f;
+        [Tooltip("Smallest ground cell near the shore (smaller = cleaner shoreline, more triangles).")]
+        [Min(0.1f)] public float groundMinCell = 0.5f;
+        [Min(0f)] public float bridgeRiseFootway = 2.3f;
+        [Min(0f)] public float bridgeRiseRoad = 0.8f;
+        [Min(0.1f)] public float bridgeDeckThickness = 0.45f;
+        [Min(0.5f)] public float bridgePostSpacing = 1.5f;
+        [Min(0.3f)] public float bridgeRailHeight = 0.85f;
+
         [Header("Water, walls, trees")]
         [Min(0.5f)] public float bankWallHeight = 2.6f;
         [Min(1f)] public float boundaryWallHeight = 2.4f;

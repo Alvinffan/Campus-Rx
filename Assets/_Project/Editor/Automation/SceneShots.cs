@@ -41,6 +41,46 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>Bridges from the side and the bank, plus a lake view (water_*.png).</summary>
+        public static void Water()
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 55f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 800f;
+                var bridges = GameObject.Find("Bridges");
+                if (bridges != null)
+                    for (int i = 0; i < Mathf.Min(3, bridges.transform.childCount); i++)
+                    {
+                        var deck = bridges.transform.GetChild(i).Find("Deck");
+                        if (deck == null) continue;
+                        var b = deck.GetComponent<Renderer>().bounds;
+                        var along = b.size.x > b.size.z ? Vector3.right : Vector3.forward;
+                        var across = Vector3.Cross(Vector3.up, along);
+                        Vector3 c = b.center;
+                        Shoot(cam, c + across * (b.size.magnitude * 0.9f + 6f) + along * 3f + Vector3.up * 1.2f, c + Vector3.down * 0.5f, $"water_bridge_{i}.png");
+                        Shoot(cam, c + along * (b.extents.magnitude + 5f) + Vector3.up * 1.7f, c + Vector3.up * 1f, $"water_bridge_{i}_deck.png");
+                        // Low view along the water towards the arch (the river runs across the deck).
+                        Shoot(cam, c + across * 11f + Vector3.up * 0.1f, c + Vector3.down * 0.6f, $"water_bridge_{i}_arch.png");
+                    }
+                var lake = GameObject.Find("Water_Surface");
+                if (lake != null)
+                {
+                    var b = lake.GetComponent<Renderer>().bounds;
+                    // Swan lake from its shore: swans are placed on it.
+                    var swans = Object.FindFirstObjectByType<CampusRx.Wildlife.SwanFlock>();
+                    if (swans != null && swans.transform.childCount > 0)
+                    {
+                        var p = swans.transform.GetChild(0).position;
+                        Shoot(cam, p + new Vector3(-14f, 2.2f, -10f), p, "water_lake.png");
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>Close-ups of one tree of each kind (tree_*.png) to check bark and leaf cards.</summary>
         public static void Trees()
         {

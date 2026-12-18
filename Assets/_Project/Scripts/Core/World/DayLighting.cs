@@ -19,6 +19,8 @@ namespace CampusRx.Core
 
         /// <summary>Current lamp glow multiplier (0 by day, up to the curve's peak at night).</summary>
         public float LampGlow { get; private set; }
+        static readonly int SkyZenithId = Shader.PropertyToID("_CampusSkyZenith");
+        static readonly int SkyHorizonId = Shader.PropertyToID("_CampusSkyHorizon");
         Material lampMaterial;
         Material skyMaterial;
 
@@ -93,6 +95,8 @@ namespace CampusRx.Core
                 Color zenith = config.skyZenith.Evaluate(t), horizon = config.skyHorizon.Evaluate(t);
                 skyMaterial.SetColor("_Zenith", zenith);
                 skyMaterial.SetColor("_Horizon", horizon);
+                Shader.SetGlobalColor(SkyZenithId, zenith); // water reflections (CampusRx/Water)
+                Shader.SetGlobalColor(SkyHorizonId, horizon);
                 skyMaterial.SetColor("_Ground", RenderSettings.fogColor);
                 skyMaterial.SetFloat("_Stars", config.stars.Evaluate(hour));
                 if (sun != null)

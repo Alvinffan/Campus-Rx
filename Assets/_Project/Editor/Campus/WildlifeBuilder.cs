@@ -13,6 +13,16 @@ namespace CampusRx.Editor.Campus
         const string ConfigPath = GreyboxKit.Root + "/Data/Wildlife/WildlifeConfig.asset";
         static readonly HashSet<string> WalkRoads = new HashSet<string> { "footway", "path", "pedestrian", "residential", "unclassified", "service", "living_street" };
 
+        static Material KoiMaterial(string name, string hex)
+        {
+            ColorUtility.TryParseHtmlString(hex, out var c);
+            var m = GreyboxKit.LoadOrCreateMaterial(name, c);
+            m.SetFloat("_Cull", 0f); // simple procedural mesh: draw both sides
+            m.SetFloat("_Smoothness", 0.55f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         public static void Build(GameSession session, List<(string name, List<Vector2> pts)> water, List<(string type, float width, List<Vector2> pts)> roads,
             List<List<Vector2>> footprints, List<Vector2> boundary, float waterHeight, string swanLake)
         {
@@ -29,10 +39,32 @@ namespace CampusRx.Editor.Campus
                     GreyboxKit.LoadOrCreateMaterial("M_Cat_Grey", new Color(0.50f, 0.50f, 0.52f)),
                     GreyboxKit.LoadOrCreateMaterial("M_Cat_Tabby", new Color(0.55f, 0.45f, 0.33f)),
                 };
+            if (config.koiMaterials == null || config.koiMaterials.Length == 0)
+            {
+                config.koiMaterials = new[]
+                {
+                    KoiMaterial("M_Koi_Orange", "#E8752A"), KoiMaterial("M_Koi_White", "#EDEBE6"), KoiMaterial("M_Koi_Gold", "#E9B74A"),
+                    KoiMaterial("M_Koi_Red", "#C9452F"), KoiMaterial("M_Koi_Black", "#2E2E30"), KoiMaterial("M_Koi_Orange2", "#F08C3C"),
+                };
+                EditorUtility.SetDirty(config);
+            }
             if (config.catDetail == null) config.catDetail = GreyboxKit.LoadOrCreateMaterial("M_Cat_Nose", new Color(0.90f, 0.55f, 0.60f));
             EditorUtility.SetDirty(config);
 
             var root = new GameObject("Wildlife").transform;
+
+            // Koi in every water body, numbers by area.
+            int school = 0;
+            foreach (var w in water)
+            {
+                float area = Mathf.Abs(PolygonUtil.SignedArea(w.pts));
+                int n = Mathf.Clamp(Mathf.RoundToInt(area / 100f * config.koiPerHundredSquareMetres), config.koiMinPerWater, config.koiMaxPerWater);
+                if (area < 30f) continue;
+                var go = new GameObject($"Koi_{(string.IsNullOrEmpty(w.name) ? school.ToString() : w.name)}");
+                go.AddComponent<KoiSchool>().Configure(session, config, w.pts.ToArray(), waterHeight, n, 7919 * (school + 1));
+                school++;
+            }
+            Debug.Log($"[Campus Rx] Koi schools: {school}.");
 
             var lake = water.FirstOrDefault(w => w.name == swanLake);
             if (lake.pts != null)

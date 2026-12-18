@@ -197,6 +197,16 @@ namespace CampusRx.Editor.Campus
             }
         }
 
+        /// <summary>Quad a-b-c-d (in order around it) facing <paramref name="outward"/>; UVs = world xz in metres.</summary>
+        public void AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward) => Quad(a, b, c, d, outward);
+
+        /// <summary>Quad with explicit UVs (e.g. metres along a wall and metres up).</summary>
+        public void AddQuadUV(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
+        {
+            Tri(a, b, c, outward, ua, ub, uc);
+            Tri(a, c, d, outward, ua, uc, ud);
+        }
+
         /// <summary>
         /// One quad (foliage card) with its own vertex normal, e.g. pointing out of a tree crown so alpha-cut
         /// leaves light like one soft volume. UV 0..1 (flipU mirrors it for variety).

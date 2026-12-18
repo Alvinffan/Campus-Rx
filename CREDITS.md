@@ -8,5 +8,5 @@
 ## 贴图
 
 - 地面 / 树皮 / 树叶照片贴图来自 [ambientCG](https://ambientcg.com)，CC0 1.0（公共领域，可商用，不要求署名）：
-  Grass004（草地）、PavingStones128（人行道铺地）、Asphalt031（车行道、停车场、跑道）、Bark007（树皮）、LeafSet024（阔叶树冠，由 `Editor/Campus/TreeKit.cs` 拼成树叶簇贴图）。
+  Grass004（草地）、Ground037（湖底）、Bricks066（驳岸条石）、Granite005A（石拱桥、驳岸压顶）、PavingStones128（人行道铺地）、Asphalt031（车行道、停车场、跑道）、Bark007（树皮）、LeafSet024（阔叶树冠，由 `Editor/Campus/TreeKit.cs` 拼成树叶簇贴图）。
   樱花、垂柳、雪松的叶簇贴图由 TreeKit 用代码绘制。

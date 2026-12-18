@@ -33,6 +33,23 @@ MonoBehaviour:
   swanBody: {fileID: 2100000, guid: 065d8ec8916e54086ac30ee07642419f, type: 2}
   swanBeak: {fileID: 2100000, guid: 3433b48cb6c7c4b47957d0ae2dfbd585, type: 2}
   cygnetBody: {fileID: 2100000, guid: 33ceae4aa2bc54b20a9015f27a8bf0a5, type: 2}
+  koiPerHundredSquareMetres: 0.5
+  koiMinPerWater: 4
+  koiMaxPerWater: 40
+  koiSpeed: 0.5
+  koiFleeSpeed: 2.4
+  koiFleeRadius: 3.5
+  koiTurnRate: 60
+  koiShoreLookAhead: 1.4
+  koiDepth: {x: 0.08, y: 0.3}
+  koiLength: {x: 0.35, y: 0.6}
+  koiMaterials:
+  - {fileID: 2100000, guid: b2c1999dfafce40e894b302789454c20, type: 2}
+  - {fileID: 2100000, guid: bae684916a38a4ca88d37498af871bdc, type: 2}
+  - {fileID: 2100000, guid: f9f15d0e799614d668fbf6448b33c273, type: 2}
+  - {fileID: 2100000, guid: 557838b40553a46a4a93804977f32f5c, type: 2}
+  - {fileID: 2100000, guid: c58d831c09f36486a95f9926cef39889, type: 2}
+  - {fileID: 2100000, guid: 21ed1c1a3464d4047a549923da568bae, type: 2}
   catCount: 10
   catWalkSpeed: 0.9
   catFleeSpeed: 4

@@ -30,6 +30,22 @@ namespace CampusRx.Wildlife
         [Min(0f)] public float walkToastRadius = 35f;
         public Material swanBody, swanBeak, cygnetBody;
 
+        [Header("Koi (锦鲤) in every lake and river")]
+        [Tooltip("Fish per 100 m² of water.")]
+        [Min(0f)] public float koiPerHundredSquareMetres = 0.5f;
+        [Min(0)] public int koiMinPerWater = 4;
+        [Min(0)] public int koiMaxPerWater = 40;
+        [Min(0.05f)] public float koiSpeed = 0.5f;
+        [Min(0.1f)] public float koiFleeSpeed = 2.4f;
+        [Min(0f)] public float koiFleeRadius = 3.5f;
+        [Min(10f)] public float koiTurnRate = 60f;
+        [Min(0.3f)] public float koiShoreLookAhead = 1.4f;
+        [Tooltip("Depth below the surface (min, max) in metres.")]
+        public Vector2 koiDepth = new Vector2(0.08f, 0.3f);
+        [Tooltip("Fish length (min, max) in metres.")]
+        public Vector2 koiLength = new Vector2(0.35f, 0.6f);
+        public Material[] koiMaterials;
+
         [Header("Cats")]
         [Min(0)] public int catCount = 10;
         [Min(0.1f)] public float catWalkSpeed = 0.9f;

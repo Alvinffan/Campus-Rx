@@ -52,7 +52,6 @@ namespace CampusRx.Editor.Campus
             ["parking"] = (new Color(0.55f, 0.55f, 0.55f), 0.018f),
         };
 
-        const float WaterHeight = 0.035f;
         const float RoadHeight = 0.05f;
 
         [MenuItem("Campus Rx/Stage 1/Build Campus From OSM")]
@@ -112,12 +111,13 @@ namespace CampusRx.Editor.Campus
             EditorUtility.SetDirty(layout);
 
             // --- Ground, areas, water, roads ---
-            BuildGround(env, boundary, mats, meshes);
-            BuildAreas(env, data, config, mats, meshes);
+            BuildGround(env, boundary, water, config, mats, meshes);
+            BuildAreas(env, data, config, water, mats, meshes);
             var crossing = FindWaterCrossings(roads, water);
+            var spans = FindBridgeSpans(roads, water, crossing);
             BuildWater(env, water, roads, crossing, config, mats, meshes);
-            BuildRoads(env, roads, specs, config, mats, meshes);
-            BuildRailings(env, roads, water, crossing, config, mats);
+            BuildRoads(env, roads, specs, spans, config, mats, meshes);
+            BuildBridges(env, spans, config, meshes);
 
             // --- Buildings ---
             var buildingsRoot = new GameObject("Buildings").transform;
@@ -193,7 +193,7 @@ namespace CampusRx.Editor.Campus
                 }
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
-            WildlifeBuilder.Build(systems.session, water, roads.Select(r => (r.type, r.width, r.pts)).ToList(), footprints, boundary, WaterHeight, config.swanLake);
+            WildlifeBuilder.Build(systems.session, water, roads.Select(r => (r.type, r.width, r.pts)).ToList(), footprints, boundary, config.waterLevel, config.swanLake);
 
             // Interiors and other builders may make meshes without registering them; anything not yet an
             // asset would otherwise be written inline into Campus.unity (tens of MB), so sweep them up here.
@@ -319,19 +319,19 @@ namespace CampusRx.Editor.Campus
 
         // ---------------------------------------------------------------- geometry
 
-        static void BuildGround(Transform env, List<Vector2> boundary, Mats mats, List<Mesh> meshes)
+        static void BuildGround(Transform env, List<Vector2> boundary, List<(string name, List<Vector2> pts)> water,
+            OsmCampusConfig config, Mats mats, List<Mesh> meshes)
         {
             var min = new Vector2(boundary.Min(p => p.x), boundary.Min(p => p.y)) - Vector2.one * 30f;
             var max = new Vector2(boundary.Max(p => p.x), boundary.Max(p => p.y)) + Vector2.one * 30f;
-            // A mesh with UVs in metres (not a Plane primitive) so the grass texture tiles at its real size.
-            var builder = new MeshBuilder();
-            builder.AddFlatPolygon(new List<Vector2> { min, new Vector2(min.x, max.y), max, new Vector2(max.x, min.y) }, 0f);
-            AddMeshObject(env, "Ground", builder.ToMesh("Ground"), mats.grey.ground, meshes, collider: true);
+            // Mesh with UVs in metres and holes where the water is (the water sits below the land).
+            var mesh = WaterBuilder.GroundWithHoles(min, max, water.Select(w => w.pts).ToList(), config.groundMinCell);
+            AddMeshObject(env, "Ground", mesh, mats.grey.ground, meshes, collider: true);
             var ground = env.Find("Ground");
             if (ground != null) ground.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
-        static void BuildAreas(Transform env, OsmCampusData data, OsmCampusConfig config, Mats mats, List<Mesh> meshes)
+        static void BuildAreas(Transform env, OsmCampusData data, OsmCampusConfig config, List<(string name, List<Vector2> pts)> water, Mats mats, List<Mesh> meshes)
         {
             var root = new GameObject("Areas").transform;
             root.SetParent(env);
@@ -340,7 +340,12 @@ namespace CampusRx.Editor.Campus
                 if (!AreaStyles.TryGetValue(group.Key, out var style)) continue;
                 var builder = new MeshBuilder();
                 foreach (var a in group)
-                    builder.AddFlatPolygon(PolygonUtil.Clean(OsmCampusData.Points(a.pts).Select(p => p * config.positionScale).ToList()), style.height);
+                {
+                    var poly = PolygonUtil.Clean(OsmCampusData.Points(a.pts).Select(p => p * config.positionScale).ToList());
+                    // Areas overlapping a lake would cover the lowered water: skip those.
+                    if (water.Any(w => PolygonUtil.Contains(w.pts, PolygonUtil.Centroid(poly)) || poly.Count(p => PolygonUtil.Contains(w.pts, p)) > poly.Count / 3)) continue;
+                    builder.AddFlatPolygon(poly, style.height);
+                }
                 AddMeshObject(root, $"Area_{group.Key}", builder.ToMesh($"Area_{group.Key}"), mats.areas[group.Key], meshes, collider: false);
             }
         }
@@ -350,10 +355,7 @@ namespace CampusRx.Editor.Campus
         {
             var root = new GameObject("Water").transform;
             root.SetParent(env);
-            var surface = new MeshBuilder();
-            foreach (var w in water)
-                surface.AddFlatPolygon(w.pts, WaterHeight);
-            AddMeshObject(root, "Water_Surface", surface.ToMesh("Water_Surface"), mats.grey.water, meshes, collider: false);
+            WaterBuilder.BuildWater(root, water, config, WaterBuilder.LoadMaterials(), meshes);
 
             // Invisible bank walls (1 m pieces merged into runs), open where a road crosses onto the water.
             var crossSegs = new List<(Vector2 a, Vector2 b, float half)>();
@@ -387,12 +389,17 @@ namespace CampusRx.Editor.Campus
             }
         }
 
-        static void BuildRailings(Transform env, List<Road> roads, List<(string name, List<Vector2> pts)> water,
-            Dictionary<Road, List<int>> crossing, OsmCampusConfig config, Mats mats)
+        sealed class Span
         {
-            var root = new GameObject("Bridges").transform;
-            root.SetParent(env);
-            int count = 0;
+            public Road road;
+            public int seg;
+            public float t0, t1, w0, w1; // deck ends / water part along the segment (0..1)
+        }
+
+        /// <summary>Bridge extent for each road segment that crosses water: the water part plus a little onto each bank.</summary>
+        static List<Span> FindBridgeSpans(List<Road> roads, List<(string name, List<Vector2> pts)> water, Dictionary<Road, List<int>> crossing)
+        {
+            var list = new List<Span>();
             foreach (var kv in crossing)
             {
                 var r = kv.Key;
@@ -401,26 +408,43 @@ namespace CampusRx.Editor.Campus
                     Vector2 a = r.pts[i - 1], b = r.pts[i];
                     float len = Vector2.Distance(a, b);
                     if (len < 0.1f) continue;
-                    // Part of the segment over water, extended 1.5 m onto each bank.
-                    float t0 = 1f, t1 = 0f;
-                    for (int k = 0; k <= 40; k++)
+                    float w0 = 1f, w1 = 0f;
+                    for (int k = 0; k <= 60; k++)
                     {
-                        float t = k / 40f;
-                        if (water.Any(w => PolygonUtil.Contains(w.pts, Vector2.Lerp(a, b, t)))) { t0 = Mathf.Min(t0, t); t1 = Mathf.Max(t1, t); }
+                        float t = k / 60f;
+                        if (water.Any(w => PolygonUtil.Contains(w.pts, Vector2.Lerp(a, b, t)))) { w0 = Mathf.Min(w0, t); w1 = Mathf.Max(w1, t); }
                     }
-                    if (t1 < t0) continue;
-                    t0 = Mathf.Max(0f, t0 - 1.5f / len);
-                    t1 = Mathf.Min(1f, t1 + 1.5f / len);
-                    Vector2 dir = (b - a) / len, side = new Vector2(-dir.y, dir.x) * (r.width * 0.5f + 0.1f);
-                    Vector2 p0 = Vector2.Lerp(a, b, t0), p1 = Vector2.Lerp(a, b, t1);
-                    Wall(root, $"Rail_{count}_L", p0 + side, p1 + side, 1.0f, 0.15f, mats.railing);
-                    Wall(root, $"Rail_{count}_R", p0 - side, p1 - side, 1.0f, 0.15f, mats.railing);
-                    count++;
+                    if (w1 < w0) continue;
+                    float t0 = Mathf.Max(0f, w0 - 2.5f / len), t1 = Mathf.Min(1f, w1 + 2.5f / len);
+                    list.Add(new Span { road = r, seg = i, t0 = t0, t1 = t1, w0 = (w0 - t0) / (t1 - t0), w1 = (w1 - t0) / (t1 - t0) });
                 }
             }
+            return list;
         }
 
-        static void BuildRoads(Transform env, List<Road> roads, List<BuildingSpec> specs, OsmCampusConfig config, Mats mats, List<Mesh> meshes)
+        static void BuildBridges(Transform env, List<Span> spans, OsmCampusConfig config, List<Mesh> meshes)
+        {
+            var root = new GameObject("Bridges").transform;
+            root.SetParent(env);
+            var mats = WaterBuilder.LoadMaterials();
+            int count = 0;
+            foreach (var sp in spans)
+            {
+                Vector2 a = sp.road.pts[sp.seg - 1], b = sp.road.pts[sp.seg];
+                WaterBuilder.BuildBridge(root, count++, new WaterBuilder.BridgeSpan
+                {
+                    p0 = Vector2.Lerp(a, b, sp.t0),
+                    p1 = Vector2.Lerp(a, b, sp.t1),
+                    waterT0 = sp.w0,
+                    waterT1 = sp.w1,
+                    width = sp.road.width,
+                    vehicle = !config.IsPavedRoad(sp.road.type),
+                }, config, mats, RoadHeight, meshes);
+            }
+            Debug.Log($"[Campus Rx] Stone arch bridges: {count}.");
+        }
+
+        static void BuildRoads(Transform env, List<Road> roads, List<BuildingSpec> specs, List<Span> spans, OsmCampusConfig config, Mats mats, List<Mesh> meshes)
         {
             var root = new GameObject("Roads").transform;
             root.SetParent(env);
@@ -434,6 +458,13 @@ namespace CampusRx.Editor.Campus
                 {
                     Vector2 a = r.pts[i - 1], b = r.pts[i];
                     if (specs.Any(s => InsideSpec((a + b) * 0.5f, s, -0.5f))) continue; // no road through enterable floors
+                    var span = spans.FirstOrDefault(sp => sp.road == r && sp.seg == i);
+                    if (span != null) // the bridge deck replaces the part over the water
+                    {
+                        if (span.t0 > 0.01f) builder.AddSegment(a, Vector2.Lerp(a, b, span.t0), r.width, RoadHeight + lift);
+                        if (span.t1 < 0.99f) builder.AddSegment(Vector2.Lerp(a, b, span.t1), b, r.width, RoadHeight + lift);
+                        continue;
+                    }
                     builder.AddSegment(a, b, r.width, RoadHeight + lift);
                 }
             }
@@ -804,7 +835,7 @@ namespace CampusRx.Editor.Campus
         // ---------------------------------------------------------------- helpers
 
         /// <summary>Thin invisible (mat null) or visible wall along a ground line.</summary>
-        static void Wall(Transform parent, string name, Vector2 a, Vector2 b, float height, float thickness, Material mat)
+        internal static void Wall(Transform parent, string name, Vector2 a, Vector2 b, float height, float thickness, Material mat)
         {
             Vector2 d = b - a;
             if (d.magnitude < 0.05f) return;
@@ -815,10 +846,10 @@ namespace CampusRx.Editor.Campus
                 Object.DestroyImmediate(go.GetComponent<Renderer>());
         }
 
-        static void AddMeshObject(Transform parent, string name, Mesh mesh, Material mat, List<Mesh> meshes, bool collider) =>
+        internal static void AddMeshObject(Transform parent, string name, Mesh mesh, Material mat, List<Mesh> meshes, bool collider) =>
             AddMeshObject(parent, name, mesh, new[] { mat }, meshes, collider);
 
-        static void AddMeshObject(Transform parent, string name, Mesh mesh, Material[] mats, List<Mesh> meshes, bool collider)
+        internal static void AddMeshObject(Transform parent, string name, Mesh mesh, Material[] mats, List<Mesh> meshes, bool collider)
         {
             if (mesh.vertexCount == 0) return;
             var go = new GameObject(name);

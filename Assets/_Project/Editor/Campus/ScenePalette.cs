@@ -197,6 +197,8 @@ namespace CampusRx.Editor.Campus
                 AssetDatabase.CreateAsset(sky, skyPath);
             }
             if (sky.shader != shader) sky.shader = shader;
+            Shader.SetGlobalColor("_CampusSkyZenith", p.skyZenith); // water reflections in edit mode
+            Shader.SetGlobalColor("_CampusSkyHorizon", p.skyHorizon);
             sky.SetColor("_Zenith", p.skyZenith);
             sky.SetColor("_Horizon", p.skyHorizon);
             sky.SetColor("_Ground", p.skyGround);

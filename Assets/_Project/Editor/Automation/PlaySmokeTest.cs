@@ -159,6 +159,30 @@ namespace CampusRx.Editor.Automation
             Check(session.Clock.Now - t0 >= 2, $"clock advances ({t0} -> {session.Clock.Now})");
             yield return Screenshot("start");
 
+            // --- Koi swim in the water (look down at one from the bank) ---
+            CampusRx.Wildlife.KoiSchool biggest = null;
+            foreach (var k in Object.FindObjectsByType<CampusRx.Wildlife.KoiSchool>(FindObjectsSortMode.None))
+                if (biggest == null || k.transform.childCount > biggest.transform.childCount) biggest = k;
+            Check(biggest != null && biggest.transform.childCount > 0, $"koi spawned ({(biggest != null ? biggest.transform.childCount : 0)} in the biggest school)");
+            if (biggest != null && biggest.transform.childCount > 0)
+            {
+                var koi = biggest.transform.GetChild(0);
+                var start = koi.position;
+                var camGo = new GameObject("_KoiShotCam");
+                var cam = camGo.AddComponent<Camera>();
+                cam.depth = 100f; cam.fieldOfView = 50f;
+                camGo.transform.position = koi.position + new Vector3(-2.5f, 3.2f, -2.5f);
+                camGo.transform.LookAt(koi.position);
+                yield return 0.4f;
+                yield return Screenshot("koi");
+                camGo.transform.position = koi.position + new Vector3(-16f, 4f, -12f);
+                camGo.transform.LookAt(koi.position);
+                yield return 0.3f;
+                yield return Screenshot("water_wide");
+                Object.Destroy(camGo);
+                Check((koi.position - start).sqrMagnitude > 0.01f, "koi move");
+            }
+
             // --- Frame time over 3 s at the dorm with NPCs around (editor numbers: slower than a build) ---
             int frames = 0;
             double sampleStart = UnityEditor.EditorApplication.timeSinceStartup;
