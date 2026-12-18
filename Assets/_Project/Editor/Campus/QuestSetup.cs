@@ -94,12 +94,40 @@ namespace CampusRx.Editor.Campus
                     };
                     q.reward = new QuestReward { energy = -10, mood = 8, favor = 3 };
                 }),
+                Seed("Quest_Thief", q =>
+                {
+                    q.id = "thief"; Text(q, "thief");
+                    q.phoneThread = PhoneThreads.Dorm; q.senderKey = "phone.sender.roommate1";
+                    q.offerDay = 1; q.offerAt = new ClockTime(13, 0);
+                    q.steps = new[]
+                    {
+                        Place("quest.thief.step1", "gate", "quest.prompt.cctv", "quest.thief.clue"),
+                        new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.thief.step2", eventId = "thief.photo", count = 1 },
+                        Place("quest.thief.step3", "gate", "quest.prompt.give_photo", null),
+                    };
+                    q.reward = new QuestReward { money = 30, mood = 5, favor = 5 };
+                }),
             };
             EditorUtility.SetDirty(config);
 
             var service = systems.systems.AddComponent<QuestService>();
             service.Configure(systems.session, phone, save, config);
             EditorUtility.SetDirty(service);
+
+            // 抓偷外卖的人: the suspect loiters near the delivery rack during the quest's photo step.
+            var rack = GameObject.Find("外卖架");
+            if (rack != null)
+            {
+                var thiefConfig = GreyboxKit.LoadOrCreate<CampusRx.Errands.ThiefConfig>(GreyboxKit.Root + "/Data/Errands/ThiefConfig.asset");
+                var thief = GreyboxKit.PlaceCharacter(rack.transform.parent, "Delivery_Thief", Vector3.zero, 0f, "delivery_thief");
+                thief.transform.position = rack.transform.TransformPoint(new Vector3(-6f, 0f, 4f));
+                var agent = thief.AddComponent<UnityEngine.AI.NavMeshAgent>();
+                agent.radius = 0.3f; agent.height = 1.6f; agent.angularSpeed = 420f; agent.acceleration = 10f;
+                agent.stoppingDistance = 0.3f; agent.avoidancePriority = 60;
+                var dt = thief.AddComponent<CampusRx.Errands.DeliveryThief>();
+                dt.Configure(systems.session, service, thiefConfig, rack.transform, thief.transform);
+                EditorUtility.SetDirty(dt);
+            }
 
             var view = Object.FindFirstObjectByType<PhoneView>(FindObjectsInactive.Include);
             if (view != null)

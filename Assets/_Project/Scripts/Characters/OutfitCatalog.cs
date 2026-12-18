@@ -136,6 +136,7 @@ namespace CampusRx.Characters
 
             // Hats / head
             new OutfitItem("hat_cap_red", OutfitSlot.Hat, OutfitStyle.HatCap, "#FF6B6B", "#FF8F8F"),
+            new OutfitItem("hat_cap_black", OutfitSlot.Hat, OutfitStyle.HatCap, "#2B2D33", "#43464F", npc: false),
             new OutfitItem("hat_helmet_courier", OutfitSlot.Hat, OutfitStyle.HatHelmet, "#7DCB95", "#FFE27A", npc: false),
             new OutfitItem("hat_goggles", OutfitSlot.Hat, OutfitStyle.HatGoggles, "#BEE3FF", "#E8F5FF", npc: false),
             new OutfitItem("hat_bow_coral", OutfitSlot.Hat, OutfitStyle.HatHairClip, "#FF8A7A", "#FF6F61"),
@@ -175,6 +176,7 @@ namespace CampusRx.Characters
             P("courier", FaceStyle.Cheerful, "#F7CFAE", 1f, "hair_short_black", "top_jacket_courier", "bottom_trousers_dark", "shoes_dark", hat: "hat_helmet_courier", back: "back_delivery_box"),
             P("senpai_piano", FaceStyle.Calm, StandardSkin, 0.95f, "hair_straight_black", "top_dress_navy", "bottom_skirt_navy", "shoes_flats_navy", hand: "hand_sheet_music"),
             P("student_sample", FaceStyle.Smile, StandardSkin, 1f, "hair_long_black", "top_tee_teal", "bottom_trousers_light", "shoes_white", hat: "hat_headphones", hand: "hand_milk_tea"),
+            P("delivery_thief", FaceStyle.Neutral, StandardSkin, 1f, "hair_short_black", "top_hoodie_grey", "bottom_trousers_dark", "shoes_dark", hat: "hat_cap_black", glasses: "glasses_sun"),
             P("lab_partner", FaceStyle.Cheerful, StandardSkin, 1f, "hair_bob_brown", "top_sweater_yellow", "bottom_trousers_purple", "shoes_white", glasses: "glasses_goggles_neck", hand: "hand_flask"),
         };
 

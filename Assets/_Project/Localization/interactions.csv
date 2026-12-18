@@ -51,3 +51,7 @@ chores.reminder_again,宿舍垃圾还在地上呢，该你打扫卫生了！,"Th
 chores.thanks,哇宿舍好干净，辛苦啦！,"Wow, the room is so clean. Thanks!"
 chores.complain,垃圾我们先倒了……下次轮到你记得哦。,"We took the trash out ourselves… Remember next time it's your turn."
 chores.nag,对了，今天该你打扫卫生了哦。,"By the way, it's your turn to clean today."
+# 抓偷外卖的人 (DeliveryThief)
+interact.photo_thief,偷偷拍下他,Snap a photo of him
+thief.spotted,他好像发现你了，快步走开了……从背后悄悄靠近试试,"He noticed you and walked off… try sneaking up from behind"
+thief.photo_taken,咔嚓！拍到了他的正脸和外卖袋,Click! Got his face and the takeaway bag

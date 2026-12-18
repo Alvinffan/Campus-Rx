@@ -509,6 +509,13 @@ MonoBehaviour:
     accent: {r: 1, g: 0.56078434, b: 0.56078434, a: 1}
     starter: 1
     npc: 1
+  - id: hat_cap_black
+    slot: 4
+    style: 50
+    color: {r: 0.16862746, g: 0.1764706, b: 0.2, a: 1}
+    accent: {r: 0.2627451, g: 0.27450982, b: 0.30980393, a: 1}
+    starter: 0
+    npc: 0
   - id: hat_helmet_courier
     slot: 4
     style: 51
@@ -789,6 +796,20 @@ MonoBehaviour:
       hat: hat_headphones
       glasses: 
       hand: hand_milk_tea
+      back: 
+  - id: delivery_thief
+    look:
+      skin: {r: 1, g: 0.8784314, b: 0.78039217, a: 1}
+      face: 8
+      build: 1
+      hair: hair_short_black
+      top: top_hoodie_grey
+      topTint: {r: 0, g: 0, b: 0, a: 0}
+      bottom: bottom_trousers_dark
+      shoes: shoes_dark
+      hat: hat_cap_black
+      glasses: glasses_sun
+      hand: 
       back: 
   - id: lab_partner
     look:

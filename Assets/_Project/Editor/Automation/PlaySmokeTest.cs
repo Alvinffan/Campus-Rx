@@ -240,11 +240,16 @@ namespace CampusRx.Editor.Automation
         }
 
         /// <summary>Stand ~1.3 m from <paramref name="target"/> on walkable ground, facing it. False if no such spot.</summary>
-        bool StandFacing(Vector3 target, float distance = 1.3f)
+        bool StandFacing(Vector3 target, float distance = 1.3f) => StandFacing(target, distance, Vector3.forward);
+
+        // Tries the preferred side first, then the others in 45 degree steps.
+        bool StandFacing(Vector3 target, float distance, Vector3 preferred)
         {
+            preferred.y = 0f;
+            if (preferred.sqrMagnitude < 1e-4f) preferred = Vector3.forward;
             for (int k = 0; k < 8; k++)
             {
-                var dir = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward;
+                var dir = Quaternion.Euler(0f, (k % 2 == 0 ? k / 2 : -(k + 1) / 2) * 45f, 0f) * preferred.normalized;
                 var probe = target + dir * distance;
                 if (!NavMesh.SamplePosition(new Vector3(probe.x, target.y, probe.z), out var hit, 0.6f, NavMesh.AllAreas))
                     continue;
@@ -306,8 +311,13 @@ namespace CampusRx.Editor.Automation
                 yield break;
             session.Clock.JumpTo(session.Clock.Now.Next(10 * 60 + 30));
             yield return 0.3f;
-            foreach (var id in new[] { "meal", "book", "cats", "senior", "club", "run" })
+            foreach (var id in new[] { "meal", "book", "cats", "senior", "club", "thief", "run" })
             {
+                if (id == "thief")
+                {
+                    session.Clock.JumpTo(session.Clock.Now.Next(13 * 60 + 5));
+                    yield return 0.3f;
+                }
                 if (id == "run")
                 {
                     session.Clock.JumpTo(session.Clock.Now.Next(17 * 60 + 5));
@@ -353,6 +363,33 @@ namespace CampusRx.Editor.Automation
                         Debug.Log($"[Smoke] cat {cat}: stood {stoodCat}, prompt {(interactor.Current != null ? interactor.Current.name : "none")}, locked {session.InputLocked}");
                         if (interactor.Current is CampusRx.Wildlife.CampusCat)
                             yield return PressKey(UnityEngine.InputSystem.Key.E);
+                    }
+                    else if (step.eventId == "thief.photo")
+                    {
+                        var thief = Object.FindAnyObjectByType<CampusRx.Errands.DeliveryThief>();
+                        Check(thief != null, "delivery thief exists");
+                        if (thief == null) break;
+                        for (float t = 0f; t < 3f && !thief.IsAvailable(session); t += 0.1f)
+                            yield return 0.1f;
+                        Check(thief.IsVisible, "thief: shows up near the rack during the photo step");
+                        if (thief.TimesSpooked == 0)
+                        {
+                            // Walking up from the front spooks him.
+                            StandFacing(thief.transform.position, 1.5f, thief.transform.forward);
+                            yield return 0.6f;
+                            Check(thief.TimesSpooked > 0 && thief.IsFleeing, $"thief: approaching from the front spooks him (spooked {thief.TimesSpooked})");
+                        }
+                        Debug.Log($"[Smoke] thief spooked {thief.TimesSpooked} times before the photo");
+                        for (float t = 0f; t < 20f && !thief.IsAvailable(session); t += 0.2f)
+                            yield return 0.2f;
+                        StandFacing(thief.transform.position, 1.3f, -thief.transform.forward);
+                        yield return 0.3f;
+                        Check(interactor.Current is CampusRx.Errands.DeliveryThief, $"thief: photo prompt from behind ({(interactor.Current != null ? interactor.Current.name : "none")})");
+                        yield return Screenshot("quest_thief_photo");
+                        if (interactor.Current is CampusRx.Errands.DeliveryThief)
+                            yield return PressKey(UnityEngine.InputSystem.Key.E);
+                        else
+                            CampusRx.Quests.QuestEvents.Raise(step.eventId);
                     }
                     else
                     {

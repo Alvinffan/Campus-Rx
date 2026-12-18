@@ -76,3 +76,14 @@ quest.prompt.run,开始夜跑,Start running
 quest.prompt.back_from_run,打卡完成,Check in
 quest.run.done,跑完 3 圈，出了一身汗！,"Three laps done, drenched in sweat!"
 quest.run.thanks,打卡成功💪 明天继续！,"Checked in 💪 Same time tomorrow!"
+# 抓偷外卖的人 (thief)
+quest.thief.title,外卖小偷,The Takeaway Thief
+quest.thief.desc,宿舍楼下外卖架上的外卖接连失踪。去南门保安亭看监控，找到嫌疑人并悄悄拍下他，再交给保安。不要动手！,"Takeaways keep vanishing from the rack. Check the CCTV at the south-gate security booth, find the suspect, quietly photograph him and hand it to security. No confrontations!"
+quest.thief.offer,气死了！我的外卖又被人拿走了😡 这周第三次！有人能帮忙去保安亭看看监控吗？（手机 → 任务 接受）,"Unbelievable! Someone took my takeaway again 😡 Third time this week! Can anyone check the CCTV at the security booth? (Phone → Quests to accept)"
+quest.thief.step1,去南门保安亭查看监控,Check the CCTV at the south-gate security booth
+quest.thief.step2,在外卖架附近找到嫌疑人，从背后悄悄拍下他,"Find the suspect near the delivery rack and photograph him from behind"
+quest.thief.step3,把照片交给南门保安,Give the photo to the south-gate guard
+quest.thief.clue,监控里：戴黑色鸭舌帽和墨镜、穿灰色卫衣的人拿走了外卖，常在外卖架附近转悠。,"On the CCTV: someone in a black cap, sunglasses and a grey hoodie took the food. He hangs around the rack."
+quest.thief.thanks,保安说人找到了，外卖钱也赔了！你就是宿舍的福尔摩斯🕵️,"Security found him and he paid for the food! You're the dorm's Sherlock 🕵️"
+quest.prompt.cctv,查看监控,Check the CCTV
+quest.prompt.give_photo,把照片交给保安,Give the photo to the guard
