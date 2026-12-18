@@ -33,7 +33,10 @@ namespace CampusRx.Characters
         bool ownsFont, open;
         int row, navX, navY;
         CharacterAppearance original, working;
-        Quaternion originalRotation;
+        Quaternion originalRotation, previewRotation;
+        Vector3 previewPosition;
+        InputActionMap playerMap;
+        bool playerMapWasEnabled;
         GameObject panel;
         Text titleText, bodyText, hintText;
 
@@ -50,6 +53,7 @@ namespace CampusRx.Characters
             navigateAction = inputActions.FindAction("UI/Navigate", throwIfNotFound: false);
             submitAction = inputActions.FindAction("UI/Submit", throwIfNotFound: false);
             cancelAction = inputActions.FindAction("UI/Cancel", throwIfNotFound: false);
+            playerMap = inputActions.FindActionMap("Player", throwIfNotFound: false);
             Build();
             panel.SetActive(false);
         }
@@ -91,6 +95,12 @@ namespace CampusRx.Characters
                 toCam.y = 0f;
                 if (toCam.sqrMagnitude > 0.01f) player.rotation = Quaternion.LookRotation(toCam);
             }
+            // The arrow keys are both UI/Navigate and Player/Move: switch the player map off while choosing clothes,
+            // and pin the player in place (LateUpdate) so nothing else can turn or slide them either.
+            previewPosition = session.Player != null ? session.Player.position : player.position;
+            previewRotation = player.rotation;
+            playerMapWasEnabled = playerMap != null && playerMap.enabled;
+            if (playerMapWasEnabled) playerMap.Disable();
             panel.SetActive(true);
             Refresh();
         }
@@ -105,6 +115,8 @@ namespace CampusRx.Characters
             playerRig.transform.rotation = originalRotation;
             panel.SetActive(false);
             session.SetUiOpen(false);
+            if (playerMapWasEnabled && playerMap != null) playerMap.Enable();
+            playerMapWasEnabled = false;
         }
 
         void Update()
@@ -123,6 +135,17 @@ namespace CampusRx.Characters
             if (up) { row = (row + RowCount - 1) % RowCount; Refresh(); }
             if (down) { row = (row + 1) % RowCount; Refresh(); }
             if (left || right) Step(right ? 1 : -1);
+        }
+
+        void LateUpdate()
+        {
+            if (!open) return;
+            var root = session.Player;
+            if (root != null && (root.position - previewPosition).sqrMagnitude > 1e-6f)
+                session.TeleportPlayer(previewPosition, root.eulerAngles.y);
+            var rig = playerRig.transform;
+            if (Quaternion.Angle(rig.rotation, previewRotation) > 0.1f)
+                rig.rotation = previewRotation;
         }
 
         /// <summary>Change the selected row by one option (also used by the automated tests).</summary>

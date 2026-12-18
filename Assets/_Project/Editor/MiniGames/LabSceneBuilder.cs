@@ -28,6 +28,19 @@ namespace CampusRx.Editor.MiniGames
                 EditorUtility.SetDirty(config);
                 AssetDatabase.SaveAssets();
             }
+            else
+            {
+                // Experiments added to the code later are appended once (by id); Inspector edits to the others stay.
+                var list = new System.Collections.Generic.List<LabExperiment>(config.experiments);
+                foreach (var e in Seed())
+                    if (list.TrueForAll(x => x == null || x.id != e.id)) list.Add(e);
+                if (list.Count != config.experiments.Length)
+                {
+                    config.experiments = list.ToArray();
+                    EditorUtility.SetDirty(config);
+                    AssetDatabase.SaveAssets();
+                }
+            }
             MiniGameSceneKit.Build<LabController>(ScenePath, "LabExperiment", DefinitionPath, GameId, "minigame.lab_experiment.name",
                 c => GreyboxKit.SetRef(c, "config", GreyboxKit.LoadOrCreate<LabConfig>(ConfigPath))); // reload: NewScene unloads assets
             Debug.Log("[Campus Rx] Lab scene built.");
@@ -44,6 +57,7 @@ namespace CampusRx.Editor.MiniGames
         }
 
         const string Course = "pharmaceutics_lab";
+        const string PharmacologyCourse = "pharmacology_lab";
 
         static LabExperiment[] Seed() => new[]
         {
@@ -76,6 +90,20 @@ namespace CampusRx.Editor.MiniGames
                     Choose("lab.tlc.spot", 0, "lab.tlc.spot.explain", "lab.tlc.spot.a", "lab.tlc.spot.b", "lab.tlc.spot.c"),
                     Measure("lab.tlc.develop", "lab.unit_cm", max: 10f, target: 8.0f, tol: 0.15f, ok: 0.5f, slow: 0.25f, fast: 1.5f, decimals: 1),
                     Choose("lab.tlc.view", 1, "lab.tlc.view.explain", "lab.tlc.view.a", "lab.tlc.view.b", "lab.tlc.view.c"),
+                },
+            },
+            // 药理学实验: mouse oral gavage, done on a simulation model (teaching procedure only, no harm shown).
+            new LabExperiment
+            {
+                id = "gavage", courseId = PharmacologyCourse, titleKey = "lab.gav.title", introKey = "lab.gav.intro",
+                steps = new[]
+                {
+                    Choose("lab.gav.prep", 2, "lab.gav.prep.explain", "lab.gav.prep.a", "lab.gav.prep.b", "lab.gav.prep.c"),
+                    Choose("lab.gav.hold", 0, "lab.gav.hold.explain", "lab.gav.hold.a", "lab.gav.hold.b", "lab.gav.hold.c"),
+                    Measure("lab.gav.weigh", "lab.unit_g", max: 40f, target: 22.0f, tol: 0.3f, ok: 1.0f, slow: 0.8f, fast: 8f, decimals: 1),
+                    Measure("lab.gav.dose", "lab.unit_ml", max: 1f, target: 0.22f, tol: 0.01f, ok: 0.04f, slow: 0.03f, fast: 0.25f, decimals: 2),
+                    Choose("lab.gav.insert", 1, "lab.gav.insert.explain", "lab.gav.insert.a", "lab.gav.insert.b", "lab.gav.insert.c"),
+                    Choose("lab.gav.after", 0, "lab.gav.after.explain", "lab.gav.after.a", "lab.gav.after.b", "lab.gav.after.c"),
                 },
             },
         };

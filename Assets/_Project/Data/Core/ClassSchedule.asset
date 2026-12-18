@@ -63,3 +63,13 @@ MonoBehaviour:
     end:
       hour: 11
       minute: 30
+  - courseId: pharmacology_lab
+    nameKey: course.pharmacology_lab
+    placeId: lab
+    days: 16
+    start:
+      hour: 14
+      minute: 0
+    end:
+      hour: 16
+      minute: 30

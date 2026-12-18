@@ -238,6 +238,137 @@ MonoBehaviour:
       - lab.tlc.view.c
       correctIndex: 1
       explainKey: lab.tlc.view.explain
+  - id: gavage
+    courseId: pharmacology_lab
+    titleKey: lab.gav.title
+    introKey: lab.gav.intro
+    steps:
+    - kind: 1
+      promptKey: lab.gav.prep
+      unitKey: lab.unit_g
+      max: 2
+      target: 0.9
+      tolerance: 0.03
+      okTolerance: 0.1
+      rateSlow: 0.15
+      rateFast: 0.9
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - lab.gav.prep.a
+      - lab.gav.prep.b
+      - lab.gav.prep.c
+      correctIndex: 2
+      explainKey: lab.gav.prep.explain
+    - kind: 1
+      promptKey: lab.gav.hold
+      unitKey: lab.unit_g
+      max: 2
+      target: 0.9
+      tolerance: 0.03
+      okTolerance: 0.1
+      rateSlow: 0.15
+      rateFast: 0.9
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - lab.gav.hold.a
+      - lab.gav.hold.b
+      - lab.gav.hold.c
+      correctIndex: 0
+      explainKey: lab.gav.hold.explain
+    - kind: 0
+      promptKey: lab.gav.weigh
+      unitKey: lab.unit_g
+      max: 40
+      target: 22
+      tolerance: 0.3
+      okTolerance: 1
+      rateSlow: 0.8
+      rateFast: 8
+      accelSeconds: 1.2
+      decimals: 1
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - 
+      - 
+      - 
+      correctIndex: 0
+      explainKey: 
+    - kind: 0
+      promptKey: lab.gav.dose
+      unitKey: lab.unit_ml
+      max: 1
+      target: 0.22
+      tolerance: 0.01
+      okTolerance: 0.04
+      rateSlow: 0.03
+      rateFast: 0.25
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - 
+      - 
+      - 
+      correctIndex: 0
+      explainKey: 
+    - kind: 1
+      promptKey: lab.gav.insert
+      unitKey: lab.unit_g
+      max: 2
+      target: 0.9
+      tolerance: 0.03
+      okTolerance: 0.1
+      rateSlow: 0.15
+      rateFast: 0.9
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - lab.gav.insert.a
+      - lab.gav.insert.b
+      - lab.gav.insert.c
+      correctIndex: 1
+      explainKey: lab.gav.insert.explain
+    - kind: 1
+      promptKey: lab.gav.after
+      unitKey: lab.unit_g
+      max: 2
+      target: 0.9
+      tolerance: 0.03
+      okTolerance: 0.1
+      rateSlow: 0.15
+      rateFast: 0.9
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - lab.gav.after.a
+      - lab.gav.after.b
+      - lab.gav.after.c
+      correctIndex: 0
+      explainKey: lab.gav.after.explain
   introSeconds: 8
   feedbackSeconds: 5
   summarySeconds: 8

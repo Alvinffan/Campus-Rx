@@ -69,3 +69,28 @@ lab.tlc.view.a,用打火机烤一下,Heat it with a lighter
 lab.tlc.view.b,放在紫外灯 254 nm 下观察,Look under a 254 nm UV lamp
 lab.tlc.view.c,凑近用眼睛仔细看,Look very closely
 lab.tlc.view.explain,含荧光剂的硅胶板在 254 nm 下发绿光，样品斑点是暗斑。,"Fluorescent plates glow green at 254 nm, and the sample shows as dark spots."
+# 药理学实验：小鼠灌胃给药（教学模拟，用小鼠模型）
+lab.gav.title,小鼠灌胃给药（模拟）,Mouse Oral Gavage (Simulation)
+lab.gav.intro,老师：“今天在小鼠教学模型上练习灌胃给药。动物实验要遵守伦理和 3R 原则，动作轻柔、规范，先在模型上练熟。”,"Teacher: “Today we practise oral gavage on a training mouse model. Animal work follows ethics review and the 3Rs: be gentle and precise, and get it right on the model first.”"
+lab.gav.prep,开始操作前先做什么？,What do you do before you start?
+lab.gav.prep.a,直接开始，节省时间,Just start to save time
+lab.gav.prep.b,先给小鼠喂点零食安抚,Give the mouse a snack to calm it
+lab.gav.prep.c,穿好实验服、戴手套，核对实验方案和伦理审批,"Lab coat and gloves on, check the protocol and ethics approval"
+lab.gav.prep.explain,动物实验必须有伦理审批，按方案操作；做好个人防护也是保护动物。,"Animal work needs ethics approval and must follow the protocol; protective gear protects the animal too."
+lab.gav.hold,怎样正确抓取（保定）小鼠？,How do you hold (restrain) the mouse properly?
+lab.gav.hold.a,提起尾根放到笼盖上，再用拇指和食指捏住颈背部皮肤,"Lift by the base of the tail onto the cage lid, then pinch the scruff with thumb and forefinger"
+lab.gav.hold.b,捏住尾巴尖倒提起来,Hold it upside down by the tip of the tail
+lab.gav.hold.c,双手捧着就行,Just cup it in both hands
+lab.gav.hold.explain,捏住颈背部皮肤让头颈部伸直、固定，小鼠不易挣扎，也方便灌胃；提尾尖容易伤到它。,"Holding the scruff keeps the head and neck straight and still, which is gentler and makes gavage possible; the tail tip can be injured."
+lab.gav.weigh,把小鼠模型放上电子秤称重（目标 22.0 g）,Weigh the model mouse on the scale (target 22.0 g)
+lab.gav.dose,给药量 0.1 mL/10 g：22 g 的小鼠应抽取 0.22 mL 药液,Dose 0.1 mL per 10 g: draw up 0.22 mL for a 22 g mouse
+lab.gav.insert,灌胃针怎么进？,How does the gavage needle go in?
+lab.gav.insert.a,对准用力快速推进去,Aim and push it in fast
+lab.gav.insert.b,从口角沿上颚缓慢送入食管，没有阻力再推药,"From the corner of the mouth, slide gently along the palate into the oesophagus; push only if there is no resistance"
+lab.gav.insert.c,从鼻孔插进去,Put it in through the nostril
+lab.gav.insert.explain,有阻力说明可能进了气管，要退出重来，绝不能硬推。,"Resistance means it may be in the windpipe: back out and try again, never force it."
+lab.gav.after,给药之后怎么做？,What do you do after dosing?
+lab.gav.after.a,放回笼中，观察并记录它的状态和时间,"Put it back in the cage, observe and record its condition and the time"
+lab.gav.after.b,马上去吃饭,Go straight to lunch
+lab.gav.after.c,再灌一次确保给够,Dose it again to be sure
+lab.gav.after.explain,按时观察、详细记录是实验数据的一部分；重复给药会让剂量出错。,"Timed observation and careful records are part of the data; dosing twice makes the dose wrong."

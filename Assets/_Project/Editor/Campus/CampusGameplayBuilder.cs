@@ -49,6 +49,16 @@ namespace CampusRx.Editor.Campus
             // --- Config assets (created once, then edited in the Inspector) ---
             var timeConfig = GreyboxKit.LoadOrCreate<TimeConfig>($"{CoreDataDir}/TimeConfig.asset");
             var schedule = GreyboxKit.LoadOrCreate<ClassSchedule>($"{CoreDataDir}/ClassSchedule.asset");
+            // Courses added after the asset was made (药理学实验, Fri afternoon) are appended once.
+            if (schedule.sessions != null && System.Array.FindIndex(schedule.sessions, x => x.courseId == "pharmacology_lab") < 0)
+            {
+                var list = new List<ClassSession>(schedule.sessions)
+                {
+                    new ClassSession("pharmacology_lab", "course.pharmacology_lab", "lab", WeekdayMask.Friday, new ClockTime(14, 0), new ClockTime(16, 30)),
+                };
+                schedule.sessions = list.ToArray();
+                EditorUtility.SetDirty(schedule);
+            }
             var statsConfig = GreyboxKit.LoadOrCreate<StatsConfig>($"{CoreDataDir}/StatsConfig.asset");
             var localization = GreyboxKit.LoadOrCreate<LocalizationConfig>($"{CoreDataDir}/LocalizationConfig.asset");
             localization.tables = FindCsvTables();

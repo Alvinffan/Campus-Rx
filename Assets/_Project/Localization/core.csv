@@ -21,6 +21,7 @@ course.organic_chem,有机化学,Organic Chemistry
 course.tcm_basics,中药学基础,Basics of Chinese Materia Medica
 course.pharmaceutics_lab,药剂学实验,Pharmaceutics Lab
 course.english,大学英语,College English
+course.pharmacology_lab,药理学实验,Pharmacology Lab
 # Places (CampusPlace ids)
 place.dorm_a,明德苑 7 栋,Mingde Dorm 7
 place.dorm_b,知行苑 1 栋,Zhixing Dorm 1

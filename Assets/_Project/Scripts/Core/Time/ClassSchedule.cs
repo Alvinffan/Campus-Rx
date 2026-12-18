@@ -42,6 +42,7 @@ namespace CampusRx.Core
             new ClassSession("tcm_basics", "course.tcm_basics", "teaching", WeekdayMask.Monday | WeekdayMask.Wednesday, new ClockTime(14, 0), new ClockTime(15, 40)),
             new ClassSession("pharmaceutics_lab", "course.pharmaceutics_lab", "lab", WeekdayMask.Tuesday | WeekdayMask.Thursday, new ClockTime(14, 0), new ClockTime(16, 30)),
             new ClassSession("english", "course.english", "teaching", WeekdayMask.Friday, new ClockTime(10, 0), new ClockTime(11, 30)),
+            new ClassSession("pharmacology_lab", "course.pharmacology_lab", "lab", WeekdayMask.Friday, new ClockTime(14, 0), new ClockTime(16, 30)),
         };
 
         /// <summary>The class running at <paramref name="time"/> (start inclusive, end exclusive).</summary>

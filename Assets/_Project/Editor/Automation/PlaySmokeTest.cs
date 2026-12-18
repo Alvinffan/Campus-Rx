@@ -475,7 +475,7 @@ namespace CampusRx.Editor.Automation
             Check(!quests.TryGetSpotPosition(out _), "no quest marker left once all quests are done");
         }
 
-        IEnumerator RunLabGame()
+        IEnumerator RunLabGame(string course = "pharmaceutics_lab", string expectId = null, string shotPrefix = "lab")
         {
             var labDef = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.LabSceneBuilder.DefinitionPath);
             var labSeat = Object.FindObjectsByType<ClassroomSeat>().FirstOrDefault(x => x.PlaceId == "lab");
@@ -487,7 +487,7 @@ namespace CampusRx.Editor.Automation
                 yield break;
             MiniGameResult result = null;
             int credits = session.Stats.credits;
-            bool started = runner.TryRun(labDef, new MiniGameRequest(labDef.id, "pharmaceutics_lab", "course.pharmaceutics_lab", 1, 7), r => result = r);
+            bool started = runner.TryRun(labDef, new MiniGameRequest(labDef.id, course, "course." + course, 1, 7), r => result = r);
             Check(started, "lab game starts");
             if (!started)
                 yield break;
@@ -500,7 +500,9 @@ namespace CampusRx.Editor.Automation
             Check(lab != null && lab.IsRunning, "lab game running");
             if (lab == null)
                 yield break;
-            yield return Screenshot("lab_intro");
+            if (expectId != null)
+                Check(lab.Experiment.id == expectId, $"{course} runs the {expectId} experiment ({lab.Experiment.id})");
+            yield return Screenshot(shotPrefix + "_intro");
             lab.DebugContinue();
             yield return 0.2f;
             int steps = lab.Experiment.steps.Length;
@@ -508,18 +510,18 @@ namespace CampusRx.Editor.Automation
             {
                 var step = lab.Experiment.steps[i];
                 if (i < 2)
-                    yield return Screenshot("lab_step" + i);
+                    yield return Screenshot(shotPrefix + "_step" + i);
                 if (step.kind == LabStepKind.Measure)
                     lab.DebugMeasure(step.target);
                 else
                     lab.DebugChoose(step.correctIndex);
                 yield return 0.2f;
                 if (i == 1)
-                    yield return Screenshot("lab_feedback");
+                    yield return Screenshot(shotPrefix + "_feedback");
                 lab.DebugContinue();
                 yield return 0.2f;
             }
-            yield return Screenshot("lab_summary");
+            yield return Screenshot(shotPrefix + "_summary");
             lab.DebugContinue();
             for (float t = 0f; t < 5f && result == null; t += 0.1f)
                 yield return 0.1f;
@@ -699,6 +701,8 @@ namespace CampusRx.Editor.Automation
                 }
                 string kept = playerRig.Appearance.top;
                 wardrobeView.Close(true);
+                var actionsAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>("Assets/InputSystem_Actions.inputactions");
+                Check(actionsAsset == null || actionsAsset.FindActionMap("Player").enabled, "player controls come back after the wardrobe closes");
                 Check(playerRig.Appearance.top == kept && !string.IsNullOrEmpty(playerRig.Appearance.hat), $"confirm keeps the new look (top {playerRig.Appearance.top}, hat {playerRig.Appearance.hat})");
                 var outfit = playerRig.GetComponent<CampusRx.Characters.PlayerOutfit>();
                 var probe = new SaveData();
@@ -870,6 +874,7 @@ namespace CampusRx.Editor.Automation
 
             // --- Lab experiment mini-game (lab benches run it every lab class) ---
             yield return RunLabGame();
+            yield return RunLabGame("pharmacology_lab", "gavage", "gavage");
 
             // --- Club stage: music club (rhythm game) and dubbing club ---
             yield return RunClubStage("band", "club_band");
