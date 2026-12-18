@@ -24,6 +24,44 @@ namespace CampusRx.Editor.Campus
 
         const float WindowWidth = 5f;
 
+        /// <summary>
+        /// 食堂排队: a pool of students who line up down the central aisle from the order point at meal times
+        /// (CanteenQueue moves them; tuning in Data/Interactions/CanteenQueueConfig.asset).
+        /// </summary>
+        static void BuildQueue(InteriorContext ctx, Transform props, CanteenCounter counter, Transform orderPoint)
+        {
+            var config = GreyboxKit.LoadOrCreate<CanteenQueueConfig>(GreyboxKit.Root + "/Data/Interactions/CanteenQueueConfig.asset");
+            var root = new GameObject("Queue").transform;
+            root.SetParent(props, false);
+            root.localPosition = orderPoint.localPosition;
+            root.localRotation = Quaternion.identity; // forward = +Z = towards the door, down the line
+            var tail = new GameObject("QueueTail").transform;
+            tail.SetParent(root, false);
+            tail.localPosition = new Vector3(0f, 0f, config.spacing);
+            var catalog = GreyboxKit.OutfitCatalog();
+            var material = GreyboxKit.CharacterMaterial();
+            var rng = new System.Random(ctx.spec.id.GetHashCode());
+            int count = config.rushPeople + config.dailyVariance + 1;
+            var students = new Transform[count];
+            for (int i = 0; i < count; i++)
+            {
+                var go = new GameObject($"Queue_Student_{i}");
+                go.transform.SetParent(root, false);
+                go.transform.localPosition = new Vector3(0f, 0f, config.spacing * (i + 1));
+                go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                var rig = go.AddComponent<CampusRx.Characters.CharacterRig>();
+                rig.Setup(catalog, material, catalog.Random(rng), true);
+                go.AddComponent<CampusRx.Characters.CharacterAnimator>();
+                students[i] = go.transform;
+            }
+            var queue = root.gameObject.AddComponent<CanteenQueue>();
+            GreyboxKit.SetRef(queue, "interactionPoint", tail);
+            queue.Configure(ctx.session, config, counter, root, tail, students);
+            counter.SetQueue(queue);
+            UnityEditor.EditorUtility.SetDirty(queue);
+            UnityEditor.EditorUtility.SetDirty(counter);
+        }
+
         public static void Build(InteriorContext ctx)
         {
             var props = ctx.props;
@@ -75,6 +113,7 @@ namespace CampusRx.Editor.Campus
             GreyboxKit.SetRef(component, "balance", ctx.balance);
             GreyboxKit.SetRef(component, "interactionPoint", point);
             CampusStage2Content.SetString(component, "canteenId", ctx.spec.id);
+            BuildQueue(ctx, props, component, point);
             float sideL = WindowWidth * 0.5f - 0.2f;
             Block(props, "ServingLine_L", new Vector3(-(ix + sideL) * 0.5f, counterH * 0.5f, counterZ), new Vector3(ix - sideL, counterH, counterDepth), counterFront, true);
             Block(props, "ServingLine_R", new Vector3((ix + sideL) * 0.5f, counterH * 0.5f, counterZ), new Vector3(ix - sideL, counterH, counterDepth), counterFront, true);

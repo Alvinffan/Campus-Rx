@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 045833903283944f4b2bf9a6853e4dee, type: 3}
+  m_Name: CanteenQueueConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Interactions.CanteenQueueConfig
+  rushPeople: 6
+  quietPeople: 1
+  rushWindows:
+  - {x: 440, y: 470}
+  - {x: 710, y: 750}
+  - {x: 1040, y: 1080}
+  dailyVariance: 1
+  spacing: 0.85
+  walkSpeed: 1.4
+  serveSeconds: 3
+  arriveSeconds: {x: 1.5, y: 4}
+  leaveDistance: 6
+  servingReleaseDistance: 1.8
+  cutCaughtBase: 0.55
+  cutCaughtPerPerson: 0.08
+  cutCaughtMax: 0.95
+  cutFavorPenalty: 2
+  cutMoodPenalty: 3

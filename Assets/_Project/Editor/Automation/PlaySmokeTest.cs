@@ -301,6 +301,75 @@ namespace CampusRx.Editor.Automation
             view.Apply();
         }
 
+        IEnumerator RunCanteenQueue(CanteenCounter counter, CampusRx.UI.CanteenMenuView menuView)
+        {
+            var queue = counter.Queue;
+            var interactor = Object.FindAnyObjectByType<CampusRx.Player.PlayerInteractor>();
+            Check(queue != null, "一食堂 window has a queue");
+            if (queue == null || interactor == null) yield break;
+            session.Clock.SetTime(new GameTime(0, 12 * 60 + 5));
+            bool paused = session.Clock.Paused;
+            session.Clock.Paused = true; // the line runs in real time; keep the clock before the 12:10 radio slot
+            yield return 0.5f;
+            int people = queue.PeopleInLine;
+            Check(people >= 3, $"lunch rush: students queue at the window ({people})");
+            StandFacing(queue.Position, 2.5f, queue.transform.forward);
+            yield return 0.3f;
+            yield return Screenshot("canteen_queue");
+
+            // Cutting in: forced to get caught.
+            CanteenQueue.DebugCutRoll = 0f;
+            int favor = session.Stats.favor, money = session.Stats.money;
+            StandAt(counter);
+            yield return 0.2f;
+            counter.Interact(session);
+            yield return 0.3f;
+            CanteenQueue.DebugCutRoll = -1f;
+            Check(!menuView.IsOpen && session.Stats.favor < favor && session.Stats.money == money, $"cutting in gets called out (favor {favor} -> {session.Stats.favor}, no menu)");
+
+            // Join at the back and wait.
+            bool stood = StandFacing(queue.Position, 1.0f, queue.transform.forward);
+            yield return 0.4f;
+            Check(stood && interactor.Current == queue, $"E prompt to join the line ({(interactor.Current != null ? interactor.Current.name : "none")})");
+            yield return PressKey(UnityEngine.InputSystem.Key.E);
+            yield return 0.2f;
+            int ahead = queue.AheadOfPlayer;
+            Check(queue.PlayerQueued && ahead >= 1, $"joined the line ({ahead} ahead)");
+            var cfg = UnityEditor.AssetDatabase.LoadAssetAtPath<CanteenQueueConfig>("Assets/_Project/Data/Interactions/CanteenQueueConfig.asset");
+            float limit = (ahead + 1) * (cfg != null ? cfg.serveSeconds : 3f) + 15f, waited = 0f;
+            bool screenshotTaken = false;
+            while (!menuView.IsOpen && waited < limit)
+            {
+                if (!screenshotTaken && waited > 2f) { screenshotTaken = true; yield return Screenshot("canteen_queue_waiting"); }
+                yield return 0.25f;
+                waited += 0.25f;
+            }
+            Check(menuView.IsOpen && !queue.PlayerQueued, $"reached the window and the menu opens (waited {waited:0.0}s for {ahead} people)");
+            yield return Screenshot("canteen_queue_turn");
+            menuView.Cancel();
+            yield return 0.2f;
+            Check(queue.PlayerServing && queue.PeopleInLine >= 0, "the window stays the player's while they stand there");
+
+            // Leaving the line with Esc.
+            session.TeleportPlayer(queue.transform.position + queue.transform.forward * 8f, 0f);
+            yield return 0.3f;
+            if (queue.PeopleInLine > 0)
+            {
+                StandFacing(queue.Position, 1.0f, queue.transform.forward);
+                yield return 0.4f;
+                if (interactor.Current == queue)
+                {
+                    yield return PressKey(UnityEngine.InputSystem.Key.E);
+                    yield return 0.3f;
+                    yield return PressKey(UnityEngine.InputSystem.Key.Escape);
+                    yield return 0.3f;
+                    var settingsView = Object.FindAnyObjectByType<CampusRx.UI.SettingsView>();
+                    Check(!queue.PlayerQueued && !session.InputLocked && (settingsView == null || !settingsView.IsOpen), "Esc leaves the line (and doesn't open settings)");
+                }
+            }
+            session.Clock.Paused = paused;
+        }
+
         IEnumerator RunQuests()
         {
             var quests = Object.FindAnyObjectByType<CampusRx.Quests.QuestService>();
@@ -723,6 +792,8 @@ namespace CampusRx.Editor.Automation
             var counter = counters.FirstOrDefault(c => c.CanteenId == "canteen_1") ?? counters.FirstOrDefault();
             var menuView = Object.FindAnyObjectByType<CampusRx.UI.CanteenMenuView>();
             Check(counter != null && menuView != null, "canteen counter and menu exist");
+            CanteenQueue.DebugSuspended = true; // menu tests first, with no line in the way
+            yield return 0.1f;
             if (counter != null && menuView != null)
             {
                 StandAt(counter);
@@ -764,6 +835,9 @@ namespace CampusRx.Editor.Automation
                 CanteenCounter.DebugSetMeals("canteen_2", 0);
                 yield return 0.2f;
             }
+            CanteenQueue.DebugSuspended = false;
+            if (counter != null && menuView != null)
+                yield return RunCanteenQueue(counter, menuView);
 
             // --- Afternoon class in 博学楼 (Monday 14:00 中药学基础, arrive 13:55) ---
             // The quiz waits for keyboard answers, so the core class flow is tested with it switched off.

@@ -16,6 +16,8 @@ namespace CampusRx.Interactions
         [SerializeField] CanteenMenu menu;
         [SerializeField] CampusRx.UI.CanteenMenuView menuView;
         [SerializeField] SaveService save;
+        [Tooltip("The line in front of this window (食堂排队); optional.")]
+        [SerializeField] CanteenQueue queue;
 
         /// <summary>Meals eaten per canteen id (saved in SaveData.canteenMeals) — unlocks secret menus.</summary>
         static readonly Dictionary<string, int> MealsEaten = new Dictionary<string, int>();
@@ -27,6 +29,10 @@ namespace CampusRx.Interactions
         Dish pendingDish;
 
         public string CanteenId => canteenId;
+        public CanteenQueue Queue => queue;
+
+        /// <summary>True if a meal window is open at this minute of the day.</summary>
+        public bool IsOpenAt(int minuteOfDay) => Balance != null && Balance.meals != null && FindOpen(Balance.meals, minuteOfDay) != null;
         public static int MealsAt(string id) => id != null && MealsEaten.TryGetValue(id, out var n) ? n : 0;
 
         protected override void OnEnable()
@@ -96,6 +102,8 @@ namespace CampusRx.Interactions
                 ToastClosed(session, meals, now.MinuteOfDay);
                 return;
             }
+            if (queue != null && queue.BlocksCounter(session))
+                return;
             var dishes = menuView != null ? DishesFor(meal) : null;
             if (dishes != null && dishes.Count > 0)
             {
@@ -211,6 +219,8 @@ namespace CampusRx.Interactions
         {
             canteenId = id; menu = dishes; menuView = view; save = saveService;
         }
+
+        public void SetQueue(CanteenQueue line) => queue = line;
 
         /// <summary>Playtest hook: pretend this many meals were eaten here.</summary>
         public static void DebugSetMeals(string id, int n) => MealsEaten[id] = n;
