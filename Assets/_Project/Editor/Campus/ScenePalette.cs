@@ -25,16 +25,34 @@ namespace CampusRx.Editor.Campus
         [Header("Atmosphere")]
         public bool fog = true;
         public Color fogColor = Hex("#DCE6EA");
-        [Range(0f, 0.02f)] public float fogDensity = 0.0035f;
+        [Range(0f, 0.02f)] public float fogDensity = 0.0018f;
         public Color sunColor = Hex("#FFF4E0");
         [Tooltip("Daytime sky at the top (sheet: #A9C7DA, a touch deeper overhead).")]
-        public Color skyZenith = Hex("#8FB4CF");
-        public Color skyHorizon = Hex("#E2EBEE");
+        public Color skyZenith = Hex("#5B8FCB");
+        public Color skyHorizon = Hex("#D3E2EC");
         [Tooltip("Below-horizon colour of the sky: keep it close to the fog so the map edge melts away.")]
         public Color skyGround = Hex("#D3DDE0");
 
         [Tooltip("Material asset name → base colour. Names not listed keep the colour the builder asks for.")]
         public List<Entry> materials = Defaults();
+
+        /// <summary>Photo texture for a ground material (CC0 ambientCG, see CREDITS.md). Overrides the flat colour.</summary>
+        [Serializable]
+        public struct Surface
+        {
+            public string material;
+            public Texture2D albedo;
+            public Texture2D normal;
+            [Tooltip("Metres covered by one repeat of the texture (mesh UVs are in metres).")]
+            [Min(0.1f)] public float tileMetres;
+            [Tooltip("Multiplied with the texture.")]
+            public Color tint;
+            [Range(0f, 2f)] public float normalStrength;
+            [Range(0f, 1f)] public float smoothness;
+        }
+
+        [Tooltip("Ground materials that use a tiled photo texture instead of a flat colour.")]
+        public List<Surface> surfaces = new List<Surface>(); // filled from DefaultSurfaces() in Get()
 
         static ScenePalette cached;
 
@@ -50,13 +68,45 @@ namespace CampusRx.Editor.Campus
                 bool added = false;
                 foreach (var e in Defaults())
                     if (have.Add(e.material)) { cached.materials.Add(e); added = true; }
+                if (MergeSurfaces(cached)) added = true;
                 if (added) EditorUtility.SetDirty(cached);
                 return cached;
             }
             cached = CreateInstance<ScenePalette>();
             GreyboxKit.EnsureFolder(System.IO.Path.GetDirectoryName(AssetPath).Replace('\\', '/'));
+            MergeSurfaces(cached);
             AssetDatabase.CreateAsset(cached, AssetPath);
             return cached;
+        }
+
+        /// <summary>Puts the ground surfaces and tree tints in the asset back to the code defaults (after tuning them in code).</summary>
+        [MenuItem("Campus Rx/Art/Reset Ground And Tree Palette To Defaults")]
+        public static void ResetSurfaceDefaults()
+        {
+            var p = Get();
+            p.surfaces = DefaultSurfaces();
+            foreach (var d in Defaults())
+            {
+                if (!d.material.StartsWith("M_Tree_")) continue;
+                int i = p.materials.FindIndex(e => e.material == d.material);
+                if (i >= 0) p.materials[i] = d; else p.materials.Add(d);
+            }
+            EditorUtility.SetDirty(p);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Campus Rx] Ground surfaces and tree tints reset. Rebuild the campus to apply.");
+        }
+
+        /// <summary>Adds code-default surfaces the asset lacks, and fills ones whose texture went missing.</summary>
+        static bool MergeSurfaces(ScenePalette p)
+        {
+            bool changed = false;
+            foreach (var d in DefaultSurfaces())
+            {
+                int i = p.surfaces.FindIndex(e => e.material == d.material);
+                if (i < 0) { p.surfaces.Add(d); changed = true; }
+                else if (p.surfaces[i].albedo == null && d.albedo != null) { p.surfaces[i] = d; changed = true; }
+            }
+            return changed;
         }
 
         public static Color Resolve(string materialName, Color fallback)
@@ -65,6 +115,69 @@ namespace CampusRx.Editor.Campus
                 if (e.material == materialName) return e.color;
             return fallback;
         }
+
+        /// <summary>
+        /// Puts the palette's photo texture (if any) on a material: base map + normal map, tiled per metre.
+        /// Materials without a surface entry get their texture slots cleared only if they were set by this.
+        /// </summary>
+        public static void ApplySurface(Material mat)
+        {
+            if (mat == null || !mat.HasProperty("_BaseMap")) return;
+            foreach (var e in Get().surfaces)
+            {
+                if (e.material != mat.name || e.albedo == null) continue;
+                EnsureNormalMap(e.normal);
+                float k = 1f / Mathf.Max(0.1f, e.tileMetres);
+                mat.SetTexture("_BaseMap", e.albedo);
+                mat.SetTextureScale("_BaseMap", new Vector2(k, k));
+                mat.SetColor("_BaseColor", e.tint);
+                mat.SetFloat("_Smoothness", e.smoothness);
+                if (e.normal != null)
+                {
+                    mat.SetTexture("_BumpMap", e.normal);
+                    mat.SetFloat("_BumpScale", e.normalStrength);
+                    mat.EnableKeyword("_NORMALMAP");
+                }
+                EditorUtility.SetDirty(mat);
+                return;
+            }
+        }
+
+        static void EnsureNormalMap(Texture2D tex)
+        {
+            if (tex == null) return;
+            var importer = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(tex)) as TextureImporter;
+            if (importer == null || importer.textureType == TextureImporterType.NormalMap) return;
+            importer.textureType = TextureImporterType.NormalMap;
+            importer.SaveAndReimport();
+        }
+
+        const string GroundTex = GreyboxKit.Root + "/Art/Textures/Ground/";
+
+        static Surface S(string material, string texture, float tile, string tintHex, float normal = 1f, float smooth = 0.1f) => new Surface
+        {
+            material = material,
+            albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(GroundTex + $"T_{texture}_Color.jpg"),
+            normal = AssetDatabase.LoadAssetAtPath<Texture2D>(GroundTex + $"T_{texture}_Normal.jpg"),
+            tileMetres = tile,
+            tint = Hex(tintHex),
+            normalStrength = normal,
+            smoothness = smooth,
+        };
+
+        static List<Surface> DefaultSurfaces() => new List<Surface>
+        {
+            S("M_Grey_Ground", "Grass004", 3f, "#C9CDB2"),
+            S("M_Grey_Area_grass", "Grass004", 3f, "#D0D4BA"),
+            S("M_Grey_Area_stadium", "Grass004", 3f, "#D0D4BA"),
+            S("M_Grey_Area_pitch", "Grass004", 2.5f, "#BCCDAE"),
+            S("M_Grey_Area_wood", "Grass004", 3f, "#A9B497"),
+            S("M_Grey_Area_scrub", "Grass004", 3f, "#BCC2A6"),
+            S("M_Grey_Path", "PavingStones128", 2f, "#E8E6E1", 0.8f, 0.15f),
+            S("M_Road_Asphalt", "Asphalt031", 4f, "#C9C9C9", 0.6f, 0.12f),
+            S("M_Grey_Area_parking", "Asphalt031", 4f, "#D6D6D6", 0.6f, 0.12f),
+            S("M_Grey_Area_track", "Asphalt031", 3f, "#C46A5A", 0.5f, 0.08f),
+        };
 
         public static void ApplyAtmosphere()
         {
@@ -109,6 +222,13 @@ namespace CampusRx.Editor.Campus
             E("M_Grey_Canopy_Cedar", "#3E5E48"),  // 雪松
             E("M_Grey_Canopy_Osmanthus", "#3F6237"), // 桂花
             E("M_Grey_Canopy_Willow", "#86A863"), // 垂柳
+            // Card trees (TreeKit): tints multiply the leaf textures
+            E("M_Tree_Bark", "#8C847C"),
+            E("M_Tree_Leaf_Broad", "#A9B993"),
+            E("M_Tree_Leaf_Osmanthus", "#7E9070"),  // 桂花: darker, glossier
+            E("M_Tree_Leaf_Blossom", "#FFFFFF"),
+            E("M_Tree_Leaf_Willow", "#D5E0BE"),
+            E("M_Tree_Leaf_Cedar", "#B4BDB0"),
             E("M_Grey_Area_grass", "#869E70"),
             E("M_Grey_Area_wood", "#6E8F5E"),
             E("M_Grey_Area_scrub", "#7E9A68"),

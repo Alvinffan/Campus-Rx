@@ -197,6 +197,52 @@ namespace CampusRx.Editor.Campus
             }
         }
 
+        /// <summary>
+        /// One quad (foliage card) with its own vertex normal, e.g. pointing out of a tree crown so alpha-cut
+        /// leaves light like one soft volume. UV 0..1 (flipU mirrors it for variety).
+        /// </summary>
+        public void AddCard(Vector3 centre, Vector3 halfRight, Vector3 halfUp, Vector3 normal, bool flipU = false)
+        {
+            int s = verts.Count;
+            verts.Add(centre - halfRight - halfUp);
+            verts.Add(centre + halfRight - halfUp);
+            verts.Add(centre + halfRight + halfUp);
+            verts.Add(centre - halfRight + halfUp);
+            for (int k = 0; k < 4; k++) normals.Add(normal);
+            float u0 = flipU ? 1f : 0f, u1 = 1f - u0;
+            uvs.Add(new Vector2(u0, 0f)); uvs.Add(new Vector2(u1, 0f)); uvs.Add(new Vector2(u1, 1f)); uvs.Add(new Vector2(u0, 1f));
+            var list = tris[Mathf.Clamp(Submesh, 0, 1)];
+            list.Add(s); list.Add(s + 2); list.Add(s + 1);
+            list.Add(s); list.Add(s + 3); list.Add(s + 2);
+        }
+
+        /// <summary>Tapered cylinder from a to b with smooth normals; UV u = metres around, v = metres along.</summary>
+        public void AddTaperedCylinder(Vector3 a, Vector3 b, float radiusA, float radiusB, int sides = 7)
+        {
+            Vector3 axis = b - a;
+            float len = axis.magnitude;
+            if (len < 1e-4f) return;
+            Vector3 dir = axis / len;
+            Vector3 side = Vector3.Cross(dir, Mathf.Abs(dir.y) < 0.95f ? Vector3.up : Vector3.right).normalized;
+            Vector3 fwd = Vector3.Cross(side, dir);
+            int s = verts.Count;
+            float circ = Mathf.PI * (radiusA + radiusB);
+            for (int i = 0; i <= sides; i++)
+            {
+                float t = 2f * Mathf.PI * i / sides;
+                Vector3 n = side * Mathf.Cos(t) + fwd * Mathf.Sin(t);
+                verts.Add(a + n * radiusA); normals.Add(n); uvs.Add(new Vector2(circ * i / sides, 0f));
+                verts.Add(b + n * radiusB); normals.Add(n); uvs.Add(new Vector2(circ * i / sides, len));
+            }
+            var list = tris[Mathf.Clamp(Submesh, 0, 1)];
+            for (int i = 0; i < sides; i++)
+            {
+                int i0 = s + i * 2, i1 = i0 + 1, i2 = i0 + 2, i3 = i0 + 3;
+                list.Add(i0); list.Add(i1); list.Add(i3);
+                list.Add(i0); list.Add(i3); list.Add(i2);
+            }
+        }
+
         public Mesh ToMesh(string name)
         {
             var mesh = new Mesh { name = name, indexFormat = verts.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };

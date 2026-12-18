@@ -36,7 +36,7 @@ namespace CampusRx.Editor.Campus
         sealed class Mats
         {
             public CampusGreyboxBuilder.Materials grey;
-            public Material apartments, university, other, railing, roof;
+            public Material apartments, university, other, railing, roof, asphalt;
             public Dictionary<string, Material> areas;
         }
 
@@ -112,11 +112,11 @@ namespace CampusRx.Editor.Campus
             EditorUtility.SetDirty(layout);
 
             // --- Ground, areas, water, roads ---
-            BuildGround(env, boundary, mats);
+            BuildGround(env, boundary, mats, meshes);
             BuildAreas(env, data, config, mats, meshes);
             var crossing = FindWaterCrossings(roads, water);
             BuildWater(env, water, roads, crossing, config, mats, meshes);
-            BuildRoads(env, roads, specs, mats, meshes);
+            BuildRoads(env, roads, specs, config, mats, meshes);
             BuildRailings(env, roads, water, crossing, config, mats);
 
             // --- Buildings ---
@@ -319,19 +319,16 @@ namespace CampusRx.Editor.Campus
 
         // ---------------------------------------------------------------- geometry
 
-        static void BuildGround(Transform env, List<Vector2> boundary, Mats mats)
+        static void BuildGround(Transform env, List<Vector2> boundary, Mats mats, List<Mesh> meshes)
         {
-            var min = new Vector2(boundary.Min(p => p.x), boundary.Min(p => p.y));
-            var max = new Vector2(boundary.Max(p => p.x), boundary.Max(p => p.y));
-            var c = (min + max) * 0.5f;
-            var size = max - min + Vector2.one * 60f;
-            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground";
-            ground.transform.SetParent(env);
-            ground.transform.position = new Vector3(c.x, 0f, c.y);
-            ground.transform.localScale = new Vector3(size.x / 10f, 1f, size.y / 10f);
-            ground.GetComponent<Renderer>().sharedMaterial = mats.grey.ground;
-            ground.isStatic = true;
+            var min = new Vector2(boundary.Min(p => p.x), boundary.Min(p => p.y)) - Vector2.one * 30f;
+            var max = new Vector2(boundary.Max(p => p.x), boundary.Max(p => p.y)) + Vector2.one * 30f;
+            // A mesh with UVs in metres (not a Plane primitive) so the grass texture tiles at its real size.
+            var builder = new MeshBuilder();
+            builder.AddFlatPolygon(new List<Vector2> { min, new Vector2(min.x, max.y), max, new Vector2(max.x, min.y) }, 0f);
+            AddMeshObject(env, "Ground", builder.ToMesh("Ground"), mats.grey.ground, meshes, collider: true);
+            var ground = env.Find("Ground");
+            if (ground != null) ground.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
         static void BuildAreas(Transform env, OsmCampusData data, OsmCampusConfig config, Mats mats, List<Mesh> meshes)
@@ -423,7 +420,7 @@ namespace CampusRx.Editor.Campus
             }
         }
 
-        static void BuildRoads(Transform env, List<Road> roads, List<BuildingSpec> specs, Mats mats, List<Mesh> meshes)
+        static void BuildRoads(Transform env, List<Road> roads, List<BuildingSpec> specs, OsmCampusConfig config, Mats mats, List<Mesh> meshes)
         {
             var root = new GameObject("Roads").transform;
             root.SetParent(env);
@@ -432,6 +429,7 @@ namespace CampusRx.Editor.Campus
             foreach (var r in roads)
             {
                 lift = Mathf.Min(lift + 0.00002f, 0.01f); // later (narrower) roads a hair higher
+                builder.Submesh = config.IsPavedRoad(r.type) ? 1 : 0; // 0 asphalt, 1 stone paving
                 for (int i = 1; i < r.pts.Count; i++)
                 {
                     Vector2 a = r.pts[i - 1], b = r.pts[i];
@@ -439,7 +437,7 @@ namespace CampusRx.Editor.Campus
                     builder.AddSegment(a, b, r.width, RoadHeight + lift);
                 }
             }
-            AddMeshObject(root, "Road_Surface", builder.ToMesh("Road_Surface"), mats.grey.road, meshes, collider: false);
+            AddMeshObject(root, "Road_Surface", builder.ToMesh("Road_Surface"), new[] { mats.asphalt, mats.grey.road }, meshes, collider: false);
         }
 
         /// <summary>Exterior of a gameplay building: its own builder (Editor/Campus/Buildings) or the default facade shell.</summary>
@@ -635,10 +633,13 @@ namespace CampusRx.Editor.Campus
             root.SetParent(env);
             var colliders = new GameObject("Trunk_Colliders").transform;
             colliders.SetParent(root);
+            var tm = TreeKit.LoadMaterials();
+            int cards = Mathf.Max(8, config.leafCardsPerCrown);
+            float cardSize = config.leafCardSize;
             foreach (var chunk in accepted.GroupBy(p => new Vector2Int(Mathf.FloorToInt(p.x / 80f), Mathf.FloorToInt(p.y / 80f))))
             {
                 var trunks = new MeshBuilder();
-                var canopies = new MeshBuilder();   // 梧桐 / 香樟 clusters
+                var canopies = new MeshBuilder();   // 梧桐 / 香樟
                 var cherries = new MeshBuilder();
                 var cedars = new MeshBuilder();
                 var osmanthus = new MeshBuilder();
@@ -649,41 +650,38 @@ namespace CampusRx.Editor.Campus
                     float yaw = (float)rng.NextDouble() * 360f, roll = (float)rng.NextDouble();
                     bool cherry = (p - cherryC).sqrMagnitude <= cherryR * cherryR;
                     bool willow = !cherry && water.Any(w => PolygonUtil.DistanceToOutline(w.pts, p) < config.willowWaterDistance);
-                    float trunkH = 2.8f * scale;
                     Vector3 at = new Vector3(p.x, 0f, p.y);
-                    if (cherry) // wide, low pink crowns, darker trunk
+                    if (cherry) // wide, low crown on a short leaning trunk
                     {
-                        trunkH = 2.3f * scale;
-                        AddCluster(cherries, at + Vector3.up * 3.2f * scale, 2.6f * scale, 1.25f * scale, yaw, 3);
+                        var crown = at + Vector3.up * 3.0f * scale;
+                        AddTrunk(trunks, rng, at, crown, 0.17f * scale, 4, 2.0f * scale);
+                        AddCrown(config.cherryBloom ? cherries : canopies, rng, crown, new Vector3(2.9f, 1.35f, 2.9f) * scale, cards, cardSize * scale);
                     }
-                    else if (willow) // flat dome with hanging strands
+                    else if (willow) // round head with long curtains of hanging twigs
                     {
-                        trunkH = 3.0f * scale;
-                        Vector3 c = at + Vector3.up * 3.6f * scale;
-                        willows.AddBlob(c, new Vector3(2.0f, 1.3f, 2.0f) * scale, yaw, 8, 5);
-                        for (int k = 0; k < 10; k++) // curtains of hanging twigs reaching most of the way down
-                        {
-                            float a = (yaw + k * 36f) * Mathf.Deg2Rad;
-                            float r = (k % 2 == 0 ? 1.75f : 1.35f) * scale;
-                            Vector3 off = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
-                            float len = (k % 2 == 0 ? 1.7f : 1.4f) * scale;
-                            willows.AddBlob(c + off + Vector3.down * len * 0.85f, new Vector3(0.42f, len, 0.42f) * scale, yaw, 5, 4);
-                        }
+                        var crown = at + Vector3.up * 4.2f * scale;
+                        AddTrunk(trunks, rng, at, crown, 0.2f * scale, 4, 1.6f * scale);
+                        AddCrown(willows, rng, crown, new Vector3(2.2f, 1.3f, 2.2f) * scale, cards / 2, cardSize * scale);
+                        AddHangingCards(willows, rng, crown, 2.1f * scale, 3.4f * scale, cards / 2, cardSize * scale);
                     }
-                    else if (roll < config.cedarShare) // stacked tiers, dark blue-green
+                    else if (roll < config.cedarShare) // tall cone of drooping needle sprays
                     {
-                        trunkH = 1.2f * scale;
-                        for (int k = 0; k < 3; k++)
-                            cedars.AddCone(at + Vector3.up * (1.0f + k * 1.6f) * scale, (2.1f - k * 0.55f) * scale, 2.4f * scale, yaw + k * 20f);
+                        float h = 8.0f * scale;
+                        AddTrunk(trunks, rng, at, at + Vector3.up * h * 0.9f, 0.2f * scale, 0, 0f);
+                        AddConeCrown(cedars, rng, at + Vector3.up * 0.8f * scale, h, 2.6f * scale, cards * 2, cardSize * 1.05f * scale);
                     }
-                    else if (roll < config.cedarShare + config.osmanthusShare) // one dense round crown
+                    else if (roll < config.cedarShare + config.osmanthusShare) // dense rounded shrub-tree
                     {
-                        trunkH = 1.6f * scale;
-                        osmanthus.AddBlob(at + Vector3.up * 3.0f * scale, new Vector3(1.8f, 1.7f, 1.8f) * scale, yaw, 9, 6);
+                        var crown = at + Vector3.up * 2.8f * scale;
+                        AddTrunk(trunks, rng, at, crown, 0.13f * scale, 3, 1.0f * scale);
+                        AddCrown(osmanthus, rng, crown, new Vector3(1.9f, 1.7f, 1.9f) * scale, cards, cardSize * 0.85f * scale);
                     }
-                    else
-                        AddCluster(canopies, at + Vector3.up * 3.9f * scale, 2.1f * scale, 1.6f * scale, yaw, 4);
-                    trunks.AddBox(at + Vector3.up * trunkH * 0.5f, new Vector3(0.36f * scale, trunkH, 0.36f * scale));
+                    else // tall shade tree with a few lobes
+                    {
+                        var crown = at + Vector3.up * 4.6f * scale;
+                        AddTrunk(trunks, rng, at, crown, 0.22f * scale, 4, 1.9f * scale);
+                        AddCrown(canopies, rng, crown, new Vector3(2.5f, 2.0f, 2.5f) * scale, cards, cardSize * scale);
+                    }
                     var col = new GameObject("Trunk").AddComponent<BoxCollider>();
                     col.transform.SetParent(colliders);
                     col.transform.position = new Vector3(p.x, 1.4f, p.y);
@@ -691,27 +689,107 @@ namespace CampusRx.Editor.Campus
                     col.gameObject.isStatic = true;
                 }
                 string key = $"{chunk.Key.x}_{chunk.Key.y}";
-                AddMeshObject(root, $"Trunks_{key}", trunks.ToMesh($"Trunks_{key}"), mats.grey.trunk, meshes, collider: false);
-                AddMeshObject(root, $"Canopies_{key}", canopies.ToMesh($"Canopies_{key}"), mats.grey.canopy, meshes, collider: false);
-                var cherryMat = config.cherryBloom ? GreyboxKit.LoadOrCreateMaterial("M_Grey_Canopy_Cherry", new Color(0.98f, 0.82f, 0.88f)) : mats.grey.canopy;
-                AddMeshObject(root, $"Cherry_Canopies_{key}", cherries.ToMesh($"Cherry_{key}"), cherryMat, meshes, collider: false);
-                AddMeshObject(root, $"Cedar_Canopies_{key}", cedars.ToMesh($"Cedar_{key}"), GreyboxKit.LoadOrCreateMaterial("M_Grey_Canopy_Cedar", new Color(0.24f, 0.37f, 0.28f)), meshes, collider: false);
-                AddMeshObject(root, $"Osmanthus_Canopies_{key}", osmanthus.ToMesh($"Osmanthus_{key}"), GreyboxKit.LoadOrCreateMaterial("M_Grey_Canopy_Osmanthus", new Color(0.25f, 0.38f, 0.22f)), meshes, collider: false);
-                AddMeshObject(root, $"Willow_Canopies_{key}", willows.ToMesh($"Willow_{key}"), GreyboxKit.LoadOrCreateMaterial("M_Grey_Canopy_Willow", new Color(0.53f, 0.66f, 0.39f)), meshes, collider: false);
+                AddMeshObject(root, $"Trunks_{key}", trunks.ToMesh($"Trunks_{key}"), tm.bark, meshes, collider: false);
+                AddFoliage(root, $"Canopies_{key}", canopies, tm.broad, meshes);
+                AddFoliage(root, $"Cherry_Canopies_{key}", cherries, tm.blossom, meshes);
+                AddFoliage(root, $"Cedar_Canopies_{key}", cedars, tm.cedar, meshes);
+                AddFoliage(root, $"Osmanthus_Canopies_{key}", osmanthus, tm.osmanthus, meshes);
+                AddFoliage(root, $"Willow_Canopies_{key}", willows, tm.willow, meshes);
             }
             Debug.Log($"[Campus Rx] Trees: {accepted.Count} placed from {candidates.Count} candidates.");
         }
 
         /// <summary>A rounded crown made of one big top blob and smaller side blobs (梧桐/樱花 in the sheet).</summary>
-        static void AddCluster(MeshBuilder mb, Vector3 centre, float radius, float halfHeight, float yawDeg, int lobes)
+        static float Rnd(System.Random rng, float a, float b) => a + (b - a) * (float)rng.NextDouble();
+
+        static Vector3 InUnitSphere(System.Random rng)
         {
-            mb.AddBlob(centre + Vector3.up * halfHeight * 0.35f, new Vector3(radius * 0.8f, halfHeight * 0.95f, radius * 0.8f), yawDeg);
-            for (int k = 0; k < lobes - 1; k++)
+            while (true)
             {
-                float a = (yawDeg + k * 360f / (lobes - 1)) * Mathf.Deg2Rad;
-                var off = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius * 0.55f;
-                mb.AddBlob(centre + off + Vector3.down * halfHeight * 0.2f, new Vector3(radius * 0.6f, halfHeight * 0.75f, radius * 0.6f), yawDeg + 30f, 7, 5);
+                var v = new Vector3(Rnd(rng, -1f, 1f), Rnd(rng, -1f, 1f), Rnd(rng, -1f, 1f));
+                if (v.sqrMagnitude <= 1f) return v;
             }
+        }
+
+        /// <summary>Foliage: alpha-cut cards cast shadows (cut-out) but are not walkable.</summary>
+        static void AddFoliage(Transform root, string name, MeshBuilder mb, Material mat, List<Mesh> meshes)
+        {
+            AddMeshObject(root, name, mb.ToMesh(name), mat, meshes, collider: false);
+            var go = root.Find(name);
+            if (go != null) go.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.On;
+        }
+
+        /// <summary>Slightly leaning tapered trunk up to the crown, plus a few branches fanning into it.</summary>
+        static void AddTrunk(MeshBuilder mb, System.Random rng, Vector3 foot, Vector3 crown, float radius, int branches, float branchLen)
+        {
+            var lean = new Vector3(Rnd(rng, -0.25f, 0.25f), 0f, Rnd(rng, -0.25f, 0.25f));
+            var top = crown + lean - Vector3.up * 0.3f;
+            mb.AddTaperedCylinder(foot + Vector3.down * 0.05f, top, radius * 1.25f, radius * 0.6f);
+            for (int i = 0; i < branches; i++)
+            {
+                float a = (i * 360f / branches + Rnd(rng, -25f, 25f)) * Mathf.Deg2Rad;
+                var start = Vector3.Lerp(foot, top, Rnd(rng, 0.7f, 0.95f));
+                var end = start + new Vector3(Mathf.Cos(a), Rnd(rng, 0.7f, 1.2f), Mathf.Sin(a)).normalized * branchLen;
+                mb.AddTaperedCylinder(start, end, radius * 0.45f, radius * 0.15f, 5);
+            }
+        }
+
+        /// <summary>Cards scattered through an ellipsoid crown; normals point out of the crown (soft volume shading).</summary>
+        static void AddCrown(MeshBuilder mb, System.Random rng, Vector3 centre, Vector3 radii, int cards, float cardSize)
+        {
+            for (int i = 0; i < cards; i++)
+            {
+                var u = InUnitSphere(rng);
+                u = u.normalized * Mathf.Pow(u.magnitude, 0.5f); // bias towards the surface so the outline reads full
+                var pos = centre + Vector3.Scale(u, radii);
+                var outward = (Vector3.Scale(u, new Vector3(1f / radii.x, 1f / radii.y, 1f / radii.z)).normalized + Vector3.up * 0.35f).normalized;
+                AddRandomCard(mb, rng, pos, outward, cardSize);
+            }
+        }
+
+        /// <summary>Cards stacked in a cone (cedar): wide at the bottom, narrowing to the tip, facing outwards.</summary>
+        static void AddConeCrown(MeshBuilder mb, System.Random rng, Vector3 baseCentre, float height, float radius, int cards, float cardSize)
+        {
+            for (int i = 0; i < cards; i++)
+            {
+                float t = Mathf.Pow(Rnd(rng, 0f, 1f), 0.8f);
+                float r = radius * (1f - t) * Rnd(rng, 0.55f, 1f);
+                float a = Rnd(rng, 0f, Mathf.PI * 2f);
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                var pos = baseCentre + Vector3.up * t * height + dir * r;
+                var outward = (dir + Vector3.up * 0.4f).normalized;
+                AddRandomCard(mb, rng, pos, outward, cardSize * Mathf.Lerp(1.1f, 0.55f, t));
+            }
+        }
+
+        /// <summary>Vertical cards hanging from the crown rim (willow curtains). The texture's stems start at its top edge.</summary>
+        static void AddHangingCards(MeshBuilder mb, System.Random rng, Vector3 crown, float radius, float length, int cards, float width)
+        {
+            for (int i = 0; i < cards; i++)
+            {
+                float a = Rnd(rng, 0f, Mathf.PI * 2f);
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                float r = radius * Rnd(rng, 0.6f, 1.05f);
+                float len = length * Rnd(rng, 0.7f, 1.1f);
+                var top = crown + dir * r + Vector3.up * Rnd(rng, -0.2f, 0.4f);
+                var tangent = Vector3.Cross(Vector3.up, dir);
+                var right = Vector3.Slerp(tangent, dir, Rnd(rng, 0f, 0.5f)).normalized;
+                mb.AddCard(top + Vector3.down * len * 0.5f, right * width * 0.5f, Vector3.up * len * 0.5f, (dir + Vector3.up * 0.2f).normalized, rng.Next(2) == 0);
+            }
+        }
+
+        static void AddRandomCard(MeshBuilder mb, System.Random rng, Vector3 pos, Vector3 outward, float size)
+        {
+            // Card faces somewhere between "out of the crown" and a random direction; random spin about its normal.
+            var n = Vector3.Slerp(outward, InUnitSphere(rng).normalized, 0.5f).normalized;
+            if (n.sqrMagnitude < 0.5f) n = outward;
+            var t = Vector3.Cross(n, Mathf.Abs(n.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
+            var b = Vector3.Cross(n, t);
+            float spin = Rnd(rng, 0f, Mathf.PI * 2f);
+            var right = (t * Mathf.Cos(spin) + b * Mathf.Sin(spin)) * size * 0.5f;
+            var up = (-t * Mathf.Sin(spin) + b * Mathf.Cos(spin)) * size * 0.5f;
+            float k = Rnd(rng, 0.8f, 1.2f);
+            mb.AddCard(pos, right * k, up * k, outward, rng.Next(2) == 0);
         }
 
         static bool NearRoad(Vector2 p, Road r, float extra)
@@ -778,6 +856,7 @@ namespace CampusRx.Editor.Campus
                 other = FacadeTextures.Material("M_Facade_Other", new Color(0.86f, 0.85f, 0.82f)),
                 railing = GreyboxKit.LoadOrCreateMaterial("M_Grey_Railing", new Color(0.85f, 0.85f, 0.82f)),
                 roof = GreyboxKit.LoadOrCreateMaterial("M_Grey_Roof", new Color(0.62f, 0.62f, 0.62f)),
+                asphalt = GreyboxKit.LoadOrCreateMaterial("M_Road_Asphalt", new Color(0.45f, 0.45f, 0.45f)),
                 areas = new Dictionary<string, Material>(),
             };
             foreach (var kv in AreaStyles)

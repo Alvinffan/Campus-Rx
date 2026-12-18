@@ -58,10 +58,17 @@ namespace CampusRx.Editor.Campus
             new RoadWidth("cycleway", 2.5f), new RoadWidth("path", 2f), new RoadWidth("steps", 2.5f),
         };
 
+        [Tooltip("Road types surfaced with stone paving (人行道 / 广场铺地); every other type is asphalt.")]
+        public string[] pavedRoadTypes = { "footway", "path", "pedestrian", "steps", "cycleway" };
+
         [Header("Water, walls, trees")]
         [Min(0.5f)] public float bankWallHeight = 2.6f;
         [Min(1f)] public float boundaryWallHeight = 2.4f;
         [Min(3f)] public float treeSpacing = 9f;
+        [Tooltip("Leaf cards per tree crown (more = fuller crowns, more triangles).")]
+        [Range(8, 120)] public int leafCardsPerCrown = 64;
+        [Tooltip("Size of one leaf card in metres (before the per-tree scale).")]
+        [Min(0.3f)] public float leafCardSize = 1.5f;
         [Min(0f)] public float treeClearance = 2.5f;
         [Tooltip("One tree per this many square metres inside wood / scrub areas.")]
         [Min(10f)] public float woodAreaPerTree = 90f;
@@ -120,6 +127,8 @@ namespace CampusRx.Editor.Campus
             new RouteCheck("teaching", "library", Vector2.zero),
             new RouteCheck("gate", "dorm_a", Vector2.zero),
         };
+
+        public bool IsPavedRoad(string highway) => System.Array.IndexOf(pavedRoadTypes, highway) >= 0;
 
         public float RoadWidthFor(string highway)
         {

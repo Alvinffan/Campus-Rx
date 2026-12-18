@@ -41,6 +41,31 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>Close-ups of one tree of each kind (tree_*.png) to check bark and leaf cards.</summary>
+        public static void Trees()
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 55f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 600f;
+                foreach (string kind in new[] { "Canopies_", "Cherry_Canopies_", "Cedar_Canopies_", "Osmanthus_Canopies_", "Willow_Canopies_" })
+                {
+                    MeshFilter best = null;
+                    foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+                        if (mf.name.StartsWith(kind) && mf.sharedMesh != null && mf.sharedMesh.vertexCount > 0 && (best == null || mf.sharedMesh.vertexCount > best.sharedMesh.vertexCount))
+                            best = mf;
+                    if (best == null) continue;
+                    // First card's position ≈ one tree; look at it from 9 m away at eye height.
+                    Vector3 p = best.transform.TransformPoint(best.sharedMesh.vertices[0]);
+                    Vector3 foot = new Vector3(p.x, 0f, p.z);
+                    Shoot(cam, foot + new Vector3(7f, 1.7f, -6f), foot + Vector3.up * 3f, $"tree_{kind.TrimEnd('_').ToLowerInvariant()}.png");
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>Eye-level views from the player and around a few named places.</summary>
         public static void Views()
         {
@@ -48,6 +73,8 @@ namespace CampusRx.Editor.Automation
             try
             {
                 var cam = go.AddComponent<Camera>();
+                // Same post-processing as the game camera, so the shots match what the player sees.
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
                 cam.fieldOfView = 60f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1000f;
                 var player = GameObject.FindWithTag("Player");
                 int i = 0;

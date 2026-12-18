@@ -81,6 +81,7 @@ namespace CampusRx.Editor
                     mat.SetColor("_BaseColor", color);
                     EditorUtility.SetDirty(mat);
                 }
+                Campus.ScenePalette.ApplySurface(mat);
                 return mat;
             }
             EnsureFolder(MaterialsDir);
@@ -89,6 +90,7 @@ namespace CampusRx.Editor
             mat.SetColor("_BaseColor", color);
             mat.SetFloat("_Smoothness", 0.2f);
             AssetDatabase.CreateAsset(mat, path);
+            Campus.ScenePalette.ApplySurface(mat);
             return mat;
         }
 

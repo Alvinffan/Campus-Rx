@@ -36,10 +36,10 @@ namespace CampusRx.Core
             (0.7f, "#DCE6EA"), (0.77f, "#E3C2A8"), (0.82f, "#2A3248"), (1f, "#1C2436"));
 
         [Header("Sky (CampusRx/Sky skybox)")]
-        public Gradient skyZenith = G((0f, "#05070F"), (0.23f, "#0A1020"), (0.27f, "#6C7FA6"), (0.34f, "#8FB4CF"),
-            (0.72f, "#8FB4CF"), (0.77f, "#6F7FA8"), (0.81f, "#141C33"), (1f, "#05070F"));
-        public Gradient skyHorizon = G((0f, "#141B2E"), (0.23f, "#1C2440"), (0.27f, "#F0C2A0"), (0.34f, "#E2EBEE"),
-            (0.72f, "#E2EBEE"), (0.77f, "#F2A878"), (0.81f, "#28304A"), (1f, "#141B2E"));
+        public Gradient skyZenith = G((0f, "#05070F"), (0.23f, "#0A1020"), (0.27f, "#6C7FA6"), (0.34f, "#5B8FCB"),
+            (0.72f, "#5B8FCB"), (0.77f, "#6F7FA8"), (0.81f, "#141C33"), (1f, "#05070F"));
+        public Gradient skyHorizon = G((0f, "#141B2E"), (0.23f, "#1C2440"), (0.27f, "#F0C2A0"), (0.34f, "#D3E2EC"),
+            (0.72f, "#D3E2EC"), (0.77f, "#F2A878"), (0.81f, "#28304A"), (1f, "#141B2E"));
         [Tooltip("Star brightness over the day (x = hour).")]
         public AnimationCurve stars = new AnimationCurve(
             new Keyframe(0f, 1f), new Keyframe(5f, 1f), new Keyframe(6.3f, 0f), new Keyframe(19.2f, 0f), new Keyframe(20.5f, 1f), new Keyframe(24f, 1f));

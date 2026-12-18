@@ -64,12 +64,13 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 翘课点名：翘课时按概率点名，室友在宿舍群报信 → 代答到（花人情值，可能被抓）/ 赶过去 / 躺平（缺勤扣学分、辅导员消息）。`Scripts/Interactions/RollCallService.cs` + `Data/Interactions/RollCallConfig.asset`。新属性「人情值」favor。
 - 角色：按「角色设定」画布方案 B（软萌 Q 版，2.5 头身、无描边、马卡龙色）用代码生成 3D 小人，`Scripts/Characters/`。`CharacterRig` 以设定图 SVG 坐标（160×200，地面 y=190）建形，顶点色 + 一个共享材质 `CampusRx/Toon`（`Art/Shaders/CampusToon.shader`）。换装数据：`CharacterAppearance`（发型/上衣/下装/鞋/帽子/眼镜/手持/背部 8 个槽 + 表情 + 体型），物品和角色预设在 `Data/Characters/OutfitCatalog.asset`。检查：EditorBridge `call CampusRx.Editor.Automation.SceneShots.CharacterLineup` → `Temp/EditorBridge/characters_front.png`。 衣柜：宿舍玩家侧衣柜 E 打开（`WardrobeView`），外观由 `PlayerOutfit` 存进 SaveData v3。
 - 场景配色：`Data/Campus/ScenePalette.asset`（`Editor/Campus/ScenePalette.cs`）按材质名统一取色 + 雾/天空，来源是画布「场景设定」页色板；`GreyboxKit.LoadOrCreateMaterial` 每次都会按它刷新颜色。街道道具 `Editor/Campus/StreetPropsBuilder.cs`（路灯/长椅/垃圾桶/售货机，数量间距在 OsmCampusConfig）。昼夜光照 `DayLighting` + `Data/Core/DayLightingConfig.asset`；校门校名用 `WorldSign`（3D 文字，走本地化键）。
+- 写实化（2026-12-18）：地面 / 道路用照片贴图（`Art/Textures/Ground/`，ambientCG CC0），在 `ScenePalette.surfaces` 里按材质名配置（贴图、每块多少米、色调）；车行道沥青 / 人行道铺地按 `OsmCampusConfig.pavedRoadTypes` 分。树改为「树干 + 树枝 + 透明叶片卡片树冠」（`Editor/Campus/TreeKit.cs` 生成叶簇贴图和材质，`OsmCampusBuilder` 的 AddTrunk / AddCrown / AddConeCrown / AddHangingCards），卡片数量 / 大小在 OsmCampusConfig。天空着色器加了程序云。调完代码默认值后跑 **Campus Rx → Art → Reset Ground And Tree Palette To Defaults**（以及改叶簇绘制后跑 Regenerate Tree Textures）再生成校园。树近景截图：`call CampusRx.Editor.Automation.SceneShots.Trees`。
 - 支线任务：`Scripts/Quests/Framework/`（QuestService / QuestDefinition / QuestStep / QuestEvents），任务资源在 `Data/Quests/`（生成校园时只在缺失时创建，之后在 Inspector 里改不会被覆盖），文字在 `Localization/quests.csv`。流程：到点手机来消息 → 手机「任务」应用回车接受 → 步骤（InteractAtPlace：地点门口浮动标记按 E；Event：世界事件 `QuestEvents.Raise("cat.pet")` 计数）→ 奖励 + 感谢消息。存档 SaveData v4。现有 4 个：帮阿杰带饭、校园猫咪写真、找《药理学》、学姐的试剂盒。新任务 = 新 QuestDefinition 资源 + quests.csv 文字 + 加进 QuestSetup 列表。
 - 用户决定（2026-12-18）：
   - 楼名全部用虚构名（风格类似「求知楼 / 文轩苑」）：明德苑 7 栋、知行苑 1 栋、弘毅苑 2 栋、致远楼、博济实验楼、本草馆、明镜湖。代码 / OsmCampusConfig 里的真实楼名只用于匹配 OSM 数据，玩家看不到；玩家可见文字只在 CSV 里改。
   - 英文校名 Nanfang Pharmaceutical University。
-  - 美术方向：场景写实（低饱和自然色）。人物待定：用户也喜欢现在的 Q 版，想看几版写实人物方案，并考虑把多种风格做成任务 / 金币解锁让玩家自己选。
-- 下一步（按顺序）：① 写实人物方案几版供选 + 风格解锁设计；② 声音（上下课铃、食堂、鸟叫、虫鸣、脚步、UI；免费可商用，来源记进 CREDITS.md；声音管理器）；③ 药剂实验小游戏（接 MiniGames/Framework）；④ 新手引导 + Profiler 性能检查 + 给 2–3 个朋友试玩 20 分钟。
+  - 美术方向：场景写实（低饱和自然色），尽量还原真实校园。人物暂时保留现在的 Q 版，以后再调整（看过的写实方案：Quaternius 免费包是低多边形不够写实；MakeHuman/MPFB2 + Blender 是真正写实且 CC0 可商用的路线；倾向写实默认、Q 版做成金币 / 任务解锁的画风）。
+- 下一步（按顺序）：① 场景尽量还原真实校园（对照 `Reference/` 照片；已做地面 / 树 / 天空，还差：标志性建筑造型 —— 图书馆、教学楼群、校门、食堂）；② 游戏玩法内容；③ 声音（上下课铃、食堂、鸟叫、虫鸣、脚步、UI；免费可商用，来源记进 CREDITS.md；声音管理器）；④ 药剂实验小游戏（接 MiniGames/Framework）；⑤ 新手引导 + Profiler 性能检查 + 给 2–3 个朋友试玩 20 分钟。
 - 整理：`Scripts/Quests/` 根目录里的 *Building.cs 等是楼的生成代码，放错了文件夹，下次挪到合适位置（注意同时挪 .meta）。
 - 开发快捷键（编辑器内）：F1 切换中英文，F2 时间快进，F3 跳过 1 小时。
 - 操作：WASD / 左摇杆移动，Shift 冲刺，空格跳，鼠标 / 右摇杆转视角，E 交互，Esc 释放鼠标。
