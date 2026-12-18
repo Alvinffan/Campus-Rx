@@ -1,0 +1,289 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb4fdf25939954c2093d5d133764f2c2, type: 3}
+  m_Name: LabConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.MiniGames.Lab.LabConfig
+  experiments:
+  - id: saline
+    courseId: pharmaceutics_lab
+    titleKey: lab.saline.title
+    introKey: lab.saline.intro
+    steps:
+    - kind: 0
+      promptKey: lab.saline.weigh
+      unitKey: lab.unit_g
+      max: 2
+      target: 0.9
+      tolerance: 0.02
+      okTolerance: 0.06
+      rateSlow: 0.12
+      rateFast: 0.8
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - 
+      - 
+      - 
+      correctIndex: 0
+      explainKey: 
+    - kind: 1
+      promptKey: lab.saline.dissolve
+      unitKey: lab.unit_g
+      max: 2
+      target: 0.9
+      tolerance: 0.03
+      okTolerance: 0.1
+      rateSlow: 0.15
+      rateFast: 0.9
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - lab.saline.dissolve.a
+      - lab.saline.dissolve.b
+      - lab.saline.dissolve.c
+      correctIndex: 0
+      explainKey: lab.saline.dissolve.explain
+    - kind: 0
+      promptKey: lab.saline.fill
+      unitKey: lab.unit_ml
+      max: 120
+      target: 100
+      tolerance: 0.8
+      okTolerance: 3
+      rateSlow: 3
+      rateFast: 30
+      accelSeconds: 1.2
+      decimals: 1
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - 
+      - 
+      - 
+      correctIndex: 0
+      explainKey: 
+    - kind: 1
+      promptKey: lab.saline.mix
+      unitKey: lab.unit_g
+      max: 2
+      target: 0.9
+      tolerance: 0.03
+      okTolerance: 0.1
+      rateSlow: 0.15
+      rateFast: 0.9
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - lab.saline.mix.a
+      - lab.saline.mix.b
+      - lab.saline.mix.c
+      correctIndex: 1
+      explainKey: lab.saline.mix.explain
+  - id: titration
+    courseId: pharmaceutics_lab
+    titleKey: lab.titr.title
+    introKey: lab.titr.intro
+    steps:
+    - kind: 1
+      promptKey: lab.titr.indicator
+      unitKey: lab.unit_g
+      max: 2
+      target: 0.9
+      tolerance: 0.03
+      okTolerance: 0.1
+      rateSlow: 0.15
+      rateFast: 0.9
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - lab.titr.indicator.a
+      - lab.titr.indicator.b
+      - lab.titr.indicator.c
+      correctIndex: 1
+      explainKey: lab.titr.indicator.explain
+    - kind: 0
+      promptKey: lab.titr.drip
+      unitKey: lab.unit_ml
+      max: 40
+      target: 22.4
+      tolerance: 0.1
+      okTolerance: 0.5
+      rateSlow: 0.3
+      rateFast: 6
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 0
+      colorCue: 1
+      cueFrom: 19
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - 
+      - 
+      - 
+      correctIndex: 0
+      explainKey: 
+    - kind: 1
+      promptKey: lab.titr.read
+      unitKey: lab.unit_g
+      max: 2
+      target: 0.9
+      tolerance: 0.03
+      okTolerance: 0.1
+      rateSlow: 0.15
+      rateFast: 0.9
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - lab.titr.read.a
+      - lab.titr.read.b
+      - lab.titr.read.c
+      correctIndex: 0
+      explainKey: lab.titr.read.explain
+  - id: tlc
+    courseId: pharmaceutics_lab
+    titleKey: lab.tlc.title
+    introKey: lab.tlc.intro
+    steps:
+    - kind: 1
+      promptKey: lab.tlc.spot
+      unitKey: lab.unit_g
+      max: 2
+      target: 0.9
+      tolerance: 0.03
+      okTolerance: 0.1
+      rateSlow: 0.15
+      rateFast: 0.9
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - lab.tlc.spot.a
+      - lab.tlc.spot.b
+      - lab.tlc.spot.c
+      correctIndex: 0
+      explainKey: lab.tlc.spot.explain
+    - kind: 0
+      promptKey: lab.tlc.develop
+      unitKey: lab.unit_cm
+      max: 10
+      target: 8
+      tolerance: 0.15
+      okTolerance: 0.5
+      rateSlow: 0.25
+      rateFast: 1.5
+      accelSeconds: 1.2
+      decimals: 1
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - 
+      - 
+      - 
+      correctIndex: 0
+      explainKey: 
+    - kind: 1
+      promptKey: lab.tlc.view
+      unitKey: lab.unit_g
+      max: 2
+      target: 0.9
+      tolerance: 0.03
+      okTolerance: 0.1
+      rateSlow: 0.15
+      rateFast: 0.9
+      accelSeconds: 1.2
+      decimals: 2
+      showTarget: 1
+      colorCue: 0
+      cueFrom: 0
+      cueColor: {r: 0.95, g: 0.45, b: 0.7, a: 1}
+      optionKeys:
+      - lab.tlc.view.a
+      - lab.tlc.view.b
+      - lab.tlc.view.c
+      correctIndex: 1
+      explainKey: lab.tlc.view.explain
+  introSeconds: 8
+  feedbackSeconds: 5
+  summarySeconds: 8
+  inputLockSeconds: 0.4
+  creditsPerPoint: 1
+  moodPerPoint: 0.5
+  moodPerfectBonus: 4
+  moodPoorPenalty: -3
+  energyCost: 4
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 0.5
+  sortingOrder: 200
+  fontNames:
+  - PingFang SC
+  - Hiragino Sans GB
+  - Microsoft YaHei
+  - Noto Sans CJK SC
+  - Arial Unicode MS
+  - Arial
+  fontBaseSize: 32
+  titleFontSize: 30
+  bodyFontSize: 34
+  readingFontSize: 56
+  optionFontSize: 32
+  feedbackFontSize: 28
+  hintFontSize: 22
+  backdropColor: {r: 0, g: 0, b: 0, a: 0.55}
+  frameColor: {r: 0.62, g: 0.66, b: 0.68, a: 1}
+  boardColor: {r: 0.95, g: 0.96, b: 0.95, a: 0.98}
+  textColor: {r: 0.14, g: 0.17, b: 0.19, a: 1}
+  accentColor: {r: 0.1, g: 0.45, b: 0.55, a: 1}
+  goodColor: {r: 0.16, g: 0.58, b: 0.28, a: 1}
+  okColor: {r: 0.78, g: 0.55, b: 0.1, a: 1}
+  badColor: {r: 0.8, g: 0.24, b: 0.2, a: 1}
+  dimColor: {r: 0.14, g: 0.17, b: 0.19, a: 0.35}
+  hintColor: {r: 0.14, g: 0.17, b: 0.19, a: 0.6}
+  gaugeBackColor: {r: 0.8, g: 0.83, b: 0.85, a: 1}
+  gaugeFillColor: {r: 0.35, g: 0.62, b: 0.8, a: 1}
+  targetBandColor: {r: 0.3, g: 0.75, b: 0.4, a: 0.45}
+  vesselColor: {r: 0.86, g: 0.92, b: 0.96, a: 1}
+  boardSize: {x: 1500, y: 860}
+  frameThickness: 14
+  padding: 60
+  gaugeSize: {x: 1000, y: 46}
+  gaugeTop: 330
+  vesselSize: {x: 150, y: 190}
+  optionSpacing: 74
+  optionsTop: 300
+  feedbackTop: 600

@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using CampusRx.Core;
 using CampusRx.Interactions;
+using CampusRx.MiniGames;
+using CampusRx.MiniGames.Lab;
 using CampusRx.NPC;
 using UnityEngine;
 using UnityEngine.AI;
@@ -140,6 +142,59 @@ namespace CampusRx.Editor.Automation
             float y = player.transform.position.y, want = points[points.Count - 1].y;
             Check(Mathf.Abs(y - want) < 0.4f, $"walked up the dorm stairs to the 3rd floor (y {y:0.00}, want {want:0.00})");
             yield return Screenshot("dorm_stairs_top");
+        }
+
+        IEnumerator RunLabGame()
+        {
+            var labDef = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.LabSceneBuilder.DefinitionPath);
+            var labSeat = Object.FindObjectsByType<ClassroomSeat>().FirstOrDefault(x => x.PlaceId == "lab");
+            Check(labSeat != null && labDef != null &&
+                  new UnityEditor.SerializedObject(labSeat).FindProperty("classQuiz").objectReferenceValue == labDef,
+                "lab benches run the lab experiment");
+            var runner = Object.FindAnyObjectByType<MiniGameRunner>();
+            if (runner == null || labDef == null)
+                yield break;
+            MiniGameResult result = null;
+            int credits = session.Stats.credits;
+            bool started = runner.TryRun(labDef, new MiniGameRequest(labDef.id, "pharmaceutics_lab", "course.pharmaceutics_lab", 1, 7), r => result = r);
+            Check(started, "lab game starts");
+            if (!started)
+                yield break;
+            LabController lab = null;
+            for (float t = 0f; t < 5f && (lab == null || !lab.IsRunning); t += 0.1f)
+            {
+                lab = Object.FindAnyObjectByType<LabController>();
+                yield return 0.1f;
+            }
+            Check(lab != null && lab.IsRunning, "lab game running");
+            if (lab == null)
+                yield break;
+            yield return Screenshot("lab_intro");
+            lab.DebugContinue();
+            yield return 0.2f;
+            int steps = lab.Experiment.steps.Length;
+            for (int i = 0; i < steps; i++)
+            {
+                var step = lab.Experiment.steps[i];
+                if (i < 2)
+                    yield return Screenshot("lab_step" + i);
+                if (step.kind == LabStepKind.Measure)
+                    lab.DebugMeasure(step.target);
+                else
+                    lab.DebugChoose(step.correctIndex);
+                yield return 0.2f;
+                if (i == 1)
+                    yield return Screenshot("lab_feedback");
+                lab.DebugContinue();
+                yield return 0.2f;
+            }
+            yield return Screenshot("lab_summary");
+            lab.DebugContinue();
+            for (float t = 0f; t < 5f && result == null; t += 0.1f)
+                yield return 0.1f;
+            Check(result != null && result.Completed && result.score == result.maxScore,
+                $"lab game perfect run scores full ({result?.score}/{result?.maxScore})");
+            Check(session.Stats.credits > credits, $"lab game gives credits ({credits} -> {session.Stats.credits})");
         }
 
         IEnumerator Run()
@@ -428,6 +483,9 @@ namespace CampusRx.Editor.Automation
 
             if (balanceAsset != null)
                 balanceAsset.classQuizEnabled = quizWas;
+
+            // --- Lab experiment mini-game (lab benches run it every lab class) ---
+            yield return RunLabGame();
 
             // --- Sleep in dorm A at 22:00 ---
             session.Clock.SetTime(new GameTime(0, 22 * 60));

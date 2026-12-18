@@ -97,7 +97,7 @@ namespace CampusRx.Editor.MiniGames
         }
 
         /// <summary>Appends the scene to Build Settings (keeps the existing order, so the campus stays first).</summary>
-        static void AddSceneToBuild(string path)
+        internal static void AddSceneToBuild(string path)
         {
             var scenes = EditorBuildSettings.scenes.ToList();
             int index = scenes.FindIndex(s => s.path == path);
@@ -116,7 +116,7 @@ namespace CampusRx.Editor.MiniGames
                 Debug.LogWarning("[Campus Rx] ClassQuiz is the only scene in Build Settings; build the campus so it becomes scene 0.");
         }
 
-        static TextAsset[] FindCsvTables()
+        internal static TextAsset[] FindCsvTables()
         {
             return AssetDatabase.FindAssets("t:TextAsset", new[] { LocalizationDir })
                 .Select(AssetDatabase.GUIDToAssetPath)

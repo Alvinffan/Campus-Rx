@@ -17,6 +17,7 @@ namespace CampusRx.Editor.Campus
     {
         static MiniGameRunner miniGames;
         static MiniGameDefinition classQuiz;
+        static MiniGameDefinition labExperiment;
 
         const string DataDir = GreyboxKit.Root + "/Data";
 
@@ -39,7 +40,10 @@ namespace CampusRx.Editor.Campus
             GreyboxKit.SetRef(runner, "session", systems.session);
             GreyboxKit.SetRef(runner, "inputActions", ctx.inputActions);
             classQuiz = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>($"{DataDir}/MiniGames/ClassQuiz/ClassQuiz.asset");
+            labExperiment = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.LabSceneBuilder.DefinitionPath);
             miniGames = runner;
+            if (labExperiment == null)
+                Debug.LogWarning("[Campus Rx] LabExperiment.asset not found: run Campus Rx/Mini Games/Build Lab Scene. Lab classes will use the quiz.");
             if (classQuiz == null)
                 Debug.LogWarning("[Campus Rx] ClassQuiz.asset not found: run Campus Rx/Mini Games/Build Class Quiz Scene first. Classes will run without the quiz.");
 
@@ -127,7 +131,14 @@ namespace CampusRx.Editor.Campus
             GreyboxKit.SetRef(seat, "saveService", save);
             SetString(seat, "placeId", placeId);
             GreyboxKit.SetRef(seat, "miniGames", miniGames);
-            if (classQuiz != null)
+            if (placeId == "lab" && labExperiment != null)
+            {
+                GreyboxKit.SetRef(seat, "classQuiz", labExperiment);
+                var so = new UnityEditor.SerializedObject(seat);
+                so.FindProperty("alwaysRunMiniGame").boolValue = true;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            else if (classQuiz != null)
                 GreyboxKit.SetRef(seat, "classQuiz", classQuiz);
         }
 

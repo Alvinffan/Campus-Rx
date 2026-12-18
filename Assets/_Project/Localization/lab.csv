@@ -1,0 +1,71 @@
+key,zh-Hans,en
+# Lab mini-game (药剂实验). Experiments: Data/MiniGames/Lab/LabConfig.asset (seeded by LabSceneBuilder)
+minigame.lab_experiment.name,药剂实验,Lab Practical
+lab.title,实验课：{0},Lab: {0}
+lab.title_step,{0} · 第 {1}/{2} 步,{0} · Step {1}/{2}
+lab.title_summary,{0} · 实验结束,{0} · Done
+lab.reading,读数：{0} {1},Reading: {0} {1}
+lab.option,{0}. {1},{0}. {1}
+lab.unit_g,g,g
+lab.unit_ml,mL,mL
+lab.unit_cm,cm,cm
+lab.hint_continue,空格 / 回车 继续,Space / Enter to continue
+lab.hint_next,空格 / 回车 下一步,Space / Enter for the next step
+lab.hint_finish,空格 / 回车 收拾实验台,Space / Enter to clean up
+lab.hint_measure,按住 空格 加料（越按越快，轻点加一点点）· 回车 / F 读数,"Hold Space to add (it speeds up; tap for a pinch) · Enter / F to read off"
+lab.hint_choose,按 1 / 2 / 3 选择,Press 1 / 2 / 3
+lab.measure_perfect,分毫不差！老师在记录本上画了个勾。,Spot on! The teacher ticks your sheet.
+lab.measure_ok,差了一点点，目标是 {0}，还算合格。,"A little off (target {0}), but acceptable."
+lab.measure_miss,偏差太大了，目标是 {0}。,"Too far off: the target was {0}."
+lab.spilled,哗——溢出来了！目标是 {0}。,"Whoosh, it spilled! The target was {0}."
+lab.choose_right,正确！,Correct!
+lab.choose_wrong,不对哦。,Not quite.
+lab.summary_score,得分 {0}/{1},Score {0}/{1}
+lab.summary_rewards,学分 +{0},Credits +{0}
+lab.comment_perfect,老师：“操作很规范，下次给大家做示范吧。”,"Teacher: “Textbook technique. You can demonstrate next time.”"
+lab.comment_good,老师：“还不错，细节再注意一下。”,"Teacher: “Not bad. Mind the details.”"
+lab.comment_poor,老师：“回去把实验指导再看一遍。”,"Teacher: “Read the lab manual again tonight.”"
+lab.result_toast,实验「{0}」完成：{1}/{2} 分，学分 +{3},"Lab “{0}” done: {1}/{2} points, credits +{3}"
+# 配制生理盐水
+lab.saline.title,配制 0.9% 氯化钠溶液,Making 0.9% Saline
+lab.saline.intro,老师：“今天配 100 mL 0.9% 的氯化钠溶液。先在天平上称氯化钠，记得戴手套。”,"Teacher: “Today we make 100 mL of 0.9% sodium chloride. Weigh the salt first, and gloves on.”"
+lab.saline.weigh,在电子天平上称取氯化钠 0.90 g。,Weigh 0.90 g of sodium chloride on the balance.
+lab.saline.dissolve,称好了，下一步怎么做？,"Weighed. What next?"
+lab.saline.dissolve.a,先用少量注射用水在烧杯里溶解,Dissolve it in a little water for injection in a beaker
+lab.saline.dissolve.b,直接倒进容量瓶加满水,Tip it straight into the flask and fill up
+lab.saline.dissolve.c,放到电炉上煮沸,Boil it on the hot plate
+lab.saline.dissolve.explain,先溶解再转移，烧杯要洗几次一并转入容量瓶。,"Dissolve first, then transfer, rinsing the beaker into the flask a few times."
+lab.saline.fill,往 100 mL 容量瓶里加水定容，加到刻度线 100.0 mL。,Fill the 100 mL volumetric flask to the mark (100.0 mL).
+lab.saline.mix,定容后怎么混匀？,How do you mix it after filling to the mark?
+lab.saline.mix.a,握住瓶身用力上下甩,Shake it hard
+lab.saline.mix.b,盖好瓶塞，反复倒转摇匀,"Stopper it and invert it repeatedly"
+lab.saline.mix.c,不用摇，静置就好,"No need, just let it stand"
+lab.saline.mix.explain,盖塞倒转十几次，溶液才均匀。,Invert the stoppered flask a dozen times for an even solution.
+# 酸碱滴定
+lab.titr.title,阿司匹林含量测定（酸碱滴定）,Aspirin Assay (Titration)
+lab.titr.intro,老师：“用 0.1 mol/L 氢氧化钠滴定阿司匹林。终点看颜色，别光盯着刻度。”,"Teacher: “Titrate the aspirin with 0.1 mol/L sodium hydroxide. Watch the colour for the endpoint, not just the scale.”"
+lab.titr.indicator,选哪种指示剂？,Which indicator?
+lab.titr.indicator.a,甲基橙,Methyl orange
+lab.titr.indicator.b,酚酞,Phenolphthalein
+lab.titr.indicator.c,淀粉,Starch
+lab.titr.indicator.explain,弱酸用强碱滴定，终点偏碱性，酚酞正好在这时变粉红。,"A weak acid titrated with a strong base ends slightly alkaline, right where phenolphthalein turns pink."
+lab.titr.drip,打开滴定管活塞往锥形瓶里滴氢氧化钠，溶液刚变成淡粉红色、半分钟不褪色时停下读数。,"Open the burette and add sodium hydroxide. Stop and read off as soon as the solution turns faint pink and stays pink."
+lab.titr.read,滴定管怎么读数？,How do you read the burette?
+lab.titr.read.a,视线与凹液面最低处平齐,Eye level with the bottom of the meniscus
+lab.titr.read.b,从上往下俯视,Look down from above
+lab.titr.read.c,从下往上仰视,Look up from below
+lab.titr.read.explain,俯视读数偏小、仰视偏大，要平视。,"Looking down reads low, looking up reads high: keep your eye level."
+# 薄层色谱
+lab.tlc.title,薄层色谱鉴别,Thin-Layer Chromatography
+lab.tlc.intro,老师：“今天用薄层色谱鉴别样品。硅胶板很脆，拿边缘。”,"Teacher: “Today we identify the sample by TLC. The silica plates are fragile: hold them by the edges.”"
+lab.tlc.spot,样品点在硅胶板的哪里？,Where do you spot the sample on the plate?
+lab.tlc.spot.a,距底边约 1 cm 处,About 1 cm above the bottom edge
+lab.tlc.spot.b,紧贴底边,Right on the bottom edge
+lab.tlc.spot.c,板子正中间,In the middle of the plate
+lab.tlc.spot.explain,点样点要高于展开剂液面，否则样品会溶进展开剂里。,"The spot must sit above the solvent, or the sample dissolves into it."
+lab.tlc.develop,展开中……展开剂前沿走到 8.0 cm（距顶端约 2 cm）时取出。,Developing… Take the plate out when the solvent front reaches 8.0 cm (about 2 cm from the top).
+lab.tlc.view,斑点看不见，怎么显色？,The spots are invisible. How do you show them?
+lab.tlc.view.a,用打火机烤一下,Heat it with a lighter
+lab.tlc.view.b,放在紫外灯 254 nm 下观察,Look under a 254 nm UV lamp
+lab.tlc.view.c,凑近用眼睛仔细看,Look very closely
+lab.tlc.view.explain,含荧光剂的硅胶板在 254 nm 下发绿光，样品斑点是暗斑。,"Fluorescent plates glow green at 254 nm, and the sample shows as dark spots."

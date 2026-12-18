@@ -24,6 +24,8 @@ namespace CampusRx.Interactions
         [SerializeField] MiniGameRunner miniGames;
         [Tooltip("The class quiz mini-game (Data/MiniGames/ClassQuiz/ClassQuiz.asset).")]
         [SerializeField] MiniGameDefinition classQuiz;
+        [Tooltip("Run the mini-game every class instead of by InteractionBalance.classQuizChance (lab benches: the experiment is the class).")]
+        [SerializeField] bool alwaysRunMiniGame;
 
         ClassSession pendingClass;
         int pendingDay;
@@ -153,8 +155,11 @@ namespace CampusRx.Interactions
         bool ShouldRunQuiz()
         {
             var balance = Balance;
-            return balance.classQuizEnabled && miniGames != null && miniGames.CanRun(classQuiz) &&
-                   UnityEngine.Random.value < balance.classQuizChance;
+            if (miniGames == null || !miniGames.CanRun(classQuiz))
+                return false;
+            if (alwaysRunMiniGame)
+                return true;
+            return balance.classQuizEnabled && UnityEngine.Random.value < balance.classQuizChance;
         }
 
         /// <summary>
