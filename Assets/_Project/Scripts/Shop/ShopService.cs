@@ -92,6 +92,7 @@ namespace CampusRx.Shop
                     break;
             }
             QuestEvents.Raise("shop.buy");
+            QuestEvents.Raise("shop.buy." + item.id); // e.g. quests that need one particular thing
             Changed?.Invoke();
             return BuyResult.Bought;
         }

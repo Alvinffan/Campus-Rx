@@ -544,8 +544,18 @@ namespace CampusRx.Editor.Automation
                 yield break;
             session.Clock.JumpTo(session.Clock.Now.Next(10 * 60 + 30));
             yield return 0.3f;
-            foreach (var id in new[] { "meal", "book", "cats", "senior", "club", "thief", "run" })
+            foreach (var id in new[] { "meal", "book", "cats", "senior", "club", "thief", "run", "milktea", "notes" })
             {
+                if (id == "milktea")
+                {
+                    session.Clock.JumpTo(session.Clock.Now.Next(14 * 60 + 35)); // Wednesday
+                    yield return 0.3f;
+                }
+                if (id == "notes")
+                {
+                    session.Clock.JumpTo(session.Clock.Now.Next(19 * 60 + 5));
+                    yield return 0.3f;
+                }
                 if (id == "thief")
                 {
                     session.Clock.JumpTo(session.Clock.Now.Next(13 * 60 + 5));

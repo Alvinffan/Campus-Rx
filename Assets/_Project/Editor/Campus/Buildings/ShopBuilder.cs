@@ -146,6 +146,9 @@ namespace CampusRx.Editor.Campus
                 Outfit("outfit_cap_black", 35, "hat_cap_black", "thief"),
                 Outfit("outfit_goggles", 30, "hat_goggles", "senior"),
                 Outfit("outfit_sheet_music", 25, "hand_sheet_music", "club"),
+                Outfit("outfit_halfmoon", 45, "glasses_halfmoon", "notes"),
+                Outfit("outfit_apron", 40, "top_apron_pink", "milktea"),
+                Outfit("outfit_flask", 20, "hand_flask", "senior"),
             };
             var list = new List<ShopItem>(config.items ?? new ShopItem[0]);
             foreach (var d in defaults)

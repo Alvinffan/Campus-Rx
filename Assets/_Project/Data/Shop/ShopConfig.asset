@@ -130,6 +130,33 @@ MonoBehaviour:
     mood: 0
     outfitId: 
     unlockQuest: 
+  - id: outfit_halfmoon
+    nameKey: outfit.glasses_halfmoon
+    noteKey: 
+    kind: 1
+    price: 45
+    energy: 0
+    mood: 0
+    outfitId: glasses_halfmoon
+    unlockQuest: notes
+  - id: outfit_apron
+    nameKey: outfit.top_apron_pink
+    noteKey: 
+    kind: 1
+    price: 40
+    energy: 0
+    mood: 0
+    outfitId: top_apron_pink
+    unlockQuest: milktea
+  - id: outfit_flask
+    nameKey: outfit.hand_flask
+    noteKey: 
+    kind: 1
+    price: 20
+    energy: 0
+    mood: 0
+    outfitId: hand_flask
+    unlockQuest: senior
   open:
     hour: 7
     minute: 0

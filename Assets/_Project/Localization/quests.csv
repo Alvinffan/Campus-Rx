@@ -87,3 +87,21 @@ quest.thief.clue,监控里：戴黑色鸭舌帽和墨镜、穿灰色卫衣的人
 quest.thief.thanks,保安说人找到了，外卖钱也赔了！你就是宿舍的福尔摩斯🕵️,"Security found him and he paid for the food! You're the dorm's Sherlock 🕵️"
 quest.prompt.cctv,查看监控,Check the CCTV
 quest.prompt.give_photo,把照片交给保安,Give the photo to the guard
+# 帮阿杰买奶茶
+quest.milktea.title,帮阿杰买奶茶,Milk Tea for Jay
+quest.milktea.desc,阿杰在宿舍赶报告走不开，想喝校园超市的奶茶。去超市买一杯带回明德苑 7 栋。,"Jay is stuck in the dorm finishing a report and wants milk tea from the campus shop. Buy one and bring it back to Mingde Dorm 7."
+quest.milktea.offer,救命，报告写不完了……谁去超市帮我带杯奶茶？钱回来转你，多给 6 块跑腿费！（手机 → 任务 接受）,"Help, this report is never-ending… Can someone grab me a milk tea from the shop? I'll pay you back plus ¥6 for the trip! (Phone → Quests to accept)"
+quest.milktea.step1,去校园超市买一杯奶茶,Buy a milk tea at the campus shop
+quest.milktea.step2,把奶茶送回明德苑 7 栋,Bring the milk tea back to Mingde Dorm 7
+quest.prompt.hand_milktea,把奶茶给阿杰,Give Jay the milk tea
+quest.milktea.thanks,续命成功！钱转你了，超市那件粉色围裙听说也上架了，适合你哈哈,"Life restored! Money sent. Heard the shop has a pink apron now, very you haha"
+# 学霸的笔记
+quest.sender.xueba,学委小周,Study Rep Zhou
+quest.notes.title,学霸的笔记,The Top Student's Notes
+quest.notes.desc,学委小周提议互换笔记：先在图书馆自习两次把自己的笔记整理好，再去致远楼和她交换。,"Zhou, the study rep, suggests swapping notes: revise in the library twice to tidy up your own notes, then swap with her at Zhiyuan Hall."
+quest.notes.offer,周测快到了，要不要互换笔记？你先去图书馆把笔记整理整理，整理好了来致远楼找我～（手机 → 任务 接受）,"The weekly test is coming. Want to swap notes? Tidy up yours in the library first, then find me at Zhiyuan Hall~ (Phone → Quests to accept)"
+quest.notes.step1,在图书馆自习 2 次整理笔记,Revise at the library twice to tidy up your notes
+quest.notes.step2,去致远楼和学委交换笔记,Swap notes with the study rep at Zhiyuan Hall
+quest.prompt.swap_notes,交换笔记,Swap notes
+quest.notes.got,学委的笔记字迹工整，重点全用荧光笔标好了！,"Her notes are immaculate, every key point highlighted!"
+quest.notes.thanks,你的笔记思路好清楚！奖励你一个秘密：超市新到了半月眼镜，戴上就像学霸～,"Your notes are so clear! A secret as thanks: the shop just got half-moon glasses. Instant scholar look~"

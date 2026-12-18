@@ -107,6 +107,30 @@ namespace CampusRx.Editor.Campus
                     };
                     q.reward = new QuestReward { money = 30, mood = 5, favor = 5 };
                 }),
+                Seed("Quest_Milktea", q =>
+                {
+                    q.id = "milktea"; Text(q, "milktea");
+                    q.phoneThread = PhoneThreads.Dorm; q.senderKey = "phone.sender.roommate2";
+                    q.offerDay = 2; q.offerAt = new ClockTime(14, 30);
+                    q.steps = new[]
+                    {
+                        new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.milktea.step1", eventId = "shop.buy.snack_milktea", count = 1 },
+                        Place("quest.milktea.step2", "dorm_a", "quest.prompt.hand_milktea", null),
+                    };
+                    q.reward = new QuestReward { money = 20, mood = 2, favor = 3 };
+                }),
+                Seed("Quest_Notes", q =>
+                {
+                    q.id = "notes"; Text(q, "notes");
+                    q.phoneThread = PhoneThreads.Class; q.senderKey = "quest.sender.xueba";
+                    q.offerDay = 2; q.offerAt = new ClockTime(19, 0);
+                    q.steps = new[]
+                    {
+                        new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.notes.step1", eventId = "library.study", count = 2 },
+                        Place("quest.notes.step2", "teaching", "quest.prompt.swap_notes", "quest.notes.got"),
+                    };
+                    q.reward = new QuestReward { credits = 1, mood = 4, favor = 2 };
+                }),
             };
             EditorUtility.SetDirty(config);
 
