@@ -70,12 +70,13 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 实验课小游戏（2026-12-18）：`Scripts/MiniGames/Lab/`，场景由 **Campus Rx → Mini Games → Build Lab Scene** 生成（`Scenes/MiniGames/Lab.unity`），实验内容在 `Data/MiniGames/Lab/LabConfig.asset`（空时才写入默认 3 个：生理盐水 / 酸碱滴定 / 薄层色谱；Reset Lab Experiments To Defaults 可重置），文字 `Localization/lab.csv`。步骤两种：Measure（按住空格加料、越按越快，回车读数，超量溢出）和 Choose（1–3 选操作）。博济实验楼的实验台在实验课时每次都进这个游戏（ClassroomSeat.alwaysRunMiniGame）。
 - 社团舞台 + 音乐游戏（2026-12-18）：`Scripts/MiniGames/Rhythm/`，场景 **Build Rhythm Scene**（`Scenes/MiniGames/Rhythm.unity`），歌曲在 `Data/MiniGames/Rhythm/RhythmConfig.asset`。两种模式：Band 四轨（D F J K）、Dub 配音（一轨，每个音符是台词的一个字，字幕随之点亮）。音乐和打击音由 `RhythmSynth` 程序合成（不需要音频文件），按 DSP 时钟判定。舞台 `Editor/Campus/Buildings/ClubStageBuilder.cs` 在 OsmCampusConfig.clubStageNearBuildings 附近找空地自动放置；两个交互点 `ClubStage`：音乐社（舞台中间）和配音社（麦克风），社团设置 `Data/Interactions/ClubConfig.asset`（开放时间、每天次数、耗时）。首次使用即入社，存档 flags。截图 `call CampusRx.Editor.Automation.SceneShots.ClubStage`。
 - 宿舍值日（2026-12-18）：`DormChores` + `DormTrash`（`Scripts/Interactions/`），设置 `Data/Interactions/DormChoresConfig.asset`。每 2–3 天玩家宿舍地上出现 3–5 件垃圾，E 捡起；全部捡完人情值 +、室友在宿舍群道谢；过了宽限天数还没扫 → 室友自己收拾、人情值 -（室友印象）。提醒：轮到当天宿舍群「该你值日了」，之后在 reminderMinutes 按概率再提醒；当面聊天时室友也会说。存档 SaveData v5。截图 `call CampusRx.Editor.Automation.SceneShots.DormTrash`。
+- 声音（2026-12-18）：`Scripts/Audio/CampusAudio`（在 Game Systems 上）：上下课铃（课表每节课开始/结束）、白天鸟叫（玩家周围 3D）、夜间虫鸣循环、脚步（按玩家移动距离）、手机消息提示音、Toast 提示音。目前全部由 `SoundSynth` 程序合成作占位；在 `Data/Audio/AudioConfig.asset` 里填入真实录音（免费可商用，来源记进 CREDITS.md）即可替换，音量 / 间隔也在那里调。
 - 小游戏场景搭建共用 `Editor/MiniGames/MiniGameSceneKit.cs`（注意：NewScene 会卸载之前加载的资源，配置要在回调里重新 Load）。
 - 用户决定（2026-12-18）：
   - 楼名全部用虚构名（风格类似「求知楼 / 文轩苑」）：明德苑 7 栋、知行苑 1 栋、弘毅苑 2 栋、致远楼、博济实验楼、本草馆、明镜湖。代码 / OsmCampusConfig 里的真实楼名只用于匹配 OSM 数据，玩家看不到；玩家可见文字只在 CSV 里改。
   - 英文校名 Nanfang Pharmaceutical University。
   - 美术方向：场景写实（低饱和自然色），尽量还原真实校园。人物暂时保留现在的 Q 版，以后再调整（看过的写实方案：Quaternius 免费包是低多边形不够写实；MakeHuman/MPFB2 + Blender 是真正写实且 CC0 可商用的路线；倾向写实默认、Q 版做成金币 / 任务解锁的画风）。
-- 下一步（按顺序）：① 场景尽量还原真实校园（对照 `Reference/` 照片；已做地面 / 树 / 天空 / 水 / 石拱桥 / 图书馆 + 本草馆 + 湖对岸白色廊架（以 Reference/图书馆和镜湖.png 为准：主楼正面深灰墙 + 浅石框 + 金字，侧面浅石实墙 + 竖向窗槽 + 竖排馆名；廊架位置在 OsmCampusConfig 的 pergola* 段）；周围通用楼改成中灰色调；教学楼 5 层、屋顶女儿墙 + 楼梯间、灰色三档随机；宽桥 / 车行桥改平桥带桥墩（flatBridgeMinWidth）。校门、食堂已按照片做过）；② 游戏玩法内容（已做：实验课小游戏、社团舞台音乐/配音游戏、宿舍值日）；③ 声音（上下课铃、食堂、鸟叫、虫鸣、脚步、UI；免费可商用，来源记进 CREDITS.md；声音管理器）；④ ~~药剂实验小游戏~~（已完成）；⑤ 新手引导 + Profiler 性能检查 + 给 2–3 个朋友试玩 20 分钟。
+- 下一步（按顺序）：① 场景尽量还原真实校园（对照 `Reference/` 照片；已做地面 / 树 / 天空 / 水 / 石拱桥 / 图书馆 + 本草馆 + 湖对岸白色廊架（以 Reference/图书馆和镜湖.png 为准：主楼正面深灰墙 + 浅石框 + 金字，侧面浅石实墙 + 竖向窗槽 + 竖排馆名；廊架位置在 OsmCampusConfig 的 pergola* 段）；周围通用楼改成中灰色调；教学楼 5 层、屋顶女儿墙 + 楼梯间、灰色三档随机；宽桥 / 车行桥改平桥带桥墩（flatBridgeMinWidth）。校门、食堂已按照片做过）；② 游戏玩法内容（已做：实验课小游戏、社团舞台音乐/配音游戏、宿舍值日）；③ 声音（已做合成占位版：铃 / 鸟 / 虫 / 脚步 / UI；还差食堂环境声，并换成真实录音）；④ ~~药剂实验小游戏~~（已完成）；⑤ 新手引导 + Profiler 性能检查 + 给 2–3 个朋友试玩 20 分钟。
 - 开发快捷键（编辑器内）：F1 切换中英文，F2 时间快进，F3 跳过 1 小时。
 - 操作：WASD / 左摇杆移动，Shift 冲刺，空格跳，鼠标 / 右摇杆转视角，E 交互，Esc 释放鼠标。
 

@@ -197,6 +197,15 @@ namespace CampusRx.Editor.Campus
             QuestSetup.Build(gameplay, systems);
             if (clubStage != null) ClubStageBuilder.Wire(clubStage, systems);
             DormChoresSetup.WirePhone();
+            {
+                // Sound: bells, ambience, footsteps, UI (synthesised unless AudioConfig has recorded clips).
+                var campusAudio = systems.systems.AddComponent<CampusRx.Audio.CampusAudio>();
+                campusAudio.Configure(systems.session,
+                    GreyboxKit.LoadOrCreate<CampusRx.Audio.AudioConfig>(GreyboxKit.Root + "/Data/Audio/AudioConfig.asset"),
+                    Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>(),
+                    systems.session.Player.GetComponent<CampusRx.Player.PlayerController>());
+                EditorUtility.SetDirty(campusAudio);
+            }
             // Banks are invisible walls; a toast explains them when the player walks up to the water.
             var shore = env.Find("Water").gameObject.AddComponent<CampusRx.Core.ShoreWarning>();
             GreyboxKit.SetRef(shore, "session", systems.session);

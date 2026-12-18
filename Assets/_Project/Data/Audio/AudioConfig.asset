@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ed79f8b7f3424d9ebaf6737eef79b7c, type: 3}
+  m_Name: AudioConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Audio.AudioConfig
+  bellClip: {fileID: 0}
+  birdClips: []
+  nightLoopClip: {fileID: 0}
+  footstepClips: []
+  notifyClip: {fileID: 0}
+  toastClip: {fileID: 0}
+  masterVolume: 0.8
+  bellVolume: 0.5
+  birdVolume: 0.35
+  nightVolume: 0.18
+  footstepVolume: 0.28
+  notifyVolume: 0.45
+  toastVolume: 0.25
+  bellsEnabled: 1
+  birdHours: {x: 6, y: 18}
+  birdInterval: {x: 2.5, y: 7}
+  birdDistance: {x: 8, y: 25}
+  nightFromHour: 19
+  nightFade: 4
+  strideLength: 0.7
+  footstepPitch: {x: 0.85, y: 1.15}
+  minStepSpeed: 0.6
+  sampleRate: 22050

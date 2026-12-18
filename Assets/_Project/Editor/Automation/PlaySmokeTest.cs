@@ -577,6 +577,16 @@ namespace CampusRx.Editor.Automation
             yield return RunClubStage("band", "club_band");
             yield return RunClubStage("dub", "club_dub");
 
+            // --- Sound ---
+            var campusAudio = Object.FindAnyObjectByType<CampusRx.Audio.CampusAudio>();
+            Check(campusAudio != null, "campus audio exists");
+            if (campusAudio != null)
+            {
+                Check(campusAudio.StepsPlayed > 0, $"footsteps played while walking ({campusAudio.StepsPlayed})");
+                Check(campusAudio.BirdsPlayed > 0, $"birds sing during the day ({campusAudio.BirdsPlayed})");
+                Check(campusAudio.BellsRung > 0, $"class bell rang ({campusAudio.BellsRung})");
+            }
+
             // --- Dorm chores (值日) ---
             yield return RunDormChores();
 
