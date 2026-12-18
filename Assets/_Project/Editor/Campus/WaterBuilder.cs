@@ -259,7 +259,8 @@ namespace CampusRx.Editor.Campus
             Vector2 mid2 = (span.p0 + span.p1) * 0.5f;
             Vector3 mid = new Vector3(mid2.x, roadHeight, mid2.y);
             float halfLen = len * 0.5f;
-            float rise = span.vehicle ? config.bridgeRiseRoad : config.bridgeRiseFootway;
+            bool flat = span.vehicle || span.width >= config.flatBridgeMinWidth;
+            float rise = flat ? 0.3f : config.bridgeRiseFootway;
             rise = Mathf.Min(rise, len * 0.22f);
             float halfW = span.width * 0.5f + 0.15f; // deck a little wider than the path (parapet base)
             float level = config.waterLevel, bed = config.waterLevel - config.waterDepth - 0.2f;
@@ -280,7 +281,7 @@ namespace CampusRx.Editor.Campus
             {
                 float s0 = -halfLen + len * k / n, s1 = -halfLen + len * (k + 1) / n;
                 float y0 = roadHeight + Deck(s0, halfLen, rise), y1 = roadHeight + Deck(s1, halfLen, rise);
-                float b0 = Bottom(s0 - archC, archR, spring, bed), b1 = Bottom(s1 - archC, archR, spring, bed);
+                float b0 = flat ? y0 - 0.7f : Bottom(s0 - archC, archR, spring, bed), b1 = flat ? y1 - 0.7f : Bottom(s1 - archC, archR, spring, bed);
                 // Walkable deck top (UV world xz).
                 deck.AddQuad(At(s0, -halfW, y0), At(s0, halfW, y0), At(s1, halfW, y1), At(s1, -halfW, y1), Vector3.up);
                 // Spandrel faces on both sides: from the arch (or the bed) up to the deck.
@@ -291,7 +292,10 @@ namespace CampusRx.Editor.Campus
                         new Vector2(s0, b0), new Vector2(s1, b1), new Vector2(s1, y1), new Vector2(s0, y0));
                 }
                 // Arch underside (intrados) inside the opening.
-                if (Mathf.Abs(s0 - archC) < archR && Mathf.Abs(s1 - archC) < archR)
+                if (flat) // slab underside
+                    body.AddQuadUV(At(s0, -halfW, b0), At(s1, -halfW, b1), At(s1, halfW, b1), At(s0, halfW, b0), Vector3.down,
+                        new Vector2(s0, -halfW), new Vector2(s1, -halfW), new Vector2(s1, halfW), new Vector2(s0, halfW));
+                else if (Mathf.Abs(s0 - archC) < archR && Mathf.Abs(s1 - archC) < archR)
                 {
                     Vector3 centre0 = At(s0, 0f, spring), centre1 = At(s1, 0f, spring);
                     Vector3 inward = ((centre0 + centre1) * 0.5f - At((s0 + s1) * 0.5f, 0f, (b0 + b1) * 0.5f)).normalized;
@@ -299,6 +303,17 @@ namespace CampusRx.Editor.Campus
                         new Vector2(s0, -halfW), new Vector2(s0, halfW), new Vector2(s1, halfW), new Vector2(s1, -halfW));
                 }
                 // Deck edge band (the thin strip under the balustrade) on both sides is part of the spandrel.
+            }
+            if (flat) // piers in the water every ~7 m
+            {
+                int piers = Mathf.Max(1, Mathf.RoundToInt(waterSpan / 7f));
+                for (int i = 1; i <= piers; i++)
+                {
+                    float s = archC - waterSpan * 0.5f + waterSpan * i / (piers + 1);
+                    float under = roadHeight + Deck(s, halfLen, rise) - 0.7f;
+                    var c = At(s, 0f, (under + bed) * 0.5f);
+                    body.AddOrientedBox(c, new Vector3(halfW * 1.6f, under - bed, 0.8f), Quaternion.LookRotation(dir, Vector3.up) * Quaternion.Euler(0f, 90f, 0f));
+                }
             }
             // Balustrade: posts (望柱) with caps and panels (栏板) between them, following the deck slope.
             float spacing = Mathf.Max(0.8f, config.bridgePostSpacing);

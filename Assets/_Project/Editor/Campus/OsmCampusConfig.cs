@@ -48,6 +48,8 @@ namespace CampusRx.Editor.Campus
         [Min(2f)] public float floorHeight = 3.0f;
         [Tooltip("Levels used when OSM has none: apartments, university, other.")]
         public Vector3Int defaultLevels = new Vector3Int(5, 5, 3);
+        [Tooltip("Storeys of every 教学楼 (A–E).")]
+        [Min(1)] public int teachingLevels = 5;
 
         [Header("Roads (width in game metres)")]
         public RoadWidth[] roadWidths =
@@ -72,6 +74,8 @@ namespace CampusRx.Editor.Campus
         [Min(0.1f)] public float groundMinCell = 0.5f;
         [Min(0f)] public float bridgeRiseFootway = 2.3f;
         [Min(0f)] public float bridgeRiseRoad = 0.8f;
+        [Tooltip("Paths at least this wide get a flat beam bridge on piers (平桥, like the teaching-axis bridge); narrower ones a stone arch.")]
+        [Min(1f)] public float flatBridgeMinWidth = 4.5f;
         [Min(0.1f)] public float bridgeDeckThickness = 0.45f;
         [Min(0.5f)] public float bridgePostSpacing = 1.5f;
         [Min(0.3f)] public float bridgeRailHeight = 0.85f;

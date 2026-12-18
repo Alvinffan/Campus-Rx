@@ -41,6 +41,27 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>Teaching quarter: top-down and the photo angle (teaching_*.png).</summary>
+        public static void Teaching()
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 60f; cam.nearClipPlane = 0.3f; cam.farClipPlane = 1500f;
+                foreach (var place in Object.FindObjectsByType<CampusRx.Core.CampusPlace>(FindObjectsSortMode.None))
+                {
+                    if (place.PlaceId != "teaching") continue;
+                    Vector3 c = place.transform.position, f = place.transform.forward;
+                    Shoot(cam, c + Vector3.up * 220f + Vector3.forward * 0.1f, c, "teaching_top.png");
+                    Shoot(cam, c + f * 120f + Vector3.up * 60f, c, "teaching_photo.png");
+                    Shoot(cam, c + f * 40f + Vector3.up * 1.7f, c + Vector3.up * 8f, "teaching_front.png");
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>The library from the front plaza, the front corner and the far side (library_*.png).</summary>
         public static void Library()
         {

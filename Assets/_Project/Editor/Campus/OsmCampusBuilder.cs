@@ -36,7 +36,8 @@ namespace CampusRx.Editor.Campus
         sealed class Mats
         {
             public CampusGreyboxBuilder.Materials grey;
-            public Material apartments, university, other, railing, roof, asphalt;
+            public Material apartments, university, other, railing, roof, asphalt, roofParts;
+            public Material[] universityTones;
             public Dictionary<string, Material> areas;
         }
 
@@ -449,7 +450,7 @@ namespace CampusRx.Editor.Campus
                     vehicle = !config.IsPavedRoad(sp.road.type),
                 }, config, mats, RoadHeight, meshes);
             }
-            Debug.Log($"[Campus Rx] Stone arch bridges: {count}.");
+            Debug.Log($"[Campus Rx] Bridges: {count} (wide ones flat, narrow ones stone arches).");
         }
 
         static void BuildRoads(Transform env, List<Road> roads, List<BuildingSpec> specs, List<Span> spans, OsmCampusConfig config, Mats mats, List<Mesh> meshes)
@@ -515,13 +516,50 @@ namespace CampusRx.Editor.Campus
                 : b.type == "university" ? config.defaultLevels.y : config.defaultLevels.z;
             if (b.name.Contains("号楼") && b.levels <= 0) levels = config.defaultLevels.x; // 文X苑 dorms tagged university
             if (b.name.Contains("温室") || b.name.Contains("管理用房") || b.name.Contains("库房")) levels = 1;
+            if (b.name.Contains("教学楼")) levels = config.teachingLevels;
             float h = levels * config.floorHeight;
             var builder = new MeshBuilder();
             builder.AddExtrusion(fp, h);
             string label = string.IsNullOrEmpty(b.name) ? $"Building_{b.osmId}" : b.name;
-            var mat = b.name.Contains("号楼") || b.type == "apartments" ? mats.apartments
-                    : b.type == "university" ? mats.university : mats.other;
+            bool dorm = b.name.Contains("号楼") || b.type == "apartments";
+            // University blocks in a few greys (light stone / mid / dark), picked per building so the rows read varied.
+            int idHash = 0;
+            foreach (char ch in b.osmId ?? "") idHash = idHash * 31 + ch;
+            idHash &= 0x7fffffff;
+            int tone = idHash % 7 % mats.universityTones.Length;
+            var mat = dorm ? mats.apartments : b.type == "university" ? mats.universityTones[tone] : mats.other;
             AddMeshObject(parent, label, builder.ToMesh(label), new[] { mat, mats.roof }, meshes, collider: true);
+            if (levels >= 2) AddRoofDetails(parent, label, fp, h, mats, meshes, idHash);
+        }
+
+        /// <summary>Parapet along every roof edge and one or two stair / machine houses (屋顶楼梯间) on big roofs.</summary>
+        static void AddRoofDetails(Transform parent, string label, List<Vector2> fp, float h, Mats mats, List<Mesh> meshes, int seed)
+        {
+            var mb = new MeshBuilder();
+            for (int i = 0; i < fp.Count; i++)
+            {
+                Vector2 a = fp[i], b = fp[(i + 1) % fp.Count];
+                float len = Vector2.Distance(a, b);
+                if (len < 0.2f) continue;
+                Vector2 m = (a + b) * 0.5f, d = (b - a) / len;
+                mb.AddOrientedBox(new Vector3(m.x, h + 0.45f, m.y), new Vector3(0.3f, 0.9f, len + 0.3f), Quaternion.LookRotation(new Vector3(d.x, 0f, d.y)));
+            }
+            float area = Mathf.Abs(PolygonUtil.SignedArea(fp));
+            if (area > 250f)
+            {
+                var c = PolygonUtil.Centroid(fp);
+                var rng = new System.Random(seed);
+                int houses = area > 900f ? 2 : 1;
+                for (int k = 0; k < houses; k++)
+                {
+                    var p = c + new Vector2((float)rng.NextDouble() - 0.5f, (float)rng.NextDouble() - 0.5f) * Mathf.Sqrt(area) * 0.35f;
+                    if (!PolygonUtil.Contains(fp, p) || PolygonUtil.DistanceToOutline(fp, p) < 3f) p = c;
+                    if (!PolygonUtil.Contains(fp, p)) continue;
+                    var size = new Vector3(3.5f + (float)rng.NextDouble() * 3f, 3.2f, 3f + (float)rng.NextDouble() * 2f);
+                    mb.AddBox(new Vector3(p.x, h + size.y * 0.5f, p.y), size);
+                }
+            }
+            AddMeshObject(parent, label + "_Roof", mb.ToMesh(label + "_Roof"), mats.roofParts, meshes, collider: false);
         }
 
         static Transform BuildGates(Transform env, OsmCampusData data, List<Vector2> boundary, List<Road> roads, Mats mats, float ps)
@@ -896,7 +934,14 @@ namespace CampusRx.Editor.Campus
                 railing = GreyboxKit.LoadOrCreateMaterial("M_Grey_Railing", new Color(0.85f, 0.85f, 0.82f)),
                 roof = GreyboxKit.LoadOrCreateMaterial("M_Grey_Roof", new Color(0.62f, 0.62f, 0.62f)),
                 asphalt = GreyboxKit.LoadOrCreateMaterial("M_Road_Asphalt", new Color(0.45f, 0.45f, 0.45f)),
+                roofParts = GreyboxKit.LoadOrCreateMaterial("M_Roof_Parts", new Color(0.70f, 0.70f, 0.68f)),
                 areas = new Dictionary<string, Material>(),
+            };
+            m.universityTones = new[]
+            {
+                m.university,
+                FacadeTextures.Material("M_Facade_University_Light", new Color(0.78f, 0.78f, 0.76f)),
+                FacadeTextures.Material("M_Facade_University_Dark", new Color(0.52f, 0.53f, 0.54f)),
             };
             foreach (var kv in AreaStyles)
                 m.areas[kv.Key] = GreyboxKit.LoadOrCreateMaterial($"M_Grey_Area_{kv.Key}", kv.Value.color);
