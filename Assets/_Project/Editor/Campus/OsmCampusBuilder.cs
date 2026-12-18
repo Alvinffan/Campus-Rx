@@ -200,6 +200,17 @@ namespace CampusRx.Editor.Campus
             if (clubStage != null) ClubStageBuilder.Wire(clubStage, systems);
             DormChoresSetup.WirePhone();
             {
+                // Phone-map label for the sports ground (centre of the track).
+                var track = env.Find("SportsGround/Track");
+                if (track != null && track.GetComponent<Renderer>() != null)
+                {
+                    var mapPoint = new GameObject("MapPlace_SportsGround").transform;
+                    mapPoint.SetParent(track.parent, false);
+                    mapPoint.position = track.GetComponent<Renderer>().bounds.center;
+                    MapPlaces.Add(systems, "sports_ground", mapPoint);
+                }
+            }
+            {
                 // Sound: bells, ambience, footsteps, UI (synthesised unless AudioConfig has recorded clips).
                 var campusAudio = systems.systems.AddComponent<CampusRx.Audio.CampusAudio>();
                 campusAudio.Configure(systems.session,

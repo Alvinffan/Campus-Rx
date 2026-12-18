@@ -34,6 +34,8 @@ building.library.sign,图书馆,LIBRARY
 place.museum,本草馆,Bencao Museum
 building.museum.sign,本草馆,MUSEUM
 place.gate,南门,South Gate
+place.club_stage,社团舞台,Club Stage
+place.sports_ground,田径场,Sports Ground
 # Session toasts
 toast.low_energy,好累……该去吃饭或者睡觉了,"So tired... time to eat or sleep"
 toast.dev_fast_on,[开发] 时间快进 ×{0},[Dev] Fast-forward ×{0}

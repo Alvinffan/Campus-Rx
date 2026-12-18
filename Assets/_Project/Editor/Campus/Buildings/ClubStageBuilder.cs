@@ -193,6 +193,11 @@ namespace CampusRx.Editor.Campus
                 GreyboxKit.SetRef(stage, "game", game);
                 GreyboxKit.SetRef(stage, "save", save);
             }
+            // Phone-map label at the audience side of the stage.
+            var mapPoint = new GameObject("MapPlace_ClubStage").transform;
+            mapPoint.SetParent(placed.root, false);
+            mapPoint.localPosition = new Vector3(0f, 0f, 6f);
+            MapPlaces.Add(systems, "club_stage", mapPoint);
         }
     }
 }
