@@ -267,7 +267,7 @@ namespace CampusRx.Editor.Automation
             if (view == null) yield break;
             // Snapshot the real options so the test leaves the player's settings alone.
             float master = GameSettings.MasterVolume, music = GameSettings.MusicVolume, fx = GameSettings.EffectsVolume, amb = GameSettings.AmbienceVolume, mouse = GameSettings.MouseSensitivity;
-            bool invert = GameSettings.InvertY, full = GameSettings.Fullscreen, vsync = GameSettings.VSync, shadows = GameSettings.Shadows, hints = GameSettings.TutorialHints;
+            bool invert = GameSettings.InvertY, full = GameSettings.Fullscreen, vsync = GameSettings.VSync, shadows = GameSettings.Shadows, hints = GameSettings.TutorialHints, navLine = GameSettings.NavigationLine;
             int cap = GameSettings.FrameCapIndex, dist = GameSettings.ViewDistanceIndex;
             string lang = Loc.CurrentLanguage;
 
@@ -296,9 +296,83 @@ namespace CampusRx.Editor.Automation
 
             GameSettings.MasterVolume = master; GameSettings.MusicVolume = music; GameSettings.EffectsVolume = fx; GameSettings.AmbienceVolume = amb;
             GameSettings.MouseSensitivity = mouse; GameSettings.InvertY = invert; GameSettings.Fullscreen = full; GameSettings.VSync = vsync;
-            GameSettings.Shadows = shadows; GameSettings.TutorialHints = hints; GameSettings.FrameCapIndex = cap; GameSettings.ViewDistanceIndex = dist;
+            GameSettings.Shadows = shadows; GameSettings.TutorialHints = hints; GameSettings.NavigationLine = navLine; GameSettings.FrameCapIndex = cap; GameSettings.ViewDistanceIndex = dist;
             GameSettings.Save();
             view.Apply();
+        }
+
+        IEnumerator RunShop()
+        {
+            var shop = Object.FindAnyObjectByType<CampusRx.Shop.ShopService>();
+            var view = Object.FindAnyObjectByType<CampusRx.UI.ShopView>();
+            var window = Object.FindAnyObjectByType<CampusRx.Shop.ShopCounter>();
+            var rider = Object.FindAnyObjectByType<CampusRx.Player.BikeRider>();
+            var interactor = Object.FindAnyObjectByType<CampusRx.Player.PlayerInteractor>();
+            Check(shop != null && view != null && window != null && rider != null, "campus mart, its window and the bike rider exist");
+            if (shop == null || view == null || window == null || rider == null || interactor == null) yield break;
+            shop.DebugReset();
+            bool clockPaused = session.Clock.Paused;
+            session.Clock.Paused = true; // keep 12:05: the noon radio test comes later
+            session.ModifyStats(money: 300);
+            bool stood = StandFacing(window.Position, 1.0f, window.transform.forward);
+            yield return 0.4f;
+            Check(stood && interactor.Current == window, $"E prompt at the mart window ({(interactor.Current != null ? interactor.Current.name : "none")})");
+            yield return PressKey(UnityEngine.InputSystem.Key.E);
+            yield return 0.2f;
+            Check(view.IsOpen && view.ShownCount >= 10, $"mart list opens ({view.ShownCount} goods)");
+            yield return Screenshot("shop");
+            int Row(string id) { for (int i = 0; i < view.ShownCount; i++) if (view.Shown[i].id == id) return i; return -1; }
+            int money = session.Stats.money; float energy = session.Stats.energy;
+            var r = view.Choose(Row("snack_coffee"));
+            Check(r == CampusRx.Shop.ShopService.BuyResult.Bought && session.Stats.money < money, $"coffee bought ({r}, money {money} -> {session.Stats.money}, energy {energy:0} -> {session.Stats.energy:0})");
+            r = view.Choose(Row("outfit_cap_black"));
+            Check(r == CampusRx.Shop.ShopService.BuyResult.Locked, $"the black cap is locked until the thief quest ({r})");
+            r = view.Choose(Row("bike"));
+            Check(r == CampusRx.Shop.ShopService.BuyResult.Bought && shop.OwnsBike, $"bike bought ({r})");
+            r = view.Choose(Row("bike"));
+            Check(r == CampusRx.Shop.ShopService.BuyResult.AlreadyOwned, $"bike can't be bought twice ({r})");
+            r = view.Choose(Row("outfit_cardigan"));
+            Check(r == CampusRx.Shop.ShopService.BuyResult.Bought && CampusRx.Characters.OutfitUnlocks.Has("top_cardigan_wine"), $"cardigan bought and unlocked in the wardrobe ({r})");
+            yield return Screenshot("shop_bought");
+            yield return PressKey(UnityEngine.InputSystem.Key.Escape);
+            yield return 0.3f;
+            Check(!view.IsOpen && !session.InputLocked, "Esc leaves the mart");
+            var probe = new SaveData();
+            shop.SendMessage("OnSaving", probe, SendMessageOptions.DontRequireReceiver);
+            Check(probe.flags.Contains("shop.bike") && probe.flags.Contains("shop.outfit_cardigan"), $"purchases saved ({string.Join(",", probe.flags)})");
+
+            // Ride: B outdoors, hold W, compare with walking.
+            Vector3 outside = window.Position + window.transform.forward * 3f;
+            if (NavMesh.SamplePosition(outside, out var hit, 3f, NavMesh.AllAreas)) outside = hit.position;
+            session.TeleportPlayer(outside + Vector3.up * 0.05f, window.transform.eulerAngles.y);
+            yield return 0.3f;
+            yield return PressKey(UnityEngine.InputSystem.Key.B);
+            yield return 0.2f;
+            Check(rider.Riding, "B gets on the bike outdoors");
+            var kb = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            Vector3 p0 = session.Player.position;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.W));
+            yield return 0.8f;
+            yield return Screenshot("bike");
+            yield return 0.7f;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            yield return 0.3f;
+            float rode = Vector3.Distance(p0, session.Player.position);
+            var cfg = UnityEditor.AssetDatabase.LoadAssetAtPath<CampusRx.Player.PlayerConfig>(GreyboxKit.PlayerConfigPath);
+            float walk = cfg != null ? cfg.walkSpeed * 1.5f : 3f;
+            Check(rode > walk * 1.3f, $"riding is faster than walking ({rode:0.0} m in 1.5 s, walking ~{walk:0.0} m)");
+            var dorm = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "dorm_a");
+            if (dorm != null)
+            {
+                session.TeleportPlayer(dorm.Inside + Vector3.up * 0.05f, 0f);
+                yield return 0.6f;
+                Check(!rider.Riding, "going indoors gets you off the bike");
+                yield return PressKey(UnityEngine.InputSystem.Key.B);
+                yield return 0.2f;
+                Check(!rider.Riding, "no riding indoors");
+            }
+            shop.DebugReset();
+            session.Clock.Paused = clockPaused;
         }
 
         IEnumerator RunCanteenQueue(CanteenCounter counter, CampusRx.UI.CanteenMenuView menuView)
@@ -842,6 +916,7 @@ namespace CampusRx.Editor.Automation
             CanteenQueue.DebugSuspended = false;
             if (counter != null && menuView != null)
                 yield return RunCanteenQueue(counter, menuView);
+            yield return RunShop();
 
             // --- Afternoon class in 博学楼 (Monday 14:00 中药学基础, arrive 13:55) ---
             // The quiz waits for keyboard answers, so the core class flow is tested with it switched off.
@@ -945,6 +1020,42 @@ namespace CampusRx.Editor.Automation
                 {
                     Check(data.time == session.Clock.Now, $"save holds wake time ({data.time})");
                     Check(data.phoneMessages != null && data.phoneMessages.Count > 0, $"save holds phone chats ({data.phoneMessages?.Count ?? 0})");
+                }
+            }
+
+            // --- Navigation guide line (Tuesday 07:45, organic chemistry at 08:00 in the teaching building) ---
+            {
+                var nav = Object.FindAnyObjectByType<CampusRx.UI.NavigationGuide>();
+                Check(nav != null, "navigation guide exists");
+                if (nav != null)
+                {
+                    bool navWas = GameSettings.NavigationLine;
+                    GameSettings.NavigationLine = true;
+                    session.Clock.JumpTo(session.Clock.Now.Next(7 * 60 + 45));
+                    var dormPlace = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "dorm_a");
+                    if (dormPlace != null) session.TeleportPlayer(dormPlace.Entrance + Vector3.up * 0.05f, 0f);
+                    yield return 0.6f;
+                    nav.Rebuild();
+                    yield return 0.1f;
+                    Check(nav.TargetPlaceId == "teaching" && nav.LineVisible && nav.PointCount > 5,
+                        $"guide line leads to the 8:00 class ({nav.TargetPlaceId}, visible {nav.LineVisible}, {nav.PointCount} points)");
+                    yield return Screenshot("navigation");
+                    var navLine = nav.GetComponentInChildren<LineRenderer>();
+                    if (navLine != null && navLine.positionCount > 12)
+                    {
+                        var camGo = new GameObject("_NavShotCam");
+                        var navCam = camGo.AddComponent<Camera>();
+                        navCam.fieldOfView = 60f;
+                        Vector3 p0 = navLine.GetPosition(0), p8 = navLine.GetPosition(Mathf.Min(10, navLine.positionCount - 1));
+                        Vector3 dir = p8 - p0; dir.y = 0f;
+                        CampusRx.Editor.Automation.SceneShots.Shoot(navCam, p0 - dir.normalized * 4f + Vector3.up * 5f, p8, "navigation_line.png");
+                        Object.Destroy(camGo);
+                    }
+                    GameSettings.NavigationLine = false;
+                    nav.Rebuild();
+                    yield return 0.1f;
+                    Check(!nav.LineVisible, "guide line can be switched off");
+                    GameSettings.NavigationLine = navWas;
                 }
             }
 

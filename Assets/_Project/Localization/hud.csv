@@ -20,3 +20,6 @@ hud.prompt,[E] {0},[E] {0}
 hud.class_reminder,还有{0}分钟就是{1}了！赶紧往{2}冲～,"{1} starts in {0} min at {2}. Better hurry!"
 # {0} course, {1} place
 hud.class_started,{1}的{0}开始了！点名不等人哦,"{0} just started at {1}. Roll call waits for no one!"
+# 导航引导线 (NavigationGuide)
+nav.on,导航引导线：开（N 键切换）,Guide line on (N to toggle)
+nav.off,导航引导线：关（N 键切换）,Guide line off (N to toggle)

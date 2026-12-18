@@ -449,7 +449,7 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(camGo); }
         }
 
-        static void Shoot(Camera cam, Vector3 from, Vector3 lookAt, string file)
+        internal static void Shoot(Camera cam, Vector3 from, Vector3 lookAt, string file)
         {
             cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(lookAt - from));
             Render(cam, 1280, 720, file);

@@ -24,6 +24,7 @@ MonoBehaviour:
   shadows: 1
   viewDistanceIndex: 1
   tutorialHints: 1
+  navigationLine: 1
   volumeStep: 0.1
   sensitivityRange: {x: 0.25, y: 3}
   sensitivityStep: 0.25
@@ -32,7 +33,7 @@ MonoBehaviour:
   - 300
   - 600
   - 1000
-  panelSize: {x: 760, y: 900}
+  panelSize: {x: 760, y: 950}
   titleFontSize: 40
   rowFontSize: 28
   hintFontSize: 22

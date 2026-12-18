@@ -65,7 +65,7 @@ namespace CampusRx.Editor.Campus
         }
 
         /// <summary>Stage rectangle extended forwards by the audience clearance (and a margin all round).</summary>
-        static List<Vector2> Rect(Vector2 c, Vector2 facing, Vector2 size, float clearance, float margin)
+        internal static List<Vector2> Rect(Vector2 c, Vector2 facing, Vector2 size, float clearance, float margin)
         {
             Vector2 right = new Vector2(facing.y, -facing.x);
             float hw = size.x * 0.5f + margin, back = size.y * 0.5f + margin, front = size.y * 0.5f + clearance + margin;
@@ -76,7 +76,7 @@ namespace CampusRx.Editor.Campus
             };
         }
 
-        static bool IsFree(Vector2 c, Vector2 facing, Vector2 size, float clearance, List<List<Vector2>> footprints,
+        internal static bool IsFree(Vector2 c, Vector2 facing, Vector2 size, float clearance, List<List<Vector2>> footprints,
             List<(List<Vector2> pts, float width)> roads, List<List<Vector2>> water, List<Vector2> boundary)
         {
             var rect = Rect(c, facing, size, clearance, 1.5f);

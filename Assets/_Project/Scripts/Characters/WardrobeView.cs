@@ -79,7 +79,8 @@ namespace CampusRx.Characters
                 var slot = (OutfitSlot)i;
                 options[i] = new List<string>();
                 if (slot >= OutfitSlot.Hat) options[i].Add(""); // nothing
-                foreach (var item in catalog.InSlot(slot, startersOnly: true)) options[i].Add(item.id);
+                foreach (var item in catalog.InSlot(slot)) // starters + whatever was bought in the shop
+                    if (item.starter || OutfitUnlocks.Has(item.id)) options[i].Add(item.id);
             }
             original = playerRig.Appearance.Clone();
             working = original.Clone();

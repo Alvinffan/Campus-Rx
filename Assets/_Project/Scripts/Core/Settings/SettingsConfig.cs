@@ -22,6 +22,8 @@ namespace CampusRx.Core
         [Tooltip("Index into viewDistances.")]
         public int viewDistanceIndex = 1;
         public bool tutorialHints = true;
+        [Tooltip("Glowing guide line on the ground to the current target (next class / errand / quest).")]
+        public bool navigationLine = true;
 
         [Header("Options")]
         [Tooltip("Volume change per left/right press.")]
@@ -34,7 +36,7 @@ namespace CampusRx.Core
         public float[] viewDistances = { 300f, 600f, 1000f };
 
         [Header("Look")]
-        public Vector2 panelSize = new Vector2(760f, 900f);
+        public Vector2 panelSize = new Vector2(760f, 950f);
         [Min(8)] public int titleFontSize = 40;
         [Min(8)] public int rowFontSize = 28;
         [Min(8)] public int hintFontSize = 22;

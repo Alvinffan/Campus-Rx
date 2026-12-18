@@ -169,6 +169,16 @@ namespace CampusRx.Editor.Campus
                     water.Select(w => w.pts).ToList(), boundary);
                 if (clubStage != null) { footprints.Add(clubStage.footprint); break; }
             }
+            // 校园超市 kiosk near the player's dorm (bike, snacks, outfits).
+            ShopBuilder.Placed shopPlaced = null;
+            {
+                var shopNear = specs.FirstOrDefault(sp => sp.id == "dorm_a");
+                if (shopNear != null)
+                {
+                    shopPlaced = ShopBuilder.Build(env, shopNear, footprints, roads.Select(r => (r.pts, r.width)).ToList(), water.Select(w => w.pts).ToList(), boundary);
+                    if (shopPlaced != null) footprints.Add(shopPlaced.footprint);
+                }
+            }
 
             // --- Gates, boundary, trees ---
             var gateRoot = BuildGates(env, data, boundary, roads, mats, ps);
@@ -197,6 +207,8 @@ namespace CampusRx.Editor.Campus
             DeliverySetup.Build(gameplay, systems);
             WardrobeSetup.Build(gameplay, systems);
             QuestSetup.Build(gameplay, systems);
+            NavigationSetup.Build(systems);
+            ShopBuilder.Wire(shopPlaced, systems, inputActions);
             if (clubStage != null) ClubStageBuilder.Wire(clubStage, systems);
             DormChoresSetup.WirePhone();
             {

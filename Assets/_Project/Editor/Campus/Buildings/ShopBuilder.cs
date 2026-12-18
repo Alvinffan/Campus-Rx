@@ -1,0 +1,217 @@
+using System.Collections.Generic;
+using CampusRx.Shop;
+using UnityEditor;
+using UnityEngine;
+
+namespace CampusRx.Editor.Campus
+{
+    /// <summary>
+    /// 校园超市: a small shop kiosk on open ground near the dorms (glass front with shelves inside, awning, green sign,
+    /// a service window with the <see cref="ShopCounter"/>), plus the shop data, the list UI and the player's bike.
+    /// Geometry is placed before the NavMesh bake (<see cref="Build"/>); <see cref="Wire"/> runs once the systems exist.
+    /// </summary>
+    internal static class ShopBuilder
+    {
+        public const string ConfigPath = GreyboxKit.Root + "/Data/Shop/ShopConfig.asset";
+        static readonly Vector2 Size = new Vector2(7f, 5f);
+        const float Height = 3.4f, Clearance = 3f;
+
+        public sealed class Placed
+        {
+            public Transform root, window;
+            public List<Vector2> footprint;
+            public ShopCounter counter;
+        }
+
+        public static Placed Build(Transform env, BuildingSpec near, List<List<Vector2>> footprints,
+            List<(List<Vector2> pts, float width)> roads, List<List<Vector2>> water, List<Vector2> boundary)
+        {
+            Vector2 fwd = new Vector2(Mathf.Sin(near.yaw * Mathf.Deg2Rad), Mathf.Cos(near.yaw * Mathf.Deg2Rad));
+            Vector2 door = near.position + fwd * (near.size.y * 0.5f);
+            float best = float.MaxValue;
+            Vector2 bestPos = default, bestFacing = default;
+            for (float r = 8f; r <= 60f; r += 2f)
+                for (int a = 0; a < 48; a++)
+                {
+                    float ang = a * 7.5f * Mathf.Deg2Rad;
+                    Vector2 dir = new Vector2(Mathf.Sin(ang), Mathf.Cos(ang));
+                    Vector2 c = door + dir * r;
+                    Vector2 facing = (door - c).normalized; // shop front towards the dorm door
+                    float cost = r + (1f - Vector2.Dot(dir, fwd)) * 6f;
+                    if (cost >= best || !ClubStageBuilder.IsFree(c, facing, Size, Clearance, footprints, roads, water, boundary))
+                        continue;
+                    best = cost; bestPos = c; bestFacing = facing;
+                }
+            if (best == float.MaxValue)
+            {
+                Debug.LogWarning($"[Campus Rx] Shop: no free spot near '{near.id}'.");
+                return null;
+            }
+            var root = new GameObject("CampusShop").transform;
+            root.SetParent(env);
+            root.position = new Vector3(bestPos.x, 0f, bestPos.y);
+            root.rotation = Quaternion.LookRotation(new Vector3(bestFacing.x, 0f, bestFacing.y));
+            var placed = new Placed { root = root, footprint = ClubStageBuilder.Rect(bestPos, bestFacing, Size, Clearance, 1f) };
+            Geometry(placed);
+            Debug.Log($"[Campus Rx] Campus shop placed {Vector2.Distance(bestPos, door):0} m from '{near.id}'.");
+            return placed;
+        }
+
+        static void Geometry(Placed placed)
+        {
+            var root = placed.root;
+            var wall = GreyboxKit.LoadOrCreateMaterial("M_Shop_Wall", new Color(0.90f, 0.89f, 0.86f));
+            var trim = GreyboxKit.LoadOrCreateMaterial("M_Shop_Trim", new Color(0.18f, 0.48f, 0.36f));
+            var glass = GreyboxKit.LoadOrCreateMaterial("M_Shop_Glass", new Color(0.62f, 0.76f, 0.82f));
+            var awning = GreyboxKit.LoadOrCreateMaterial("M_Shop_Awning", new Color(0.20f, 0.55f, 0.40f));
+            var awningWhite = GreyboxKit.LoadOrCreateMaterial("M_Shop_AwningWhite", new Color(0.95f, 0.95f, 0.92f));
+            var shelf = GreyboxKit.LoadOrCreateMaterial("M_Shop_Shelf", new Color(0.70f, 0.72f, 0.74f));
+            var counterMat = GreyboxKit.LoadOrCreateMaterial("M_Shop_Counter", new Color(0.55f, 0.40f, 0.28f));
+            Color[] goods = { new Color(0.90f, 0.35f, 0.30f), new Color(0.95f, 0.80f, 0.30f), new Color(0.35f, 0.60f, 0.90f), new Color(0.45f, 0.75f, 0.40f), new Color(0.95f, 0.60f, 0.25f) };
+            float hx = Size.x * 0.5f, hz = Size.y * 0.5f, t = 0.2f;
+            // Shell: back and side walls, roof slab; the front (+Z) is a glass shop window.
+            GreyboxKit.LocalBlock(root, "Wall_Back", new Vector3(0f, Height * 0.5f, -hz + t * 0.5f), new Vector3(Size.x, Height, t), wall);
+            GreyboxKit.LocalBlock(root, "Wall_L", new Vector3(-hx + t * 0.5f, Height * 0.5f, 0f), new Vector3(t, Height, Size.y), wall);
+            GreyboxKit.LocalBlock(root, "Wall_R", new Vector3(hx - t * 0.5f, Height * 0.5f, 0f), new Vector3(t, Height, Size.y), wall);
+            GreyboxKit.LocalBlock(root, "Roof", new Vector3(0f, Height + 0.1f, 0f), new Vector3(Size.x + 0.4f, 0.2f, Size.y + 0.4f), wall);
+            GreyboxKit.LocalBlock(root, "Fascia", new Vector3(0f, Height - 0.35f, hz), new Vector3(Size.x + 0.4f, 0.7f, 0.25f), trim);
+            GreyboxKit.LocalBlock(root, "Front_Base", new Vector3(0f, 0.35f, hz - 0.1f), new Vector3(Size.x, 0.7f, 0.2f), wall);
+            GreyboxKit.LocalBlock(root, "Front_Glass", new Vector3(0f, 1.75f, hz - 0.1f), new Vector3(Size.x - 0.4f, 2.1f, 0.06f), glass);
+            for (int i = 0; i <= 3; i++)
+                GreyboxKit.LocalBlock(root, "Mullion", new Vector3(-hx + 0.2f + i * (Size.x - 0.4f) / 3f, 1.75f, hz - 0.06f), new Vector3(0.08f, 2.1f, 0.1f), trim, collider: false);
+            // Service window (卖货窗口) with a ledge, and the striped awning over it.
+            GreyboxKit.LocalBlock(root, "Window_Ledge", new Vector3(1.2f, 1.05f, hz + 0.2f), new Vector3(1.8f, 0.08f, 0.45f), counterMat, collider: false);
+            for (int i = 0; i < 8; i++)
+                GreyboxKit.LocalBlock(root, "Awning_" + i, new Vector3(-hx + 0.45f + i * (Size.x - 0.9f) / 7f, Height - 0.95f, hz + 0.55f), new Vector3((Size.x - 0.9f) / 8f + 0.02f, 0.06f, 1.1f),
+                    i % 2 == 0 ? awning : awningWhite, collider: false).transform.localRotation = Quaternion.Euler(-15f, 0f, 0f);
+            CanteenExterior.Sign(root, "Sign", "shop.sign", new Vector3(0f, Height - 0.35f, hz + 0.14f), 180f, 0.42f, Color.white, sans: true);
+            // Shelves with goods, visible through the glass.
+            for (int s = 0; s < 2; s++)
+            {
+                float x = -1.6f + s * 3.2f;
+                GreyboxKit.LocalBlock(root, "Shelf_" + s, new Vector3(x, 0.9f, -hz + 0.6f), new Vector3(2.4f, 1.8f, 0.5f), shelf, collider: false);
+                for (int row = 0; row < 3; row++)
+                    for (int k = 0; k < 6; k++)
+                        GreyboxKit.LocalBlock(root, "Goods", new Vector3(x - 1.0f + k * 0.4f, 0.45f + row * 0.55f, -hz + 0.82f), new Vector3(0.3f, 0.32f, 0.2f),
+                            GreyboxKit.LoadOrCreateMaterial("M_Shop_Goods_" + ((s * 3 + row + k) % goods.Length), goods[(s * 3 + row + k) % goods.Length]), collider: false);
+            }
+            GreyboxKit.LocalBlock(root, "Inner_Counter", new Vector3(1.2f, 0.5f, hz - 0.8f), new Vector3(2.2f, 1.0f, 0.6f), counterMat, collider: false);
+            GreyboxKit.PlaceCharacter(root, "Shop_Clerk", new Vector3(1.2f, 0f, hz - 1.6f), 0f, "dorm_auntie");
+
+            var counter = new GameObject("ShopWindow");
+            counter.transform.SetParent(root, false);
+            counter.transform.localPosition = new Vector3(1.2f, 0f, hz + 0.6f);
+            var point = new GameObject("ShopWindow_Point").transform;
+            point.SetParent(root, false);
+            point.localPosition = new Vector3(1.2f, 0f, hz + 1.3f);
+            placed.counter = counter.AddComponent<ShopCounter>();
+            GreyboxKit.SetRef(placed.counter, "interactionPoint", point);
+            placed.window = point;
+        }
+
+        public static void Wire(Placed placed, CampusGameplayBuilder.Result systems, UnityEngine.InputSystem.InputActionAsset inputActions)
+        {
+            var config = GreyboxKit.LoadOrCreate<ShopConfig>(ConfigPath);
+            SeedItems(config);
+            var shop = systems.systems.AddComponent<ShopService>();
+            shop.Configure(systems.session, config, systems.systems.GetComponent<CampusRx.Core.SaveService>(), systems.systems.GetComponent<CampusRx.Quests.QuestService>());
+            EditorUtility.SetDirty(shop);
+            var view = systems.systems.AddComponent<CampusRx.UI.ShopView>();
+            view.Configure(systems.session, config, GreyboxKit.LoadOrCreate<CampusRx.UI.HudStyle>(GreyboxKit.Root + "/Data/UI/HudStyle.asset"), inputActions);
+            EditorUtility.SetDirty(view);
+            if (placed != null)
+            {
+                placed.counter.Configure(shop, view);
+                EditorUtility.SetDirty(placed.counter);
+                MapPlaces.Add(systems, "shop", placed.window);
+            }
+            BuildBike(systems, shop, config);
+        }
+
+        /// <summary>Default goods (written when empty; new ids from code are appended, Inspector edits stay).</summary>
+        static void SeedItems(ShopConfig config)
+        {
+            var defaults = new[]
+            {
+                Snack("snack_coffee", 6, 12f, 1f),
+                Snack("snack_bread", 5, 10f, 0f),
+                Snack("snack_milktea", 14, 4f, 7f),
+                Snack("snack_sports", 5, 16f, 2f, "run"),
+                new ShopItem { id = "bike", nameKey = "shop.item.bike", kind = ShopItemKind.Bike, price = 120 },
+                Outfit("outfit_cardigan", 88, "top_cardigan_wine"),
+                Outfit("outfit_longskirt", 68, "bottom_longskirt_slate"),
+                Outfit("outfit_flats", 58, "shoes_flats_navy"),
+                Outfit("outfit_dyed_hair", 98, "hair_short_dyed"),
+                Outfit("outfit_cap_black", 35, "hat_cap_black", "thief"),
+                Outfit("outfit_goggles", 30, "hat_goggles", "senior"),
+                Outfit("outfit_sheet_music", 25, "hand_sheet_music", "club"),
+            };
+            var list = new List<ShopItem>(config.items ?? new ShopItem[0]);
+            foreach (var d in defaults)
+                if (list.TrueForAll(x => x == null || x.id != d.id)) list.Add(d);
+            if (config.items == null || list.Count != config.items.Length)
+            {
+                config.items = list.ToArray();
+                EditorUtility.SetDirty(config);
+                AssetDatabase.SaveAssets();
+            }
+        }
+
+        static ShopItem Snack(string id, int price, float energy, float mood, string quest = null) =>
+            new ShopItem { id = id, nameKey = "shop.item." + id, kind = ShopItemKind.Snack, price = price, energy = energy, mood = mood, unlockQuest = quest };
+
+        static ShopItem Outfit(string id, int price, string outfitId, string quest = null) =>
+            new ShopItem { id = id, nameKey = "outfit." + outfitId, kind = ShopItemKind.Outfit, price = price, outfitId = outfitId, unlockQuest = quest };
+
+        /// <summary>A city bike under the player (hidden until riding) and the <see cref="CampusRx.Player.BikeRider"/>.</summary>
+        static void BuildBike(CampusGameplayBuilder.Result systems, ShopService shop, ShopConfig config)
+        {
+            var player = systems.session != null ? systems.session.Player : null;
+            if (player == null) return;
+            var frame = GreyboxKit.LoadOrCreateMaterial("M_Bike_Frame", new Color(0.30f, 0.62f, 0.66f));
+            var dark = GreyboxKit.LoadOrCreateMaterial("M_Bike_Tyre", new Color(0.12f, 0.12f, 0.13f));
+            var metal = GreyboxKit.LoadOrCreateMaterial("M_Prop_Metal", new Color(0.25f, 0.27f, 0.28f));
+            var basket = GreyboxKit.LoadOrCreateMaterial("M_Bike_Basket", new Color(0.85f, 0.85f, 0.82f));
+            var bike = new GameObject("Bike").transform;
+            bike.SetParent(player, false);
+            const float r = 0.28f, wheelBase = 1.0f;
+            var wheels = new List<Transform>();
+            foreach (float z in new[] { -wheelBase * 0.5f, wheelBase * 0.5f })
+            {
+                var hub = new GameObject("Wheel").transform;
+                hub.SetParent(bike, false);
+                hub.localPosition = new Vector3(0f, r, z);
+                var tyre = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                Object.DestroyImmediate(tyre.GetComponent<Collider>());
+                tyre.name = "Tyre";
+                tyre.transform.SetParent(hub, false);
+                tyre.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                tyre.transform.localScale = new Vector3(r * 2f, 0.025f, r * 2f);
+                tyre.GetComponent<Renderer>().sharedMaterial = dark;
+                GreyboxKit.LocalBlock(hub, "Spoke", Vector3.zero, new Vector3(0.03f, r * 1.8f, 0.03f), metal, collider: false);
+                GreyboxKit.LocalBlock(hub, "Spoke2", Vector3.zero, new Vector3(0.03f, 0.03f, r * 1.8f), metal, collider: false);
+                wheels.Add(hub);
+            }
+            Block(bike, "Frame_Down", new Vector3(0f, r + 0.12f, 0.12f), new Vector3(0.05f, 0.05f, 0.62f), Quaternion.Euler(-28f, 0f, 0f), frame);
+            Block(bike, "Frame_Seat", new Vector3(0f, r + 0.22f, -0.18f), new Vector3(0.05f, 0.5f, 0.05f), Quaternion.Euler(-15f, 0f, 0f), frame);
+            Block(bike, "Frame_Chain", new Vector3(0f, r + 0.02f, -0.3f), new Vector3(0.04f, 0.04f, 0.42f), Quaternion.identity, frame);
+            Block(bike, "Fork", new Vector3(0f, r + 0.28f, wheelBase * 0.5f - 0.05f), new Vector3(0.05f, 0.6f, 0.05f), Quaternion.Euler(15f, 0f, 0f), frame);
+            Block(bike, "Saddle", new Vector3(0f, r + 0.47f, -0.24f), new Vector3(0.14f, 0.05f, 0.24f), Quaternion.identity, dark);
+            Block(bike, "Handlebar", new Vector3(0f, r + 0.6f, wheelBase * 0.5f - 0.12f), new Vector3(0.5f, 0.04f, 0.04f), Quaternion.identity, metal);
+            Block(bike, "Basket", new Vector3(0f, r + 0.45f, wheelBase * 0.5f + 0.12f), new Vector3(0.32f, 0.22f, 0.26f), Quaternion.identity, basket);
+            Block(bike, "Fender", new Vector3(0f, r * 2f + 0.03f, -wheelBase * 0.5f), new Vector3(0.1f, 0.02f, 0.4f), Quaternion.identity, frame);
+            bike.gameObject.SetActive(false);
+
+            var rider = player.gameObject.AddComponent<CampusRx.Player.BikeRider>();
+            rider.Configure(systems.session, shop, config, player.GetComponent<CampusRx.Player.PlayerController>(),
+                player.GetComponent<CampusRx.Characters.CharacterRig>(), player.GetComponent<CampusRx.Characters.CharacterAnimator>(), bike.gameObject, wheels.ToArray());
+            EditorUtility.SetDirty(rider);
+        }
+
+        static void Block(Transform parent, string name, Vector3 pos, Vector3 size, Quaternion rot, Material mat)
+        {
+            var b = GreyboxKit.LocalBlock(parent, name, pos, size, mat, collider: false);
+            b.transform.localRotation = rot;
+        }
+    }
+}

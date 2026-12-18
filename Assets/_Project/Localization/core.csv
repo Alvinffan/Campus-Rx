@@ -37,6 +37,7 @@ building.museum.sign,本草馆,MUSEUM
 place.gate,南门,South Gate
 place.club_stage,社团舞台,Club Stage
 place.sports_ground,田径场,Sports Ground
+place.shop,校园超市,Campus Mart
 # Session toasts
 toast.low_energy,好累……该去吃饭或者睡觉了,"So tired... time to eat or sleep"
 toast.dev_fast_on,[开发] 时间快进 ×{0},[Dev] Fast-forward ×{0}

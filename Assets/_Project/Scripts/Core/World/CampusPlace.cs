@@ -21,6 +21,14 @@ namespace CampusRx.Core
         public Vector3 Entrance => entrance != null ? entrance.position : transform.position;
         public Vector3 Inside => inside != null ? inside.position : Entrance;
 
+        /// <summary>True if <paramref name="point"/> is inside this enterable building (interior extents + margin).</summary>
+        public bool ContainsPoint(Vector3 point, float margin = 2f)
+        {
+            if (!enterable || inside == null) return false;
+            var l = inside.InverseTransformPoint(point);
+            return Mathf.Abs(l.x) <= interiorHalfExtents.x + margin && Mathf.Abs(l.z) <= interiorHalfExtents.y + margin && l.y > -2f && l.y < 40f;
+        }
+
         /// <summary>A random point on the interior floor (or the entrance if not enterable).</summary>
         public Vector3 RandomInsidePoint()
         {

@@ -11,6 +11,7 @@ settings.row.mouse,镜头灵敏度,Camera sensitivity
 settings.row.invert_y,反转镜头上下,Invert camera Y
 settings.row.display,显示模式,Display mode
 settings.row.vsync,垂直同步,V-Sync
+settings.row.nav_line,导航引导线,Guide line
 settings.row.frame_cap,帧率上限,Frame rate limit
 settings.row.shadows,阴影,Shadows
 settings.row.view_distance,视野距离,View distance

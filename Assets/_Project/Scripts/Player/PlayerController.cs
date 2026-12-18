@@ -52,6 +52,9 @@ namespace CampusRx.Player
         void OnEnable() => inputActions?.FindActionMap("Player")?.Enable();
         void OnDisable() => inputActions?.FindActionMap("Player")?.Disable();
 
+        /// <summary>Walking speed multiplier (the bike sets it; 1 = on foot).</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
+
         void Start()
         {
             if (cameraTransform == null && Camera.main != null)
@@ -69,8 +72,9 @@ namespace CampusRx.Player
             bool sprinting = !busy && sprintAction.IsPressed();
 
             // Speed: ease toward target so starts/stops don't feel robotic.
+            bool boosted = SpeedMultiplier > 1.001f; // on the bike: steady pedalling, no sprint
             float targetSpeed = input.sqrMagnitude > 0.0001f
-                ? (sprinting ? settings.sprintSpeed : settings.walkSpeed) * input.magnitude
+                ? (boosted ? settings.walkSpeed * SpeedMultiplier : sprinting ? settings.sprintSpeed : settings.walkSpeed) * input.magnitude
                 : 0f;
             currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, settings.acceleration * dt);
 
