@@ -72,9 +72,17 @@ namespace CampusRx.Editor
         public static Material LoadOrCreateMaterial(string name, Color color)
         {
             string path = $"{MaterialsDir}/{name}.mat";
+            color = Campus.ScenePalette.Resolve(name, color);
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (mat != null)
+            {
+                if (mat.HasProperty("_BaseColor") && mat.GetColor("_BaseColor") != color)
+                {
+                    mat.SetColor("_BaseColor", color);
+                    EditorUtility.SetDirty(mat);
+                }
                 return mat;
+            }
             EnsureFolder(MaterialsDir);
             var shader = Shader.Find("Universal Render Pipeline/Lit");
             mat = new Material(shader) { name = name };
@@ -134,6 +142,7 @@ namespace CampusRx.Editor
             light.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(45f, -35f, 0f);
             RenderSettings.sun = light;
+            Campus.ScenePalette.ApplyAtmosphere();
 
             var volumeGo = new GameObject("Global Volume");
             var volume = volumeGo.AddComponent<Volume>();

@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+namespace CampusRx.Editor.Campus
+{
+    /// <summary>
+    /// Scene colour palette from the 「场景设定」 sheet (low-saturation natural colours; only focal things
+    /// such as the school name, black swans and cherry blossom get strong colour). Every greybox material
+    /// created through <see cref="GreyboxKit.LoadOrCreateMaterial"/> takes its colour from here by name,
+    /// so restyling the campus means editing Data/Campus/ScenePalette.asset and rebuilding.
+    /// </summary>
+    public class ScenePalette : ScriptableObject
+    {
+        public const string AssetPath = GreyboxKit.Root + "/Data/Campus/ScenePalette.asset";
+
+        [Serializable]
+        public struct Entry
+        {
+            public string material;
+            public Color color;
+        }
+
+        [Header("Atmosphere")]
+        public bool fog = true;
+        public Color fogColor = Hex("#DCE6EA");
+        [Range(0f, 0.02f)] public float fogDensity = 0.0035f;
+        public Color sunColor = Hex("#FFF4E0");
+        [Tooltip("Procedural-sky scattering tint: grey 0.5 is a neutral blue sky; small shifts only.")] public Color skyTint = Hex("#7F8085");
+        [Tooltip("Below-horizon colour of the sky: keep it close to the fog so the map edge melts away.")]
+        public Color skyGround = Hex("#D3DDE0");
+
+        [Tooltip("Material asset name → base colour. Names not listed keep the colour the builder asks for.")]
+        public List<Entry> materials = Defaults();
+
+        static ScenePalette cached;
+
+        public static ScenePalette Get()
+        {
+            if (cached != null) return cached;
+            cached = AssetDatabase.LoadAssetAtPath<ScenePalette>(AssetPath);
+            if (cached != null)
+            {
+                // Pick up entries added to the code defaults since the asset was made.
+                var have = new HashSet<string>();
+                foreach (var e in cached.materials) have.Add(e.material);
+                bool added = false;
+                foreach (var e in Defaults())
+                    if (have.Add(e.material)) { cached.materials.Add(e); added = true; }
+                if (added) EditorUtility.SetDirty(cached);
+                return cached;
+            }
+            cached = CreateInstance<ScenePalette>();
+            GreyboxKit.EnsureFolder(System.IO.Path.GetDirectoryName(AssetPath).Replace('\\', '/'));
+            AssetDatabase.CreateAsset(cached, AssetPath);
+            return cached;
+        }
+
+        public static Color Resolve(string materialName, Color fallback)
+        {
+            foreach (var e in Get().materials)
+                if (e.material == materialName) return e.color;
+            return fallback;
+        }
+
+        public static void ApplyAtmosphere()
+        {
+            var p = Get();
+            RenderSettings.fog = p.fog;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = p.fogColor;
+            RenderSettings.fogDensity = p.fogDensity;
+            if (RenderSettings.sun != null) RenderSettings.sun.color = p.sunColor;
+            const string skyPath = GreyboxKit.Root + "/Art/Materials/M_Sky.mat";
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
+            if (sky == null)
+            {
+                sky = new Material(Shader.Find("Skybox/Procedural")) { name = "M_Sky" };
+                GreyboxKit.EnsureFolder(GreyboxKit.Root + "/Art/Materials");
+                AssetDatabase.CreateAsset(sky, skyPath);
+            }
+            sky.SetColor("_SkyTint", p.skyTint);
+            sky.SetColor("_GroundColor", p.skyGround);
+            sky.SetFloat("_AtmosphereThickness", 1.0f);
+            sky.SetFloat("_Exposure", 1.1f);
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+            DynamicGI.UpdateEnvironment();
+        }
+
+        static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;
+
+        static Entry E(string material, string hex) => new Entry { material = material, color = Hex(hex) };
+
+        static List<Entry> Defaults() => new List<Entry>
+        {
+            // Ground, paving, water, trees
+            E("M_Grey_Ground", "#869E70"),        // 草地
+            E("M_Grey_Path", "#CBC6BB"),          // 石材铺地
+            E("M_Grey_Water", "#6F8E98"),         // 湖水
+            E("M_Grey_Trunk", "#5E4A3A"),
+            E("M_Grey_Canopy", "#55784A"),        // 树冠
+            E("M_Grey_Canopy_Cherry", "#EDC6CF"), // 樱花
+            E("M_Grey_Canopy_Cedar", "#3E5E48"),  // 雪松
+            E("M_Grey_Canopy_Osmanthus", "#3F6237"), // 桂花
+            E("M_Grey_Canopy_Willow", "#86A863"), // 垂柳
+            E("M_Grey_Area_grass", "#869E70"),
+            E("M_Grey_Area_wood", "#6E8F5E"),
+            E("M_Grey_Area_scrub", "#7E9A68"),
+            E("M_Grey_Area_stadium", "#869E70"),
+            E("M_Grey_Area_track", "#B5574A"),
+            E("M_Grey_Area_pitch", "#6E8F5E"),
+            E("M_Grey_Area_pool", "#8FA9B6"),
+            E("M_Grey_Area_parking", "#A3A098"),
+            // Buildings: off-white blocks, glass bands, grey roofs; dorms a little warmer
+            E("M_Facade_Dorm", "#EDE4D6"),
+            E("M_Facade_University", "#E4E2DC"),
+            E("M_Facade_Other", "#DEDBD4"),
+            E("M_Facade_Teaching", "#E6E5E0"),
+            E("M_Facade_Canteen", "#E9DFD2"),
+            E("M_Facade_Lab", "#DFE5E1"),
+            E("M_Facade_Library", "#E4E2DC"),
+            E("M_Facade_Museum", "#E3DCCF"),
+            E("M_Grey_Dorm", "#D9CDB8"),
+            E("M_Grey_Teaching", "#C9C6BE"),
+            E("M_Grey_Canteen", "#D2BFA8"),
+            E("M_Grey_Lab", "#BFCBC4"),
+            E("M_Grey_Library", "#C9C6BE"),
+            E("M_Grey_Museum", "#CFC3AE"),
+            E("M_Grey_Roof", "#A3A098"),
+            E("M_Grey_Railing", "#C9C6BE"),
+            E("M_Grey_Fence", "#3F4447"),
+            E("M_Grey_Gate", "#C9C6BE"),          // 花岗岩门楼
+            E("M_Grey_Block", "#C9C6BE"),
+            E("M_Grey_InteriorFloor", "#B9B4A9"), // 水磨石
+            // Props
+            E("M_Grey_Prop", "#B58A5E"),          // 木材
+            E("M_Grey_Counter", "#ECEAE4"),
+            E("M_Delivery_Rack", "#BFC4C6"),      // 智能外卖柜
+            // Dorm room
+            E("M_Dorm_Wall", "#ECEAE4"),
+            E("M_Dorm_Floor", "#C4B9A6"),
+            E("M_Dorm_Wood", "#B58A5E"),
+            E("M_Dorm_Frame", "#7D8E9C"),         // 铁架床
+            E("M_Dorm_Glass", "#C8DDE8"),
+        };
+    }
+}

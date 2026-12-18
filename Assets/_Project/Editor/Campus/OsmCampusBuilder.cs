@@ -574,17 +574,52 @@ namespace CampusRx.Editor.Campus
             foreach (var chunk in accepted.GroupBy(p => new Vector2Int(Mathf.FloorToInt(p.x / 80f), Mathf.FloorToInt(p.y / 80f))))
             {
                 var trunks = new MeshBuilder();
-                var canopies = new MeshBuilder();
+                var canopies = new MeshBuilder();   // 梧桐 / 香樟 clusters
                 var cherries = new MeshBuilder();
+                var cedars = new MeshBuilder();
+                var osmanthus = new MeshBuilder();
+                var willows = new MeshBuilder();
                 foreach (var p in chunk)
                 {
                     float scale = 0.85f + 0.3f * (float)rng.NextDouble();
+                    float yaw = (float)rng.NextDouble() * 360f, roll = (float)rng.NextDouble();
                     bool cherry = (p - cherryC).sqrMagnitude <= cherryR * cherryR;
-                    trunks.AddBox(new Vector3(p.x, 1.4f * scale, p.y), new Vector3(0.4f, 2.8f, 0.4f) * scale);
-                    if (cherry) // wide, low crowns like the real 樱花
-                        cherries.AddLowPolyCanopy(new Vector3(p.x, 3.3f * scale, p.y), 2.5f * scale, 1.3f * scale, (float)rng.NextDouble() * 60f);
+                    bool willow = !cherry && water.Any(w => PolygonUtil.DistanceToOutline(w.pts, p) < config.willowWaterDistance);
+                    float trunkH = 2.8f * scale;
+                    Vector3 at = new Vector3(p.x, 0f, p.y);
+                    if (cherry) // wide, low pink crowns, darker trunk
+                    {
+                        trunkH = 2.3f * scale;
+                        AddCluster(cherries, at + Vector3.up * 3.2f * scale, 2.6f * scale, 1.25f * scale, yaw, 3);
+                    }
+                    else if (willow) // flat dome with hanging strands
+                    {
+                        trunkH = 3.0f * scale;
+                        Vector3 c = at + Vector3.up * 3.6f * scale;
+                        willows.AddBlob(c, new Vector3(2.0f, 1.3f, 2.0f) * scale, yaw, 8, 5);
+                        for (int k = 0; k < 10; k++) // curtains of hanging twigs reaching most of the way down
+                        {
+                            float a = (yaw + k * 36f) * Mathf.Deg2Rad;
+                            float r = (k % 2 == 0 ? 1.75f : 1.35f) * scale;
+                            Vector3 off = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
+                            float len = (k % 2 == 0 ? 1.7f : 1.4f) * scale;
+                            willows.AddBlob(c + off + Vector3.down * len * 0.85f, new Vector3(0.42f, len, 0.42f) * scale, yaw, 5, 4);
+                        }
+                    }
+                    else if (roll < config.cedarShare) // stacked tiers, dark blue-green
+                    {
+                        trunkH = 1.2f * scale;
+                        for (int k = 0; k < 3; k++)
+                            cedars.AddCone(at + Vector3.up * (1.0f + k * 1.6f) * scale, (2.1f - k * 0.55f) * scale, 2.4f * scale, yaw + k * 20f);
+                    }
+                    else if (roll < config.cedarShare + config.osmanthusShare) // one dense round crown
+                    {
+                        trunkH = 1.6f * scale;
+                        osmanthus.AddBlob(at + Vector3.up * 3.0f * scale, new Vector3(1.8f, 1.7f, 1.8f) * scale, yaw, 9, 6);
+                    }
                     else
-                        canopies.AddLowPolyCanopy(new Vector3(p.x, 3.9f * scale, p.y), 1.9f * scale, 1.8f * scale, (float)rng.NextDouble() * 60f);
+                        AddCluster(canopies, at + Vector3.up * 3.9f * scale, 2.1f * scale, 1.6f * scale, yaw, 4);
+                    trunks.AddBox(at + Vector3.up * trunkH * 0.5f, new Vector3(0.36f * scale, trunkH, 0.36f * scale));
                     var col = new GameObject("Trunk").AddComponent<BoxCollider>();
                     col.transform.SetParent(colliders);
                     col.transform.position = new Vector3(p.x, 1.4f, p.y);
@@ -596,8 +631,23 @@ namespace CampusRx.Editor.Campus
                 AddMeshObject(root, $"Canopies_{key}", canopies.ToMesh($"Canopies_{key}"), mats.grey.canopy, meshes, collider: false);
                 var cherryMat = config.cherryBloom ? GreyboxKit.LoadOrCreateMaterial("M_Grey_Canopy_Cherry", new Color(0.98f, 0.82f, 0.88f)) : mats.grey.canopy;
                 AddMeshObject(root, $"Cherry_Canopies_{key}", cherries.ToMesh($"Cherry_{key}"), cherryMat, meshes, collider: false);
+                AddMeshObject(root, $"Cedar_Canopies_{key}", cedars.ToMesh($"Cedar_{key}"), GreyboxKit.LoadOrCreateMaterial("M_Grey_Canopy_Cedar", new Color(0.24f, 0.37f, 0.28f)), meshes, collider: false);
+                AddMeshObject(root, $"Osmanthus_Canopies_{key}", osmanthus.ToMesh($"Osmanthus_{key}"), GreyboxKit.LoadOrCreateMaterial("M_Grey_Canopy_Osmanthus", new Color(0.25f, 0.38f, 0.22f)), meshes, collider: false);
+                AddMeshObject(root, $"Willow_Canopies_{key}", willows.ToMesh($"Willow_{key}"), GreyboxKit.LoadOrCreateMaterial("M_Grey_Canopy_Willow", new Color(0.53f, 0.66f, 0.39f)), meshes, collider: false);
             }
             Debug.Log($"[Campus Rx] Trees: {accepted.Count} placed from {candidates.Count} candidates.");
+        }
+
+        /// <summary>A rounded crown made of one big top blob and smaller side blobs (梧桐/樱花 in the sheet).</summary>
+        static void AddCluster(MeshBuilder mb, Vector3 centre, float radius, float halfHeight, float yawDeg, int lobes)
+        {
+            mb.AddBlob(centre + Vector3.up * halfHeight * 0.35f, new Vector3(radius * 0.8f, halfHeight * 0.95f, radius * 0.8f), yawDeg);
+            for (int k = 0; k < lobes - 1; k++)
+            {
+                float a = (yawDeg + k * 360f / (lobes - 1)) * Mathf.Deg2Rad;
+                var off = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius * 0.55f;
+                mb.AddBlob(centre + off + Vector3.down * halfHeight * 0.2f, new Vector3(radius * 0.6f, halfHeight * 0.75f, radius * 0.6f), yawDeg + 30f, 7, 5);
+            }
         }
 
         static bool NearRoad(Vector2 p, Road r, float extra)
@@ -656,13 +706,6 @@ namespace CampusRx.Editor.Campus
         static Mats LoadMats()
         {
             var grey = CampusGreyboxBuilder.LoadMaterials();
-            // Campus lawns: most open ground on the real campus is grass, so tint the base ground green.
-            var lawn = new Color(0.47f, 0.58f, 0.38f);
-            if (grey.ground.GetColor("_BaseColor") != lawn)
-            {
-                grey.ground.SetColor("_BaseColor", lawn);
-                EditorUtility.SetDirty(grey.ground);
-            }
             var m = new Mats
             {
                 grey = grey,

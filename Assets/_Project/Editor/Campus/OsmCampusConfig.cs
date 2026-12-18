@@ -66,6 +66,11 @@ namespace CampusRx.Editor.Campus
         [Tooltip("One tree per this many square metres inside wood / scrub areas.")]
         [Min(10f)] public float woodAreaPerTree = 90f;
         [Min(0)] public int maxTrees = 1100;
+        [Tooltip("Trees closer than this to a lake/river edge become weeping willows (垂柳).")]
+        [Min(0)] public float willowWaterDistance = 7f;
+        [Tooltip("Share of ordinary trees drawn as cedars (雪松) and osmanthus (桂花); the rest are plane/camphor clusters.")]
+        [Range(0, 1)] public float cedarShare = 0.12f;
+        [Range(0, 1)] public float osmanthusShare = 0.18f;
 
         [Header("樱花大道 cherry grove (by 精业路, Reference/樱花大道.jpeg)")]
         [Tooltip("Centre of the grove, REAL metres (same frame as CampusOsm.json).")]

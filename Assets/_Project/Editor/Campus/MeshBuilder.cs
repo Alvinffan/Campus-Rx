@@ -128,6 +128,62 @@ namespace CampusRx.Editor.Campus
             }
         }
 
+        /// <summary>Smooth-shaded low-poly ellipsoid (lon x lat segments): soft rounded tree crowns.</summary>
+        public void AddBlob(Vector3 centre, Vector3 radii, float yawDeg, int lon = 8, int lat = 5)
+        {
+            int start = verts.Count;
+            float yaw = yawDeg * Mathf.Deg2Rad;
+            for (int j = 0; j <= lat; j++)
+            {
+                float v = Mathf.PI * j / lat; // 0 = top
+                for (int i = 0; i <= lon; i++)
+                {
+                    float u = yaw + 2f * Mathf.PI * i / lon;
+                    var n = new Vector3(Mathf.Sin(v) * Mathf.Cos(u), Mathf.Cos(v), Mathf.Sin(v) * Mathf.Sin(u));
+                    verts.Add(centre + Vector3.Scale(n, radii));
+                    normals.Add(new Vector3(n.x / radii.x, n.y / radii.y, n.z / radii.z).normalized);
+                    uvs.Add(new Vector2((float)i / lon, (float)j / lat));
+                }
+            }
+            var list = tris[Mathf.Clamp(Submesh, 0, 1)];
+            for (int j = 0; j < lat; j++)
+                for (int i = 0; i < lon; i++)
+                {
+                    int a = start + j * (lon + 1) + i, b = a + 1, c = a + lon + 1, d = c + 1;
+                    if (j > 0) { list.Add(a); list.Add(b); list.Add(c); }
+                    if (j < lat - 1) { list.Add(b); list.Add(d); list.Add(c); }
+                }
+        }
+
+        /// <summary>Smooth-sided cone standing on <paramref name="baseCentre"/> (cedar tiers).</summary>
+        public void AddCone(Vector3 baseCentre, float radius, float height, float yawDeg, int sides = 8)
+        {
+            var list = tris[Mathf.Clamp(Submesh, 0, 1)];
+            float slope = radius / height;
+            Vector3 apex = baseCentre + Vector3.up * height;
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = (yawDeg * Mathf.Deg2Rad) + 2f * Mathf.PI * i / sides, a1 = a0 + 2f * Mathf.PI / sides, am = (a0 + a1) * 0.5f;
+                Vector3 d0 = new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)), d1 = new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1));
+                Vector3 dm = new Vector3(Mathf.Cos(am), 0f, Mathf.Sin(am));
+                int s = verts.Count;
+                verts.Add(baseCentre + d0 * radius); normals.Add((d0 + Vector3.up * slope).normalized);
+                verts.Add(baseCentre + d1 * radius); normals.Add((d1 + Vector3.up * slope).normalized);
+                verts.Add(apex); normals.Add((dm + Vector3.up * slope).normalized);
+                uvs.Add(Vector2.zero); uvs.Add(Vector2.right); uvs.Add(Vector2.up);
+                list.Add(s); list.Add(s + 2); list.Add(s + 1);
+            }
+            // underside
+            int c = verts.Count;
+            verts.Add(baseCentre); normals.Add(Vector3.down); uvs.Add(Vector2.zero);
+            for (int i = 0; i <= sides; i++)
+            {
+                float a = (yawDeg * Mathf.Deg2Rad) + 2f * Mathf.PI * i / sides;
+                verts.Add(baseCentre + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius); normals.Add(Vector3.down); uvs.Add(Vector2.zero);
+                if (i > 0) { list.Add(c); list.Add(c + i); list.Add(c + i + 1); }
+            }
+        }
+
         public Mesh ToMesh(string name)
         {
             var mesh = new Mesh { name = name, indexFormat = verts.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };

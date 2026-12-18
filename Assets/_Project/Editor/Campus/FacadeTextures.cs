@@ -6,11 +6,11 @@ namespace CampusRx.Editor.Campus
 {
     /// <summary>
     /// Procedural greybox facade: one window bay per tile (3.2 m wide x 3 m storey), generated once into
-    /// Art/Textures/T_Facade_Window.png. Materials tint it per building type. Placeholder until the art pass.
+    /// Art/Textures/T_Facade_Window2.png. Materials tint it per building type. Placeholder until the art pass.
     /// </summary>
     internal static class FacadeTextures
     {
-        const string TexturePath = GreyboxKit.Root + "/Art/Textures/T_Facade_Window.png";
+        const string TexturePath = GreyboxKit.Root + "/Art/Textures/T_Facade_Window2.png";
         public const float BayWidth = 3.2f;
         public const float StoreyHeight = 3.0f;
 
@@ -33,11 +33,11 @@ namespace CampusRx.Editor.Campus
             if (tex != null) return tex;
             const int w = 64, h = 64;
             var t = new Texture2D(w, h, TextureFormat.RGB24, false);
-            var wall = new Color(0.97f, 0.97f, 0.96f);
-            var frame = new Color(0.80f, 0.81f, 0.82f);
-            var glass = new Color(0.36f, 0.46f, 0.56f);
-            var glassHi = new Color(0.50f, 0.60f, 0.70f);
-            var sill = new Color(0.72f, 0.72f, 0.72f);
+            var wall = new Color(1f, 1f, 1f);
+            var frame = new Color(0.77f, 0.75f, 0.72f);
+            var glass = new Color(0.56f, 0.65f, 0.70f);
+            var glassHi = new Color(0.62f, 0.71f, 0.76f);
+            var sill = new Color(0.70f, 0.69f, 0.66f);
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
