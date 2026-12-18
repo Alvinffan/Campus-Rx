@@ -149,3 +149,11 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 4
     secret: 0
+  - id: parcel_regular
+    titleKey: achievement.parcel_regular
+    descriptionKey: achievement.parcel_regular.desc
+    eventId: parcel.pickup
+    count: 5
+    rewardMoney: 0
+    rewardMood: 4
+    secret: 0

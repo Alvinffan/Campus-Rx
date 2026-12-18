@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af0f8fffb01dd464394a37fa7055d93e, type: 3}
+  m_Name: ParcelConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Errands.ParcelConfig
+  firstDay: 1
+  everyDays: {x: 2, y: 4}
+  notifyHour: 10
+  maxWaiting: 3
+  reminderAfterDays: 2
+  openHour: 8
+  closeHour: 21
+  contents:
+  - id: home_snacks
+    openedKey: parcel.opened.home_snacks
+    weight: 3
+    energy: 15
+    mood: 5
+    money: 0
+    testHints: 0
+  - id: letter
+    openedKey: parcel.opened.letter
+    weight: 2
+    energy: 0
+    mood: 10
+    money: 0
+    testHints: 0
+  - id: revision_book
+    openedKey: parcel.opened.revision_book
+    weight: 2
+    energy: 0
+    mood: 1
+    money: 0
+    testHints: 1
+  - id: desk_lamp
+    openedKey: parcel.opened.desk_lamp
+    weight: 1.5
+    energy: 0
+    mood: 4
+    money: 0
+    testHints: 0
+  - id: tea
+    openedKey: parcel.opened.tea
+    weight: 1.5
+    energy: 10
+    mood: 3
+    money: 0
+    testHints: 0
+  - id: red_packet
+    openedKey: parcel.opened.red_packet
+    weight: 1
+    energy: 0
+    mood: 4
+    money: 50
+    testHints: 0

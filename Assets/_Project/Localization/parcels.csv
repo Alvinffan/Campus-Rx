@@ -1,0 +1,17 @@
+key,zh-Hans,en
+# 校园驿站 (Scripts/Errands/ParcelService). {0} = pickup code
+parcel.sign,校园驿站,Campus Parcel Station
+place.parcel,校园驿站,Parcel Station
+phone.sender.parcel,校园驿站,Parcel Station
+parcel.arrived,【校园驿站】您的包裹已到站，取件码 {0}，请于 {1}:00–{2}:00 到超市旁驿站领取。,"[Parcel Station] Your parcel has arrived. Pickup code {0}. Collect it at the station next to the mart, {1}:00–{2}:00."
+parcel.reminder,【校园驿站】取件码 {0} 的包裹已在站内放了好几天，请尽快领取哦。,"[Parcel Station] The parcel with code {0} has been waiting for days. Please collect it soon."
+parcel.none,没有你的包裹,No parcels for you
+parcel.closed,驿站已经下班了（{0}:00–{1}:00 营业）,"The parcel station is closed (open {0}:00–{1}:00)"
+interact.parcel_pickup,取快递,Collect parcel
+interact.parcel_check,看看有没有快递,Check for parcels
+parcel.opened.home_snacks,【{0}】家里寄来一大箱零食！,[{0}] A big box of snacks from home!
+parcel.opened.letter,【{0}】妈妈写的信，还夹着一张全家福……,"[{0}] A letter from Mum, with a family photo tucked inside…"
+parcel.opened.revision_book,【{0}】学长转让的《药理学》复习笔记！下次周测多排除一个选项,[{0}] A senior's Pharmacology revision notes! One more option ruled out in the next weekly test
+parcel.opened.desk_lamp,【{0}】网购的小台灯到了，宿舍桌子亮堂多了,"[{0}] The desk lamp you ordered. Your desk is so much brighter"
+parcel.opened.tea,【{0}】家乡寄来的茶叶，泡一杯提提神,"[{0}] Tea from your hometown. A cup perks you up"
+parcel.opened.red_packet,【{0}】奶奶在包裹里塞了个红包，¥50！,"[{0}] Grandma slipped a red envelope into the parcel: ¥50!"

@@ -750,6 +750,45 @@ namespace CampusRx.Editor.Automation
             session.Clock.Paused = paused;
         }
 
+        IEnumerator RunParcel()
+        {
+            var parcels = Object.FindAnyObjectByType<CampusRx.Errands.ParcelService>();
+            var shelf = Object.FindAnyObjectByType<CampusRx.Errands.ParcelShelf>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var test = Object.FindAnyObjectByType<CampusRx.Exams.WeeklyTest>();
+            var interactor = Object.FindAnyObjectByType<CampusRx.Player.PlayerInteractor>();
+            Check(parcels != null && shelf != null && phone != null && interactor != null, "parcel service and the station shelf exist");
+            if (parcels == null || shelf == null || phone == null || interactor == null) yield break;
+            bool paused = session.Clock.Paused;
+            session.Clock.SetTime(new GameTime(0, 16 * 60));
+            session.Clock.Paused = true;
+            yield return 0.1f;
+            parcels.DebugReset();
+            int bonus = test != null ? test.BonusHints : 0;
+            parcels.DebugArrive("revision_book");
+            Check(parcels.WaitingCount == 1 && phone.Thread(CampusRx.Phone.PhoneThreads.Errand).Any(m => m.textKey == "parcel.arrived"),
+                "a parcel arrives with a pickup code in the errand chat");
+            bool stood = StandFacing(shelf.Position, 1.0f, -shelf.transform.forward);
+            yield return 0.5f;
+            Check(stood && interactor.Current == shelf, $"E prompt at the parcel shelf ({(interactor.Current != null ? interactor.Current.name : "none")})");
+            yield return Screenshot("parcel_station");
+            yield return PressKey(UnityEngine.InputSystem.Key.E);
+            yield return 0.3f;
+            Check(parcels.WaitingCount == 0 && (test == null || test.BonusHints == bonus + 1),
+                $"parcel collected; the revision book helps the next weekly test (hints {bonus} -> {test?.BonusHints})");
+            parcels.DebugArrive("red_packet");
+            session.Clock.SetTime(new GameTime(0, 22 * 60));
+            yield return 0.1f;
+            shelf.Interact(session);
+            Check(parcels.WaitingCount == 1, "the station is closed at night");
+            session.Clock.SetTime(new GameTime(0, 16 * 60));
+            int money = session.Stats.money;
+            shelf.Interact(session);
+            Check(parcels.WaitingCount == 0 && session.Stats.money == money + 50, $"grandma's red envelope ({money} -> {session.Stats.money})");
+            parcels.DebugReset();
+            session.Clock.Paused = paused;
+        }
+
         IEnumerator RunLabGame(string course = "pharmaceutics_lab", string expectId = null, string shotPrefix = "lab")
         {
             var labDef = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.LabSceneBuilder.DefinitionPath);
@@ -1204,6 +1243,9 @@ namespace CampusRx.Editor.Automation
 
             // --- Library: self-study and the work-study job (evening, day 0) ---
             yield return RunLibrary();
+
+            // --- Parcel station (校园驿站) next to the mart ---
+            yield return RunParcel();
 
             // --- Settings menu (Esc) ---
             yield return RunSettings();

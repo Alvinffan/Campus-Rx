@@ -13,7 +13,7 @@ namespace CampusRx.Exams
     /// </summary>
     public sealed class WeeklyTest : MonoBehaviour
     {
-        const string PrepFlag = "weeklytest.prep=", DoneFlag = "weeklytest.done=", LastFlag = "weeklytest.last=";
+        const string PrepFlag = "weeklytest.prep=", DoneFlag = "weeklytest.done=", LastFlag = "weeklytest.last=", BonusFlag = "weeklytest.bonus=";
 
         [SerializeField] GameSession session;
         [SerializeField] WeeklyTestConfig config;
@@ -23,11 +23,16 @@ namespace CampusRx.Exams
         int prepWeek = -1, prepCount;
         int doneWeek = -1, missedCheckedWeek = -1, announcedWeek = -1;
         string lastGrade = "";
+        int bonusHints;
 
         public WeeklyTestConfig Config => config;
         /// <summary>Study sessions counted for the current week.</summary>
         public int PrepThisWeek => session != null && session.Clock != null && prepWeek == Week(session.Clock.Now.Day) ? prepCount : 0;
-        public int HintsNow => config == null ? 0 : Mathf.Min(config.maxHints, PrepThisWeek * config.hintsPerStudy);
+        public int HintsNow => config == null ? 0 : Mathf.Min(config.maxHints, PrepThisWeek * config.hintsPerStudy + bonusHints);
+
+        /// <summary>Extra crossed-out options for the next test (e.g. a revision book from a parcel); used up by it.</summary>
+        public void AddBonusHints(int n) => bonusHints = Mathf.Max(0, bonusHints + n);
+        public int BonusHints => bonusHints;
         public bool DoneThisWeek => session != null && session.Clock != null && doneWeek == Week(session.Clock.Now.Day);
         /// <summary>Last grade letter (A/B/C) or empty.</summary>
         public string LastGrade => lastGrade;
@@ -144,6 +149,7 @@ namespace CampusRx.Exams
         {
             doneWeek = Week(day);
             missedCheckedWeek = doneWeek;
+            bonusHints = 0;
             toastKey = null; toastArgs = null;
             if (config == null || result == null || !result.Completed || result.maxScore <= 0) return;
             float frac = (float)result.score / result.maxScore;
@@ -167,11 +173,12 @@ namespace CampusRx.Exams
             data.flags.Add(PrepFlag + prepWeek + ":" + prepCount);
             data.flags.Add(DoneFlag + doneWeek + ":" + missedCheckedWeek + ":" + announcedWeek);
             data.flags.Add(LastFlag + lastGrade);
+            data.flags.Add(BonusFlag + bonusHints);
         }
 
         void OnLoaded(SaveData data)
         {
-            prepWeek = -1; prepCount = 0; doneWeek = -1; missedCheckedWeek = -1; announcedWeek = -1; lastGrade = "";
+            prepWeek = -1; prepCount = 0; doneWeek = -1; missedCheckedWeek = -1; announcedWeek = -1; lastGrade = ""; bonusHints = 0;
             if (data.flags == null) return;
             foreach (var f in data.flags)
             {
@@ -186,6 +193,7 @@ namespace CampusRx.Exams
                     if (p.Length == 3) { int.TryParse(p[0], out doneWeek); int.TryParse(p[1], out missedCheckedWeek); int.TryParse(p[2], out announcedWeek); }
                 }
                 else if (f.StartsWith(LastFlag)) lastGrade = f.Substring(LastFlag.Length);
+                else if (f.StartsWith(BonusFlag)) int.TryParse(f.Substring(BonusFlag.Length), out bonusHints);
             }
         }
 
@@ -193,7 +201,7 @@ namespace CampusRx.Exams
         public void DebugReset(int prep)
         {
             int week = session != null && session.Clock != null ? Week(session.Clock.Now.Day) : 0;
-            prepWeek = week; prepCount = prep; doneWeek = -1; missedCheckedWeek = -1; announcedWeek = -1;
+            prepWeek = week; prepCount = prep; bonusHints = 0; doneWeek = -1; missedCheckedWeek = -1; announcedWeek = -1;
         }
     }
 }

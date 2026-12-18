@@ -21,6 +21,9 @@ namespace CampusRx.Editor.Campus
             public Transform root, window;
             public List<Vector2> footprint;
             public ShopCounter counter;
+            /// <summary>校园驿站 lean-to on the shop's left wall: pickup shelf and its interaction point.</summary>
+            public CampusRx.Errands.ParcelShelf parcelShelf;
+            public Transform parcelPoint;
         }
 
         public static Placed Build(Transform env, BuildingSpec near, List<List<Vector2>> footprints,
@@ -107,6 +110,51 @@ namespace CampusRx.Editor.Campus
             placed.counter = counter.AddComponent<ShopCounter>();
             GreyboxKit.SetRef(placed.counter, "interactionPoint", point);
             placed.window = point;
+            ParcelStation(placed, hx, hz);
+        }
+
+        /// <summary>校园驿站: an open lean-to against the left wall with parcel shelves (fits inside the 3 m clearance).</summary>
+        static void ParcelStation(Placed placed, float hx, float hz)
+        {
+            var root = new GameObject("ParcelStation").transform;
+            root.SetParent(placed.root, false);
+            root.localPosition = new Vector3(-hx, 0f, 0f);
+            root.localRotation = Quaternion.Euler(0f, -90f, 0f); // local +Z now points away from the shop's left wall
+            var frame = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Frame", new Color(0.20f, 0.42f, 0.62f));
+            var roof = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Roof", new Color(0.86f, 0.88f, 0.90f));
+            var rack = GreyboxKit.LoadOrCreateMaterial("M_Shop_Shelf", new Color(0.70f, 0.72f, 0.74f));
+            Color[] boxColors = { new Color(0.78f, 0.62f, 0.42f), new Color(0.70f, 0.55f, 0.36f), new Color(0.85f, 0.72f, 0.52f), new Color(0.92f, 0.90f, 0.86f) };
+            const float depth = 1.9f, width = 4.2f, height = 2.7f;
+            // Canopy on two posts, sloping away from the wall.
+            var canopy = GreyboxKit.LocalBlock(root, "Canopy", new Vector3(0f, height, depth * 0.5f), new Vector3(width + 0.3f, 0.08f, depth + 0.2f), roof, collider: false).transform;
+            canopy.localRotation = Quaternion.Euler(-6f, 0f, 0f);
+            GreyboxKit.LocalBlock(root, "Fascia", new Vector3(0f, height - 0.3f, depth + 0.05f), new Vector3(width + 0.3f, 0.45f, 0.08f), frame, collider: false);
+            for (int i = -1; i <= 1; i += 2)
+                GreyboxKit.LocalBlock(root, "Post", new Vector3(i * width * 0.5f, height * 0.5f, depth), new Vector3(0.1f, height, 0.1f), frame);
+            CanteenExterior.Sign(root, "Sign", "parcel.sign", new Vector3(0f, height - 0.3f, depth + 0.1f), 180f, 0.3f, Color.white, sans: true);
+            // Shelves against the wall, full of cardboard boxes.
+            for (int sIdx = 0; sIdx < 2; sIdx++)
+            {
+                float x = -1.0f + sIdx * 2.0f;
+                GreyboxKit.LocalBlock(root, "Rack_" + sIdx, new Vector3(x, 0.95f, 0.35f), new Vector3(1.8f, 1.9f, 0.55f), rack);
+                for (int row = 0; row < 3; row++)
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float w = 0.28f + ((sIdx + row * 3 + k) % 3) * 0.07f;
+                        GreyboxKit.LocalBlock(root, "Box", new Vector3(x - 0.62f + k * 0.42f, 0.42f + row * 0.6f, 0.68f), new Vector3(w, 0.26f + (k % 2) * 0.08f, 0.3f),
+                            GreyboxKit.LoadOrCreateMaterial("M_Parcel_Box_" + ((row + k + sIdx) % boxColors.Length), boxColors[(row + k + sIdx) % boxColors.Length]), collider: false);
+                    }
+            }
+            GreyboxKit.LocalBlock(root, "Scanner_Desk", new Vector3(1.6f, 0.5f, 1.4f), new Vector3(0.8f, 1.0f, 0.5f), frame);
+            var shelf = new GameObject("ParcelShelf");
+            shelf.transform.SetParent(root, false);
+            shelf.transform.localPosition = new Vector3(0f, 1.0f, 0.7f);
+            var point = new GameObject("ParcelShelf_Point").transform;
+            point.SetParent(root, false);
+            point.localPosition = new Vector3(0f, 0f, 1.5f);
+            placed.parcelShelf = shelf.AddComponent<CampusRx.Errands.ParcelShelf>();
+            GreyboxKit.SetRef(placed.parcelShelf, "interactionPoint", point);
+            placed.parcelPoint = point;
         }
 
         public static void Wire(Placed placed, CampusGameplayBuilder.Result systems, UnityEngine.InputSystem.InputActionAsset inputActions)
