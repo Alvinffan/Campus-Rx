@@ -13,6 +13,8 @@ namespace CampusRx.UI
     public sealed class WorldSign : MonoBehaviour
     {
         [SerializeField] string textKey = "campus.school_name";
+        [Tooltip("Optional {0} argument for the text, e.g. a room number for \"dorm.door_plate\".")]
+        [SerializeField] string textArg;
         [Tooltip("OS fonts tried in order; serif first, to match the carved-name look of the sheet.")]
         [SerializeField] string[] fontNames = { "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "PingFang SC", "Microsoft YaHei" };
         [SerializeField] Color color = new Color(0.48f, 0.16f, 0.13f);
@@ -69,7 +71,7 @@ namespace CampusRx.UI
             tm.color = Color.white;
             // TextMesh characterSize 1 at fontSize N gives a line roughly N/10 units tall.
             tm.characterSize = letterHeight * 10f / fontSize;
-            tm.text = Loc.Get(textKey);
+            tm.text = string.IsNullOrEmpty(textArg) ? Loc.Get(textKey) : Loc.Get(textKey, textArg);
             if (shader != null)
             {
                 if (material == null) material = new Material(shader) { name = "WorldSign (runtime)", hideFlags = HideFlags.DontSave };

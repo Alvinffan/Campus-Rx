@@ -23,7 +23,7 @@ namespace CampusRx.Editor.Campus
         const string ScenePath = GreyboxKit.Root + "/Scenes/Campus.unity";
         const string ConfigPath = GreyboxKit.Root + "/Data/Campus/OsmCampusConfig.asset";
         const string JsonPath = GreyboxKit.Root + "/Data/Campus/CampusOsm.json";
-        const string LayoutPath = GreyboxKit.Root + "/Data/Campus/CampusLayout_Osm.asset";
+        internal const string LayoutPath = GreyboxKit.Root + "/Data/Campus/CampusLayout_Osm.asset";
         const string MeshesPath = GreyboxKit.Root + "/Scenes/Campus_Meshes.asset";
 
         sealed class Road
@@ -414,28 +414,33 @@ namespace CampusRx.Editor.Campus
             AddMeshObject(root, "Road_Surface", builder.ToMesh("Road_Surface"), mats.grey.road, meshes, collider: false);
         }
 
-        /// <summary>Windowed facade over a gameplay building's upper floors (the cube stays as the collider).</summary>
+        /// <summary>Exterior of a gameplay building: its own builder (Editor/Campus/Buildings) or the default facade shell.</summary>
         static void AddFacadeShell(Transform root, BuildingSpec spec, CampusLayout layout, Mats mats, List<Mesh> meshes)
         {
-            var upper = root.Find("Upper_Floors");
-            float bottom = layout.floorHeight;
-            if (upper == null) { upper = root.Find("Mass"); bottom = 0f; }
-            if (upper == null || !upper.TryGetComponent<MeshRenderer>(out var cubeRenderer)) return;
-            cubeRenderer.enabled = false;
-            float hx = spec.size.x * 0.5f + 0.02f, hz = spec.size.y * 0.5f + 0.02f;
-            var rect = new List<Vector2> { new Vector2(-hx, -hz), new Vector2(hx, -hz), new Vector2(hx, hz), new Vector2(-hx, hz) };
-            var builder = new MeshBuilder();
-            builder.AddExtrusion(rect, bottom, Mathf.Max(1, spec.floors) * layout.floorHeight);
+            var ctx = ExteriorContextFor(root, spec, layout, mats, meshes);
+            if (!BuildingStyles.Exterior(ctx))
+                BuildingStyles.DefaultFacadeShell(ctx);
+        }
+
+        static ExteriorContext ExteriorContextFor(Transform root, BuildingSpec spec, CampusLayout layout, Mats mats, List<Mesh> meshes)
+        {
             var kindColor = mats.grey.buildings[spec.kind].GetColor("_BaseColor");
-            var facade = spec.kind == BuildingKind.Dorm ? mats.apartments
-                : spec.kind == BuildingKind.Library ? FacadeTextures.CurtainWall("M_Facade_Library_Glass", Color.white)
-                : FacadeTextures.Material($"M_Facade_{spec.kind}", Color.Lerp(kindColor, Color.white, 0.45f));
-            var go = new GameObject("Facade");
-            go.transform.SetParent(root, false);
-            go.AddComponent<MeshFilter>().sharedMesh = builder.ToMesh($"Facade_{spec.id}");
-            go.AddComponent<MeshRenderer>().sharedMaterials = new[] { facade, mats.roof };
-            go.isStatic = true;
-            meshes.Add(go.GetComponent<MeshFilter>().sharedMesh);
+            return new ExteriorContext
+            {
+                root = root, spec = spec, storeyHeight = layout.floorHeight, wallThickness = layout.wallThickness, meshes = meshes,
+                kindMaterial = mats.grey.buildings[spec.kind], roof = mats.roof, interiorFloor = mats.grey.interiorFloor,
+                facade = spec.kind == BuildingKind.Dorm ? mats.apartments
+                    : FacadeTextures.Material($"M_Facade_{spec.kind}", Color.Lerp(kindColor, Color.white, 0.45f)),
+            };
+        }
+
+        /// <summary>For previews: one gameplay building with its exterior, outside the campus build.</summary>
+        internal static Transform BuildSingleBuilding(Transform parent, CampusLayout layout, BuildingSpec spec, List<Mesh> meshes)
+        {
+            var mats = LoadMats();
+            var root = CampusGreyboxBuilder.BuildBuilding(parent, layout, spec, mats.grey);
+            AddFacadeShell(root, spec, layout, mats, meshes);
+            return root;
         }
 
         static void BuildExtrusion(Transform parent, OsmBuilding b, List<Vector2> fp, OsmCampusConfig config, Mats mats, List<Mesh> meshes)
@@ -481,54 +486,11 @@ namespace CampusRx.Editor.Campus
                 root.SetParent(env);
                 root.position = new Vector3(p.x, 0f, p.y);
                 root.rotation = Quaternion.LookRotation(new Vector3(inward.x, 0f, inward.y));
-                float half = width * 0.5f + 1.5f;
                 bool isMain = g.kind == "main";
-                float h = isMain ? 6f : 4f;
-                var cap = GreyboxKit.LoadOrCreateMaterial("M_Gate_Cap", new Color(0.84f, 0.83f, 0.80f));
-                var trim = GreyboxKit.LoadOrCreateMaterial("M_Gate_Trim", new Color(0.56f, 0.55f, 0.52f));
-                foreach (float sx in new[] { -1f, 1f })
-                {
-                    string n = sx < 0f ? "L" : "R";
-                    GreyboxKit.LocalBlock(root, $"Pillar_{n}", new Vector3(sx * half, h * 0.5f, 0f), new Vector3(2f, h, 2f), mats.grey.gate);
-                    GreyboxKit.LocalBlock(root, $"Pillar_{n}_Plinth", new Vector3(sx * half, 0.3f, 0f), new Vector3(2.4f, 0.6f, 2.4f), trim, collider: false);
-                }
-                if (isMain)
-                {
-                    float beamW = half * 2f + 3f;
-                    GreyboxKit.LocalBlock(root, "Beam", new Vector3(0f, h + 0.8f, 0f), new Vector3(beamW, 1.6f, 1.5f), mats.grey.gate);
-                    GreyboxKit.LocalBlock(root, "Beam_Cap", new Vector3(0f, h + 1.68f, 0f), new Vector3(beamW + 0.3f, 0.18f, 1.7f), cap, collider: false);
-                    GreyboxKit.LocalBlock(root, "Beam_Under", new Vector3(0f, h + 0.06f, 0f), new Vector3(beamW, 0.14f, 1.55f), trim, collider: false);
-                    // School name (fictional, localized) on both faces of the lintel.
-                    foreach (float sz in new[] { -1f, 1f })
-                    {
-                        var sign = new GameObject(sz < 0f ? "SchoolName_Out" : "SchoolName_In");
-                        sign.transform.SetParent(root, false);
-                        sign.transform.localPosition = new Vector3(0f, h + 0.85f, sz * 0.77f);
-                        sign.transform.localRotation = Quaternion.Euler(0f, sz < 0f ? 0f : 180f, 0f);
-                        sign.AddComponent<TextMesh>();
-                        var ws = sign.AddComponent<CampusRx.UI.WorldSign>();
-                        GreyboxKit.SetRef(ws, "shader", Shader.Find("CampusRx/WorldText"));
-                    }
-                    BuildGatehouse(root, new Vector3(-(half + 5f), 0f, 3f)); // the delivery rack stands on the other side
-                }
+                MainGate.Build(root, width, isMain, mats.grey.gate);
                 if (isMain || main == null) main = root;
             }
             return main;
-        }
-
-        /// <summary>门卫室 beside the main gate (also where delivery riders wait in the sheet).</summary>
-        static void BuildGatehouse(Transform gate, Vector3 local)
-        {
-            var wall = GreyboxKit.LoadOrCreateMaterial("M_Gatehouse_Wall", new Color(0.91f, 0.90f, 0.87f));
-            var glass = GreyboxKit.LoadOrCreateMaterial("M_Gatehouse_Window", new Color(0.62f, 0.71f, 0.76f));
-            var roof = GreyboxKit.LoadOrCreateMaterial("M_Gate_Trim", new Color(0.56f, 0.55f, 0.52f));
-            var root = new GameObject("Gatehouse").transform;
-            root.SetParent(gate, false);
-            root.localPosition = local;
-            GreyboxKit.LocalBlock(root, "Walls", new Vector3(0f, 1.5f, 0f), new Vector3(4.2f, 3f, 3.4f), wall);
-            GreyboxKit.LocalBlock(root, "Roof", new Vector3(0f, 3.1f, 0f), new Vector3(4.8f, 0.2f, 4.0f), roof, collider: false);
-            GreyboxKit.LocalBlock(root, "Window_Road", new Vector3(2.11f, 1.7f, 0f), new Vector3(0.04f, 1.0f, 2.2f), glass, collider: false);
-            GreyboxKit.LocalBlock(root, "Window_Out", new Vector3(0f, 1.7f, -1.71f), new Vector3(2.6f, 1.0f, 0.04f), glass, collider: false);
         }
 
         static Vector2 ClosestOnSegment(Vector2 p, Vector2 a, Vector2 b)
@@ -543,7 +505,7 @@ namespace CampusRx.Editor.Campus
             var root = new GameObject("Boundary").transform;
             root.SetParent(env);
             var fence = GreyboxKit.LoadOrCreateMaterial("M_Grey_Fence", new Color(0.36f, 0.38f, 0.40f));
-            const float gap = 9f; // half-width of the see-through opening at a gate (still blocks the player)
+            float gap = MainGate.OpeningHalfWidth; // see-through opening at a gate (still blocks the player)
             for (int i = 0; i < boundary.Count; i++)
             {
                 Vector2 a = boundary[i], b = boundary[(i + 1) % boundary.Count];
@@ -627,7 +589,7 @@ namespace CampusRx.Editor.Campus
                 if (roads.Any(r => NearRoad(p, r, 1.0f))) continue;
                 if (doors.Any(d => (d - p).sqrMagnitude < 36f)) continue; // keep doorways clear
                 if (propSpots.Any(q => (q - p).sqrMagnitude < 6.25f)) continue;
-                if (gateSpots.Any(g => (g - p).sqrMagnitude < 196f)) continue; // open forecourt at each gate
+                if (gateSpots.Any(g => (g - p).sqrMagnitude < MainGate.TreeClearRadius * MainGate.TreeClearRadius)) continue; // open forecourt at each gate
                 var c = Cell(p);
                 bool crowded = false;
                 for (int dx = -1; dx <= 1 && !crowded; dx++)

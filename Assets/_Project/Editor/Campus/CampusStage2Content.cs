@@ -64,21 +64,13 @@ namespace CampusRx.Editor.Campus
                 float w = spec.size.x, d = spec.size.y;
                 var props = new GameObject("Props").transform;
                 props.SetParent(root, false);
-                switch (spec.kind)
+                var ictx = new InteriorContext
                 {
-                    case BuildingKind.Dorm:
-                        BuildDormRoom(props, spec, w, d, ctx.layout.floorHeight, ctx.layout.wallThickness, balance, save, systems.session);
-                        break;
-                    case BuildingKind.Teaching:
-                        BuildClassroom(props, spec.id, w, d, balance, save, matProp);
-                        break;
-                    case BuildingKind.Lab:
-                        BuildLab(props, spec.id, w, d, balance, save, matCounter);
-                        break;
-                    case BuildingKind.Canteen:
-                        BuildCanteen(props, w, d, balance, matCounter, matProp);
-                        break;
-                }
+                    props = props, spec = spec, w = w, d = d,
+                    storeyHeight = ctx.layout.floorHeight, wallThickness = ctx.layout.wallThickness,
+                    balance = balance, save = save, session = systems.session, matProp = matProp, matCounter = matCounter,
+                };
+                BuildingStyles.Interior(ictx);
             }
         }
 
@@ -128,89 +120,7 @@ namespace CampusRx.Editor.Campus
 
         // Building-local space: +Z is the door wall, origin is the ground-floor centre.
 
-        static void BuildDormRoom(Transform props, BuildingSpec spec, float w, float d, float storeyHeight, float wallThickness,
-            InteractionBalance balance, SaveService save, GameSession session)
-        {
-            var room = DormRoomBuilder.Build(props, w, d, storeyHeight, wallThickness, DormRoomBuilder.LoadMats());
-            var ladder = room.ladder;
-            var wake = room.wakePoint;
-            RoommateSetup.Build(props, room.roommateSpots, balance, session);
-            if (room.wardrobe != null)
-            {
-                // The view is attached later by WardrobeSetup (it needs the player and input actions).
-                var wardrobe = room.wardrobe.AddComponent<CampusRx.Characters.Wardrobe>();
-                GreyboxKit.SetRef(wardrobe, "interactionPoint", room.wardrobePoint);
-            }
-            var component = ladder.AddComponent<Bed>();
-            GreyboxKit.SetRef(component, "balance", balance);
-            GreyboxKit.SetRef(component, "saveService", save);
-            GreyboxKit.SetRef(component, "wakePoint", wake);
-            SetString(component, "placeId", spec.id);
-            SetFloat(component, "wakeYaw", spec.yaw); // wake up facing the door
-        }
-
-        static void BuildClassroom(Transform props, string placeId, float w, float d, InteractionBalance balance,
-            SaveService save, Material matProp)
-        {
-            var wood = GreyboxKit.LoadOrCreateMaterial("M_Class_DeskTop", new Color(0.79f, 0.64f, 0.48f));
-            var woodDark = GreyboxKit.LoadOrCreateMaterial("M_Class_DeskFront", new Color(0.66f, 0.51f, 0.37f));
-            var chair = GreyboxKit.LoadOrCreateMaterial("M_Class_Chair", new Color(0.44f, 0.51f, 0.57f));
-            var metal = GreyboxKit.LoadOrCreateMaterial("M_Prop_Metal", new Color(0.25f, 0.27f, 0.28f));
-            var board = GreyboxKit.LoadOrCreateMaterial("M_Class_Blackboard", new Color(0.24f, 0.34f, 0.29f));
-            var frame = GreyboxKit.LoadOrCreateMaterial("M_Class_BoardFrame", new Color(0.54f, 0.46f, 0.38f));
-            GreyboxKit.LocalBlock(props, "Lectern", new Vector3(0f, 0.55f, -d * 0.5f + 2.2f), new Vector3(1.6f, 1.1f, 0.7f), matProp);
-            GreyboxKit.LocalBlock(props, "Lectern_Top", new Vector3(0f, 1.12f, -d * 0.5f + 2.2f), new Vector3(1.7f, 0.05f, 0.78f), wood, collider: false);
-            GreyboxKit.LocalBlock(props, "Blackboard_Frame", new Vector3(0f, 1.8f, -d * 0.5f + 0.33f), new Vector3(8.2f, 1.8f, 0.08f), frame, collider: false);
-            GreyboxKit.LocalBlock(props, "Blackboard", new Vector3(0f, 1.8f, -d * 0.5f + 0.37f), new Vector3(8f, 1.6f, 0.04f), board, collider: false);
-            GreyboxKit.PlaceCharacter(props, "Teacher_Pharma", new Vector3(0.4f, 0f, -d * 0.5f + 1.35f), 0f, "teacher_pharma");
-            for (int row = 0; row < 2; row++)
-                for (int col = 0; col < 4; col++)
-                {
-                    var c = new Vector3(-6f + col * 4f, 0f, -2f + row * 3.5f);
-                    // Invisible interaction/collision volume; the visible desk is built from parts around it.
-                    var desk = GreyboxKit.LocalBlock(props, $"Desk_{row}_{col}", c + Vector3.up * 0.38f, new Vector3(1.4f, 0.75f, 0.6f), wood);
-                    desk.GetComponent<Renderer>().enabled = false;
-                    AddSeat(desk, placeId, balance, save);
-                    GreyboxKit.LocalBlock(props, $"Desk_{row}_{col}_Top", c + new Vector3(0f, 0.74f, 0f), new Vector3(1.4f, 0.04f, 0.6f), wood, collider: false);
-                    GreyboxKit.LocalBlock(props, $"Desk_{row}_{col}_Front", c + new Vector3(0f, 0.55f, -0.27f), new Vector3(1.4f, 0.34f, 0.04f), woodDark, collider: false);
-                    GreyboxKit.LocalBlock(props, $"Desk_{row}_{col}_Shelf", c + new Vector3(0f, 0.5f, 0f), new Vector3(1.36f, 0.03f, 0.5f), woodDark, collider: false);
-                    foreach (float x in new[] { -0.66f, 0.66f })
-                        GreyboxKit.LocalBlock(props, $"Desk_{row}_{col}_Leg", c + new Vector3(x, 0.36f, 0f), new Vector3(0.05f, 0.72f, 0.55f), metal, collider: false);
-                    // Bench seat with a blue-grey back, behind the desk (students face -z, the blackboard).
-                    GreyboxKit.LocalBlock(props, $"Desk_{row}_{col}_Seat", c + new Vector3(0f, 0.44f, 0.6f), new Vector3(1.3f, 0.04f, 0.36f), chair, collider: false);
-                    GreyboxKit.LocalBlock(props, $"Desk_{row}_{col}_Back", c + new Vector3(0f, 0.72f, 0.78f), new Vector3(1.3f, 0.4f, 0.04f), chair, collider: false);
-                    foreach (float x in new[] { -0.6f, 0.6f })
-                        GreyboxKit.LocalBlock(props, $"Desk_{row}_{col}_SeatLeg", c + new Vector3(x, 0.22f, 0.65f), new Vector3(0.04f, 0.44f, 0.3f), metal, collider: false);
-                }
-        }
-
-        static void BuildLab(Transform props, string placeId, float w, float d, InteractionBalance balance,
-            SaveService save, Material matCounter)
-        {
-            for (int i = 0; i < 2; i++)
-            {
-                var bench = GreyboxKit.LocalBlock(props, $"LabBench_{i}", new Vector3(-4f + i * 8f, 0.45f, 0f), new Vector3(3.5f, 0.9f, 1.2f), matCounter);
-                AddSeat(bench, placeId, balance, save);
-            }
-            GreyboxKit.LocalBlock(props, "FumeHood", new Vector3(0f, 1.1f, -d * 0.5f + 1.2f), new Vector3(3f, 2.2f, 1.2f), matCounter);
-            GreyboxKit.PlaceCharacter(props, "Teacher_Lab", new Vector3(2.4f, 0f, -d * 0.5f + 2.2f), 0f, "teacher_lab");
-            GreyboxKit.PlaceCharacter(props, "Lab_Partner", new Vector3(4f, 0f, 1.1f), 180f, "lab_partner");
-        }
-
-        static void BuildCanteen(Transform props, float w, float d, InteractionBalance balance, Material matCounter, Material matProp)
-        {
-            var counter = GreyboxKit.LocalBlock(props, "Counter", new Vector3(0f, 0.5f, -d * 0.5f + 2.5f), new Vector3(10f, 1f, 1f), matCounter);
-            var point = new GameObject("OrderPoint").transform;
-            point.SetParent(props, false);
-            point.localPosition = new Vector3(0f, 0f, -d * 0.5f + 3.4f);
-            var component = counter.AddComponent<CanteenCounter>();
-            GreyboxKit.SetRef(component, "balance", balance);
-            GreyboxKit.SetRef(component, "interactionPoint", point);
-            for (int i = 0; i < 3; i++)
-                GreyboxKit.LocalBlock(props, $"Table_{i}", new Vector3(-8f + i * 8f, 0.38f, 3f), new Vector3(3f, 0.75f, 1.2f), matProp);
-        }
-
-        static void AddSeat(GameObject desk, string placeId, InteractionBalance balance, SaveService save)
+        internal static void AddSeat(GameObject desk, string placeId, InteractionBalance balance, SaveService save)
         {
             var seat = desk.AddComponent<ClassroomSeat>();
             GreyboxKit.SetRef(seat, "balance", balance);
@@ -221,14 +131,14 @@ namespace CampusRx.Editor.Campus
                 GreyboxKit.SetRef(seat, "classQuiz", classQuiz);
         }
 
-        static void SetString(Object target, string field, string value)
+        internal static void SetString(Object target, string field, string value)
         {
             var so = new UnityEditor.SerializedObject(target);
             so.FindProperty(field).stringValue = value;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void SetFloat(Object target, string field, float value)
+        internal static void SetFloat(Object target, string field, float value)
         {
             var so = new UnityEditor.SerializedObject(target);
             so.FindProperty(field).floatValue = value;
