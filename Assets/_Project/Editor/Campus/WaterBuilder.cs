@@ -260,7 +260,9 @@ namespace CampusRx.Editor.Campus
             Vector3 mid = new Vector3(mid2.x, roadHeight, mid2.y);
             float halfLen = len * 0.5f;
             bool flat = span.vehicle || span.width >= config.flatBridgeMinWidth;
-            float rise = flat ? 0.3f : config.bridgeRiseFootway;
+            // Footway arches vary a little per bridge (steeper or flatter humps) so they don't all look alike.
+            float vary = Mathf.Lerp(0.8f, 1.25f, Mathf.Repeat(index * 0.618034f + 0.21f, 1f));
+            float rise = flat ? 0.3f : config.bridgeRiseFootway * vary;
             rise = Mathf.Min(rise, len * 0.22f);
             float halfW = span.width * 0.5f + 0.15f; // deck a little wider than the path (parapet base)
             float level = config.waterLevel, bed = config.waterLevel - config.waterDepth - 0.2f;
