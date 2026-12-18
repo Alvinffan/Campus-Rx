@@ -63,6 +63,34 @@ namespace CampusRx.Editor.Automation
         }
 
         /// <summary>The library from the front plaza, the front corner and the far side (library_*.png).</summary>
+        /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.DormTrash → dorm_trash.png (all pieces shown).</summary>
+        public static void DormTrash()
+        {
+            var pieces = Object.FindObjectsByType<CampusRx.Interactions.DormTrash>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (pieces.Length == 0) { Debug.LogWarning("[Campus Rx] No DormTrash in the scene."); return; }
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                foreach (var p in pieces) p.gameObject.SetActive(true);
+                var cam = go.AddComponent<Camera>();
+                cam.fieldOfView = 70f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 100f;
+                Vector3 c = Vector3.zero;
+                foreach (var p in pieces) c += p.transform.position;
+                c /= pieces.Length;
+                Transform wake = null;
+                foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                    if (t.name == "WakePoint" && (wake == null || (t.position - c).sqrMagnitude < (wake.position - c).sqrMagnitude))
+                        wake = t;
+                Vector3 eye = wake != null ? wake.position + Vector3.up * 1.6f + (wake.position - c).normalized * 0.8f : c + new Vector3(0f, 1.8f, -2f);
+                Shoot(cam, eye, c, "dorm_trash.png");
+            }
+            finally
+            {
+                foreach (var p in pieces) p.gameObject.SetActive(false);
+                Object.DestroyImmediate(go);
+            }
+        }
+
         /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.ClubStage → club_stage_*.png.</summary>
         public static void ClubStage()
         {

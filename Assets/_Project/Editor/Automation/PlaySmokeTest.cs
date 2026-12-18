@@ -145,6 +145,42 @@ namespace CampusRx.Editor.Automation
             yield return Screenshot("dorm_stairs_top");
         }
 
+        IEnumerator RunDormChores()
+        {
+            var chores = Object.FindAnyObjectByType<DormChores>(FindObjectsInactive.Include);
+            Check(chores != null, "dorm chores exist");
+            if (chores == null)
+                yield break;
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            int dormMsgs = phone != null ? phone.Thread(CampusRx.Phone.PhoneThreads.Dorm).Count : 0;
+            chores.DebugStartRound();
+            int pieces = chores.TrashLeft;
+            Check(pieces >= 3, $"chores round puts trash on the floor ({pieces})");
+            // Time passes to a reminder slot.
+            session.Clock.JumpTo(session.Clock.Now.Next(21 * 60));
+            yield return 0.2f;
+            int after = phone != null ? phone.Thread(CampusRx.Phone.PhoneThreads.Dorm).Count : 0;
+            Check(phone == null || after > dormMsgs, $"a roommate reminds you in the dorm chat ({dormMsgs} -> {after})");
+            var piece = Object.FindObjectsByType<DormTrash>().FirstOrDefault();
+            if (piece != null)
+            {
+                StandOnFloor(piece);
+                yield return 0.8f;
+                yield return Screenshot("dorm_trash");
+            }
+            int favor = session.Stats.favor;
+            foreach (var t in Object.FindObjectsByType<DormTrash>())
+                t.Interact(session);
+            yield return 0.2f;
+            Check(!chores.HasTrash && session.Stats.favor > favor, $"cleaning up raises favor ({favor} -> {session.Stats.favor})");
+            Check(chores.NextRoundDay >= session.Clock.Now.Day + 2, $"next round in 2-3 days (day {chores.NextRoundDay})");
+            // Skipping a round lowers favor.
+            chores.DebugStartRound();
+            favor = session.Stats.favor;
+            chores.DebugDayChanged(session.Clock.Now.Day + 2);
+            Check(!chores.HasTrash && session.Stats.favor < favor, $"skipping cleaning lowers favor ({favor} -> {session.Stats.favor})");
+        }
+
         IEnumerator RunClubStage(string clubId, string shotLabel)
         {
             var stage = Object.FindObjectsByType<ClubStage>().FirstOrDefault(x => x.ClubId == clubId);
@@ -540,6 +576,9 @@ namespace CampusRx.Editor.Automation
             // --- Club stage: music club (rhythm game) and dubbing club ---
             yield return RunClubStage("band", "club_band");
             yield return RunClubStage("dub", "club_dub");
+
+            // --- Dorm chores (值日) ---
+            yield return RunDormChores();
 
             // --- Sleep in dorm A at 22:00 ---
             session.Clock.SetTime(new GameTime(0, 22 * 60));

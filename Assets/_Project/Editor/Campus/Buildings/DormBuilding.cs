@@ -54,6 +54,7 @@ namespace CampusRx.Editor.Campus
         static void SetupPlayerRoom(InteriorContext ctx, DormRoomBuilder.Result room)
         {
             RoommateSetup.Build(ctx.props, room.roommateSpots, ctx.balance, ctx.session);
+            DormChoresSetup.Build(ctx, room);
             if (room.wardrobe != null)
             {
                 // The view is attached later by WardrobeSetup (it needs the player and input actions).

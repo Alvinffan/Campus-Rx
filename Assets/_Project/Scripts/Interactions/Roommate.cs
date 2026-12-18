@@ -73,8 +73,15 @@ namespace CampusRx.Interactions
         {
             if (asleep) return;
             int count = balance != null ? balance.roommateLineCount : 1;
-            string line = Loc.Get($"{lineKeyPrefix}.line.{lineIndex % count + 1}");
-            lineIndex++;
+            string nag = DormChores.Current != null ? DormChores.Current.NagLineKey() : null; // "该你打扫卫生了"
+            string line;
+            if (nag != null)
+                line = Loc.Get(nag);
+            else
+            {
+                line = Loc.Get($"{lineKeyPrefix}.line.{lineIndex % count + 1}");
+                lineIndex++;
+            }
             s.Toast("roommate.say", Loc.Get(nameKey), line);
             int day = s.Clock != null ? s.Clock.Now.Day : 0;
             if (day != chattedDay && balance != null && balance.roommateChatFavor > 0)

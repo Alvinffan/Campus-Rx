@@ -41,3 +41,13 @@ toast.club_joined,你加入了{0}！社长：“正好缺人，直接上台吧�
 toast.club_closed,{0}的活动时间是 {1}:00–{2}:00,The {0} meets {1}:00–{2}:00
 toast.club_enough,今天在{0}已经演够了，明天再来吧。,You've performed enough with the {0} today. Come back tomorrow.
 toast.club_tired,太累了，没力气上台……,Too tired to go on stage…
+# Dorm chores (值日): DormChores + DormChoresConfig
+interact.pick_trash,捡起垃圾,Pick up the trash
+chores.picked,捡起来了，还剩 {0} 件垃圾,"Picked up. {0} more to go"
+chores.done,宿舍干干净净！室友对你印象更好了（人情值 +{0}）,"The room is spotless! Your roommates like you more (favor +{0})"
+chores.skipped,你没打扫卫生，室友们只好自己收拾……（人情值 -{0}）,"You skipped your cleaning duty and your roommates had to do it… (favor -{0})"
+chores.reminder,今天该你值日了哈，宿舍地上的垃圾记得收一下～,"It's your turn on cleaning duty today, remember to pick up the trash in our room~"
+chores.reminder_again,宿舍垃圾还在地上呢，该你打扫卫生了！,"The trash is still on the floor. It's your turn to clean!"
+chores.thanks,哇宿舍好干净，辛苦啦！,"Wow, the room is so clean. Thanks!"
+chores.complain,垃圾我们先倒了……下次轮到你记得哦。,"We took the trash out ourselves… Remember next time it's your turn."
+chores.nag,对了，今天该你打扫卫生了哦。,"By the way, it's your turn to clean today."

@@ -115,8 +115,9 @@ namespace CampusRx.Interactions
 
             string song = club.songs != null && club.songs.Length > 0 ? club.songs[songIndex % club.songs.Length] : clubId;
             var request = new MiniGameRequest(game.id, song, club.nameKey, 1, Random.Range(int.MinValue, int.MaxValue));
-            runner.TryRun(game, request, result =>
+            bool started = runner.TryRun(game, request, result =>
             {
+                Debug.Log($"[Campus Rx] Club '{clubId}' show ended: {result?.outcome}, score {result?.score}/{result?.maxScore}.");
                 if (result == null || !result.Completed)
                     return;
                 songIndex++;
@@ -132,6 +133,8 @@ namespace CampusRx.Interactions
                     session.Toast(result.summaryKey, result.summaryArgs);
                 QuestEvents.Raise("club." + clubId + ".perform");
             });
+            if (!started)
+                Debug.LogWarning($"[Campus Rx] Club '{clubId}': the rhythm game could not start.", this);
         }
     }
 }

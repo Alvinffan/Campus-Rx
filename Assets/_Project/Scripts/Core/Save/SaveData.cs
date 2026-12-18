@@ -33,6 +33,12 @@ namespace CampusRx.Core
 
         [Header("Flags (v5): small yes/no facts such as club.band.joined")]
         public List<string> flags = new List<string>();
+
+        [Header("Dorm chores (v5)")]
+        public bool hasChores;
+        public int choresNextRoundDay;
+        public int choresRoundDay = -1;
+        public List<int> choresTrash = new List<int>();
     }
 
     /// <summary>A chat message as stored in the save (replies can't be stored, so open questions come back expired).</summary>

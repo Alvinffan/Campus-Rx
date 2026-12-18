@@ -18,6 +18,7 @@ namespace CampusRx.MiniGames.Rhythm
     {
         enum Phase { Idle, Intro, Playing, Results }
         enum Grade { Perfect, Great, Good, Miss }
+        static readonly string[] GradeKeys = { "rhythm.grade_perfect", "rhythm.grade_great", "rhythm.grade_good", "rhythm.grade_miss" };
 
         [SerializeField] RhythmConfig config;
         [Header("Standalone testing")]
@@ -311,7 +312,7 @@ namespace CampusRx.MiniGames.Rhythm
                     sfx.PlayOneShot(clip, config.hitVolume);
                 }
             }
-            view.Judgement.text = Loc.Get("rhythm.grade_" + grade.ToString().ToLowerInvariant());
+            view.Judgement.text = Loc.Get(GradeKeys[(int)grade]);
             view.Judgement.color = grade switch
             {
                 Grade.Perfect => config.perfectColor,

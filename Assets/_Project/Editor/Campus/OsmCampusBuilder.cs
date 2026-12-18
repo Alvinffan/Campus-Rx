@@ -196,6 +196,7 @@ namespace CampusRx.Editor.Campus
             WardrobeSetup.Build(gameplay, systems);
             QuestSetup.Build(gameplay, systems);
             if (clubStage != null) ClubStageBuilder.Wire(clubStage, systems);
+            DormChoresSetup.WirePhone();
             // Banks are invisible walls; a toast explains them when the player walks up to the water.
             var shore = env.Find("Water").gameObject.AddComponent<CampusRx.Core.ShoreWarning>();
             GreyboxKit.SetRef(shore, "session", systems.session);
