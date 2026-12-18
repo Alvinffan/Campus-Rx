@@ -230,6 +230,96 @@ namespace CampusRx.Editor.Automation
             Check(session.Clock.Now.MinuteOfDay > minutes, $"{clubId}: performing takes time ({minutes} -> {session.Clock.Now.MinuteOfDay})");
         }
 
+        static IEnumerator PressKey(UnityEngine.InputSystem.Key key)
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(key));
+            yield return 0.15f;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            yield return 0.15f;
+        }
+
+        /// <summary>Stand ~1.3 m from <paramref name="target"/> on walkable ground, facing it. False if no such spot.</summary>
+        bool StandFacing(Vector3 target, float distance = 1.3f)
+        {
+            for (int k = 0; k < 8; k++)
+            {
+                var dir = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward;
+                var probe = target + dir * distance;
+                if (!NavMesh.SamplePosition(new Vector3(probe.x, target.y, probe.z), out var hit, 0.6f, NavMesh.AllAreas))
+                    continue;
+                var look = target - hit.position; look.y = 0f;
+                session.TeleportPlayer(hit.position + Vector3.up * 0.05f, Quaternion.LookRotation(look).eulerAngles.y);
+                return true;
+            }
+            return false;
+        }
+
+        IEnumerator RunQuests()
+        {
+            var quests = Object.FindAnyObjectByType<CampusRx.Quests.QuestService>();
+            var interactor = Object.FindAnyObjectByType<CampusRx.Player.PlayerInteractor>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            Check(quests != null && interactor != null && phone != null, "quest service, interactor and phone exist");
+            if (quests == null || interactor == null || phone == null)
+                yield break;
+            session.Clock.JumpTo(session.Clock.Now.Next(10 * 60 + 30));
+            yield return 0.3f;
+            foreach (var id in new[] { "meal", "book", "cats", "senior" })
+            {
+                var p = quests.Get(id);
+                var def = quests.Definition(id);
+                Check(p != null && p.status == CampusRx.Quests.QuestStatus.Offered, $"quest {id}: offered ({p?.status})");
+                if (p == null || def == null || p.status != CampusRx.Quests.QuestStatus.Offered)
+                    continue;
+                Check(phone.Thread(def.phoneThread).Any(m => m.textKey == def.offerTextKey), $"quest {id}: offer message in the {def.phoneThread} chat");
+                int money = session.Stats.money, favor = session.Stats.favor;
+                Check(quests.Accept(id), $"quest {id}: accepted");
+                int guard = 0, lastStep = -1, cat = 0;
+                var cats = Object.FindObjectsByType<CampusRx.Wildlife.CampusCat>();
+                while (p.status == CampusRx.Quests.QuestStatus.Active && guard++ < 16)
+                {
+                    var step = quests.CurrentStep(p);
+                    if (step.kind == CampusRx.Quests.QuestStepKind.InteractAtPlace)
+                    {
+                        bool marker = quests.TryGetSpotPosition(out var at);
+                        Check(marker, $"quest {id} step {p.step + 1}: marker at {step.placeId}");
+                        Check(session.NavigationTargetId == step.placeId, $"quest {id} step {p.step + 1}: phone map points to {step.placeId} ({session.NavigationTargetId})");
+                        if (!marker) break;
+                        bool stood = StandFacing(at);
+                        Check(stood, $"quest {id} step {p.step + 1}: marker reachable on foot");
+                        yield return 0.5f;
+                        Check(interactor.Current is CampusRx.Quests.QuestSpot, $"quest {id} step {p.step + 1}: E prompt shows at the marker ({(interactor.Current != null ? interactor.Current.name : "none")})");
+                        if (p.step != lastStep)
+                        {
+                            lastStep = p.step;
+                            yield return Screenshot($"quest_{id}_{p.step + 1}");
+                        }
+                        yield return PressKey(UnityEngine.InputSystem.Key.E);
+                    }
+                    else if (step.eventId == "cat.pet")
+                    {
+                        while (cat < cats.Length && (cats[cat] == null || !cats[cat].IsAvailable(session))) cat++;
+                        if (cat >= cats.Length) break;
+                        bool stoodCat = StandFacing(cats[cat].transform.position, 1.0f);
+                        cat++;
+                        yield return 0.4f;
+                        Debug.Log($"[Smoke] cat {cat}: stood {stoodCat}, prompt {(interactor.Current != null ? interactor.Current.name : "none")}, locked {session.InputLocked}");
+                        if (interactor.Current is CampusRx.Wildlife.CampusCat)
+                            yield return PressKey(UnityEngine.InputSystem.Key.E);
+                    }
+                    else
+                        break;
+                    yield return 0.3f;
+                }
+                Check(p.status == CampusRx.Quests.QuestStatus.Completed, $"quest {id}: completed ({p.status}, step {p.step}, count {p.count})");
+                Check(session.Stats.money - money == def.reward.money && session.Stats.favor - favor == def.reward.favor,
+                    $"quest {id}: reward paid (money {money} -> {session.Stats.money}, favor {favor} -> {session.Stats.favor})");
+                Check(string.IsNullOrEmpty(def.thanksTextKey) || phone.Thread(def.phoneThread).Any(m => m.textKey == def.thanksTextKey), $"quest {id}: thank-you message");
+            }
+            Check(!quests.TryGetSpotPosition(out _), "no quest marker left once all quests are done");
+        }
+
         IEnumerator RunLabGame()
         {
             var labDef = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.LabSceneBuilder.DefinitionPath);
@@ -654,6 +744,9 @@ namespace CampusRx.Editor.Automation
             npcs = Object.FindObjectsByType<NpcAgent>();
             onMesh = npcs.Count(n => n.GetComponent<NavMeshAgent>() is { isOnNavMesh: true } || n.IsHidden);
             Check(onMesh == npcs.Length, $"NPCs still on NavMesh after time jumps ({onMesh}/{npcs.Length})");
+
+            // --- Side quests, played like a player: accept, walk up to each marker, press E ---
+            yield return RunQuests();
 
             // --- Roommates go to bed at night (lying on their backs) ---
             if (roommates.Length > 0)

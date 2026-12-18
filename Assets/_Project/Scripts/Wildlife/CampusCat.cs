@@ -54,7 +54,9 @@ namespace CampusRx.Wildlife
                 Vector3 p = session.Player.position;
                 if (hasLastPlayerPos && dt > 0f)
                 {
-                    float speed = (p - lastPlayerPos).magnitude / dt;
+                    float moved = (p - lastPlayerPos).magnitude;
+                    // A jump of metres in one frame is a teleport (class, sleep, spawn), not a sprint.
+                    float speed = moved > 3f ? 0f : moved / dt;
                     Vector3 to = p - transform.position; to.y = 0f;
                     if (speed > config.catWalkSpeed * 3.5f && to.sqrMagnitude < config.catScareRadius * config.catScareRadius)
                         Flee(p);

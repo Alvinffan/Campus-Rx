@@ -224,10 +224,28 @@ namespace CampusRx.Quests
 
         // ------------------------------------------------------------------ world: marker + map
 
+        /// <summary>
+        /// The quest the marker and map follow: the earliest active quest whose current step is at a place
+        /// (an Event step such as petting cats has no place, so it must not hide later quests' markers).
+        /// </summary>
+        QuestProgress PlaceTracked
+        {
+            get
+            {
+                for (int i = 0; i < progress.Count; i++)
+                {
+                    if (progress[i].status != QuestStatus.Active) continue;
+                    var st = CurrentStep(progress[i]);
+                    if (st != null && st.kind == QuestStepKind.InteractAtPlace) return progress[i];
+                }
+                return Tracked;
+            }
+        }
+
         /// <summary>Put the marker at the tracked quest's place and point the phone map at it.</summary>
         void SyncWorld()
         {
-            var tracked = Tracked;
+            var tracked = PlaceTracked;
             var step = CurrentStep(tracked);
             bool wantSpot = step != null && step.kind == QuestStepKind.InteractAtPlace;
 
