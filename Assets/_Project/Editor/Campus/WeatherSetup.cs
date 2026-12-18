@@ -60,6 +60,18 @@ namespace CampusRx.Editor.Campus
             weather.Configure(systems.session, config, Object.FindAnyObjectByType<CampusRx.Core.DayLighting>(),
                 host.GetComponent<CampusRx.Shop.ShopService>(), ps, audio, umbrella);
             EditorUtility.SetDirty(weather);
+
+            // NPC umbrellas: an inactive template under the spawner, copied onto NPCs at runtime.
+            var spawner = Object.FindAnyObjectByType<CampusRx.NPC.NpcSpawner>();
+            if (spawner != null)
+            {
+                var template = BuildUmbrellaModel(spawner.transform, "Umbrella_Template");
+                template.transform.localPosition = new Vector3(0.18f, 0f, 0.05f);
+                template.transform.localRotation = Quaternion.Euler(0f, 0f, -6f);
+                GreyboxKit.SetRef(spawner, "umbrellaTemplate", template);
+                GreyboxKit.SetRef(spawner, "weatherConfig", config);
+                EditorUtility.SetDirty(spawner);
+            }
             var radio = Object.FindAnyObjectByType<CampusRx.UI.CampusBroadcast>();
             if (radio != null) { GreyboxKit.SetRef(radio, "weather", weather); EditorUtility.SetDirty(radio); }
         }
@@ -93,22 +105,31 @@ namespace CampusRx.Editor.Campus
         {
             var player = systems.session != null ? systems.session.Player : null;
             if (player == null) return null;
-            var canopy = GreyboxKit.LoadOrCreateMaterial("M_Umbrella_Canopy", new Color(0.22f, 0.30f, 0.52f));
-            var shaft = GreyboxKit.LoadOrCreateMaterial("M_Prop_Metal", new Color(0.25f, 0.27f, 0.28f));
-            var root = new GameObject("Umbrella").transform;
-            root.SetParent(player, false);
+            var root = BuildUmbrellaModel(player, "Umbrella").transform;
             root.localPosition = new Vector3(0.18f, 0f, 0.05f);
             root.localRotation = Quaternion.Euler(0f, 0f, -6f);
-            GreyboxKit.LocalBlock(root, "Shaft", new Vector3(0f, 1.25f, 0f), new Vector3(0.025f, 1.3f, 0.025f), shaft, collider: false);
-            // Canopy: a shallow dome of eight panels.
-            for (int i = 0; i < 8; i++)
+            return root.gameObject;
+        }
+
+        static GameObject BuildUmbrellaModel(Transform parent, string name)
+        {
+            var canopy = GreyboxKit.LoadOrCreateMaterial("M_Umbrella_Canopy", new Color(0.22f, 0.30f, 0.52f));
+            var shaft = GreyboxKit.LoadOrCreateMaterial("M_Prop_Metal", new Color(0.25f, 0.27f, 0.28f));
+            var root = new GameObject(name).transform;
+            root.SetParent(parent, false);
+            // Sized for the Q-style characters (head top about 1.4 m): hand at ~0.55 m, canopy just above the hair.
+            GreyboxKit.LocalBlock(root, "Shaft", new Vector3(0f, 1.1f, 0f), new Vector3(0.022f, 1.1f, 0.022f), shaft, collider: false);
+            // Canopy: a shallow dome of twelve overlapping panels sloping down from the tip.
+            const int panels = 12;
+            for (int i = 0; i < panels; i++)
             {
-                var panel = GreyboxKit.LocalBlock(root, "Panel_" + i, Vector3.zero, new Vector3(0.62f, 0.02f, 0.5f), canopy, collider: false).transform;
-                float yaw = i * 45f;
-                panel.localRotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, 0f) * Quaternion.Euler(-14f, 0f, 0f);
-                panel.localPosition = Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 1.86f, 0.36f);
+                float yaw = i * 360f / panels;
+                var panel = GreyboxKit.LocalBlock(root, "Panel_" + i, Vector3.zero, new Vector3(0.34f, 0.015f, 0.56f), canopy, collider: false).transform;
+                panel.localRotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(22f, 0f, 0f);
+                panel.localPosition = Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 1.62f - 0.28f * Mathf.Sin(22f * Mathf.Deg2Rad), 0.28f * Mathf.Cos(22f * Mathf.Deg2Rad));
             }
-            GreyboxKit.LocalBlock(root, "Tip", new Vector3(0f, 1.95f, 0f), new Vector3(0.04f, 0.08f, 0.04f), shaft, collider: false);
+            GreyboxKit.LocalBlock(root, "Tip", new Vector3(0f, 1.67f, 0f), new Vector3(0.03f, 0.07f, 0.03f), shaft, collider: false);
+            GreyboxKit.LocalBlock(root, "Handle", new Vector3(0f, 0.56f, 0f), new Vector3(0.035f, 0.1f, 0.035f), shaft, collider: false);
             root.gameObject.SetActive(false);
             return root.gameObject;
         }

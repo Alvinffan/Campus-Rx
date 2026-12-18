@@ -28,5 +28,16 @@ namespace CampusRx.Weather
         [Header("Getting wet")]
         [Tooltip("Mood per game hour outdoors in the rain without an umbrella.")]
         public float moodPerHourWet = -6f;
+
+        [Header("NPCs")]
+        [Tooltip("Fraction of NPCs who carry an umbrella and open it outdoors in the rain.")]
+        [Range(0f, 1f)] public float npcUmbrellaChance = 0.75f;
+        [Tooltip("NPC umbrella canopy colours, one picked per NPC.")]
+        public Color[] npcUmbrellaColors =
+        {
+            new Color(0.22f, 0.30f, 0.52f), new Color(0.12f, 0.12f, 0.14f), new Color(0.72f, 0.20f, 0.22f),
+            new Color(0.95f, 0.78f, 0.30f), new Color(0.40f, 0.62f, 0.55f), new Color(0.85f, 0.55f, 0.65f),
+            new Color(0.88f, 0.88f, 0.86f),
+        };
     }
 }

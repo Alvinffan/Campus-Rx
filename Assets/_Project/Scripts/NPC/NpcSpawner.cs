@@ -21,6 +21,9 @@ namespace CampusRx.NPC
         [SerializeField] Material characterMaterial;
         [Tooltip("Chatting with students (names, lines, bubble). Empty = NPCs can't be talked to.")]
         [SerializeField] NpcTalkConfig talkConfig;
+        [Tooltip("Inactive umbrella model copied onto NPCs who carry one (built with the campus). Optional.")]
+        [SerializeField] GameObject umbrellaTemplate;
+        [SerializeField] CampusRx.Weather.WeatherConfig weatherConfig;
 
         readonly List<NpcAgent> spawned = new List<NpcAgent>();
         readonly List<Material> createdMaterials = new List<Material>();
@@ -166,12 +169,29 @@ namespace CampusRx.NPC
             var npc = go.AddComponent<NpcAgent>();
             npc.Initialize(session, p, routine, home, rng.Next(), visuals, bodyCollider);
             spawned.Add(npc);
+            AddUmbrella(go, npc);
 
             if (talkConfig != null)
             {
                 var talk = go.AddComponent<NpcTalk>();
                 talk.Initialize(npc, talkConfig, linePicker, talkBubble, NameKey(index));
             }
+        }
+
+        void AddUmbrella(GameObject go, NpcAgent npc)
+        {
+            if (umbrellaTemplate == null || weatherConfig == null || Random.value > weatherConfig.npcUmbrellaChance) return;
+            var model = Instantiate(umbrellaTemplate, go.transform, false);
+            model.name = "Umbrella";
+            var colors = weatherConfig.npcUmbrellaColors;
+            if (colors != null && colors.Length > 0)
+            {
+                var block = new MaterialPropertyBlock();
+                block.SetColor("_BaseColor", colors[Random.Range(0, colors.Length)]);
+                foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+                    if (r.name.StartsWith("Panel")) r.SetPropertyBlock(block);
+            }
+            go.AddComponent<NpcUmbrella>().Initialize(session, npc, model);
         }
 
         /// <summary>Shared bubble + line picker, and a shuffled name order so names are unique per population.</summary>

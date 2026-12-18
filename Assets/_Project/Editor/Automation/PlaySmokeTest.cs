@@ -337,6 +337,25 @@ namespace CampusRx.Editor.Automation
             session.Clock.JumpTo(session.Clock.Now.AddMinutes(20));
             yield return 0.3f;
             Check(session.Stats.mood >= mood - 0.01f, $"with an umbrella the rain doesn't hurt ({mood:0.0} -> {session.Stats.mood:0.0})");
+            {
+                var brollies = Object.FindObjectsByType<CampusRx.NPC.NpcUmbrella>();
+                // Many NPCs are in class at 15:00; walk the clock to the 15:40 break when they're outside.
+                session.Clock.JumpTo(session.Clock.Now.Next(15 * 60 + 42));
+                for (float t = 0f; t < 8f && !brollies.Any(b => b.IsOpen); t += 0.5f) yield return 0.5f;
+                Debug.Log("[Smoke] npc umbrellas: " + string.Join(", ", brollies.Select(b => $"{b.name} hidden {b.GetComponent<CampusRx.NPC.NpcAgent>().IsHidden} open {b.IsOpen}")));
+                int open = brollies.Count(b => b.IsOpen);
+                Check(brollies.Length > 0 && open > 0, $"NPCs open umbrellas outdoors in the rain ({open} open of {brollies.Length} carried)");
+                var openOne = brollies.FirstOrDefault(b => b.IsOpen);
+                if (openOne != null)
+                {
+                    var camGo = new GameObject("_UmbrellaShotCam");
+                    var cam = camGo.AddComponent<Camera>();
+                    cam.fieldOfView = 50f;
+                    var t = openOne.transform;
+                    CampusRx.Editor.Automation.SceneShots.Shoot(cam, t.position + t.forward * 4f + t.right * 1.5f + Vector3.up * 2.2f, t.position + Vector3.up * 1.3f, "npc_umbrella.png");
+                    Object.Destroy(camGo);
+                }
+            }
             var dorm = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "dorm_a");
             if (dorm != null)
             {
