@@ -248,6 +248,14 @@ namespace CampusRx.Editor.Campus
             }
             WildlifeBuilder.Build(systems.session, water, roads.Select(r => (r.type, r.width, r.pts)).ToList(), footprints, boundary, config.waterLevel, config.swanLake);
 
+            {
+                // Draw calls: merge each building's decorative static cubes into one mesh per material.
+                var refs = MeshMerger.SceneReferences();
+                int mergedCount = 0;
+                foreach (Transform b in buildingsRoot)
+                        mergedCount += MeshMerger.Merge(b, meshes, refs);
+                Debug.Log($"[Campus Rx] Merged {mergedCount} static decorative renderers in buildings.");
+            }
             // Interiors and other builders may make meshes without registering them; anything not yet an
             // asset would otherwise be written inline into Campus.unity (tens of MB), so sweep them up here.
             var known = new HashSet<Mesh>(meshes);

@@ -20,7 +20,7 @@ namespace CampusRx.Audio
         [Range(0f, 1f)] public float bellVolume = 0.5f;
         [Range(0f, 1f)] public float birdVolume = 0.35f;
         [Range(0f, 1f)] public float nightVolume = 0.18f;
-        [Range(0f, 1f)] public float footstepVolume = 0.28f;
+        [Range(0f, 1f)] public float footstepVolume = 0.12f;
         [Range(0f, 1f)] public float notifyVolume = 0.45f;
         [Range(0f, 1f)] public float toastVolume = 0.25f;
 

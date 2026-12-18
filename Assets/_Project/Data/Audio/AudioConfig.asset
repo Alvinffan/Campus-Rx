@@ -22,7 +22,7 @@ MonoBehaviour:
   bellVolume: 0.5
   birdVolume: 0.35
   nightVolume: 0.18
-  footstepVolume: 0.28
+  footstepVolume: 0.12
   notifyVolume: 0.45
   toastVolume: 0.25
   bellsEnabled: 1

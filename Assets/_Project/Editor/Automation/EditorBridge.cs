@@ -20,6 +20,7 @@ namespace CampusRx.Editor.Automation
     ///   open Assets/.../X.unity      open a scene
     ///   play 20                     enter Play Mode for 20 s, then report errors/exceptions logged meanwhile
     ///   playtest 30                 like play, but runs PlaySmokeTest (plays through a school day) in the scene
+    ///   perftest 90                 like play, but runs PerfProbe (frame time / batches at typical spots → perf.txt)
     ///   call Namespace.Type.Method  call a public static method (string return value is reported)
     /// </summary>
     [InitializeOnLoad]
@@ -39,16 +40,25 @@ namespace CampusRx.Editor.Automation
         static bool capturing;
 
         static bool playTestPending;
+        static bool perfTestPending;
 
         static EditorBridge()
         {
             EditorApplication.update += Tick;
             EditorApplication.playModeStateChanged += state =>
             {
-                if (state != PlayModeStateChange.EnteredPlayMode || !playTestPending)
+                if (state != PlayModeStateChange.EnteredPlayMode)
                     return;
-                playTestPending = false;
-                PlaySmokeTest.Start();
+                if (playTestPending)
+                {
+                    playTestPending = false;
+                    PlaySmokeTest.Start();
+                }
+                if (perfTestPending)
+                {
+                    perfTestPending = false;
+                    PerfProbe.Start();
+                }
             };
         }
 
@@ -165,6 +175,13 @@ namespace CampusRx.Editor.Automation
                         StartCapture();
                         playTestPending = true;
                         playUntil = EditorApplication.timeSinceStartup + testSeconds + 2.0;
+                        EditorApplication.isPlaying = true;
+                        return;
+                    case "perftest":
+                        float perfSeconds = float.TryParse(arg, out var ps) ? ps : 90f;
+                        StartCapture();
+                        perfTestPending = true;
+                        playUntil = EditorApplication.timeSinceStartup + perfSeconds + 2.0;
                         EditorApplication.isPlaying = true;
                         return;
                     case "call":
