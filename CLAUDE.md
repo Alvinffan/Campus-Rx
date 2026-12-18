@@ -71,6 +71,10 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 社团舞台 + 音乐游戏（2026-12-18）：`Scripts/MiniGames/Rhythm/`，场景 **Build Rhythm Scene**（`Scenes/MiniGames/Rhythm.unity`），歌曲在 `Data/MiniGames/Rhythm/RhythmConfig.asset`。两种模式：Band 四轨（D F J K）、Dub 配音（一轨，每个音符是台词的一个字，字幕随之点亮）。音乐和打击音由 `RhythmSynth` 程序合成（不需要音频文件），按 DSP 时钟判定。舞台 `Editor/Campus/Buildings/ClubStageBuilder.cs` 在 OsmCampusConfig.clubStageNearBuildings 附近找空地自动放置；两个交互点 `ClubStage`：音乐社（舞台中间）和配音社（麦克风），社团设置 `Data/Interactions/ClubConfig.asset`（开放时间、每天次数、耗时）。首次使用即入社，存档 flags。截图 `call CampusRx.Editor.Automation.SceneShots.ClubStage`。
 - 宿舍值日（2026-12-18）：`DormChores` + `DormTrash`（`Scripts/Interactions/`），设置 `Data/Interactions/DormChoresConfig.asset`。每 2–3 天玩家宿舍地上出现 3–5 件垃圾，E 捡起；全部捡完人情值 +、室友在宿舍群道谢；过了宽限天数还没扫 → 室友自己收拾、人情值 -（室友印象）。提醒：轮到当天宿舍群「该你值日了」，之后在 reminderMinutes 按概率再提醒；当面聊天时室友也会说。存档 SaveData v5。截图 `call CampusRx.Editor.Automation.SceneShots.DormTrash`。
 - 声音（2026-12-18）：`Scripts/Audio/CampusAudio`（在 Game Systems 上）：上下课铃（课表每节课开始/结束）、白天鸟叫（玩家周围 3D）、夜间虫鸣循环、脚步（按玩家移动距离）、手机消息提示音、Toast 提示音。目前全部由 `SoundSynth` 程序合成作占位；在 `Data/Audio/AudioConfig.asset` 里填入真实录音（免费可商用，来源记进 CREDITS.md）即可替换，音量 / 间隔也在那里调。
+- 操场（2026-12-18，代码完成，待在 Unity 里看效果）：`Editor/Campus/Buildings/SportsGroundBuilder.cs`，取 OSM 体育场范围内最大的球场作主场（约 x54 z-277），蓝色 8 道塑胶跑道 + 人造草坪（条纹）+ 足球门；靠体育馆一侧看台（红白蓝座椅、白色波浪膜结构顶棚、「南方药科大学 田径场」）；OSM 里篮球场尺寸的 pitch 生成篮球场。截图 `call CampusRx.Editor.Automation.SceneShots.SportsGround` → `Temp/EditorBridge/sports_*.png`。
+- 教室（按 Reference/images (2).jpeg）：白墙 + 木护墙板，两块绿色黑板夹中间投影幕，灰色课桌，吊顶灯带 + 多台吸顶空调。
+- 新手引导（2026-12-18）：`Scripts/Tutorial/TutorialGuide`（Game Systems 上），屏幕上方提示条：走几步 → Tab 开手机 → E 互动 → 去上课（世界事件 `class.attend`）→ 自由时间。进度存 SaveData.flags（`tutorial.step.*`），旧存档没有该 flag 视为已完成；新游戏（删存档）重新开始。设置 `Data/Core/TutorialConfig.asset`，文字 `Localization/tutorial.csv`。
+- 食堂环境声：`CampusAudio` 在每个食堂（AudioConfig.canteenPlaceIds）放一个 3D 循环人声 + 餐具声（SoundSynth.CanteenLoop 合成），饭点（canteenMealHours）全音量，其他时间降低。
 - 小游戏场景搭建共用 `Editor/MiniGames/MiniGameSceneKit.cs`（注意：NewScene 会卸载之前加载的资源，配置要在回调里重新 Load）。
 - 用户决定（2026-12-18）：
   - 楼名全部用虚构名（风格类似「求知楼 / 文轩苑」）：明德苑 7 栋、知行苑 1 栋、弘毅苑 2 栋、致远楼、博济实验楼、本草馆、明镜湖。代码 / OsmCampusConfig 里的真实楼名只用于匹配 OSM 数据，玩家看不到；玩家可见文字只在 CSV 里改。
@@ -87,4 +91,5 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 3. `Reference/` 不在 Git 里（仓库公开，照片有版权）：从旧电脑拷 `Campus-Rx-Reference.zip` 解压到项目根目录。
 4. 在 Unity 里依次跑：**Campus Rx → Mini Games → Build Class Quiz Scene**，再 **Campus Rx → Stage 1 → Build Campus From OSM**（会重新生成不进 Git 的 `Scenes/Campus_Meshes.asset`）。
 5. 打开 `Scenes/Campus.unity` 点 Play。
-6. Claude Code 自动化脚本在 `Tools/claude/`：`ucompile.sh`（编译并报错）、`ubridge.sh "<命令>"`（发 EditorBridge 命令并等结果）、`uq.sh`（多个 agent 共用编辑器时排队加锁）。路径都相对仓库，换机器直接能用。
+6. Claude Code 自动化脚本在 `Tools/claude/`：`ucompile.sh`（编译并报错）、`ubridge.sh "<命令>"`（发 EditorBridge 命令并等结果）、`uq.sh`（多个 agent 共用编辑器时排队加锁）、`offline_compile.py`（Unity 不响应时用 Unity 自带的 Roslyn 离线类型检查两个程序集，结果 `OFFLINE COMPILE: OK/FAILED`）。EditorBridge 会把 `Temp/EditorBridge/state.txt` 写成 playing/idle；播放中存在 `Temp/EditorBridge/stop` 文件时自动退出播放模式（ubridge/ucompile 会自动用它）。路径都相对仓库，换机器直接能用。
+7. 建议在 Unity Preferences → General → Script Changes While Playing 选「Recompile After Finished Playing」，避免播放时改脚本导致每帧报错刷爆日志。

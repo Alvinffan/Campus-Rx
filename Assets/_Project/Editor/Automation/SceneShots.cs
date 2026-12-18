@@ -111,6 +111,36 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>操场: aerial and ground views of the track (Track mesh bounds) and the grandstand.</summary>
+        public static void SportsGround()
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 60f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
+                var track = GameObject.Find("SportsGround/Track");
+                if (track == null) { Debug.LogWarning("[Campus Rx] No SportsGround/Track in the scene."); return; }
+                var b = track.GetComponent<Renderer>().bounds;
+                Vector3 c = b.center;
+                float size = Mathf.Max(b.size.x, b.size.z);
+                Shoot(cam, c + Vector3.up * size * 1.1f + Vector3.back * 0.01f, c, "sports_top.png");
+                Shoot(cam, c + new Vector3(size * 0.6f, size * 0.45f, -size * 0.6f), c, "sports_aerial.png");
+                var stand = GameObject.Find("SportsGround/Stand");
+                if (stand != null)
+                {
+                    Vector3 s = stand.GetComponent<Renderer>().bounds.center;
+                    Vector3 toField = c - s; toField.y = 0f;
+                    Vector3 d = toField.normalized;
+                    Shoot(cam, s + d * (toField.magnitude * 0.9f) + Vector3.up * 1.7f, s + Vector3.up * 4f, "sports_stand.png");
+                    Shoot(cam, s + Vector3.up * 6f, c, "sports_from_stand.png");
+                }
+                Shoot(cam, c + Vector3.up * 1.7f + Vector3.right * (b.extents.x * 0.85f), c + Vector3.up * 1.2f, "sports_track_level.png");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         public static void Library()
         {
             var go = new GameObject("_ShotCam");
