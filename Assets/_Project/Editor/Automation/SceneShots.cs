@@ -41,6 +41,29 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>The library from the front plaza, the front corner and the far side (library_*.png).</summary>
+        public static void Library()
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 60f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1000f;
+                foreach (var place in Object.FindObjectsByType<CampusRx.Core.CampusPlace>(FindObjectsSortMode.None))
+                {
+                    if (place.PlaceId != "library") continue;
+                    var t = place.transform;
+                    Vector3 c = t.position, f = t.forward, r = t.right;
+                    Shoot(cam, c + f * 55f + Vector3.up * 1.7f, c + Vector3.up * 12f, "library_front.png");
+                    Shoot(cam, c + f * 45f + r * 35f + Vector3.up * 3f, c + Vector3.up * 10f, "library_corner.png");
+                    Shoot(cam, c - f * 80f - r * 40f + Vector3.up * 6f, c + Vector3.up * 10f, "library_back.png");
+                    Shoot(cam, c + f * 70f + Vector3.up * 40f, c, "library_aerial.png");
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>Bridges from the side and the bank, plus a lake view (water_*.png).</summary>
         public static void Water()
         {

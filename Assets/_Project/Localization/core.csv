@@ -30,6 +30,7 @@ place.canteen_1,一食堂,Canteen 1
 place.canteen_2,二食堂,Canteen 2
 place.lab,博济实验楼,Boji Lab Building
 place.library,图书馆,Library
+building.library.sign,图书馆,LIBRARY
 place.museum,本草馆,Bencao Museum
 place.gate,南门,South Gate
 # Session toasts

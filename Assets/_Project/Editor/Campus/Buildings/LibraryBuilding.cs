@@ -14,7 +14,7 @@ namespace CampusRx.Editor.Campus
     internal static class LibraryBuilding
     {
         // Submeshes of the library mesh.
-        const int Stone = 0, StoneLight = 1, GlassDark = 2, GlassLight = 3, Paving = 4;
+        const int Stone = 0, StoneLight = 1, GlassDark = 2, GlassLight = 3, Paving = 4, DarkWall = 5, Metal = 6;
 
         const float PodiumHeight = 9f;      // two storeys of 4.5 m
         const float TerraceHeight = 4.5f;   // top of the entrance steps
@@ -47,6 +47,8 @@ namespace CampusRx.Editor.Campus
             LibraryTextures.Glass("M_Lib_GlassDark", "#5F7480", "#8A979E", 0.7f),
             LibraryTextures.Glass("M_Lib_GlassLight", "#8FA9B6", "#C9C6BE", 0.7f),
             LibraryTextures.Paving("M_Lib_Paving", "#CBC6BB"),
+            LibraryTextures.Stone("M_Lib_DarkWall", "#5E5955"),   // 正面深灰外墙 (Reference/下载.jpeg)
+            GreyboxKit.LoadOrCreateMaterial("M_Lib_Metal", new Color(0.24f, 0.25f, 0.27f)), // 深灰铝板 / 栏杆
         };
 
         static float[] Bays(int count, float window, float pier, float end)
@@ -72,7 +74,7 @@ namespace CampusRx.Editor.Campus
             float zt = zf - 6.5f;                                      // entrance glass wall (back of the terrace)
             float ph = PodiumHeight;
 
-            var kit = new LibraryMeshKit(5);
+            var kit = new LibraryMeshKit(7);
 
             // ---------------- podium: back block across the full width + two front wings, terrace notch between
             float r = PodiumRecess, crown = ph - 1.6f;
@@ -87,9 +89,13 @@ namespace CampusRx.Editor.Campus
             outer[3].Grid(kit, Stone, Bays(sideBays, 1.6f, 1.6f, 1.4f), 0f, 2, rowH, 0.5f, r);
             outer[2].Grid(kit, Stone, Bays(Mathf.Max(3, Mathf.RoundToInt(W / 3.4f)), 1.6f, 1.6f, 1.4f), 0f, 2, rowH, 0.5f, r);
             float wingW = hw - ex;
-            var wingFront = Bays(Mathf.Max(2, Mathf.RoundToInt(wingW / 3.2f)), 1.6f, 1.5f, 1.2f);
-            new LibraryFace(new Vector3((ex + hw) * 0.5f, 0f, zp), Vector3.forward, wingW).Grid(kit, Stone, wingFront, 0f, 2, rowH, 0.5f, r);
-            new LibraryFace(new Vector3(-(ex + hw) * 0.5f, 0f, zp), Vector3.forward, wingW).Grid(kit, Stone, wingFront, 0f, 2, rowH, 0.5f, r);
+            // Wing fronts: square light-stone columns with tall glass between them (柱廊, Reference/下载.jpeg).
+            kit.Sub = GlassLight;
+            kit.Box(new Vector3(ex, 0f, zp - r - 0.9f), new Vector3(hw - r, crown, zp - r));
+            kit.Box(new Vector3(-hw + r, 0f, zp - r - 0.9f), new Vector3(-ex, crown, zp - r));
+            var wingFront = Bays(Mathf.Max(2, Mathf.RoundToInt(wingW / 4.2f)), 3.2f, 0.9f, 1.0f);
+            new LibraryFace(new Vector3((ex + hw) * 0.5f, 0f, zp), Vector3.forward, wingW).Grid(kit, StoneLight, wingFront, 0f, 2, rowH, 0.45f, r + 0.9f);
+            new LibraryFace(new Vector3(-(ex + hw) * 0.5f, 0f, zp), Vector3.forward, wingW).Grid(kit, StoneLight, wingFront, 0f, 2, rowH, 0.45f, r + 0.9f);
             kit.Sub = Stone;
             // inner wing walls facing the terrace, and the plinth under the tower / behind the entrance
             kit.Box(new Vector3(ex, 0f, zt), new Vector3(ex + r, ph, zp));
@@ -135,14 +141,25 @@ namespace CampusRx.Editor.Campus
             var front = new[] { -1.6f, 3f, -0.7f, 3f, -0.7f, 3f, -0.7f, 3f, -1.4f, -4.6f, 0.9f, -2.2f, 2.6f, -1.6f };
             var back = (float[])front.Clone(); System.Array.Reverse(back);
             var side = Bays(7, 2.6f, 0.7f, 1.6f);
-            tower[0].Grid(kit, Stone, front, y0, TowerRows, TowerRowHeight, 1.1f, tr);
-            tower[1].Grid(kit, Stone, side, y0, TowerRows, TowerRowHeight, 1.1f, tr);
-            tower[2].Grid(kit, Stone, back, y0, TowerRows, TowerRowHeight, 1.1f, tr);
-            tower[3].Grid(kit, Stone, side, y0, TowerRows, TowerRowHeight, 1.1f, tr);
+            // Front (Reference/下载.jpeg): dark grey wall, ribbon windows in three groups, light stone frame.
+            var ribbon = new[] { -2.2f, 2.4f, -0.25f, 2.4f, -0.25f, 2.4f, -1.8f, 2.2f, -0.25f, 2.2f, -1.8f, 2.4f, -0.25f, 2.4f, -0.25f, 2.4f, -2.2f };
+            tower[0].Grid(kit, DarkWall, ribbon, y0, TowerRows, TowerRowHeight, 1.5f, tr);
+            tower[2].Grid(kit, DarkWall, ribbon, y0, TowerRows, TowerRowHeight, 1.5f, tr);
+            kit.Sub = StoneLight;
+            float fl = tower[0].length * 0.5f;
+            foreach (var face in new[] { tower[0], tower[2] })
+            {
+                face.Box(kit, -fl - 0.4f, -fl + 1.6f, ph - 0.2f, crownTop, -0.3f, 0.45f);
+                face.Box(kit, fl - 1.6f, fl + 0.4f, ph - 0.2f, crownTop, -0.3f, 0.45f);
+            }
+            // Sides (Reference/下载 (1).jpeg): blue-grey curtain wall with thin dark aluminium mullions.
+            var curtain = Bays(Mathf.Max(6, Mathf.RoundToInt(tower[1].length / 1.8f)), 1.6f, 0.14f, 0.5f);
+            tower[1].Grid(kit, Metal, curtain, y0, TowerRows, TowerRowHeight, 0.18f, tr);
+            tower[3].Grid(kit, Metal, curtain, y0, TowerRows, TowerRowHeight, 0.18f, tr);
             // underside / ring band at the podium line, crown band, roof
             kit.Sub = StoneLight;
             kit.Box(new Vector3(-tx - 0.4f, ph - 0.2f, zb - 0.4f), new Vector3(tx + 0.4f, y0, zf + 0.4f), bottom: true);
-            kit.Box(new Vector3(-tx, yTop, zb), new Vector3(tx, crownTop, zf));
+            kit.Box(new Vector3(-tx - 1.1f, yTop, zb - 1.1f), new Vector3(tx + 1.1f, crownTop, zf + 0.45f), bottom: true); // thick overhanging cornice
             kit.Sub = Stone;
             float zLen = zf - zb;
             kit.Box(new Vector3(-tx * 0.45f, crownTop, zb + zLen * 0.3f), new Vector3(tx * 0.5f, crownTop + 3.2f, zb + zLen * 0.62f));
@@ -161,6 +178,27 @@ namespace CampusRx.Editor.Campus
             kit.Swept(zero, cheek, zp - 0.01f, zp + run, 1, sw, sw + 0.5f, alongX: false);
             kit.Swept(zero, cheek, zp - 0.01f, zp + run, 1, -sw - 0.5f, -sw, alongX: false);
 
+            // Central divider rail (分流护栏) and posts down the middle of the flight.
+            kit.Sub = Metal;
+            System.Func<float, float> stepTop = s => TerraceHeight * Mathf.Clamp01(1f - (s - zp) / run);
+            kit.Swept(s => stepTop(s) + 0.88f, s => stepTop(s) + 0.96f, zp, zp + run, 8, -0.05f, 0.05f, alongX: false);
+            for (float zz = zp + 0.3f; zz < zp + run; zz += 1.6f)
+            {
+                float y = stepTop(zz + tread);
+                kit.Box(new Vector3(-0.04f, y - 0.05f, zz - 0.04f), new Vector3(0.04f, y + 0.92f, zz + 0.04f));
+            }
+            // Stone-edged planting beds either side of the foot of the steps.
+            kit.Sub = StoneLight;
+            float bedZ0 = zp + run * 0.35f, bedZ1 = zp + run + 3.5f;
+            foreach (float sg in new[] { -1f, 1f })
+            {
+                float x0 = sg > 0 ? sw + 1.2f : -sw - 5.2f, x1 = x0 + 4f;
+                kit.Box(new Vector3(x0, 0f, bedZ0), new Vector3(x1, 0.45f, bedZ0 + 0.3f));
+                kit.Box(new Vector3(x0, 0f, bedZ1 - 0.3f), new Vector3(x1, 0.45f, bedZ1));
+                kit.Box(new Vector3(x0, 0f, bedZ0), new Vector3(x0 + 0.3f, 0.45f, bedZ1));
+                kit.Box(new Vector3(x1 - 0.3f, 0f, bedZ0), new Vector3(x1, 0.45f, bedZ1));
+            }
+
             // ---------------- plaza paving in front (may extend 5 m past the footprint)
             kit.Sub = Paving;
             kit.Box(new Vector3(-hw, 0f, zp), new Vector3(hw, 0.04f, hd + 5f));
@@ -168,8 +206,11 @@ namespace CampusRx.Editor.Campus
             var mesh = kit.ToMesh($"Library_{ctx.spec.id}");
             AddObject(ctx, "Library_Exterior", mesh, Materials(), collider: true);
 
-            // ---------------- rows of small trees on the plaza in front of the wings
+            // ---------------- plaza trees (card trees, as elsewhere) and clipped shrub balls in the beds (海桐球)
+            var tm = TreeKit.LoadMaterials();
+            var rng = new System.Random(4242);
             var trees = new MeshBuilder();
+            var shrubs = new MeshBuilder();
             var trunkPositions = new System.Collections.Generic.List<Vector3>();
             for (int side2 = -1; side2 <= 1; side2 += 2)
                 for (float x = ex + 2.2f; x <= hw - 1.2f; x += 4.2f)
@@ -177,20 +218,41 @@ namespace CampusRx.Editor.Campus
                     {
                         var p = new Vector3(side2 * x, 0f, z);
                         trunkPositions.Add(p);
+                        var crownC = p + Vector3.up * 3.6f;
                         trees.Submesh = 1;
-                        trees.AddBox(p + Vector3.up * 1.25f, new Vector3(0.25f, 2.5f, 0.25f));
+                        OsmCampusBuilder.AddTrunk(trees, rng, p, crownC, 0.14f, 3, 1.1f);
                         trees.Submesh = 0;
-                        trees.AddBlob(p + Vector3.up * 3.4f, new Vector3(1.4f, 1.5f, 1.4f), (x * 37f + z * 11f) % 360f);
+                        OsmCampusBuilder.AddCrown(trees, rng, crownC, new Vector3(1.6f, 1.4f, 1.6f), 40, 1.2f);
                     }
-            var treeGo = AddObject(ctx, "Plaza_Trees", trees.ToMesh($"LibraryTrees_{ctx.spec.id}"),
-                new[] { GreyboxKit.LoadOrCreateMaterial("M_Grey_Canopy", new Color(0.33f, 0.47f, 0.29f)), GreyboxKit.LoadOrCreateMaterial("M_Grey_Trunk", new Color(0.37f, 0.29f, 0.23f)) },
-                collider: false);
+            foreach (float sg in new[] { -1f, 1f })
+            {
+                float x0 = sg > 0 ? sw + 1.2f : -sw - 5.2f;
+                for (float zz = bedZ0 + 1f; zz < bedZ1 - 0.6f; zz += 1.4f)
+                    for (float xx = x0 + 1f; xx < x0 + 3.6f; xx += 1.5f)
+                        OsmCampusBuilder.AddCrown(shrubs, rng, new Vector3(xx, 0.95f, zz), new Vector3(0.6f, 0.5f, 0.6f), 16, 0.7f);
+            }
+            var treeGo = AddObject(ctx, "Plaza_Trees", trees.ToMesh($"LibraryTrees_{ctx.spec.id}"), new[] { tm.broad, tm.bark }, collider: false);
+            AddObject(ctx, "Plaza_Shrubs", shrubs.ToMesh($"LibraryShrubs_{ctx.spec.id}"), new[] { tm.osmanthus }, collider: false);
             foreach (var p in trunkPositions)
             {
                 var bc = treeGo.AddComponent<BoxCollider>();
                 bc.center = p + Vector3.up * 1.25f;
                 bc.size = new Vector3(0.35f, 2.5f, 0.35f);
             }
+
+            // ---------------- gold 「图书馆」 lettering on the tower front, above the entrance
+            var sign = new GameObject("Library_Sign");
+            sign.transform.SetParent(ctx.root, false);
+            sign.transform.localPosition = new Vector3(0f, y0 + TowerRowHeight * 0.55f, zf + 0.12f);
+            sign.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            sign.AddComponent<TextMesh>();
+            var ws = sign.AddComponent<CampusRx.UI.WorldSign>();
+            var so = new UnityEditor.SerializedObject(ws);
+            so.FindProperty("textKey").stringValue = "building.library.sign";
+            so.FindProperty("shader").objectReferenceValue = Shader.Find("CampusRx/WorldText");
+            so.FindProperty("letterHeight").floatValue = 1.5f;
+            so.FindProperty("color").colorValue = new Color(0.86f, 0.68f, 0.32f);
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         internal static GameObject AddObject(ExteriorContext ctx, string name, Mesh mesh, Material[] mats, bool collider)

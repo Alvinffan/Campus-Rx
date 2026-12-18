@@ -751,7 +751,7 @@ namespace CampusRx.Editor.Campus
         }
 
         /// <summary>Slightly leaning tapered trunk up to the crown, plus a few branches fanning into it.</summary>
-        static void AddTrunk(MeshBuilder mb, System.Random rng, Vector3 foot, Vector3 crown, float radius, int branches, float branchLen)
+        internal static void AddTrunk(MeshBuilder mb, System.Random rng, Vector3 foot, Vector3 crown, float radius, int branches, float branchLen)
         {
             var lean = new Vector3(Rnd(rng, -0.25f, 0.25f), 0f, Rnd(rng, -0.25f, 0.25f));
             var top = crown + lean - Vector3.up * 0.3f;
@@ -766,7 +766,7 @@ namespace CampusRx.Editor.Campus
         }
 
         /// <summary>Cards scattered through an ellipsoid crown; normals point out of the crown (soft volume shading).</summary>
-        static void AddCrown(MeshBuilder mb, System.Random rng, Vector3 centre, Vector3 radii, int cards, float cardSize)
+        internal static void AddCrown(MeshBuilder mb, System.Random rng, Vector3 centre, Vector3 radii, int cards, float cardSize)
         {
             for (int i = 0; i < cards; i++)
             {
