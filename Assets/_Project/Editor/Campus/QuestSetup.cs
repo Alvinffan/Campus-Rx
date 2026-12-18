@@ -131,6 +131,18 @@ namespace CampusRx.Editor.Campus
                     };
                     q.reward = new QuestReward { credits = 1, mood = 4, favor = 2 };
                 }),
+                Seed("Quest_Birthday", q =>
+                {
+                    q.id = "birthday"; Text(q, "birthday");
+                    q.phoneThread = PhoneThreads.Dorm; q.senderKey = "phone.sender.roommate3";
+                    q.offerDay = 4; q.offerAt = new ClockTime(18, 0);
+                    q.steps = new[]
+                    {
+                        Place("quest.birthday.step1", "canteen_2", "quest.prompt.get_cake", "quest.birthday.got"),
+                        Place("quest.birthday.step2", "dorm_a", "quest.prompt.sing", null),
+                    };
+                    q.reward = new QuestReward { mood = 8, favor = 5 };
+                }),
             };
             EditorUtility.SetDirty(config);
 

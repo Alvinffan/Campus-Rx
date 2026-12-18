@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f763fa6adf03a4d1aa2b74c2d3a95ba0, type: 3}
+  m_Name: Quest_Birthday
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Quests.QuestDefinition
+  id: birthday
+  titleKey: quest.birthday.title
+  descriptionKey: quest.birthday.desc
+  phoneThread: dorm
+  senderKey: phone.sender.roommate3
+  offerTextKey: quest.birthday.offer
+  offerDay: 4
+  offerAt:
+    hour: 18
+    minute: 0
+  steps:
+  - kind: 0
+    objectiveKey: quest.birthday.step1
+    placeId: canteen_2
+    promptKey: quest.prompt.get_cake
+    doneToastKey: quest.birthday.got
+    eventId: 
+    count: 1
+  - kind: 0
+    objectiveKey: quest.birthday.step2
+    placeId: dorm_a
+    promptKey: quest.prompt.sing
+    doneToastKey: 
+    eventId: 
+    count: 1
+  reward:
+    credits: 0
+    money: 0
+    mood: 8
+    energy: 0
+    favor: 5
+  thanksTextKey: quest.birthday.thanks

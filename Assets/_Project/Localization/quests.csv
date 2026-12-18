@@ -105,3 +105,13 @@ quest.notes.step2,去致远楼和学委交换笔记,Swap notes with the study re
 quest.prompt.swap_notes,交换笔记,Swap notes
 quest.notes.got,学委的笔记字迹工整，重点全用荧光笔标好了！,"Her notes are immaculate, every key point highlighted!"
 quest.notes.thanks,你的笔记思路好清楚！奖励你一个秘密：超市新到了半月眼镜，戴上就像学霸～,"Your notes are so clear! A secret as thanks: the shop just got half-moon glasses. Instant scholar look~"
+# 阿杰的生日
+quest.birthday.title,阿杰的生日,Jay's Birthday
+quest.birthday.desc,明天是阿杰生日，宿舍偷偷凑钱订了蛋糕。去二食堂蛋糕窗口取蛋糕，带回明德苑 7 栋给他一个惊喜。,"It's Jay's birthday tomorrow and the room secretly chipped in for a cake. Collect it at the Canteen 2 cake counter and bring it back to Mingde Dorm 7 as a surprise."
+quest.birthday.offer,（悄悄私聊）明天阿杰生日！蛋糕我在二食堂订好了，你帮忙取一下带回宿舍？别让他发现哈（手机 → 任务 接受）,"(whispering) It's Jay's birthday tomorrow! I ordered a cake at Canteen 2. Can you pick it up and bring it to the dorm? Don't let him find out (Phone → Quests to accept)"
+quest.birthday.step1,去二食堂取生日蛋糕,Collect the birthday cake at Canteen 2
+quest.birthday.step2,把蛋糕带回明德苑 7 栋,Bring the cake back to Mingde Dorm 7
+quest.prompt.get_cake,取蛋糕,Collect the cake
+quest.prompt.sing,关灯，唱生日歌！,"Lights off, sing Happy Birthday!"
+quest.birthday.got,巧克力草莓蛋糕，还插着“18”的蜡烛……虽然他其实 19 了,"Chocolate strawberry cake with an “18” candle… even though he's actually 19"
+quest.birthday.thanks,呜呜呜你们太好了！！蛋糕我先拍照发朋友圈……对了，超市新上的小卷发特别适合你,"Waaah you guys are the best!! Taking a photo for my socials first… Oh, the new curly hairstyle at the mart would really suit you"

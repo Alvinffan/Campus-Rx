@@ -157,6 +157,15 @@ MonoBehaviour:
     mood: 0
     outfitId: hand_flask
     unlockQuest: senior
+  - id: outfit_curly
+    nameKey: outfit.hair_curly_dark
+    noteKey: 
+    kind: 1
+    price: 98
+    energy: 0
+    mood: 0
+    outfitId: hair_curly_dark
+    unlockQuest: birthday
   open:
     hour: 7
     minute: 0
