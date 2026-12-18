@@ -638,7 +638,7 @@ namespace CampusRx.Editor.Automation
                     yield return 0.3f;
                 }
                 Check(p.status == CampusRx.Quests.QuestStatus.Completed, $"quest {id}: completed ({p.status}, step {p.step}, count {p.count})");
-                Check(session.Stats.money - money == def.reward.money && session.Stats.favor - favor == def.reward.favor,
+                Check(session.Stats.money - money >= def.reward.money && session.Stats.favor - favor == def.reward.favor, // achievements may add a bonus
                     $"quest {id}: reward paid (money {money} -> {session.Stats.money}, favor {favor} -> {session.Stats.favor})");
                 Check(string.IsNullOrEmpty(def.thanksTextKey) || phone.Thread(def.phoneThread).Any(m => m.textKey == def.thanksTextKey), $"quest {id}: thank-you message");
             }
@@ -1174,6 +1174,29 @@ namespace CampusRx.Editor.Automation
 
             // --- Side quests, played like a player: accept, walk up to each marker, press E ---
             yield return RunQuests();
+
+            // --- Achievements (counted from the events of everything above) ---
+            {
+                var ach = Object.FindAnyObjectByType<CampusRx.Achievements.AchievementService>();
+                var pv = Object.FindAnyObjectByType<CampusRx.Phone.PhoneView>();
+                Check(ach != null, "achievement service exists");
+                if (ach != null)
+                {
+                    Check(ach.IsUnlocked("first_class") && ach.IsUnlocked("rider") && ach.IsUnlocked("helpful") && ach.IsUnlocked("detective"),
+                        $"achievements unlocked by playing ({ach.UnlockedCount}: first_class {ach.IsUnlocked("first_class")}, rider {ach.IsUnlocked("rider")}, helpful {ach.IsUnlocked("helpful")}, detective {ach.IsUnlocked("detective")})");
+                    var probe = new SaveData();
+                    ach.SendMessage("OnSaving", probe, SendMessageOptions.DontRequireReceiver);
+                    Check(probe.flags.Any(f => f.StartsWith("ach.class.attend=")), "achievement progress is saved");
+                    if (pv != null)
+                    {
+                        pv.ShowApp(4);
+                        yield return 0.3f;
+                        yield return Screenshot("phone_achievements");
+                        pv.SetOpen(false);
+                        yield return 0.2f;
+                    }
+                }
+            }
 
             // --- Roommates go to bed at night (lying on their backs) ---
             if (roommates.Length > 0)

@@ -1,0 +1,135 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7d0a11dbda2141cc983a7dbed8e8e20, type: 3}
+  m_Name: AchievementConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Achievements.AchievementConfig
+  achievements:
+  - id: first_class
+    titleKey: achievement.first_class
+    descriptionKey: achievement.first_class.desc
+    eventId: class.attend
+    count: 1
+    rewardMoney: 0
+    rewardMood: 2
+    secret: 0
+  - id: class_10
+    titleKey: achievement.class_10
+    descriptionKey: achievement.class_10.desc
+    eventId: class.attend
+    count: 10
+    rewardMoney: 30
+    rewardMood: 5
+    secret: 0
+  - id: cat_lover
+    titleKey: achievement.cat_lover
+    descriptionKey: achievement.cat_lover.desc
+    eventId: cat.pet
+    count: 5
+    rewardMoney: 0
+    rewardMood: 4
+    secret: 0
+  - id: canteen_regular
+    titleKey: achievement.canteen_regular
+    descriptionKey: achievement.canteen_regular.desc
+    eventId: canteen.eat
+    count: 15
+    rewardMoney: 20
+    rewardMood: 3
+    secret: 0
+  - id: dark_survivor
+    titleKey: achievement.dark_survivor
+    descriptionKey: achievement.dark_survivor.desc
+    eventId: canteen.dark
+    count: 1
+    rewardMoney: 0
+    rewardMood: 3
+    secret: 0
+  - id: caught_cutting
+    titleKey: achievement.caught_cutting
+    descriptionKey: achievement.caught_cutting.desc
+    eventId: canteen.cut_caught
+    count: 1
+    rewardMoney: 0
+    rewardMood: 0
+    secret: 1
+  - id: bookworm
+    titleKey: achievement.bookworm
+    descriptionKey: achievement.bookworm.desc
+    eventId: library.study
+    count: 5
+    rewardMoney: 0
+    rewardMood: 5
+    secret: 0
+  - id: work_study
+    titleKey: achievement.work_study
+    descriptionKey: achievement.work_study.desc
+    eventId: library.job
+    count: 3
+    rewardMoney: 20
+    rewardMood: 2
+    secret: 0
+  - id: shopaholic
+    titleKey: achievement.shopaholic
+    descriptionKey: achievement.shopaholic.desc
+    eventId: shop.buy
+    count: 8
+    rewardMoney: 0
+    rewardMood: 3
+    secret: 0
+  - id: rider
+    titleKey: achievement.rider
+    descriptionKey: achievement.rider.desc
+    eventId: bike.ride
+    count: 1
+    rewardMoney: 0
+    rewardMood: 2
+    secret: 0
+  - id: on_stage
+    titleKey: achievement.on_stage
+    descriptionKey: achievement.on_stage.desc
+    eventId: club.band.perform
+    count: 1
+    rewardMoney: 0
+    rewardMood: 5
+    secret: 0
+  - id: voice_actor
+    titleKey: achievement.voice_actor
+    descriptionKey: achievement.voice_actor.desc
+    eventId: club.dub.perform
+    count: 1
+    rewardMoney: 0
+    rewardMood: 5
+    secret: 0
+  - id: helpful
+    titleKey: achievement.helpful
+    descriptionKey: achievement.helpful.desc
+    eventId: quest.completed
+    count: 3
+    rewardMoney: 30
+    rewardMood: 4
+    secret: 0
+  - id: detective
+    titleKey: achievement.detective
+    descriptionKey: achievement.detective.desc
+    eventId: thief.photo
+    count: 1
+    rewardMoney: 0
+    rewardMood: 3
+    secret: 1
+  - id: tidy
+    titleKey: achievement.tidy
+    descriptionKey: achievement.tidy.desc
+    eventId: dorm.trash
+    count: 10
+    rewardMoney: 0
+    rewardMood: 3
+    secret: 0

@@ -202,6 +202,7 @@ namespace CampusRx.Quests
             var r = def.reward;
             session.ModifyStats(credits: r.credits, energy: r.energy, mood: r.mood, money: r.money, notify: false, favor: r.favor);
             session.Toast("quest.toast.completed", Loc.Get(def.titleKey), RewardText(r));
+            QuestEvents.Raise("quest.completed");
             if (!string.IsNullOrEmpty(def.thanksTextKey))
                 phone.Post(def.phoneThread, def.senderKey, def.thanksTextKey);
             SyncWorld();

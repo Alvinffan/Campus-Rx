@@ -76,6 +76,7 @@ namespace CampusRx.Player
             if (!shop.OwnsBike) { session.Toast("bike.need_buy"); return false; }
             if (Indoors()) { session.Toast("bike.no_indoors"); return false; }
             SetRiding(true, "bike.on");
+            CampusRx.Quests.QuestEvents.Raise("bike.ride");
             return true;
         }
 

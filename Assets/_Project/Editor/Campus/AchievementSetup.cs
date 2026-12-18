@@ -1,0 +1,56 @@
+using System.Collections.Generic;
+using CampusRx.Achievements;
+using UnityEditor;
+using UnityEngine;
+
+namespace CampusRx.Editor.Campus
+{
+    /// <summary>成就: default list (new ids from code are appended), the service, and the phone's 成就 app.</summary>
+    internal static class AchievementSetup
+    {
+        const string ConfigPath = GreyboxKit.Root + "/Data/Achievements/AchievementConfig.asset";
+
+        public static void Build(CampusGameplayBuilder.Result systems)
+        {
+            var config = GreyboxKit.LoadOrCreate<AchievementConfig>(ConfigPath);
+            var defaults = new[]
+            {
+                A("first_class", "class.attend", 1, 0, 2f),
+                A("class_10", "class.attend", 10, 30, 5f),
+                A("cat_lover", "cat.pet", 5, 0, 4f),
+                A("canteen_regular", "canteen.eat", 15, 20, 3f),
+                A("dark_survivor", "canteen.dark", 1, 0, 3f),
+                A("caught_cutting", "canteen.cut_caught", 1, 0, 0f, secret: true),
+                A("bookworm", "library.study", 5, 0, 5f),
+                A("work_study", "library.job", 3, 20, 2f),
+                A("shopaholic", "shop.buy", 8, 0, 3f),
+                A("rider", "bike.ride", 1, 0, 2f),
+                A("on_stage", "club.band.perform", 1, 0, 5f),
+                A("voice_actor", "club.dub.perform", 1, 0, 5f),
+                A("helpful", "quest.completed", 3, 30, 4f),
+                A("detective", "thief.photo", 1, 0, 3f, secret: true),
+                A("tidy", "dorm.trash", 10, 0, 3f),
+            };
+            var list = new List<Achievement>(config.achievements ?? new Achievement[0]);
+            foreach (var d in defaults)
+                if (list.TrueForAll(x => x == null || x.id != d.id)) list.Add(d);
+            if (config.achievements == null || list.Count != config.achievements.Length)
+            {
+                config.achievements = list.ToArray();
+                EditorUtility.SetDirty(config);
+                AssetDatabase.SaveAssets();
+            }
+            var service = systems.systems.AddComponent<AchievementService>();
+            service.Configure(systems.session, config, systems.systems.GetComponent<CampusRx.Core.SaveService>());
+            EditorUtility.SetDirty(service);
+            var phoneView = Object.FindAnyObjectByType<CampusRx.Phone.PhoneView>();
+            if (phoneView != null) { GreyboxKit.SetRef(phoneView, "achievements", service); EditorUtility.SetDirty(phoneView); }
+        }
+
+        static Achievement A(string id, string eventId, int count, int money, float mood, bool secret = false) => new Achievement
+        {
+            id = id, titleKey = "achievement." + id, descriptionKey = "achievement." + id + ".desc", eventId = eventId,
+            count = count, rewardMoney = money, rewardMood = mood, secret = secret,
+        };
+    }
+}

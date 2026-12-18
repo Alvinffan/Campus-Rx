@@ -1,0 +1,37 @@
+key,zh-Hans,en
+# 成就 (AchievementService / phone 成就 app)
+phone.app.achievements,成就,Badges
+phone.achievements.title,成就（{0}/{1}）,Badges ({0}/{1})
+phone.achievements.none,暂无成就,No badges yet
+phone.achievements.secret,？？？（隐藏成就）,??? (secret badge)
+achievement.unlocked,★ 解锁成就「{0}」！,Badge unlocked: “{0}”!
+achievement.first_class,好好学习,Good Student
+achievement.first_class.desc,第一次按时上课,Attend your first class
+achievement.class_10,全勤之星,Perfect Attendance
+achievement.class_10.desc,上 10 节课,Attend 10 classes
+achievement.cat_lover,猫猫信徒,Cat Person
+achievement.cat_lover.desc,撸校园猫 5 次,Pet campus cats 5 times
+achievement.canteen_regular,食堂常客,Canteen Regular
+achievement.canteen_regular.desc,在食堂吃 15 顿饭,Eat 15 meals in the canteens
+achievement.dark_survivor,黑暗料理幸存者,Mystery Meal Survivor
+achievement.dark_survivor.desc,吃到一次黑暗料理,Get a mystery meal
+achievement.caught_cutting,社死现场,Public Embarrassment
+achievement.caught_cutting.desc,插队被当场抓到,Get caught cutting the canteen line
+achievement.bookworm,图书馆钉子户,Library Regular
+achievement.bookworm.desc,在图书馆自习 5 次,Study in the library 5 times
+achievement.work_study,勤工俭学,Work-Study Hero
+achievement.work_study.desc,做 3 次勤工助学,Do 3 work-study shifts
+achievement.shopaholic,剁手党,Shopaholic
+achievement.shopaholic.desc,在校园超市买 8 次东西,Buy 8 things at the Campus Mart
+achievement.rider,校园骑士,Campus Rider
+achievement.rider.desc,第一次骑上自行车,Ride your bike for the first time
+achievement.on_stage,登台演出,On Stage
+achievement.on_stage.desc,和音乐社完成一场演出,Play a show with the band
+achievement.voice_actor,配音演员,Voice Actor
+achievement.voice_actor.desc,完成一次配音社表演,Finish a dubbing performance
+achievement.helpful,热心同学,Helping Hand
+achievement.helpful.desc,完成 3 个同学的求助,Complete 3 requests for help
+achievement.detective,校园侦探,Campus Detective
+achievement.detective.desc,拍到偷外卖的人,Photograph the takeaway thief
+achievement.tidy,宿舍卫生标兵,Tidy Roommate
+achievement.tidy.desc,捡起 10 件宿舍垃圾,Pick up 10 pieces of dorm litter
