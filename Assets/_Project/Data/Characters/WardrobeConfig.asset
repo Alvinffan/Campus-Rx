@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b51b58a625e6b4686b96f0e36d2cb0d3, type: 3}
   m_Name: WardrobeConfig
   m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Characters.WardrobeConfig
-  panelSize: {x: 620, y: 760}
+  panelSize: {x: 660, y: 820}
   panelOffset: {x: 60, y: 0}
   panelColor: {r: 1, g: 0.965, b: 0.918, a: 0.94}
   textColor: {r: 0.227, g: 0.188, b: 0.188, a: 1}

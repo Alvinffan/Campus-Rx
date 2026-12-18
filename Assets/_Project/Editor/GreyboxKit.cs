@@ -266,8 +266,17 @@ namespace CampusRx.Editor
             return go;
         }
 
-        public static CampusRx.Characters.OutfitCatalog OutfitCatalog() =>
-            LoadOrCreate<CampusRx.Characters.OutfitCatalog>(Root + "/Data/Characters/OutfitCatalog.asset");
+        /// <summary>The outfit catalog asset, refreshed from the code defaults (OutfitCatalog.cs is the source of truth).</summary>
+        public static CampusRx.Characters.OutfitCatalog OutfitCatalog()
+        {
+            var asset = LoadOrCreate<CampusRx.Characters.OutfitCatalog>(Root + "/Data/Characters/OutfitCatalog.asset");
+            var fresh = ScriptableObject.CreateInstance<CampusRx.Characters.OutfitCatalog>();
+            EditorUtility.CopySerialized(fresh, asset);
+            Object.DestroyImmediate(fresh);
+            asset.name = "OutfitCatalog";
+            EditorUtility.SetDirty(asset);
+            return asset;
+        }
 
         public static void AddSceneToBuildFirst(string path)
         {

@@ -6,7 +6,7 @@ namespace CampusRx.Characters
     [CreateAssetMenu(fileName = "WardrobeConfig", menuName = "Campus Rx/Wardrobe Config")]
     public sealed class WardrobeConfig : ScriptableObject
     {
-        public Vector2 panelSize = new Vector2(620f, 760f);
+        public Vector2 panelSize = new Vector2(660f, 820f);
         [Tooltip("Offset from the screen's left-centre.")]
         public Vector2 panelOffset = new Vector2(60f, 0f);
         public Color panelColor = new Color(1f, 0.965f, 0.918f, 0.94f);

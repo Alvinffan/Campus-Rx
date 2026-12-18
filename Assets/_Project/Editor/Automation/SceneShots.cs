@@ -132,6 +132,41 @@ namespace CampusRx.Editor.Automation
                 Render(cam, 1600, 900, "characters_34.png");
             }
             finally { Object.DestroyImmediate(camGo); }
+            OutfitSetLineup(catalog, mat);
+        }
+
+        /// <summary>Every wardrobe set on the male and female leads → Temp/EditorBridge/characters_sets.png.</summary>
+        static void OutfitSetLineup(CampusRx.Characters.OutfitCatalog catalog, Material mat)
+        {
+            foreach (var rig in Object.FindObjectsByType<CampusRx.Characters.CharacterRig>(FindObjectsSortMode.None))
+                Object.DestroyImmediate(rig.gameObject);
+            int n = catalog.sets.Length;
+            float spacing = 1.05f;
+            for (int i = 0; i < n; i++)
+                for (int row = 0; row < 2; row++)
+                {
+                    var look = catalog.Preset(row == 0 ? "player_m" : "player_f");
+                    catalog.sets[i].ApplyTo(look);
+                    if (row == 1 && (catalog.sets[i].id == "street" || catalog.sets[i].id == "sports")) look.hair = "hair_ponytail_brown";
+                    var go = new GameObject(catalog.sets[i].id + "_" + row);
+                    go.transform.position = new Vector3((i - (n - 1) * 0.5f) * spacing, 0f, -row * 1.6f);
+                    var r = go.AddComponent<CampusRx.Characters.CharacterRig>();
+                    r.Setup(catalog, mat, look, true);
+                    r.Build();
+                }
+            var camGo = new GameObject("_ShotCam");
+            try
+            {
+                var cam = camGo.AddComponent<Camera>();
+                cam.fieldOfView = 30f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 100f;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(1f, 0.965f, 0.918f);
+                float dist = n * spacing * 0.5f / Mathf.Tan(15f * Mathf.Deg2Rad) / 1.9f;
+                var from = new Vector3(0f, 2.2f, dist);
+                cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(new Vector3(0f, 0.4f, -0.8f) - from));
+                Render(cam, 2400, 1000, "characters_sets.png");
+            }
+            finally { Object.DestroyImmediate(camGo); }
         }
 
         static void Shoot(Camera cam, Vector3 from, Vector3 lookAt, string file)

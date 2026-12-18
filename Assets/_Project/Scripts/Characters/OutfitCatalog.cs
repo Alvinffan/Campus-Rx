@@ -13,6 +13,26 @@ namespace CampusRx.Characters
         public CharacterPreset(string id, CharacterAppearance look) { this.id = id; this.look = look; }
     }
 
+    /// <summary>A whole outfit (every slot but hair); applying it replaces those slots, empty = take off.</summary>
+    [Serializable]
+    public sealed class OutfitSet
+    {
+        public string id, top, bottom, shoes, hat, glasses, hand, back;
+        public OutfitSet(string id, string top, string bottom, string shoes, string hat = "", string glasses = "", string hand = "", string back = "")
+        {
+            this.id = id; this.top = top; this.bottom = bottom; this.shoes = shoes; this.hat = hat; this.glasses = glasses; this.hand = hand; this.back = back;
+        }
+
+        public void ApplyTo(CharacterAppearance look)
+        {
+            look.top = top; look.bottom = bottom; look.shoes = shoes; look.hat = hat; look.glasses = glasses; look.hand = hand; look.back = back;
+            look.topTint = Color.clear;
+        }
+
+        public bool Matches(CharacterAppearance look) =>
+            look.top == top && look.bottom == bottom && look.shoes == shoes && look.hat == hat && look.glasses == glasses && look.hand == hand && look.back == back;
+    }
+
     /// <summary>
     /// All wearable items, skin tones and story-character presets (colours from the 角色设定 sheet, plan B
     /// 软萌 Q 版: mint #86D4C5, coral #FF8A7A, macaron pastels, no outlines). Used by the wardrobe and to dress NPCs.
@@ -63,6 +83,38 @@ namespace CampusRx.Characters
             new OutfitItem("top_cardigan_wine", OutfitSlot.Top, OutfitStyle.TopCardigan, "#C97B8E", "#FFF3EC", npc: false),
             new OutfitItem("top_apron_pink", OutfitSlot.Top, OutfitStyle.TopApron, "#C7C3F5", "#FFA3B5", npc: false),
             new OutfitItem("top_jacket_courier", OutfitSlot.Top, OutfitStyle.TopJacket, "#7DCB95", "#FFE27A", npc: false),
+
+            // Wardrobe sets (character sheet page "主角衣柜 · 8 套换装")
+            new OutfitItem("top_labcoat_mint", OutfitSlot.Top, OutfitStyle.TopLabCoat, "#FFFFFF", "#86D4C5", npc: false, starter: true),
+            new OutfitItem("top_street_jacket", OutfitSlot.Top, OutfitStyle.TopStreetJacket, "#3A3A48", "#FF8A7A", npc: false, starter: true),
+            new OutfitItem("top_shirt_date", OutfitSlot.Top, OutfitStyle.TopShirtCollar, "#BFE0F7", "#FFFFFF", npc: false, starter: true),
+            new OutfitItem("top_dress_pink", OutfitSlot.Top, OutfitStyle.TopDress, "#FFC4D6", "#FFFFFF", npc: false, starter: true),
+            new OutfitItem("top_jersey_7", OutfitSlot.Top, OutfitStyle.TopJersey, "#6CC4B4", "#FFFFFF", npc: false, starter: true),
+            new OutfitItem("top_pajama", OutfitSlot.Top, OutfitStyle.TopStriped, "#C7C3F5", "#FFFFFF", npc: false, starter: true),
+            new OutfitItem("top_suit_navy", OutfitSlot.Top, OutfitStyle.TopSuit, "#3E4A7A", "#FF6F61", npc: false, starter: true),
+            new OutfitItem("top_gown_lilac", OutfitSlot.Top, OutfitStyle.TopGown, "#C7B5DD", "#FFFFFF", npc: false, starter: true),
+            new OutfitItem("top_grad_gown", OutfitSlot.Top, OutfitStyle.TopGraduationGown, "#2E2A2A", "#6CC4B4", npc: false, starter: true),
+            new OutfitItem("hair_ponytail_brown", OutfitSlot.Hair, OutfitStyle.HairPonytail, "#B97A4E"),
+            new OutfitItem("bottom_trousers_black", OutfitSlot.Bottom, OutfitStyle.BottomTrousers, "#2E2A2A"),
+            new OutfitItem("bottom_trousers_beige", OutfitSlot.Bottom, OutfitStyle.BottomTrousers, "#E9D2B4"),
+            new OutfitItem("bottom_shorts_white", OutfitSlot.Bottom, OutfitStyle.BottomShorts, "#FFFFFF"),
+            new OutfitItem("bottom_pajama", OutfitSlot.Bottom, OutfitStyle.BottomTrousers, "#C7C3F5", npc: false, starter: true),
+            new OutfitItem("bottom_trousers_suit", OutfitSlot.Bottom, OutfitStyle.BottomTrousers, "#2E3557", npc: false, starter: true),
+            new OutfitItem("shoes_coral", OutfitSlot.Shoes, OutfitStyle.ShoesSneakers, "#FF8A7A"),
+            new OutfitItem("shoes_black", OutfitSlot.Shoes, OutfitStyle.ShoesSneakers, "#2E2A2A"),
+            new OutfitItem("shoes_flats_coral", OutfitSlot.Shoes, OutfitStyle.ShoesFlats, "#FF8A7A", npc: false, starter: true),
+            new OutfitItem("shoes_slippers_pink", OutfitSlot.Shoes, OutfitStyle.ShoesSlippers, "#FFC4D6", npc: false, starter: true),
+            new OutfitItem("hat_cap_back_coral", OutfitSlot.Hat, OutfitStyle.HatCapBack, "#FF8A7A", "#FF8A7A"),
+            new OutfitItem("hat_headband", OutfitSlot.Hat, OutfitStyle.HatHeadband, "#FF8A7A", npc: false, starter: true),
+            new OutfitItem("hat_nightcap", OutfitSlot.Hat, OutfitStyle.HatNightcap, "#9A94E0", "#FFFFFF", npc: false, starter: true),
+            new OutfitItem("hat_hair_flower", OutfitSlot.Hat, OutfitStyle.HatHairFlower, "#FFFFFF", "#FFD9E5"),
+            new OutfitItem("hat_mortarboard", OutfitSlot.Hat, OutfitStyle.HatMortarboard, "#2E2A2A", "#FFD27F", npc: false, starter: true),
+            new OutfitItem("hat_bow_top", OutfitSlot.Hat, OutfitStyle.HatBowTop, "#FF8A7A", "#FF6F61"),
+            new OutfitItem("glasses_sun", OutfitSlot.Glasses, OutfitStyle.GlassesSun, "#2E2A2A"),
+            new OutfitItem("hand_flowers", OutfitSlot.Hand, OutfitStyle.HandFlowers, "#6BB97F", "#FF8A7A", npc: false, starter: true),
+            new OutfitItem("hand_bag", OutfitSlot.Hand, OutfitStyle.HandBag, "#FF8A7A", "#B04A2C", npc: false, starter: true),
+            new OutfitItem("hand_pillow", OutfitSlot.Hand, OutfitStyle.HandPillow, "#FFFFFF", npc: false, starter: true),
+            new OutfitItem("hand_diploma", OutfitSlot.Hand, OutfitStyle.HandDiploma, "#FFF6EA", "#FF6F61", npc: false, starter: true),
 
             // Bottoms
             new OutfitItem("bottom_trousers_navy", OutfitSlot.Bottom, OutfitStyle.BottomTrousers, "#5B7DB1"),
@@ -124,6 +176,21 @@ namespace CampusRx.Characters
             P("senpai_piano", FaceStyle.Calm, StandardSkin, 0.95f, "hair_straight_black", "top_dress_navy", "bottom_skirt_navy", "shoes_flats_navy", hand: "hand_sheet_music"),
             P("student_sample", FaceStyle.Smile, StandardSkin, 1f, "hair_long_black", "top_tee_teal", "bottom_trousers_light", "shoes_white", hat: "hat_headphones", hand: "hand_milk_tea"),
             P("lab_partner", FaceStyle.Cheerful, StandardSkin, 1f, "hair_bob_brown", "top_sweater_yellow", "bottom_trousers_purple", "shoes_white", glasses: "glasses_goggles_neck", hand: "hand_flask"),
+        };
+
+        [Tooltip("Whole outfits for the wardrobe's 套装 row (hair and skin are kept). Display name: outfit.set.<id>.")]
+        public OutfitSet[] sets =
+        {
+            new OutfitSet("campus", "top_hoodie_teal", "bottom_trousers_navy", "shoes_white", back: "backpack_orange"),
+            new OutfitSet("lab", "top_labcoat_mint", "bottom_trousers_dark", "shoes_dark", hat: "hat_goggles", hand: "hand_flask"),
+            new OutfitSet("street", "top_street_jacket", "bottom_trousers_black", "shoes_white", hat: "hat_cap_back_coral", glasses: "glasses_sun"),
+            new OutfitSet("date_shirt", "top_shirt_date", "bottom_trousers_beige", "shoes_brown", hand: "hand_flowers"),
+            new OutfitSet("date_dress", "top_dress_pink", "bottom_skirt_navy", "shoes_flats_coral", hat: "hat_bow_top", hand: "hand_bag"),
+            new OutfitSet("sports", "top_jersey_7", "bottom_shorts_white", "shoes_coral", hat: "hat_headband"),
+            new OutfitSet("pajamas", "top_pajama", "bottom_pajama", "shoes_slippers_pink", hat: "hat_nightcap", hand: "hand_pillow"),
+            new OutfitSet("stage_suit", "top_suit_navy", "bottom_trousers_suit", "shoes_black"),
+            new OutfitSet("stage_gown", "top_gown_lilac", "bottom_skirt_navy", "shoes_flats_coral", hat: "hat_hair_flower"),
+            new OutfitSet("graduation", "top_grad_gown", "bottom_trousers_black", "shoes_black", hat: "hat_mortarboard", hand: "hand_diploma"),
         };
 
         static CharacterPreset P(string id, FaceStyle face, string skin, float build, string hair, string top, string bottom, string shoes,

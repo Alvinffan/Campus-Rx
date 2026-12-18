@@ -216,25 +216,29 @@ namespace CampusRx.Editor.Automation
                 string topBefore = playerRig.Appearance.top;
                 wardrobe.Interact(session);
                 Check(wardrobeView.IsOpen && session.UiOpen, "wardrobe opens and locks input");
-                wardrobeView.SelectRow(1);
+                wardrobeView.SelectRow(2);
                 wardrobeView.Step(1);
                 string tried = playerRig.Appearance.top;
                 Check(tried != topBefore, $"changing the top previews on the player ({topBefore} -> {tried})");
                 wardrobeView.Close(false);
                 Check(playerRig.Appearance.top == topBefore && !session.UiOpen, "cancel restores the old look and unlocks input");
                 wardrobe.Interact(session);
-                wardrobeView.SelectRow(1);
+                wardrobeView.SelectRow(0);
                 wardrobeView.Step(1);
-                wardrobeView.SelectRow(4);
+                Check(playerRig.Appearance.top != topBefore || playerRig.Appearance.hand != "", $"the outfit-set row dresses a whole set (top {playerRig.Appearance.top})");
+                wardrobeView.SelectRow(2);
+                wardrobeView.Step(1);
+                wardrobeView.SelectRow(5);
                 wardrobeView.Step(1);
                 yield return 0.4f;
                 yield return Screenshot("wardrobe");
+                string kept = playerRig.Appearance.top;
                 wardrobeView.Close(true);
-                Check(playerRig.Appearance.top == tried && !string.IsNullOrEmpty(playerRig.Appearance.hat), $"confirm keeps the new look (top {playerRig.Appearance.top}, hat {playerRig.Appearance.hat})");
+                Check(playerRig.Appearance.top == kept && !string.IsNullOrEmpty(playerRig.Appearance.hat), $"confirm keeps the new look (top {playerRig.Appearance.top}, hat {playerRig.Appearance.hat})");
                 var outfit = playerRig.GetComponent<CampusRx.Characters.PlayerOutfit>();
                 var probe = new SaveData();
                 if (outfit != null) outfit.SendMessage("OnSaving", probe, SendMessageOptions.DontRequireReceiver);
-                Check(probe.hasPlayerLook && probe.playerLook != null && probe.playerLook.top == tried, "the outfit goes into the save");
+                Check(probe.hasPlayerLook && probe.playerLook != null && probe.playerLook.top == kept, "the outfit goes into the save");
             }
 
             // --- Phone: apps, roll call while skipping Monday 08:00 pharmacology ---

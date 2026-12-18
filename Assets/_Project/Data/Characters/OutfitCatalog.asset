@@ -87,14 +87,14 @@ MonoBehaviour:
     style: 2
     color: {r: 0.7411765, g: 0.7411765, b: 0.7411765, a: 1}
     accent: {r: 1, g: 1, b: 1, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: hair_curly_dark
     slot: 0
     style: 5
     color: {r: 0.43137255, g: 0.33333334, b: 0.28235295, a: 1}
     accent: {r: 1, g: 1, b: 1, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: hair_short_dyed
     slot: 0
@@ -178,20 +178,230 @@ MonoBehaviour:
     style: 15
     color: {r: 0.7882353, g: 0.48235294, b: 0.5568628, a: 1}
     accent: {r: 1, g: 0.9529412, b: 0.9254902, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: top_apron_pink
     slot: 1
     style: 19
     color: {r: 0.78039217, g: 0.7647059, b: 0.9607843, a: 1}
     accent: {r: 1, g: 0.6392157, b: 0.70980394, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: top_jacket_courier
     slot: 1
     style: 18
     color: {r: 0.49019608, g: 0.79607844, b: 0.58431375, a: 1}
     accent: {r: 1, g: 0.8862745, b: 0.47843137, a: 1}
+    starter: 0
+    npc: 0
+  - id: top_labcoat_mint
+    slot: 1
+    style: 13
+    color: {r: 1, g: 1, b: 1, a: 1}
+    accent: {r: 0.5254902, g: 0.83137256, b: 0.77254903, a: 1}
+    starter: 1
+    npc: 0
+  - id: top_street_jacket
+    slot: 1
+    style: 41
+    color: {r: 0.22745098, g: 0.22745098, b: 0.28235295, a: 1}
+    accent: {r: 1, g: 0.5411765, b: 0.47843137, a: 1}
+    starter: 1
+    npc: 0
+  - id: top_shirt_date
+    slot: 1
+    style: 14
+    color: {r: 0.7490196, g: 0.8784314, b: 0.96862745, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 0
+  - id: top_dress_pink
+    slot: 1
+    style: 16
+    color: {r: 1, g: 0.76862746, b: 0.8392157, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 0
+  - id: top_jersey_7
+    slot: 1
+    style: 46
+    color: {r: 0.42352942, g: 0.76862746, b: 0.7058824, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 0
+  - id: top_pajama
+    slot: 1
+    style: 42
+    color: {r: 0.78039217, g: 0.7647059, b: 0.9607843, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 0
+  - id: top_suit_navy
+    slot: 1
+    style: 43
+    color: {r: 0.24313726, g: 0.2901961, b: 0.47843137, a: 1}
+    accent: {r: 1, g: 0.43529412, b: 0.38039216, a: 1}
+    starter: 1
+    npc: 0
+  - id: top_gown_lilac
+    slot: 1
+    style: 44
+    color: {r: 0.78039217, g: 0.70980394, b: 0.8666667, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 0
+  - id: top_grad_gown
+    slot: 1
+    style: 45
+    color: {r: 0.18039216, g: 0.16470589, b: 0.16470589, a: 1}
+    accent: {r: 0.42352942, g: 0.76862746, b: 0.7058824, a: 1}
+    starter: 1
+    npc: 0
+  - id: hair_ponytail_brown
+    slot: 0
+    style: 8
+    color: {r: 0.7254902, g: 0.47843137, b: 0.30588236, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 1
+  - id: bottom_trousers_black
+    slot: 2
+    style: 20
+    color: {r: 0.18039216, g: 0.16470589, b: 0.16470589, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 1
+  - id: bottom_trousers_beige
+    slot: 2
+    style: 20
+    color: {r: 0.9137255, g: 0.8235294, b: 0.7058824, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 1
+  - id: bottom_shorts_white
+    slot: 2
+    style: 21
+    color: {r: 1, g: 1, b: 1, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 1
+  - id: bottom_pajama
+    slot: 2
+    style: 20
+    color: {r: 0.78039217, g: 0.7647059, b: 0.9607843, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 0
+  - id: bottom_trousers_suit
+    slot: 2
+    style: 20
+    color: {r: 0.18039216, g: 0.20784314, b: 0.34117648, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 0
+  - id: shoes_coral
+    slot: 3
+    style: 30
+    color: {r: 1, g: 0.5411765, b: 0.47843137, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 1
+  - id: shoes_black
+    slot: 3
+    style: 30
+    color: {r: 0.18039216, g: 0.16470589, b: 0.16470589, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 1
+  - id: shoes_flats_coral
+    slot: 3
+    style: 32
+    color: {r: 1, g: 0.5411765, b: 0.47843137, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 0
+  - id: shoes_slippers_pink
+    slot: 3
+    style: 31
+    color: {r: 1, g: 0.76862746, b: 0.8392157, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 0
+  - id: hat_cap_back_coral
+    slot: 4
+    style: 55
+    color: {r: 1, g: 0.5411765, b: 0.47843137, a: 1}
+    accent: {r: 1, g: 0.5411765, b: 0.47843137, a: 1}
+    starter: 1
+    npc: 1
+  - id: hat_headband
+    slot: 4
+    style: 56
+    color: {r: 1, g: 0.5411765, b: 0.47843137, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 0
+  - id: hat_nightcap
+    slot: 4
+    style: 57
+    color: {r: 0.6039216, g: 0.5803922, b: 0.8784314, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 0
+  - id: hat_hair_flower
+    slot: 4
+    style: 58
+    color: {r: 1, g: 1, b: 1, a: 1}
+    accent: {r: 1, g: 0.8509804, b: 0.8980392, a: 1}
+    starter: 1
+    npc: 1
+  - id: hat_mortarboard
+    slot: 4
+    style: 59
+    color: {r: 0.18039216, g: 0.16470589, b: 0.16470589, a: 1}
+    accent: {r: 1, g: 0.8235294, b: 0.49803922, a: 1}
+    starter: 1
+    npc: 0
+  - id: hat_bow_top
+    slot: 4
+    style: 90
+    color: {r: 1, g: 0.5411765, b: 0.47843137, a: 1}
+    accent: {r: 1, g: 0.43529412, b: 0.38039216, a: 1}
+    starter: 1
+    npc: 1
+  - id: glasses_sun
+    slot: 5
+    style: 63
+    color: {r: 0.18039216, g: 0.16470589, b: 0.16470589, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 1
+  - id: hand_flowers
+    slot: 6
+    style: 78
+    color: {r: 0.41960785, g: 0.7254902, b: 0.49803922, a: 1}
+    accent: {r: 1, g: 0.5411765, b: 0.47843137, a: 1}
+    starter: 1
+    npc: 0
+  - id: hand_bag
+    slot: 6
+    style: 79
+    color: {r: 1, g: 0.5411765, b: 0.47843137, a: 1}
+    accent: {r: 0.6901961, g: 0.2901961, b: 0.17254902, a: 1}
+    starter: 1
+    npc: 0
+  - id: hand_pillow
+    slot: 6
+    style: 91
+    color: {r: 1, g: 1, b: 1, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 1
+    npc: 0
+  - id: hand_diploma
+    slot: 6
+    style: 92
+    color: {r: 1, g: 0.9647059, b: 0.91764706, a: 1}
+    accent: {r: 1, g: 0.43529412, b: 0.38039216, a: 1}
     starter: 1
     npc: 0
   - id: bottom_trousers_navy
@@ -255,7 +465,7 @@ MonoBehaviour:
     style: 23
     color: {r: 0.49411765, g: 0.47843137, b: 0.65882355, a: 1}
     accent: {r: 1, g: 1, b: 1, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: shoes_white
     slot: 3
@@ -290,7 +500,7 @@ MonoBehaviour:
     style: 32
     color: {r: 0.34509805, g: 0.4, b: 0.72156864, a: 1}
     accent: {r: 1, g: 1, b: 1, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: hat_cap_red
     slot: 4
@@ -304,14 +514,14 @@ MonoBehaviour:
     style: 51
     color: {r: 0.49019608, g: 0.79607844, b: 0.58431375, a: 1}
     accent: {r: 1, g: 0.8862745, b: 0.47843137, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: hat_goggles
     slot: 4
     style: 52
     color: {r: 0.74509805, g: 0.8901961, b: 1, a: 1}
     accent: {r: 0.9098039, g: 0.9607843, b: 1, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: hat_bow_coral
     slot: 4
@@ -339,14 +549,14 @@ MonoBehaviour:
     style: 61
     color: {r: 0.5568628, g: 0.4862745, b: 0.61960787, a: 1}
     accent: {r: 1, g: 1, b: 1, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: glasses_goggles_neck
     slot: 5
     style: 62
     color: {r: 0.74509805, g: 0.8901961, b: 1, a: 1}
     accent: {r: 1, g: 1, b: 1, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: hand_book
     slot: 6
@@ -360,42 +570,42 @@ MonoBehaviour:
     style: 71
     color: {r: 1, g: 1, b: 1, a: 1}
     accent: {r: 0.70980394, g: 0.5137255, b: 0.3529412, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: hand_pointer
     slot: 6
     style: 72
     color: {r: 0.70980394, g: 0.5137255, b: 0.3529412, a: 1}
     accent: {r: 1, g: 1, b: 1, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: hand_clipboard
     slot: 6
     style: 73
     color: {r: 0.8862745, g: 0.7254902, b: 0.49411765, a: 1}
     accent: {r: 1, g: 1, b: 1, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: hand_keys
     slot: 6
     style: 74
     color: {r: 0.9098039, g: 0.75686276, b: 0.3529412, a: 1}
     accent: {r: 1, g: 1, b: 1, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: hand_sheet_music
     slot: 6
     style: 75
     color: {r: 1, g: 1, b: 1, a: 1}
     accent: {r: 0.48235294, g: 0.54901963, b: 0.8784314, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: hand_flask
     slot: 6
     style: 76
     color: {r: 1, g: 1, b: 1, a: 1}
     accent: {r: 0.60784316, g: 0.8901961, b: 0.8156863, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   - id: hand_milk_tea
     slot: 6
@@ -423,7 +633,7 @@ MonoBehaviour:
     style: 81
     color: {r: 0.49019608, g: 0.79607844, b: 0.58431375, a: 1}
     accent: {r: 1, g: 1, b: 1, a: 1}
-    starter: 1
+    starter: 0
     npc: 0
   presets:
   - id: player_m
@@ -594,3 +804,84 @@ MonoBehaviour:
       glasses: glasses_goggles_neck
       hand: hand_flask
       back: 
+  sets:
+  - id: campus
+    top: top_hoodie_teal
+    bottom: bottom_trousers_navy
+    shoes: shoes_white
+    hat: 
+    glasses: 
+    hand: 
+    back: backpack_orange
+  - id: lab
+    top: top_labcoat_mint
+    bottom: bottom_trousers_dark
+    shoes: shoes_dark
+    hat: hat_goggles
+    glasses: 
+    hand: hand_flask
+    back: 
+  - id: street
+    top: top_street_jacket
+    bottom: bottom_trousers_black
+    shoes: shoes_white
+    hat: hat_cap_back_coral
+    glasses: glasses_sun
+    hand: 
+    back: 
+  - id: date_shirt
+    top: top_shirt_date
+    bottom: bottom_trousers_beige
+    shoes: shoes_brown
+    hat: 
+    glasses: 
+    hand: hand_flowers
+    back: 
+  - id: date_dress
+    top: top_dress_pink
+    bottom: bottom_skirt_navy
+    shoes: shoes_flats_coral
+    hat: hat_bow_top
+    glasses: 
+    hand: hand_bag
+    back: 
+  - id: sports
+    top: top_jersey_7
+    bottom: bottom_shorts_white
+    shoes: shoes_coral
+    hat: hat_headband
+    glasses: 
+    hand: 
+    back: 
+  - id: pajamas
+    top: top_pajama
+    bottom: bottom_pajama
+    shoes: shoes_slippers_pink
+    hat: hat_nightcap
+    glasses: 
+    hand: hand_pillow
+    back: 
+  - id: stage_suit
+    top: top_suit_navy
+    bottom: bottom_trousers_suit
+    shoes: shoes_black
+    hat: 
+    glasses: 
+    hand: 
+    back: 
+  - id: stage_gown
+    top: top_gown_lilac
+    bottom: bottom_skirt_navy
+    shoes: shoes_flats_coral
+    hat: hat_hair_flower
+    glasses: 
+    hand: 
+    back: 
+  - id: graduation
+    top: top_grad_gown
+    bottom: bottom_trousers_black
+    shoes: shoes_black
+    hat: hat_mortarboard
+    glasses: 
+    hand: hand_diploma
+    back: 

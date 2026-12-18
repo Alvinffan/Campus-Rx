@@ -6,6 +6,8 @@ wardrobe.title,衣柜,Wardrobe
 wardrobe.none,（不戴）,(none)
 wardrobe.keys,↑↓/WS 选部位   ←→/AD 换下一件   Enter 确定   Esc 取消,↑↓/WS pick slot   ←→/AD next item   Enter confirm   Esc cancel
 wardrobe.skin_n,肤色 {0},Skin tone {0}
+wardrobe.row.set,套装,Outfit
+wardrobe.set_custom,（自由搭配）,(mix & match)
 wardrobe.row.0,发型,Hair
 wardrobe.row.1,上衣,Top
 wardrobe.row.2,下装,Bottom
@@ -82,3 +84,43 @@ outfit.hand_milk_tea,奶茶,Milk tea
 outfit.backpack_orange,珊瑚色书包,Coral backpack
 outfit.backpack_navy,蓝灰书包,Blue backpack
 outfit.back_delivery_box,保温箱,Delivery box
+outfit.set.campus,校园卫衣,Campus hoodie
+outfit.set.lab,实验服,Lab outfit
+outfit.set.street,酷帅街头,Street style
+outfit.set.date_shirt,约会装·衬衫,Date · shirt
+outfit.set.date_dress,约会装·连衣裙,Date · dress
+outfit.set.sports,运动服,Sportswear
+outfit.set.pajamas,睡衣,Pajamas
+outfit.set.stage_suit,演出·西装,Stage · suit
+outfit.set.stage_gown,演出·长裙,Stage · gown
+outfit.set.graduation,学士服,Graduation gown
+outfit.top_labcoat_mint,学生实验服,Student lab coat
+outfit.top_street_jacket,黑色夹克,Black jacket
+outfit.top_shirt_date,浅蓝衬衫,Light blue shirt
+outfit.top_dress_pink,粉色连衣裙,Pink dress
+outfit.top_jersey_7,7 号球衣,Jersey No. 7
+outfit.top_pajama,条纹睡衣,Striped pajamas
+outfit.top_suit_navy,深蓝西装,Navy suit
+outfit.top_gown_lilac,淡紫长裙,Lilac gown
+outfit.top_grad_gown,学士服,Graduation gown
+outfit.hair_ponytail_brown,侧马尾,Side ponytail
+outfit.bottom_trousers_black,黑色长裤,Black trousers
+outfit.bottom_trousers_beige,米色长裤,Beige trousers
+outfit.bottom_shorts_white,白色运动短裤,White shorts
+outfit.bottom_pajama,睡裤,Pajama trousers
+outfit.bottom_trousers_suit,西裤,Suit trousers
+outfit.shoes_coral,珊瑚球鞋,Coral sneakers
+outfit.shoes_black,黑色皮鞋,Black shoes
+outfit.shoes_flats_coral,珊瑚平底鞋,Coral flats
+outfit.shoes_slippers_pink,粉色拖鞋,Pink slippers
+outfit.hat_cap_back_coral,反戴棒球帽,Backwards cap
+outfit.hat_headband,运动发带,Headband
+outfit.hat_nightcap,睡帽,Nightcap
+outfit.hat_hair_flower,发间小花,Hair flower
+outfit.hat_mortarboard,学士帽,Mortarboard
+outfit.hat_bow_top,头顶蝴蝶结,Top bow
+outfit.glasses_sun,墨镜,Sunglasses
+outfit.hand_flowers,花束,Flowers
+outfit.hand_bag,小包,Handbag
+outfit.hand_pillow,枕头,Pillow
+outfit.hand_diploma,毕业证书,Diploma

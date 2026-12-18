@@ -22,7 +22,8 @@ namespace CampusRx.Characters
         [SerializeField] CharacterRig playerRig;
         [SerializeField] Transform cameraTransform;
 
-        const int SkinRow = 8, FaceRow = 9, RowCount = 10;
+        // Row 0 = whole outfit set, rows 1..8 = slots, then skin and expression.
+        const int SetRow = 0, SkinRow = 9, FaceRow = 10, RowCount = 11;
         static readonly FaceStyle[] Faces = (FaceStyle[])Enum.GetValues(typeof(FaceStyle));
 
         readonly List<string>[] options = new List<string>[8];
@@ -129,11 +130,19 @@ namespace CampusRx.Characters
         {
             if (!open) return;
             var catalog = playerRig.Catalog;
-            if (row < SkinRow)
+            if (row == SetRow)
             {
-                var list = options[row];
+                var sets = catalog.sets;
+                if (sets == null || sets.Length == 0) return;
+                int i = Array.FindIndex(sets, x => x.Matches(working));
+                int next = i < 0 ? (dir > 0 ? 0 : sets.Length - 1) : (i + dir + sets.Length) % sets.Length;
+                sets[next].ApplyTo(working);
+            }
+            else if (row < SkinRow)
+            {
+                var list = options[row - 1];
                 if (list.Count == 0) return;
-                var slot = (OutfitSlot)row;
+                var slot = (OutfitSlot)(row - 1);
                 int i = Mathf.Max(0, list.IndexOf(working.Get(slot)));
                 working.Set(slot, list[(i + dir + list.Count) % list.Count]);
             }
@@ -162,9 +171,14 @@ namespace CampusRx.Characters
 
         string ValueText(int r)
         {
+            if (r == SetRow)
+            {
+                int i = Array.FindIndex(playerRig.Catalog.sets, x => x.Matches(working));
+                return i < 0 ? Loc.Get("wardrobe.set_custom") : Loc.Get("outfit.set." + playerRig.Catalog.sets[i].id);
+            }
             if (r < SkinRow)
             {
-                string id = working.Get((OutfitSlot)r);
+                string id = working.Get((OutfitSlot)(r - 1));
                 return string.IsNullOrEmpty(id) ? Loc.Get("wardrobe.none") : Loc.Get("outfit." + id);
             }
             if (r == SkinRow)
@@ -179,10 +193,15 @@ namespace CampusRx.Characters
         string CountText(int r)
         {
             var catalog = playerRig.Catalog;
+            if (r == SetRow)
+            {
+                int i = Array.FindIndex(catalog.sets, x => x.Matches(working));
+                return i < 0 ? $"-/{catalog.sets.Length}" : $"{i + 1}/{catalog.sets.Length}";
+            }
             if (r < SkinRow)
             {
-                var list = options[r];
-                return $"{Mathf.Max(0, list.IndexOf(working.Get((OutfitSlot)r))) + 1}/{list.Count}";
+                var list = options[r - 1];
+                return $"{Mathf.Max(0, list.IndexOf(working.Get((OutfitSlot)(r - 1)))) + 1}/{list.Count}";
             }
             if (r == SkinRow)
                 return $"{Mathf.Max(0, Array.FindIndex(catalog.skinTones, c => Same(c, working.skin))) + 1}/{catalog.skinTones.Length}";
@@ -197,7 +216,7 @@ namespace CampusRx.Characters
             string sel = ColorUtility.ToHtmlStringRGB(config.selectedColor);
             for (int r = 0; r < RowCount; r++)
             {
-                string label = Loc.Get("wardrobe.row." + r);
+                string label = Loc.Get(r == SetRow ? "wardrobe.row.set" : "wardrobe.row." + (r - 1));
                 string mute = ColorUtility.ToHtmlStringRGB(config.mutedColor);
                 if (r == row) sb.Append("<color=#").Append(sel).Append(">▶ ").Append(label).Append("    ◀ ").Append(ValueText(r)).Append(" ▶  ").Append(CountText(r)).Append("</color>");
                 else sb.Append("    ").Append(label).Append("    ").Append(ValueText(r)).Append("  <color=#").Append(mute).Append(">").Append(CountText(r)).Append("</color>");
