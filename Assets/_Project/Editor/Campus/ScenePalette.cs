@@ -27,7 +27,9 @@ namespace CampusRx.Editor.Campus
         public Color fogColor = Hex("#DCE6EA");
         [Range(0f, 0.02f)] public float fogDensity = 0.0035f;
         public Color sunColor = Hex("#FFF4E0");
-        [Tooltip("Procedural-sky scattering tint: grey 0.5 is a neutral blue sky; small shifts only.")] public Color skyTint = Hex("#7F8085");
+        [Tooltip("Daytime sky at the top (sheet: #A9C7DA, a touch deeper overhead).")]
+        public Color skyZenith = Hex("#8FB4CF");
+        public Color skyHorizon = Hex("#E2EBEE");
         [Tooltip("Below-horizon colour of the sky: keep it close to the fog so the map edge melts away.")]
         public Color skyGround = Hex("#D3DDE0");
 
@@ -73,17 +75,19 @@ namespace CampusRx.Editor.Campus
             RenderSettings.fogDensity = p.fogDensity;
             if (RenderSettings.sun != null) RenderSettings.sun.color = p.sunColor;
             const string skyPath = GreyboxKit.Root + "/Art/Materials/M_Sky.mat";
+            var shader = Shader.Find("CampusRx/Sky");
             var sky = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
             if (sky == null)
             {
-                sky = new Material(Shader.Find("Skybox/Procedural")) { name = "M_Sky" };
+                sky = new Material(shader) { name = "M_Sky" };
                 GreyboxKit.EnsureFolder(GreyboxKit.Root + "/Art/Materials");
                 AssetDatabase.CreateAsset(sky, skyPath);
             }
-            sky.SetColor("_SkyTint", p.skyTint);
-            sky.SetColor("_GroundColor", p.skyGround);
-            sky.SetFloat("_AtmosphereThickness", 1.0f);
-            sky.SetFloat("_Exposure", 1.1f);
+            if (sky.shader != shader) sky.shader = shader;
+            sky.SetColor("_Zenith", p.skyZenith);
+            sky.SetColor("_Horizon", p.skyHorizon);
+            sky.SetColor("_Ground", p.skyGround);
+            if (RenderSettings.sun != null) sky.SetVector("_SunDir", -RenderSettings.sun.transform.forward);
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
             DynamicGI.UpdateEnvironment();

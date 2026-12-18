@@ -17,9 +17,16 @@ namespace CampusRx.Core
 
         float shownHour = -1f;
         Material lampMaterial;
+        Material skyMaterial;
 
         void Awake()
         {
+            // Own copy of the skybox so play mode never edits the asset.
+            if (RenderSettings.skybox != null && RenderSettings.skybox.HasProperty("_Zenith"))
+            {
+                skyMaterial = new Material(RenderSettings.skybox) { name = "Sky (runtime)" };
+                RenderSettings.skybox = skyMaterial;
+            }
             if (lampRenderers == null || lampRenderers.Length == 0 || lampRenderers[0] == null) return;
             lampMaterial = new Material(lampRenderers[0].sharedMaterial) { name = "LampGlow (runtime)" };
             lampMaterial.EnableKeyword("_EMISSION");
@@ -30,6 +37,7 @@ namespace CampusRx.Core
         void OnDestroy()
         {
             if (lampMaterial != null) Destroy(lampMaterial);
+            if (skyMaterial != null) Destroy(skyMaterial);
         }
 
         void OnEnable()
@@ -77,6 +85,19 @@ namespace CampusRx.Core
             RenderSettings.ambientEquatorColor = config.ambientEquator.Evaluate(t);
             RenderSettings.ambientGroundColor = config.ambientGround.Evaluate(t);
             RenderSettings.fogColor = config.fogColor.Evaluate(t);
+            if (skyMaterial != null)
+            {
+                Color zenith = config.skyZenith.Evaluate(t), horizon = config.skyHorizon.Evaluate(t);
+                skyMaterial.SetColor("_Zenith", zenith);
+                skyMaterial.SetColor("_Horizon", horizon);
+                skyMaterial.SetColor("_Ground", RenderSettings.fogColor);
+                skyMaterial.SetFloat("_Stars", config.stars.Evaluate(hour));
+                if (sun != null)
+                {
+                    skyMaterial.SetVector("_SunDir", -sun.transform.forward);
+                    skyMaterial.SetColor("_SunColor", sun.color);
+                }
+            }
             if (lampMaterial != null)
                 lampMaterial.SetColor("_EmissionColor", config.lampColor * config.lampGlow.Evaluate(hour));
         }
