@@ -645,6 +645,73 @@ namespace CampusRx.Editor.Automation
             Check(!quests.TryGetSpotPosition(out _), "no quest marker left once all quests are done");
         }
 
+        IEnumerator RunWeeklyTest()
+        {
+            var test = Object.FindAnyObjectByType<CampusRx.Exams.WeeklyTest>();
+            var seat = Object.FindObjectsByType<ClassroomSeat>().FirstOrDefault(x => x.PlaceId == "teaching");
+            Check(test != null && seat != null, "weekly test service and a teaching seat exist");
+            if (test == null || seat == null || test.Config == null) yield break;
+            bool paused = session.Clock.Paused;
+            var cfg = test.Config;
+            var course = session.Schedule.sessions.FirstOrDefault(s => s != null && s.courseId == cfg.courseId && s.IsOn(cfg.weekday));
+            Check(course != null, $"weekly test course {cfg.courseId} is on the timetable");
+            if (course == null) yield break;
+            int day = 7 + (int)cfg.weekday; // week 1
+            session.Clock.SetTime(new GameTime(day, course.start.Minutes - 2));
+            session.Clock.Paused = true;
+            yield return 0.1f;
+            test.DebugReset(2);
+            session.ModifyStats(energy: 100f);
+            Check(test.IsTest(course, day) && test.HintsNow == Mathf.Min(cfg.maxHints, 2 * cfg.hintsPerStudy),
+                $"test day recognised, 2 study sessions -> {test.HintsNow} hints");
+            int credits = session.Stats.credits;
+            seat.Interact(session);
+            CampusRx.MiniGames.ClassQuiz.QuizController quiz = null;
+            for (float t = 0f; t < 6f && (quiz == null || quiz.Phase == CampusRx.MiniGames.ClassQuiz.QuizPhase.Idle); t += 0.1f)
+            {
+                quiz = Object.FindAnyObjectByType<CampusRx.MiniGames.ClassQuiz.QuizController>();
+                yield return 0.1f;
+            }
+            Check(quiz != null && quiz.Phase == CampusRx.MiniGames.ClassQuiz.QuizPhase.Intro, "weekly test opens");
+            if (quiz == null) { session.Clock.Paused = paused; yield break; }
+            Check(quiz.QuestionCount == cfg.questionCount, $"weekly test has {cfg.questionCount} questions ({quiz.QuestionCount})");
+            yield return Screenshot("exam_intro");
+            yield return 0.5f;
+            yield return PressKey(UnityEngine.InputSystem.Key.Space);
+            int crossed = 0;
+            for (int q = 0; q < quiz.QuestionCount; q++)
+            {
+                for (float t = 0f; t < 3f && quiz.Phase != CampusRx.MiniGames.ClassQuiz.QuizPhase.Question; t += 0.1f) yield return 0.1f;
+                yield return 0.5f;
+                if (quiz.DebugEliminatedSlot >= 0) crossed++;
+                if (q == 0) yield return Screenshot("exam_question");
+                var key = UnityEngine.InputSystem.Key.Digit1 + quiz.DebugCorrectSlot;
+                yield return PressKey(key);
+                yield return 0.5f;
+                yield return PressKey(UnityEngine.InputSystem.Key.Space);
+            }
+            for (float t = 0f; t < 3f && quiz.Phase != CampusRx.MiniGames.ClassQuiz.QuizPhase.Summary; t += 0.1f) yield return 0.1f;
+            yield return 0.5f;
+            yield return PressKey(UnityEngine.InputSystem.Key.Space);
+            yield return WaitWhileBusy();
+            yield return 0.5f;
+            Check(crossed == test.HintsNow, $"revision crosses out one option on {crossed} questions (expected {test.HintsNow})");
+            Check(test.LastGrade == "A" && test.DoneThisWeek && session.Stats.credits >= credits + cfg.creditsA,
+                $"all right -> grade A and credits ({test.LastGrade}, {credits} -> {session.Stats.credits})");
+            Check(!test.IsTest(course, day), "only one weekly test a week");
+            var ach = Object.FindAnyObjectByType<CampusRx.Achievements.AchievementService>();
+            if (ach != null) Check(ach.IsUnlocked("exam_ace"), "an A unlocks the exam_ace achievement");
+
+            // Next week: skip it.
+            test.DebugReset(0);
+            credits = session.Stats.credits;
+            session.Clock.SetTime(new GameTime(day + 7, course.end.Minutes + 5));
+            yield return 0.3f;
+            Check(test.LastGrade == "-" && session.Stats.credits == credits + cfg.missedCredits,
+                $"skipping the weekly test costs credits ({test.LastGrade}, {credits} -> {session.Stats.credits})");
+            session.Clock.Paused = paused;
+        }
+
         IEnumerator RunLabGame(string course = "pharmaceutics_lab", string expectId = null, string shotPrefix = "lab")
         {
             var labDef = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.LabSceneBuilder.DefinitionPath);
@@ -1197,6 +1264,9 @@ namespace CampusRx.Editor.Automation
                     }
                 }
             }
+
+            // --- Weekly test (周测): revised twice, every answer right -> A; next week skipped -> missed ---
+            yield return RunWeeklyTest();
 
             // --- Roommates go to bed at night (lying on their backs) ---
             if (roommates.Length > 0)

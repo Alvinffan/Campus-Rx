@@ -211,6 +211,7 @@ namespace CampusRx.Editor.Campus
             ShopBuilder.Wire(shopPlaced, systems, inputActions);
             LibrarySetup.Build(systems);
             WeatherSetup.Build(systems);
+            WeeklyTestSetup.Build(systems);
             AchievementSetup.Build(systems);
             if (clubStage != null) ClubStageBuilder.Wire(clubStage, systems);
             DormChoresSetup.WirePhone();

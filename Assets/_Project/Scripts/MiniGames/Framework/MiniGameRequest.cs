@@ -18,6 +18,12 @@ namespace CampusRx.MiniGames
         public int seed;
         /// <summary>True when the mini-game scene was opened on its own in the editor (no runner, no campus).</summary>
         public bool standalone;
+        /// <summary>Game-specific variant, e.g. "exam" for the class quiz's weekly test. Empty = normal.</summary>
+        public string mode;
+        /// <summary>Overrides the game's question / round count when above 0.</summary>
+        public int questionCount;
+        /// <summary>Game-specific help, e.g. questions with one wrong option crossed out.</summary>
+        public int hints;
 
         public MiniGameRequest() { }
 

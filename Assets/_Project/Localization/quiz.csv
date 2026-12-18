@@ -35,3 +35,10 @@ quiz.comment_poor,老师：“……课后记得把这几章再翻翻。”同�
 quiz.result_toast,课堂提问答对 {0}/{1} · 额外学分 +{2},"Pop quiz: {0}/{1} correct · Bonus credits +{2}"
 quiz.result_toast_zero,课堂提问一题没答上……下次一定！,"Pop quiz: none right… next time for sure!"
 quiz.result_none,今天老师没点名提问，逃过一劫！,"No pop quiz today. Phew!"
+# Weekly test (周测) variant. {0} = course, {1}/{2} = question / total
+quiz.exam_title,《{0}》· 周测 · 共 {1} 题,"{0} · Weekly test · {1} questions"
+quiz.exam_title_question,《{0}》· 周测 · 第 {1}/{2} 题,"{0} · Weekly test · Question {1}/{2}"
+quiz.exam_title_summary,《{0}》· 周测交卷,"{0} · Weekly test handed in"
+quiz.exam_intro,老师：“书收起来，今天周测。”……这周没怎么复习，只能硬着头皮上了。,"Teacher: “Books away, it's the weekly test.” …You didn't revise much this week. Here goes."
+quiz.exam_intro_hints,老师：“书收起来，今天周测。”这周在图书馆复习过，前 {0} 题你能一眼排除一个错误选项。,"Teacher: “Books away, it's the weekly test.” You revised in the library this week: on the first {0} questions you can rule out one wrong option at a glance."
+quiz.option_eliminated,{0}　（复习过，排除）,{0}  (revised: ruled out)

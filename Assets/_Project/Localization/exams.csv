@@ -1,0 +1,11 @@
+key,zh-Hans,en
+# 周测 (Scripts/Exams/WeeklyTest). {0} = course name
+exam.announce,明天早上《{0}》周测！大家别忘了复习，图书馆自习有用（你这周已复习 {1} 次）。,"Weekly {0} test tomorrow morning! Don't forget to revise; studying in the library helps (you've revised {1} times this week)."
+exam.missed,错过了《{0}》周测，学分 {1},"Missed the {0} weekly test. Credits {1}"
+exam.missed_msg,同学，今天《{0}》周测你没来。下周记得按时参加，有困难可以来找我。,"You missed today's {0} weekly test. Please be there next week; come and see me if anything's wrong."
+exam.result_a,周测成绩 A（{0}/{1}）· 学分 +{2},"Weekly test: A ({0}/{1}) · Credits +{2}"
+exam.result_b,周测成绩 B（{0}/{1}）· 学分 +{2},"Weekly test: B ({0}/{1}) · Credits +{2}"
+exam.result_c,周测成绩 C（{0}/{1}）……下周去图书馆复习一下吧,"Weekly test: C ({0}/{1})… maybe revise in the library next week"
+exam.posted_a,周测成绩出来了，你 {0}/{1}，A！学霸带带我们！,"Test results are out: you got {0}/{1}, an A! Carry us, genius"
+exam.posted_b,周测成绩出来了，你 {0}/{1}，B，还不错～,"Test results are out: you got {0}/{1}, a B. Not bad!"
+exam.posted_c,周测成绩出来了，你 {0}/{1}，C……没事，下次一起去图书馆？,"Test results are out: you got {0}/{1}, a C… It's fine. Library together next time?"

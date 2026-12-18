@@ -30,6 +30,8 @@ namespace CampusRx.Editor.Campus
                 A("helpful", "quest.completed", 3, 30, 4f),
                 A("detective", "thief.photo", 1, 0, 3f, secret: true),
                 A("tidy", "dorm.trash", 10, 0, 3f),
+                A("exam_ace", "exam.ace", 1, 20, 5f),
+                A("exam_regular", "exam.taken", 4, 0, 4f),
             };
             var list = new List<Achievement>(config.achievements ?? new Achievement[0]);
             foreach (var d in defaults)

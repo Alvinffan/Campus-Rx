@@ -133,3 +133,19 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 3
     secret: 0
+  - id: exam_ace
+    titleKey: achievement.exam_ace
+    descriptionKey: achievement.exam_ace.desc
+    eventId: exam.ace
+    count: 1
+    rewardMoney: 20
+    rewardMood: 5
+    secret: 0
+  - id: exam_regular
+    titleKey: achievement.exam_regular
+    descriptionKey: achievement.exam_regular.desc
+    eventId: exam.taken
+    count: 4
+    rewardMoney: 0
+    rewardMood: 4
+    secret: 0

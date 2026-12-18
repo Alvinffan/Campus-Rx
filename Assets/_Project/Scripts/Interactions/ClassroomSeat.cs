@@ -26,6 +26,8 @@ namespace CampusRx.Interactions
         [SerializeField] MiniGameDefinition classQuiz;
         [Tooltip("Run the mini-game every class instead of by InteractionBalance.classQuizChance (lab benches: the experiment is the class).")]
         [SerializeField] bool alwaysRunMiniGame;
+        [Tooltip("周测: on the test day this class's quiz becomes the weekly test. Optional.")]
+        [SerializeField] CampusRx.Exams.WeeklyTest weeklyTest;
 
         ClassSession pendingClass;
         int pendingDay;
@@ -55,7 +57,7 @@ namespace CampusRx.Interactions
                 pendingClass = current;
                 pendingDay = now.Day;
                 pendingLate = now.MinuteOfDay > current.start.Minutes + Balance.lateGraceMinutes;
-                if (ShouldRunQuiz())
+                if (ShouldRunQuiz(current, now.Day))
                     quizRoutine = StartCoroutine(QuizSequence(session));
                 else
                     RunScripted(session);
@@ -153,12 +155,14 @@ namespace CampusRx.Interactions
 
         // ------------------------------------------------------------------ pop quiz
 
-        bool ShouldRunQuiz()
+        bool IsWeeklyTest(ClassSession course, int day) => weeklyTest != null && weeklyTest.IsTest(course, day);
+
+        bool ShouldRunQuiz(ClassSession course, int day)
         {
             var balance = Balance;
             if (miniGames == null || !miniGames.CanRun(classQuiz))
                 return false;
-            if (alwaysRunMiniGame)
+            if (alwaysRunMiniGame || IsWeeklyTest(course, day))
                 return true;
             return balance.classQuizEnabled && UnityEngine.Random.value < balance.classQuizChance;
         }
@@ -185,6 +189,10 @@ namespace CampusRx.Interactions
                 ? new MiniGameRequest(classQuiz.id, course.courseId, course.nameKey,
                     balance.classQuizDifficulty, UnityEngine.Random.Range(int.MinValue, int.MaxValue))
                 : null;
+            int testDay = pendingDay;
+            bool exam = request != null && IsWeeklyTest(course, testDay);
+            if (exam)
+                weeklyTest.Prepare(request);
             if (request != null && miniGames != null && miniGames.TryRun(classQuiz, request, r =>
                 {
                     quizResult = r;
@@ -212,6 +220,12 @@ namespace CampusRx.Interactions
                 session.Toast(toastKey, toastArgs);
             if (quizResult != null && quizResult.Completed && quizResult.HasSummary)
                 session.Toast(quizResult.summaryKey, quizResult.summaryArgs);
+            if (exam && quizResult != null)
+            {
+                weeklyTest.Grade(quizResult, testDay, out string examKey, out object[] examArgs);
+                if (examKey != null)
+                    session.Toast(examKey, examArgs);
+            }
         }
 
         void FinishQuizSequence()

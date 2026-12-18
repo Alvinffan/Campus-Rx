@@ -40,8 +40,15 @@ namespace CampusRx.MiniGames.ClassQuiz
 
         int earnedCredits;
         float earnedMood;
+        int eliminatedSlot = -1;
+
+        bool Exam => Request != null && Request.mode == "exam";
 
         public QuizPhase Phase => phase;
+        /// <summary>Tests: the right answer's slot and the crossed-out slot (-1 = none) of the current question.</summary>
+        public int DebugCorrectSlot => correctSlot;
+        public int DebugEliminatedSlot => eliminatedSlot;
+        public int QuestionCount => picked.Count;
 
         protected override MiniGameRequest CreateStandaloneRequest() =>
             new MiniGameRequest(null, standaloneCourseId, standaloneCourseNameKey, standaloneDifficulty, Environment.TickCount)
@@ -126,7 +133,7 @@ namespace CampusRx.MiniGames.ClassQuiz
                 {
                     float remaining = config.secondsPerQuestion - phaseTime;
                     int slot = unlocked ? ReadAnswer() : -1;
-                    if (slot >= 0)
+                    if (slot >= 0 && slot != eliminatedSlot)
                         Answer(slot);
                     else if (remaining <= 0f)
                         Answer(-1);
@@ -175,6 +182,12 @@ namespace CampusRx.MiniGames.ClassQuiz
             }
             int correct = picked[index].correctIndex;
             correctSlot = Array.IndexOf(optionOrder, correct);
+            eliminatedSlot = -1;
+            if (Request != null && index < Request.hints)
+            {
+                int pick = rng.Next(QuizQuestion.OptionCount - 1);
+                eliminatedSlot = pick >= correctSlot ? pick + 1 : pick;
+            }
             shownSecond = -1;
             Enter(QuizPhase.Question);
         }
@@ -212,7 +225,7 @@ namespace CampusRx.MiniGames.ClassQuiz
                 creditsDelta = earnedCredits,
                 moodDelta = earnedMood,
                 energyDelta = -config.energyCost,
-                summaryKey = correctCount > 0 ? "quiz.result_toast" : "quiz.result_toast_zero",
+                summaryKey = Exam ? null : correctCount > 0 ? "quiz.result_toast" : "quiz.result_toast_zero",
                 summaryArgs = new object[] { correctCount, picked.Count, earnedCredits },
             };
             Complete(result);
@@ -229,7 +242,7 @@ namespace CampusRx.MiniGames.ClassQuiz
                 (pool[i], pool[j]) = (pool[j], pool[i]);
             }
             int maxDifficulty = request.difficulty > 0 ? request.difficulty : int.MaxValue;
-            int wanted = Mathf.Min(config.questionCount, pool.Count);
+            int wanted = Mathf.Min(request.questionCount > 0 ? request.questionCount : config.questionCount, pool.Count);
             // Questions within the requested difficulty first, then harder ones if the course runs short.
             foreach (var q in pool)
                 if (picked.Count < wanted && q.difficulty <= maxDifficulty)
@@ -295,8 +308,10 @@ namespace CampusRx.MiniGames.ClassQuiz
             switch (phase)
             {
                 case QuizPhase.Intro:
-                    view.Title.text = Loc.Get("quiz.title", courseName, total);
-                    view.Body.text = introKey != null ? Loc.Get(introKey) : "";
+                    view.Title.text = Loc.Get(Exam ? "quiz.exam_title" : "quiz.title", courseName, total);
+                    view.Body.text = Exam
+                        ? Loc.Get(Request.hints > 0 ? "quiz.exam_intro_hints" : "quiz.exam_intro", Request.hints)
+                        : introKey != null ? Loc.Get(introKey) : "";
                     view.ShowOptions(false);
                     view.ShowTimer(false);
                     view.Feedback.text = "";
@@ -318,15 +333,15 @@ namespace CampusRx.MiniGames.ClassQuiz
         {
             var q = picked[questionIndex];
             bool feedback = phase == QuizPhase.Feedback;
-            view.Title.text = Loc.Get("quiz.title_question", courseName, questionIndex + 1, total);
+            view.Title.text = Loc.Get(Exam ? "quiz.exam_title_question" : "quiz.title_question", courseName, questionIndex + 1, total);
             view.Body.text = Loc.Get(q.QuestionTextKey());
             view.ShowOptions(true);
             for (int slot = 0; slot < view.Options.Length; slot++)
             {
                 var option = view.Options[slot];
-                option.text = OptionLabel(q, slot);
+                option.text = slot == eliminatedSlot ? Loc.Get("quiz.option_eliminated", OptionLabel(q, slot)) : OptionLabel(q, slot);
                 if (!feedback)
-                    option.color = config.chalkColor;
+                    option.color = slot == eliminatedSlot ? config.dimColor : config.chalkColor;
                 else if (slot == correctSlot)
                     option.color = config.correctColor;
                 else if (slot == chosenSlot)
@@ -360,7 +375,7 @@ namespace CampusRx.MiniGames.ClassQuiz
 
         void RenderSummary(int total)
         {
-            view.Title.text = Loc.Get("quiz.title_summary", courseName);
+            view.Title.text = Loc.Get(Exam ? "quiz.exam_title_summary" : "quiz.title_summary", courseName);
             view.ShowOptions(false);
             view.ShowTimer(false);
             string commentKey;
