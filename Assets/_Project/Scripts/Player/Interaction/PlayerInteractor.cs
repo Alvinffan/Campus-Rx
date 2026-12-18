@@ -21,6 +21,8 @@ namespace CampusRx.Player
         /// <summary>The interactable the prompt is showing, or null.</summary>
         public Interactable Current => current;
         public event Action<Interactable> CurrentChanged;
+        /// <summary>Raised after the player pressed Interact on <see cref="Current"/> (tutorial, analytics).</summary>
+        public event Action<Interactable> Interacted;
 
         void Awake()
         {
@@ -42,7 +44,11 @@ namespace CampusRx.Player
                 CurrentChanged?.Invoke(current);
             }
             if (current != null && interactAction.WasPressedThisFrame())
-                current.Interact(session);
+            {
+                var target = current;
+                target.Interact(session);
+                Interacted?.Invoke(target);
+            }
         }
 
         Interactable FindBest()

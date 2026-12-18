@@ -208,6 +208,16 @@ namespace CampusRx.Editor.Campus
                     systems.session.Player.GetComponent<CampusRx.Player.PlayerController>());
                 EditorUtility.SetDirty(campusAudio);
             }
+            {
+                // 新手引导: hint panel for a new game (move → phone → E → class → free time).
+                var guide = systems.systems.AddComponent<CampusRx.Tutorial.TutorialGuide>();
+                guide.Configure(systems.session,
+                    GreyboxKit.LoadOrCreate<CampusRx.Tutorial.TutorialConfig>(GreyboxKit.Root + "/Data/Core/TutorialConfig.asset"),
+                    GreyboxKit.LoadOrCreate<CampusRx.UI.HudStyle>(GreyboxKit.Root + "/Data/UI/HudStyle.asset"),
+                    systems.interactor,
+                    Object.FindAnyObjectByType<CampusRx.Core.SaveService>());
+                EditorUtility.SetDirty(guide);
+            }
             // Banks are invisible walls; a toast explains them when the player walks up to the water.
             var shore = env.Find("Water").gameObject.AddComponent<CampusRx.Core.ShoreWarning>();
             GreyboxKit.SetRef(shore, "session", systems.session);

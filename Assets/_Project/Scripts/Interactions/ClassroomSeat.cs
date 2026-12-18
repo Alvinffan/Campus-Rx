@@ -145,6 +145,7 @@ namespace CampusRx.Interactions
             else
                 Debug.LogWarning($"[Campus Rx] ClassroomSeat '{name}' has no SaveService; attendance is not tracked.", this);
 
+            CampusRx.Quests.QuestEvents.Raise("class.attend");
             toastKey = pendingLate ? "toast.class_done_late" : "toast.class_done";
             toastArgs = new object[] { Loc.Get(course.nameKey), credits };
             return true;

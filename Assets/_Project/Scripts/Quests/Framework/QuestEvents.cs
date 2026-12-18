@@ -5,7 +5,7 @@ namespace CampusRx.Quests
 {
     /// <summary>
     /// Tiny event bus so world scripts can report things quests may care about without knowing about quests:
-    /// <c>QuestEvents.Raise("cat.pet")</c>. Ids used so far: cat.pet.
+    /// <c>QuestEvents.Raise("cat.pet")</c>. Ids used so far: cat.pet, dorm.trash, class.attend, club.<id>.join, club.<id>.perform.
     /// </summary>
     public static class QuestEvents
     {

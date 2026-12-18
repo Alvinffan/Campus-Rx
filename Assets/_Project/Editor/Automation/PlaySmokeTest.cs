@@ -604,6 +604,23 @@ namespace CampusRx.Editor.Automation
                 Check(campusAudio.BellsRung > 0, $"class bell rang ({campusAudio.BellsRung})");
             }
 
+            // --- Tutorial (新手引导) ---
+            var guide = Object.FindAnyObjectByType<CampusRx.Tutorial.TutorialGuide>();
+            Check(guide != null, "tutorial guide exists");
+            if (guide != null)
+            {
+                Debug.Log($"[PlaySmokeTest] tutorial step after the morning: {guide.Current}");
+                guide.DebugSetStep(CampusRx.Tutorial.TutorialGuide.Step.Phone);
+                session.SetUiOpen(true);
+                session.SetUiOpen(false);
+                Check(guide.Current == CampusRx.Tutorial.TutorialGuide.Step.Interact, $"opening a UI finishes the phone step ({guide.Current})");
+                yield return 1.4f;
+                yield return Screenshot("tutorial_hint");
+                guide.DebugSetStep(CampusRx.Tutorial.TutorialGuide.Step.Class);
+                CampusRx.Quests.QuestEvents.Raise("class.attend");
+                Check(guide.Current == CampusRx.Tutorial.TutorialGuide.Step.Done, $"attending class finishes the class step ({guide.Current})");
+            }
+
             // --- Dorm chores (值日) ---
             yield return RunDormChores();
 
