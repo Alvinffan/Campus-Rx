@@ -63,6 +63,26 @@ namespace CampusRx.Editor.Automation
         }
 
         /// <summary>The library from the front plaza, the front corner and the far side (library_*.png).</summary>
+        /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.ClubStage → club_stage_*.png.</summary>
+        public static void ClubStage()
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 60f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1000f;
+                var stage = GameObject.Find("ClubStage");
+                if (stage == null) { Debug.LogWarning("[Campus Rx] No ClubStage in the scene."); return; }
+                var t = stage.transform;
+                Vector3 c = t.position, f = t.forward, r = t.right;
+                Shoot(cam, c + f * 14f + Vector3.up * 1.7f, c + Vector3.up * 2.5f, "club_stage_front.png");
+                Shoot(cam, c + f * 10f + r * 10f + Vector3.up * 4f, c + Vector3.up * 2f, "club_stage_corner.png");
+                Shoot(cam, c + f * 40f + Vector3.up * 30f, c, "club_stage_aerial.png");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         public static void Library()
         {
             var go = new GameObject("_ShotCam");

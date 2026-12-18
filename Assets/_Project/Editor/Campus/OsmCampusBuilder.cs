@@ -157,6 +157,16 @@ namespace CampusRx.Editor.Campus
                 var pergolaFootprint = WaterBuilder.BuildLakePergola(env, pergolaLake, pergolaTarget.position, config, WaterBuilder.LoadMaterials(), meshes);
                 if (pergolaFootprint != null) footprints.Add(pergolaFootprint);
             }
+            // Club stage (music + dubbing clubs) on open ground near its building.
+            ClubStageBuilder.Placed clubStage = null;
+            foreach (var nearId in config.clubStageNearBuildings)
+            {
+                var stageNear = specs.FirstOrDefault(sp => sp.id == nearId);
+                if (stageNear == null) continue;
+                clubStage = ClubStageBuilder.Build(env, stageNear, config, footprints, roads.Select(r => (r.pts, r.width)).ToList(),
+                    water.Select(w => w.pts).ToList(), boundary);
+                if (clubStage != null) { footprints.Add(clubStage.footprint); break; }
+            }
 
             // --- Gates, boundary, trees ---
             var gateRoot = BuildGates(env, data, boundary, roads, mats, ps);
@@ -185,6 +195,7 @@ namespace CampusRx.Editor.Campus
             DeliverySetup.Build(gameplay, systems);
             WardrobeSetup.Build(gameplay, systems);
             QuestSetup.Build(gameplay, systems);
+            if (clubStage != null) ClubStageBuilder.Wire(clubStage, systems);
             // Banks are invisible walls; a toast explains them when the player walks up to the water.
             var shore = env.Find("Water").gameObject.AddComponent<CampusRx.Core.ShoreWarning>();
             GreyboxKit.SetRef(shore, "session", systems.session);

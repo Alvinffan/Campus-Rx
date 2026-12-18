@@ -29,3 +29,15 @@ toast.canteen_no_money,饭卡余额不足……要 ¥{0}，卡里只剩 ¥{1},"N
 toast.canteen_closed,窗口关着呢，阿姨还没上班,"Counter's closed. The canteen staff aren't in yet."
 toast.canteen_closed_next,还没到饭点 · {0} {1:00}:{2:00} 开饭,"Not mealtime yet · {0} starts at {1:00}:{2:00}"
 toast.canteen_closed_tomorrow,今天的饭点都过啦 · 明天{0} {1:00}:{2:00} 开饭,"Meals are over for today · {0} tomorrow at {1:00}:{2:00}"
+# Club stage (ClubStage + ClubConfig): music club = rhythm band songs, dubbing club = dub scripts
+club.band.name,音乐社,Music Club
+club.dub.name,配音社,Dubbing Club
+club.stage.sign,社团之夜,CLUB NIGHT
+interact.club_join_band,加入音乐社并上台演出,Join the Music Club and play
+interact.club_perform_band,上台演出,Perform on stage
+interact.club_join_dub,加入配音社试试配音,Join the Dubbing Club and dub
+interact.club_perform_dub,配音,Dub a scene
+toast.club_joined,你加入了{0}！社长：“正好缺人，直接上台吧！”,"You joined the {0}! The president: “We're short of people. Get up there!”"
+toast.club_closed,{0}的活动时间是 {1}:00–{2}:00,The {0} meets {1}:00–{2}:00
+toast.club_enough,今天在{0}已经演够了，明天再来吧。,You've performed enough with the {0} today. Come back tomorrow.
+toast.club_tired,太累了，没力气上台……,Too tired to go on stage…

@@ -1,0 +1,142 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414c275ef26d243cc80c039eb2604deb, type: 3}
+  m_Name: RhythmConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.MiniGames.Rhythm.RhythmConfig
+  songs:
+  - id: band_folk
+    titleKey: rhythm.song.band_folk
+    mode: 0
+    bpm: 88
+    bars: 20
+    density: 0.35
+    seed: 11
+    tonic: 62
+    progression: 00000000040000000500000003000000i
+    drums: 1
+    lineKeys: []
+    speakerKeys: []
+  - id: band_rock
+    titleKey: rhythm.song.band_rock
+    mode: 0
+    bpm: 128
+    bars: 28
+    density: 0.6
+    seed: 23
+    tonic: 64
+    progression: 05000000030000000000000004000000i
+    drums: 1
+    lineKeys: []
+    speakerKeys: []
+  - id: band_ballad
+    titleKey: rhythm.song.band_ballad
+    mode: 0
+    bpm: 76
+    bars: 16
+    density: 0.45
+    seed: 37
+    tonic: 60
+    progression: 00000000050000000300000004000000i
+    drums: 1
+    lineKeys: []
+    speakerKeys: []
+  - id: dub_drama
+    titleKey: rhythm.song.dub_drama
+    mode: 1
+    bpm: 104
+    bars: 24
+    density: 0.5
+    seed: 5
+    tonic: 67
+    progression: 00000000030000000400000000000000i
+    drums: 0
+    lineKeys:
+    - rhythm.dub.drama.0
+    - rhythm.dub.drama.1
+    - rhythm.dub.drama.2
+    - rhythm.dub.drama.3
+    speakerKeys:
+    - rhythm.speaker.senior
+    - rhythm.speaker.junior
+    - rhythm.speaker.senior
+    - rhythm.speaker.junior
+  - id: dub_docu
+    titleKey: rhythm.song.dub_docu
+    mode: 1
+    bpm: 92
+    bars: 24
+    density: 0.5
+    seed: 9
+    tonic: 57
+    progression: 00000000050000000300000004000000i
+    drums: 0
+    lineKeys:
+    - rhythm.dub.docu.0
+    - rhythm.dub.docu.1
+    - rhythm.dub.docu.2
+    speakerKeys:
+    - rhythm.speaker.narrator
+    - rhythm.speaker.narrator
+    - rhythm.speaker.narrator
+  perfectWindow: 0.05
+  greatWindow: 0.1
+  goodWindow: 0.16
+  approachSeconds: 1.6
+  leadInBeats: 4
+  inputOffset: 0
+  introSeconds: 4
+  summarySeconds: 10
+  perfectPoints: 100
+  greatPoints: 70
+  goodPoints: 40
+  gradeS: 0.92
+  gradeA: 0.8
+  gradeB: 0.6
+  moodAtZero: -2
+  moodAtFull: 12
+  energyCost: 6
+  sampleRate: 22050
+  musicVolume: 0.55
+  hitVolume: 0.6
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 0.5
+  sortingOrder: 200
+  fontNames:
+  - PingFang SC
+  - Hiragino Sans GB
+  - Microsoft YaHei
+  - Noto Sans CJK SC
+  - Arial Unicode MS
+  - Arial
+  fontBaseSize: 32
+  backdropColor: {r: 0.03, g: 0.02, b: 0.08, a: 0.82}
+  laneColor: {r: 1, g: 1, b: 1, a: 0.06}
+  laneFlashColor: {r: 1, g: 1, b: 1, a: 0.28}
+  judgeLineColor: {r: 1, g: 0.9, b: 0.6, a: 0.9}
+  laneNoteColors:
+  - {r: 0.98, g: 0.48, b: 0.55, a: 1}
+  - {r: 1, g: 0.78, b: 0.4, a: 1}
+  - {r: 0.45, g: 0.85, b: 0.7, a: 1}
+  - {r: 0.5, g: 0.68, b: 1, a: 1}
+  dubNoteColor: {r: 0.98, g: 0.92, b: 0.8, a: 1}
+  textColor: {r: 0.97, g: 0.96, b: 0.93, a: 1}
+  perfectColor: {r: 1, g: 0.85, b: 0.35, a: 1}
+  greatColor: {r: 0.55, g: 0.95, b: 0.75, a: 1}
+  goodColor: {r: 0.6, g: 0.78, b: 1, a: 1}
+  missColor: {r: 1, g: 0.45, b: 0.45, a: 1}
+  sungColor: {r: 1, g: 0.85, b: 0.35, a: 1}
+  unsungColor: {r: 0.97, g: 0.96, b: 0.93, a: 0.55}
+  laneWidth: 130
+  highwayHeight: 820
+  judgeLineY: 110
+  noteSize: {x: 118, y: 34}
+  dubNoteSize: {x: 96, y: 96}

@@ -88,6 +88,15 @@ namespace CampusRx.Editor.Campus
         [Min(2f)] public float pergolaHeight = 4.2f;
         [Min(1.2f)] public float pergolaSpacing = 2.4f;
 
+        [Header("Club stage (社团舞台: music club + dubbing mic), on open ground near this building")]
+        [Tooltip("Tried in order until one has a free spot.")]
+        public string[] clubStageNearBuildings = { "canteen_1", "canteen_2", "library", "teaching", "dorm_a" };
+        public Vector2 clubStageSize = new Vector2(10f, 5.5f);
+        [Tooltip("Search radius range around the building's door for a free spot.")]
+        public Vector2 clubStageDistance = new Vector2(12f, 90f);
+        [Tooltip("Clear ground needed around the stage (audience space in front), metres.")]
+        [Min(0f)] public float clubStageClearance = 4f;
+
         [Header("Water, walls, trees")]
         [Min(0.5f)] public float bankWallHeight = 2.6f;
         [Min(1f)] public float boundaryWallHeight = 2.4f;

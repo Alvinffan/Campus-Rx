@@ -1,0 +1,40 @@
+key,zh-Hans,en
+# Rhythm mini-game (乐队演出 / 配音). Songs: Data/MiniGames/Rhythm/RhythmConfig.asset (seeded by RhythmSceneBuilder)
+minigame.rhythm.name,舞台演出,Stage Performance
+rhythm.intro_title,{0}（{1} BPM）,{0} ({1} BPM)
+rhythm.intro_band,音符落到线上时按对应的键：D F J K（或 ← ↓ ↑ →）。\n跟着鼓点，别慌！,"Hit the key as each note reaches the line: D F J K (or ← ↓ ↑ →).\nFollow the drums and don't panic!"
+rhythm.intro_dub,字幕一个字一个字地落下来，落到线上时按 空格 念出它。\n念得准，台词才有感情！,"The script falls word by word. Press Space as each one reaches the line.\nGet the timing right and the line comes alive!"
+rhythm.hint_start,空格 / 回车 开始 · Esc 退出,Space / Enter to start · Esc to quit
+rhythm.hint_band,D F J K 打拍 · Esc 退出,D F J K to play · Esc to quit
+rhythm.hint_dub,空格 念台词 · Esc 退出,Space to speak · Esc to quit
+rhythm.hint_finish,空格 / 回车 下台,Space / Enter to leave the stage
+rhythm.key_dub,空格,Space
+rhythm.score,得分 {0},Score {0}
+rhythm.combo,{0} 连击,{0} combo
+rhythm.grade_perfect,完美,PERFECT
+rhythm.grade_great,很好,GREAT
+rhythm.grade_good,还行,GOOD
+rhythm.grade_miss,失误,MISS
+rhythm.result_title,「{0}」演出结束,“{0}”: curtain call
+rhythm.result_grade,评级 {0} · 准确率 {1}%,Grade {0} · Accuracy {1}%
+rhythm.result_counts,完美 {0}   很好 {1}   还行 {2}   失误 {3},Perfect {0}   Great {1}   Good {2}   Miss {3}
+rhythm.result_combo,最大连击 {0},Max combo {0}
+rhythm.comment_great,台下掌声雷动，有人在喊安可！,"The crowd roars. Someone shouts “Encore!”"
+rhythm.comment_ok,台下响起了礼貌的掌声。,The audience claps politely.
+rhythm.comment_poor,社长拍拍你的肩：“多练练，下次会更好。”,"The club president pats your shoulder: “Keep practising. Next time will be better.”"
+rhythm.result_toast,演出「{0}」：评级 {1}，准确率 {2}%,"Performance “{0}”: grade {1}, {2}% accuracy"
+rhythm.song.band_folk,宿舍楼下的民谣,Folk Song Under the Dorm
+rhythm.song.band_rock,通宵实验室,All-Nighter in the Lab
+rhythm.song.band_ballad,毕业那天,Graduation Day
+rhythm.song.dub_drama,配音：校园偶像剧,Dubbing: Campus Romance
+rhythm.song.dub_docu,配音：本草纪录片,Dubbing: Herbal Documentary
+rhythm.speaker.senior,学长,Senior
+rhythm.speaker.junior,学妹,Junior
+rhythm.speaker.narrator,旁白,Narrator
+rhythm.dub.drama.0,这道题，我教你吧。,Let me show you this one.
+rhythm.dub.drama.1,可是……明天就要考药理了！,But… the pharmacology exam is tomorrow!
+rhythm.dub.drama.2,别怕，有我在。,Don't worry. I'm here.
+rhythm.dub.drama.3,那你先把笔记还给我！,Then give me my notes back first!
+rhythm.dub.docu.0,在江南的春天里，一株小小的薄荷正在悄悄生长。,"In the southern spring, a little mint plant is quietly growing."
+rhythm.dub.docu.1,它清凉的气味，几千年来一直被写进药典。,"For thousands of years, its cool scent has filled the pharmacopoeias."
+rhythm.dub.docu.2,而今天，它将走进你的实验报告。,"And today, it walks into your lab report."

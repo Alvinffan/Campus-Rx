@@ -5,6 +5,7 @@ using CampusRx.Core;
 using CampusRx.Interactions;
 using CampusRx.MiniGames;
 using CampusRx.MiniGames.Lab;
+using CampusRx.MiniGames.Rhythm;
 using CampusRx.NPC;
 using UnityEngine;
 using UnityEngine.AI;
@@ -142,6 +143,55 @@ namespace CampusRx.Editor.Automation
             float y = player.transform.position.y, want = points[points.Count - 1].y;
             Check(Mathf.Abs(y - want) < 0.4f, $"walked up the dorm stairs to the 3rd floor (y {y:0.00}, want {want:0.00})");
             yield return Screenshot("dorm_stairs_top");
+        }
+
+        IEnumerator RunClubStage(string clubId, string shotLabel)
+        {
+            var stage = Object.FindObjectsByType<ClubStage>().FirstOrDefault(x => x.ClubId == clubId);
+            Check(stage != null, $"club stage spot '{clubId}' exists");
+            if (stage == null)
+                yield break;
+            session.Clock.SetTime(new GameTime(session.Clock.Now.Day, 19 * 60));
+            if (session.Stats.energy < 40f)
+                session.ModifyStats(energy: 60f);
+            var stageRoot = stage.transform.parent;
+            if (clubId == "band")
+            {
+                // Stand in the audience area and look at the stage.
+                var p = stageRoot.position + stageRoot.forward * 9f;
+                session.TeleportPlayer(new Vector3(p.x, 0.05f, p.z), Quaternion.LookRotation(-stageRoot.forward).eulerAngles.y);
+                yield return 1.2f;
+                yield return Screenshot("club_stage");
+            }
+            float mood = session.Stats.mood;
+            int minutes = session.Clock.Now.MinuteOfDay;
+            stage.Interact(session);
+            RhythmController rc = null;
+            for (float t = 0f; t < 5f && (rc == null || !rc.IsRunning); t += 0.1f)
+            {
+                rc = Object.FindAnyObjectByType<RhythmController>();
+                yield return 0.1f;
+            }
+            Check(rc != null && rc.IsRunning, $"{clubId}: rhythm game running");
+            Check(stage.IsJoined, $"{clubId}: joined the club");
+            if (rc == null)
+                yield break;
+            yield return Screenshot(shotLabel + "_intro");
+            rc.DebugAutoPlay = true;
+            rc.DebugContinue();
+            yield return clubId == "dub" ? 4.5f : 3.5f;
+            Check(rc.PhaseName == "Playing" && rc.SongTime > 1f, $"{clubId}: song playing ({rc.PhaseName}, t={rc.SongTime:0.0}, {rc.NoteCount} notes)");
+            yield return Screenshot(shotLabel + "_play");
+            rc.DebugFinishPerfect();
+            yield return 0.4f;
+            yield return Screenshot(shotLabel + "_results");
+            rc.DebugContinue();
+            var clubRunner = Object.FindAnyObjectByType<MiniGameRunner>();
+            for (float t = 0f; t < 8f && clubRunner != null && clubRunner.IsRunning; t += 0.1f)
+                yield return 0.1f; // the runner unloads the scene, then calls back
+            yield return 0.3f;
+            Check(session.Stats.mood > mood || session.Stats.mood >= session.StatsConfig.maxMood - 0.01f, $"{clubId}: performing lifts mood ({mood:0} -> {session.Stats.mood:0})");
+            Check(session.Clock.Now.MinuteOfDay > minutes, $"{clubId}: performing takes time ({minutes} -> {session.Clock.Now.MinuteOfDay})");
         }
 
         IEnumerator RunLabGame()
@@ -486,6 +536,10 @@ namespace CampusRx.Editor.Automation
 
             // --- Lab experiment mini-game (lab benches run it every lab class) ---
             yield return RunLabGame();
+
+            // --- Club stage: music club (rhythm game) and dubbing club ---
+            yield return RunClubStage("band", "club_band");
+            yield return RunClubStage("dub", "club_dub");
 
             // --- Sleep in dorm A at 22:00 ---
             session.Clock.SetTime(new GameTime(0, 22 * 60));

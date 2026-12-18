@@ -8,7 +8,7 @@ namespace CampusRx.Core
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         public int version;
         public GameTime time;
@@ -30,6 +30,9 @@ namespace CampusRx.Core
 
         [Header("Side quests (v4)")]
         public List<CampusRx.Quests.QuestProgress> quests = new List<CampusRx.Quests.QuestProgress>();
+
+        [Header("Flags (v5): small yes/no facts such as club.band.joined")]
+        public List<string> flags = new List<string>();
     }
 
     /// <summary>A chat message as stored in the save (replies can't be stored, so open questions come back expired).</summary>
