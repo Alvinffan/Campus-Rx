@@ -61,3 +61,4 @@
 - 风格问题待用户定：画布场景页是「写实方向」，人物是 Q 版马卡龙。目前场景用了它的低饱和色板 + 圆润树形（折中），人物在低饱和背景里更显眼。如果要更写实或更卡通，只需要改 ScenePalette。
 - [见下条提交] 校门：花岗岩门柱 + 底座、门楣上下线脚、门楣两面深红衬线「南方药科大学」（`Scripts/UI/WorldSign.cs`，走本地化键 `campus.school_name`，英文 Nanfang Pharmaceutical University；新着色器 `CampusRx/WorldText` 有深度测试，背面字不会透出来）、门卫室；门口 14 m 内不种树；围墙在门洞处只留碰撞不显示。截图 `props_gate.png`。
   - 英文校名是我拟的，用户可以改 core.csv。
+- [见下条提交] 宿舍：四张床各自的床帘/被子颜色（蓝/粉/绿/陶土，色板 M_Dorm_Bedding_0..3）、叠好的被头和枕头、书架上数量不同的彩色书、桌上笔记本电脑或课本。室友夜间俯拍截图改成从正上方拍全身（截图编号现在是 shot_15_roommates_night.png）。

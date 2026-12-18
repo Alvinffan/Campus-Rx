@@ -166,6 +166,16 @@ namespace CampusRx.Editor.Campus
             E("M_Dorm_Wood", "#B58A5E"),
             E("M_Dorm_Frame", "#7D8E9C"),         // 铁架床
             E("M_Dorm_Glass", "#C8DDE8"),
+            E("M_Dorm_Bedding_0", "#7E9BB5"),
+            E("M_Dorm_Bedding_1", "#D9B8B0"),
+            E("M_Dorm_Bedding_2", "#7E9A72"),
+            E("M_Dorm_Bedding_3", "#C98B7A"),
+            E("M_Dorm_Linen", "#E6E2D8"),
+            E("M_Dorm_Laptop", "#3A3F44"),
+            E("M_Dorm_Book_0", "#B5574A"),
+            E("M_Dorm_Book_1", "#6C8EAD"),
+            E("M_Dorm_Book_2", "#D6B25E"),
+            E("M_Dorm_Book_3", "#7E9A72"),
         };
     }
 }

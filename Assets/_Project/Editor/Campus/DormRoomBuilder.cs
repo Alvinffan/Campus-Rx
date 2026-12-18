@@ -125,7 +125,7 @@ namespace CampusRx.Editor.Campus
                 {
                     float z0 = roomBackZ + 0.05f + u * UnitLength;
                     // Player's bed: door-end unit on the left, like the photo's foreground.
-                    var ladder = BuildUnit(room, $"Unit_{index}", unitX, z0 + UnitLength * 0.5f, side, m);
+                    var ladder = BuildUnit(room, $"Unit_{index}", unitX, z0 + UnitLength * 0.5f, side, m, index);
                     if (side < 0f && u == 1)
                     {
                         playerLadder = ladder;
@@ -154,8 +154,17 @@ namespace CampusRx.Editor.Campus
             return new Result { ladder = playerLadder, wakePoint = wake, roommateSpots = spots, wardrobe = playerWardrobe, wardrobePoint = wp };
         }
 
+        static readonly Color[] BeddingFallback =
+        {
+            new Color(0.49f, 0.61f, 0.71f), new Color(0.85f, 0.72f, 0.69f), new Color(0.49f, 0.60f, 0.45f), new Color(0.79f, 0.55f, 0.48f),
+        };
+        static readonly Color[] BookFallback =
+        {
+            new Color(0.71f, 0.34f, 0.29f), new Color(0.42f, 0.56f, 0.68f), new Color(0.84f, 0.70f, 0.37f), new Color(0.49f, 0.60f, 0.45f),
+        };
+
         /// <returns>The unit's ladder.</returns>
-        static GameObject BuildUnit(Transform room, string name, float x, float z, float side, Mats m)
+        static GameObject BuildUnit(Transform room, string name, float x, float z, float side, Mats m, int index)
         {
             var unit = new GameObject(name).transform;
             unit.SetParent(room, false);
@@ -169,8 +178,14 @@ namespace CampusRx.Editor.Campus
             GreyboxKit.LocalBlock(unit, "Deck", new Vector3(x, BedDeck, z), new Vector3(UnitWidth, 0.08f, UnitLength), m.frame);
             GreyboxKit.LocalBlock(unit, "Mattress", new Vector3(x, BedDeck + 0.12f, z), new Vector3(UnitWidth - 0.08f, 0.14f, UnitLength - 0.1f), m.mattress, collider: false);
             GreyboxKit.LocalBlock(unit, "GuardRail", new Vector3(aisleX, BedDeck + 0.32f, z - 0.25f), new Vector3(0.04f, 0.08f, UnitLength - 0.6f), m.frame, collider: false);
+            // Every bed is someone's own: its own curtain/quilt colour (scene sheet: 每个床位的被子和桌面摆设不同).
+            var own = GreyboxKit.LoadOrCreateMaterial($"M_Dorm_Bedding_{index % 4}", BeddingFallback[index % 4]);
+            var linen = GreyboxKit.LoadOrCreateMaterial("M_Dorm_Linen", new Color(0.90f, 0.89f, 0.85f));
             GreyboxKit.LocalBlock(unit, "BedCurtain", new Vector3(aisleX + (side < 0f ? -0.02f : 0.02f), BedDeck + 0.75f, z + 0.2f),
-                new Vector3(0.02f, 0.75f, UnitLength - 0.5f), m.bedding, collider: false);
+                new Vector3(0.02f, 0.75f, UnitLength - 0.5f), own, collider: false);
+            GreyboxKit.LocalBlock(unit, "Quilt", new Vector3(x, BedDeck + 0.23f, z + 0.25f), new Vector3(UnitWidth - 0.16f, 0.09f, UnitLength - 0.75f), own, collider: false);
+            GreyboxKit.LocalBlock(unit, "Quilt_Fold", new Vector3(x, BedDeck + 0.29f, z - halfL + 0.72f), new Vector3(UnitWidth - 0.14f, 0.05f, 0.22f), linen, collider: false);
+            GreyboxKit.LocalBlock(unit, "Pillow", new Vector3(x, BedDeck + 0.25f, z - halfL + 0.32f), new Vector3(0.5f, 0.1f, 0.32f), linen, collider: false);
 
             // Desk along the wall, shelves above it, a chair in the aisle.
             float deskDepth = 0.6f;
@@ -180,6 +195,26 @@ namespace CampusRx.Editor.Campus
             float shelfX = wallX + (side < 0f ? 0.14f : -0.14f);
             GreyboxKit.LocalBlock(unit, "Shelf", new Vector3(shelfX, 1.3f, z), new Vector3(0.28f, 0.03f, UnitLength - 0.2f), m.wood, collider: false);
             GreyboxKit.LocalBlock(unit, "Shelf_Back", new Vector3(wallX + (side < 0f ? 0.01f : -0.01f), 1.2f, z), new Vector3(0.02f, 0.9f, UnitLength - 0.1f), m.wood, collider: false);
+            // Desk-top clutter, different per bed: books on the shelf, a laptop or a stack of textbooks.
+            var rng = new System.Random(31 + index * 7);
+            float bookZ = z - halfL + 0.25f;
+            for (int b = 0, n = 3 + rng.Next(4); b < n; b++)
+            {
+                float bh = 0.18f + 0.08f * (float)rng.NextDouble(), bw = 0.04f + 0.03f * (float)rng.NextDouble();
+                var bookMat = GreyboxKit.LoadOrCreateMaterial($"M_Dorm_Book_{rng.Next(4)}", BookFallback[b % 4]);
+                GreyboxKit.LocalBlock(unit, "Book", new Vector3(shelfX, 1.315f + bh * 0.5f, bookZ), new Vector3(0.2f, bh, bw), bookMat, collider: false);
+                bookZ += bw + 0.01f;
+            }
+            var dark = GreyboxKit.LoadOrCreateMaterial("M_Dorm_Laptop", new Color(0.23f, 0.25f, 0.27f));
+            if (index % 2 == 0)
+            {
+                float lx = deskX + (side < 0f ? 0.05f : -0.05f);
+                GreyboxKit.LocalBlock(unit, "Laptop_Base", new Vector3(lx, DeskTop + 0.01f, z - 0.3f), new Vector3(0.24f, 0.02f, 0.34f), dark, collider: false);
+                GreyboxKit.LocalBlock(unit, "Laptop_Screen", new Vector3(wallX + (side < 0f ? 0.1f : -0.1f), DeskTop + 0.13f, z - 0.3f), new Vector3(0.02f, 0.24f, 0.34f), dark, collider: false);
+            }
+            else
+                GreyboxKit.LocalBlock(unit, "Textbooks", new Vector3(deskX, DeskTop + 0.06f, z - 0.4f), new Vector3(0.26f, 0.12f, 0.2f),
+                    GreyboxKit.LoadOrCreateMaterial("M_Dorm_Book_2", BookFallback[2]), collider: false);
             float chairX = aisleX + (side < 0f ? -0.05f : 0.05f);
             var chairPos = new Vector3(chairX - (side < 0f ? 0.2f : -0.2f), 0.23f, z - 0.3f);
             GreyboxKit.LocalBlock(unit, "Chair", chairPos, new Vector3(0.42f, 0.45f, 0.42f), m.frame, collider: false);

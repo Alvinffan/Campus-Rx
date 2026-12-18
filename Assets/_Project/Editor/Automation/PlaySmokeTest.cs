@@ -409,10 +409,11 @@ namespace CampusRx.Editor.Automation
                     // A temporary camera over the aisle looking at the sleeper.
                     var camGo = new GameObject("_NightShotCam");
                     var cam = camGo.AddComponent<Camera>();
-                    cam.depth = 100f; cam.nearClipPlane = 0.05f; cam.fieldOfView = 70f;
+                    cam.depth = 100f; cam.nearClipPlane = 0.05f; cam.fieldOfView = 100f;
                     // Looking down at the bed from just under the ceiling, a little towards the feet.
-                    camGo.transform.position = body.position + Vector3.up * 0.95f + body.up * 0.45f;
-                    camGo.transform.LookAt(body.position - body.up * 0.1f);
+                    // Straight above the middle of the sleeper, head at the top of the frame, wide enough for the whole bed.
+                    camGo.transform.position = body.position + Vector3.up * 0.9f - body.up * 0.15f;
+                    camGo.transform.LookAt(body.position - body.up * 0.15f, body.up);
                     yield return 0.3f;
                     yield return Screenshot("roommates_night");
                     Object.Destroy(camGo);
