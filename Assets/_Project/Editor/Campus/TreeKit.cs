@@ -85,6 +85,7 @@ namespace CampusRx.Editor.Campus
             mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             mat.SetOverrideTag("RenderType", "TransparentCutout");
             mat.doubleSidedGI = true;
+            FoliageShader.Apply(mat, 0f, 0.035f, 0.018f);
             EditorUtility.SetDirty(mat);
             return mat;
         }

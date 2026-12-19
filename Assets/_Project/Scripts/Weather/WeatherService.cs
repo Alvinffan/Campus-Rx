@@ -33,6 +33,7 @@ namespace CampusRx.Weather
         GameTime lastTime;
         bool hasLastTime;
 
+        static readonly int WindScaleId = Shader.PropertyToID("_CampusWindScale");
         public bool IsRaining => amount > 0.5f;
         public bool Indoors => indoors;
         public bool UmbrellaOpen => umbrella != null && umbrella.activeSelf;
@@ -79,6 +80,7 @@ namespace CampusRx.Weather
             if (checkTimer <= 0f) { checkTimer = 0.3f; indoors = IsIndoors(); }
 
             if (lighting != null) lighting.Overcast = amount * config.overcast;
+            Shader.SetGlobalFloat(WindScaleId, 1f + amount * config.rainWindBoost);
             var player = session.Player;
             if (rain != null)
             {

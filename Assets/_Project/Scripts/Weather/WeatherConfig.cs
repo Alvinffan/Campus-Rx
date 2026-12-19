@@ -21,6 +21,8 @@ namespace CampusRx.Weather
         [Min(0.1f)] public float fadeSeconds = 6f;
         [Min(0)] public int dropsPerSecond = 1400;
         [Range(0f, 1f)] public float overcast = 0.75f;
+        [Tooltip("Extra wind on grass and leaves during a shower (CampusRx/Foliage, multiplier = 1 + this × rain).")]
+        [Range(0f, 4f)] public float rainWindBoost = 1.2f;
         [Range(0f, 1f)] public float volume = 0.45f;
         [Tooltip("Rain sound indoors (muffled), fraction of the outdoor volume.")]
         [Range(0f, 1f)] public float indoorVolume = 0.3f;
