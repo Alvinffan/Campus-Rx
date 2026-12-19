@@ -21,6 +21,8 @@ namespace CampusRx.UI
         [SerializeField] HudStyle style;
         [SerializeField] QuestService quests;
         [SerializeField] CanteenMenu canteenMenu;
+        [Tooltip("Optional: the morning broadcast mentions today's weekend activities.")]
+        [SerializeField] CampusRx.Events.WeekendEvents weekend;
 
         readonly List<string> lines = new List<string>();
         int lineIndex = -1;
@@ -130,6 +132,10 @@ namespace CampusRx.UI
                 lines.Add(Loc.Get("broadcast.next_class", Loc.Get(next.nameKey), Loc.Get("place." + next.placeId), next.start.hour, next.start.minute));
             if (slot.nextClass && weather != null && weather.ForecastFor(now.Day, out int rainStart, out _) && rainStart > now.MinuteOfDay - 30)
                 lines.Add(Loc.Get("broadcast.rain", rainStart / 60, rainStart % 60));
+            if (slot.nextClass && weekend != null && weekend.Config != null)
+                foreach (var e in weekend.Config.events)
+                    if (e != null && e.day == now.Weekday && now.MinuteOfDay < e.end.Minutes)
+                        lines.Add(Loc.Get("broadcast.weekend", Loc.Get(e.nameKey), e.start.ToString(), e.end.ToString()));
             if (slot.canteenTip && canteenMenu != null && canteenMenu.dishes != null)
             {
                 var pool = new List<Dish>();

@@ -22,6 +22,8 @@ namespace CampusRx.Editor.Campus
             var service = systems.systems.GetComponent<WeekendEvents>() ?? systems.systems.AddComponent<WeekendEvents>();
             service.Configure(systems.session, config, Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>(), Object.FindAnyObjectByType<CampusRx.Exams.WeeklyTest>());
             EditorUtility.SetDirty(service);
+            var broadcast = Object.FindAnyObjectByType<CampusRx.UI.CampusBroadcast>();
+            if (broadcast != null) { GreyboxKit.SetRef(broadcast, "weekend", service); EditorUtility.SetDirty(broadcast); }
             var balance = GreyboxKit.LoadOrCreate<CampusRx.Interactions.InteractionBalance>(GreyboxKit.Root + "/Data/Interactions/InteractionBalance.asset");
 
             var root = new GameObject("WeekendEvents").transform;
@@ -98,6 +100,10 @@ namespace CampusRx.Editor.Campus
                 }
                 props.gameObject.SetActive(false);
                 Spot(root, service, "market", centre + outDir * 1.3f, props.gameObject, systems, balance);
+                var mapPoint = new GameObject("MapPlace_FleaMarket").transform;
+                mapPoint.SetParent(root, false);
+                mapPoint.position = centre;
+                MapPlaces.Add(systems, "flea_market", mapPoint);
             }
             else Debug.LogWarning("[Campus Rx] Weekend events: no canteen_1; 二手市集 not placed.");
         }

@@ -18,3 +18,5 @@ achievement.movie_night,露天影院,Open-Air Cinema
 achievement.movie_night.desc,在操场看一场露天电影,Watch a film on the sports ground
 achievement.bargain_hunter,淘宝达人,Bargain Hunter
 achievement.bargain_hunter.desc,逛 3 次二手市集,Visit the flea market 3 times
+broadcast.weekend,今天 {1}–{2} 有「{0}」，欢迎同学们参加！,"Today {1}–{2}: {0}. Everyone's welcome!"
+place.flea_market,二手市集（周六）,Flea market (Sat)
