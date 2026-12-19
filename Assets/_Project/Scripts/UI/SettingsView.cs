@@ -305,7 +305,7 @@ namespace CampusRx.UI
             root = canvasRt.gameObject;
             var canvas = root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 80;
+            canvas.sortingOrder = 170; // above the HUD toasts, phone and map
             var scaler = root.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = style.referenceResolution;
@@ -315,7 +315,9 @@ namespace CampusRx.UI
             var backdrop = UiBuild.CreateImage("Backdrop", canvasRt, config.backdropColor);
             UiBuild.Stretch(backdrop.rectTransform);
             var panel = UiBuild.CreateImage("Panel", canvasRt, config.panelColor);
-            UiBuild.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, config.panelSize);
+            // Tall enough for every row plus the footer hint, whatever the configured size.
+            var panelSize = new Vector2(config.panelSize.x, Mathf.Max(config.panelSize.y, config.titleFontSize + 60f + Rows.Length * config.rowHeight + config.hintFontSize + 50f));
+            UiBuild.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, panelSize);
             var p = panel.rectTransform;
 
             titleText = UiBuild.CreateText("Title", p, font, config.titleFontSize, config.textColor, TextAnchor.MiddleCenter, null);

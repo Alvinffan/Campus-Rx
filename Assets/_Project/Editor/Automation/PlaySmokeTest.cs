@@ -1816,6 +1816,14 @@ namespace CampusRx.Editor.Automation
                 yield return 4f;
                 var swan = swanWatch[0].transform.position;
                 var eye = swan + (walkEnd.Value - swan).normalized * 4f;
+                // First of 8 spots 5 m around the swans with a clear view and nothing to stand inside.
+                for (int d = 0; d < 8; d++)
+                {
+                    var cand = swan + Quaternion.Euler(0f, d * 45f, 0f) * Vector3.forward * 5f;
+                    if (!Physics.Linecast(cand + Vector3.up * 1.6f, swan + Vector3.up * 0.4f) && !Physics.CheckSphere(cand + Vector3.up * 1f, 0.6f)
+                        && Physics.Raycast(cand + Vector3.up * 3f, Vector3.down, out var floorHit, 5f) && floorHit.point.y > -0.2f)
+                    { eye = cand; break; }
+                }
                 session.TeleportPlayer(new Vector3(eye.x, 0.05f, eye.z), Quaternion.LookRotation(swan - eye).eulerAngles.y);
                 yield return 1f;
                 yield return Screenshot("swans_walking");
