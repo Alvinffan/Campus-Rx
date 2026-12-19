@@ -20,6 +20,7 @@ namespace CampusRx.Editor.Campus
         static MiniGameDefinition labExperiment;
         static MiniGameDefinition dispensary;
         static MiniGameDefinition vocab;
+        static MiniGameDefinition organic;
 
         const string DataDir = GreyboxKit.Root + "/Data";
 
@@ -45,6 +46,9 @@ namespace CampusRx.Editor.Campus
             labExperiment = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.LabSceneBuilder.DefinitionPath);
             dispensary = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.DispensarySceneBuilder.DefinitionPath);
             vocab = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.VocabSceneBuilder.DefinitionPath);
+            organic = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.OrganicSceneBuilder.DefinitionPath);
+            if (organic == null)
+                Debug.LogWarning("[Campus Rx] Organic.asset not found: run Campus Rx/Mini Games/Build Organic Scene. 有机化学 classes will use the quiz.");
             if (vocab == null)
                 Debug.LogWarning("[Campus Rx] Vocab.asset not found: run Campus Rx/Mini Games/Build Vocab Scene. 药学英语 classes will use the quiz.");
             if (dispensary == null)
@@ -154,6 +158,7 @@ namespace CampusRx.Editor.Campus
                 var courseGames = new System.Collections.Generic.List<(string course, MiniGameDefinition game)>();
                 if (dispensary != null) courseGames.Add(("tcm_basics", dispensary));
                 if (vocab != null) courseGames.Add(("english", vocab));
+                if (organic != null) courseGames.Add(("organic_chem", organic));
                 {
                     var so = new UnityEditor.SerializedObject(seat);
                     var games = so.FindProperty("courseGames");

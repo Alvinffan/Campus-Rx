@@ -1001,6 +1001,55 @@ namespace CampusRx.Editor.Automation
             Check(result != null && result.Completed && result.score == 16, $"card match reports its result ({result?.score}/{result?.maxScore})");
         }
 
+        IEnumerator RunOrganic()
+        {
+            var def = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.OrganicSceneBuilder.DefinitionPath);
+            var seat = Object.FindObjectsByType<ClassroomSeat>().FirstOrDefault(x => x.PlaceId == "teaching");
+            var games = seat != null ? new UnityEditor.SerializedObject(seat).FindProperty("courseGames") : null;
+            bool wired = false;
+            if (games != null)
+                for (int i = 0; i < games.arraySize; i++)
+                    wired |= games.GetArrayElementAtIndex(i).FindPropertyRelative("courseId").stringValue == "organic_chem" &&
+                             games.GetArrayElementAtIndex(i).FindPropertyRelative("game").objectReferenceValue == def;
+            Check(def != null && wired, "teaching seats run 结构式识别 for 有机化学");
+            var runner = Object.FindAnyObjectByType<MiniGameRunner>();
+            if (runner == null || def == null) yield break;
+            MiniGameResult result = null;
+            bool started = runner.TryRun(def, new MiniGameRequest(def.id, "organic_chem", "course.organic_chem", 1, 5), r => result = r);
+            Check(started, "structure game starts");
+            if (!started) yield break;
+            CampusRx.MiniGames.Organic.OrganicController game = null;
+            for (float t = 0f; t < 5f && (game == null || !game.IsRunning); t += 0.1f)
+            {
+                game = Object.FindAnyObjectByType<CampusRx.MiniGames.Organic.OrganicController>();
+                yield return 0.1f;
+            }
+            Check(game != null && game.IsRunning && game.QuestionCount == 8, $"structure game running with 8 questions ({game?.QuestionCount})");
+            if (game == null || !game.IsRunning) yield break;
+            yield return Screenshot("organic_intro");
+            int n = game.QuestionCount;
+            for (int q = 0; q < n; q++)
+            {
+                if (q == 0) game.DebugStart(); else game.DebugContinue();
+                yield return 0.1f;
+                Check(q > 0 || game.DrawnBonds > 0, $"the first structure is drawn ({game.CurrentId}, {game.DrawnBonds} bonds)");
+                if (q < 3) yield return Screenshot($"organic_q{q}_{game.CurrentId}");
+                int pick = q == n - 1 ? (game.CorrectOption + 1) % 4 : game.CorrectOption; // last one wrong
+                game.DebugAnswer(pick, q == 1 ? 6f : 1f);                                  // 2nd one slow
+                yield return 0.1f;
+                if (q == 0) yield return Screenshot("organic_feedback");
+            }
+            game.DebugContinue();
+            yield return 0.2f;
+            int expected = (n - 2) * 2 + 1;
+            Check(game.Points == expected, $"fast right = 2, slow right = 1, wrong = 0 ({game.Points}/{game.MaxPoints}, expected {expected})");
+            yield return Screenshot("organic_summary");
+            game.DebugContinue();
+            for (float t = 0f; t < 5f && result == null; t += 0.1f)
+                yield return 0.1f;
+            Check(result != null && result.Completed && result.score == expected, $"structure game reports its result ({result?.score}/{result?.maxScore})");
+        }
+
         IEnumerator RunLabGame(string course = "pharmaceutics_lab", string expectId = null, string shotPrefix = "lab")
         {
             var labDef = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.LabSceneBuilder.DefinitionPath);
@@ -1604,6 +1653,7 @@ namespace CampusRx.Editor.Automation
             yield return RunLabGame("pharmacology_lab", "gavage", "gavage");
             yield return RunDispensary();
             yield return RunVocab();
+            yield return RunOrganic();
 
             // --- Club stage: music club (rhythm game) and dubbing club ---
             yield return RunClubStage("band", "club_band");

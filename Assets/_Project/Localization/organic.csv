@@ -1,0 +1,49 @@
+key,zh-Hans,en
+# 有机化学 · 结构式识别（OrganicController）
+minigame.organic.name,有机化学 · 结构式识别,Organic Chemistry: Name That Structure
+organic.title,有机化学 · 结构式识别,Organic Chemistry: Name That Structure
+organic.intro,"老师在黑板上画了 {0} 个键线式，看结构说出它的名字。\n方向键选 / 数字键 1–4，Enter 确认；每题 {1:0} 秒。\n答对 1 分，{2:0} 秒内答对 2 分。键线式里每个拐点和端点都是一个碳。","The teacher draws {0} skeletal formulas; name each one.\nArrows / number keys 1–4, Enter to confirm; {1:0} s per question.\nRight = 1 point, right within {2:0} s = 2. Every corner and end of a line is a carbon."
+organic.ask,这是什么化合物？,What compound is this?
+organic.time,{0} 秒,{0} s
+organic.counter,第 {0}/{1} 题 · {2} 分,Question {0}/{1} · {2} pts
+organic.hint_play,方向键 / 1–4 选择 · Enter 确认 · Esc 放弃,Arrows / 1–4: choose · Enter: confirm · Esc: give up
+organic.hint_continue,按 Enter 继续,Press Enter to continue
+organic.right,答对了：{0},Right: {0}
+organic.right_fast,秒答！{0}（+2）,Quick! {0} (+2)
+organic.wrong,不对，这是{0},"No, this is {0}"
+organic.timeout,时间到，这是{0},"Time's up, this is {0}"
+organic.summary,"答对 {0}/{1}\n得分 {2}/{3}\n\n{4}","Right {0}/{1}\nScore {2}/{3}\n\n{4}"
+organic.grade_perfect,满分！有机化学老师对你刮目相看。,Perfect! The organic chemistry teacher is impressed.
+organic.grade_good,不错，官能团掌握得挺好。,Good grasp of functional groups.
+organic.grade_poor,结构式还要多看看……,Better review those structures…
+organic.result_toast,有机化学：答对 {0}/{1}，得分 {2}/{3}，学分 +{4},Organic chemistry: {0}/{1} right, score {2}/{3}, credits +{4}
+organic.mol.methanol,甲醇,methanol
+organic.mol.methanol.note,醇：羟基（–OH）连在饱和碳上；甲醇有毒，不能饮用,Alcohol: –OH on a saturated carbon; methanol is toxic
+organic.mol.ethanol,乙醇,ethanol
+organic.mol.ethanol.note,醇：羟基（–OH）；75% 乙醇常用于皮肤消毒,Alcohol: –OH; 75% ethanol is a common skin disinfectant
+organic.mol.acetaldehyde,乙醛,acetaldehyde
+organic.mol.acetaldehyde.note,醛：醛基（–CHO），碳氧双键在链端,Aldehyde: –CHO, C=O at the end of the chain
+organic.mol.acetic_acid,乙酸,acetic acid
+organic.mol.acetic_acid.note,羧酸：羧基（–COOH），食醋的主要成分,Carboxylic acid: –COOH; the acid in vinegar
+organic.mol.acetone,丙酮,acetone
+organic.mol.acetone.note,酮：羰基（C=O）在链中间；常用溶剂,Ketone: C=O in the middle of the chain; a common solvent
+organic.mol.ethyl_acetate,乙酸乙酯,ethyl acetate
+organic.mol.ethyl_acetate.note,酯：–COO–，酸和醇缩合而成；薄层色谱常用展开剂,Ester: –COO–, from an acid and an alcohol; a common TLC solvent
+organic.mol.diethyl_ether,乙醚,diethyl ether
+organic.mol.diethyl_ether.note,醚：C–O–C；历史上的吸入麻醉剂,Ether: C–O–C; once an inhaled anaesthetic
+organic.mol.ethylamine,乙胺,ethylamine
+organic.mol.ethylamine.note,胺：氨基（–NH2），显碱性,Amine: –NH2; basic
+organic.mol.propene,丙烯,propene
+organic.mol.propene.note,烯烃：碳碳双键（C=C）,Alkene: a C=C double bond
+organic.mol.benzene,苯,benzene
+organic.mol.benzene.note,芳香烃：六元环、单双键交替（实际是大 π 键）,Aromatic: six-membered ring with alternating bonds (really one delocalised π system)
+organic.mol.cyclohexane,环己烷,cyclohexane
+organic.mol.cyclohexane.note,环烷烃：六元环、全是单键，常见椅式构象,Cycloalkane: a six-membered ring of single bonds; chair conformation
+organic.mol.phenol,苯酚,phenol
+organic.mol.phenol.note,酚：羟基直接连在苯环上，有弱酸性,Phenol: –OH right on a benzene ring; weakly acidic
+organic.mol.toluene,甲苯,toluene
+organic.mol.toluene.note,苯环上连一个甲基（–CH3）,A benzene ring with a methyl group (–CH3)
+organic.mol.aniline,苯胺,aniline
+organic.mol.aniline.note,芳香胺：氨基连在苯环上，许多药物的原料,Aromatic amine: –NH2 on a benzene ring; a starting material for many drugs
+organic.mol.benzoic_acid,苯甲酸,benzoic acid
+organic.mol.benzoic_acid.note,芳香羧酸：常见食品防腐剂,Aromatic carboxylic acid: a common food preservative
