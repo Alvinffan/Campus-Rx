@@ -26,3 +26,29 @@ rep.phone.hint,你在校园里做的事会被不同的圈子记住。,Different 
 rep.phone.none,暂无,Nothing yet
 rep.toast.friendly,{0}对你很有好感了！,{0} really like you now!
 rep.toast.cold,{0}对你有点冷淡了……,{0} are cooling on you…
+# 学生聊天（NpcTalk）：{0} 名字，{1} 台词，{2} 圈子
+rep.npc.bubble,{0}（{2}）：{1},{0} ({2}): {1}
+rep.npc.scholars.friendly.1,又在图书馆看到你了，下次一起占座？,"Saw you in the library again, save me a seat next time?"
+rep.npc.scholars.friendly.2,你上次讲的那道题我终于懂了，谢啦！,"I finally get that problem you explained, thanks!"
+rep.npc.scholars.friendly.3,周测重点我整理好了，要不要看看？,"I've summed up the weekly test topics, want a look?"
+rep.npc.scholars.cold.1,哦……是你啊，又翘课了吧？,"Oh… you. Skipped class again?"
+rep.npc.scholars.cold.2,我要去自习了，没空聊。,"Off to study, no time to chat."
+rep.npc.scholars.cold.3,笔记？不借。,"My notes? No."
+rep.npc.athletes.friendly.1,今晚夜跑一起吗？操场见！,"Night run tonight? See you at the track!"
+rep.npc.athletes.friendly.2,你最近骑车的样子很帅啊！,"You look good on that bike lately!"
+rep.npc.athletes.friendly.3,院里篮球赛缺人，算你一个！,"We're one short for the hall's basketball game, you're in!"
+rep.npc.athletes.cold.1,你多久没运动了？,"When did you last do any exercise?"
+rep.npc.athletes.cold.2,别挡道，我在跑步。,"Out of the way, I'm running."
+rep.npc.athletes.cold.3,嗯。,"Mm."
+rep.npc.artists.friendly.1,上次你在舞台上的表演太棒了！,"Your show on the stage last time was great!"
+rep.npc.artists.friendly.2,配音社在招人，你来肯定行。,"The dubbing club's recruiting, you'd be perfect."
+rep.npc.artists.friendly.3,明镜湖的黑天鹅你拍到了吗？超好看。,"Did you get a photo of the black swans on the lake? So pretty."
+rep.npc.artists.cold.1,社团活动？你好像从来不来。,"Club activities? You never seem to come."
+rep.npc.artists.cold.2,我在想歌词，等会儿再说。,"I'm working on lyrics, later."
+rep.npc.artists.cold.3,你好像对什么都不感兴趣。,"You don't seem interested in anything."
+rep.npc.dorm.friendly.1,309 的？你们宿舍真干净，羡慕。,"From 309? Your room is so tidy, I'm jealous."
+rep.npc.dorm.friendly.2,我妈寄了零食，回头给你拿点！,"My mum sent snacks, I'll bring you some!"
+rep.npc.dorm.friendly.3,有事在楼群里喊一声就行。,"Just shout in the building chat if you need anything."
+rep.npc.dorm.cold.1,昨晚又是你那么晚回来吧……,"That was you coming back so late last night, wasn't it…"
+rep.npc.dorm.cold.2,食堂插队的是你吧？,"You're the one who jumped the canteen queue, right?"
+rep.npc.dorm.cold.3,……（假装没看见你）,"… (pretends not to see you)"

@@ -1213,6 +1213,29 @@ namespace CampusRx.Editor.Automation
             var probe = new SaveData();
             rep.SendMessage("OnSaving", probe, SendMessageOptions.DontRequireReceiver);
             Check(probe.flags.Contains("rep.artists=100") && probe.flags.Contains("repfriend.artists"), $"reputation is saved ({string.Join(",", probe.flags.Where(f => f.StartsWith("rep")))})");
+            // Students belong to circles; a friendly circle's student is warmer.
+            var talks = Object.FindObjectsByType<CampusRx.NPC.NpcTalk>(FindObjectsSortMode.None);
+            var spawner = Object.FindAnyObjectByType<CampusRx.NPC.NpcSpawner>();
+            int withCircle = talks.Count(t => !string.IsNullOrEmpty(t.CircleId));
+            int dormMates = talks.Count(t => t.CircleId == "dorm");
+            Check(talks.Length > 0 && withCircle == talks.Length && dormMates >= 4, $"every student has a circle ({withCircle}/{talks.Length}, {dormMates} in 宿舍楼)");
+            var student = talks.Where(t => t.CircleId == "athletes" && t.IsAvailable(session)).FirstOrDefault() ?? talks.FirstOrDefault(t => t.CircleId == "athletes");
+            if (student != null)
+            {
+                session.TeleportPlayer(student.transform.position + student.transform.forward * 1.6f + Vector3.up * 0.1f, student.transform.eulerAngles.y + 180f);
+                yield return 0.3f;
+                rep.Add("athletes", rep.Config.friendlyAt);
+                session.ModifyStats(mood: -30f);
+                float mood0 = session.Stats.mood;
+                int ath = rep.Value("athletes");
+                student.Interact(session);
+                yield return 0.2f;
+                var talkCfg = UnityEditor.AssetDatabase.LoadAssetAtPath<CampusRx.NPC.NpcTalkConfig>("Assets/_Project/Data/NPC/NpcTalkConfig.asset");
+                float want = (talkCfg != null ? talkCfg.moodPerTalk : 0f) + rep.Config.npcFriendlyMood;
+                Check(session.Stats.mood >= mood0 + want - 0.01f, $"chatting with a friendly circle's student lifts mood more ({mood0:0.0} -> {session.Stats.mood:0.0}, want +{want})");
+                yield return Screenshot("npc_circle_chat");
+                session.ModifyStats(mood: 30f);
+            }
             var pv = Object.FindAnyObjectByType<CampusRx.Phone.PhoneView>();
             if (pv != null)
             {

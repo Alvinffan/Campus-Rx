@@ -100,7 +100,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 中药调剂实训 · 抓药（2026-12-19）：`Scripts/MiniGames/Dispensary/`，场景由 **Campus Rx → Mini Games → Build Dispensary Scene** 生成（新机器要先跑一次，再生成校园）。教学楼座位 `ClassroomSeat.courseGames`：中药学基础（tcm_basics）每节课都是抓药，其他课仍是课堂提问。玩法：处方笺上一个经典方（四君子汤 / 四物汤 / 二陈汤 / 玉屏风散 / 桑菊饮简化 / 银翘散简化，教学剂量，标注「教学模拟，非用药建议」），百子柜 20 个抽屉每节课打乱，方向键选、Enter 开；戥子：按住空格加药越来越快，Enter 倒进药纸，R 倒回；误差 ≤0.6 g 满分 2、≤1.5 g 得 1；开错抽屉扣时间。数据 `Data/MiniGames/Dispensary/DispensaryConfig.asset`（空时写默认，菜单 Reset Dispensary Formulas To Defaults），文字 dispensary.csv。
 - 药学英语 · 词卡配对（2026-12-19）：`Scripts/MiniGames/Vocab/`，场景 **Campus Rx → Mini Games → Build Vocab Scene**（新机器先跑一次再生成校园）。药学英语（english）课每节都是这个：4×4 翻牌，8 对「英文术语 ↔ 中文意思」（英文界面下是英文释义），从 24 对词库随机抽；方向键选、Enter / 空格翻，配对成功留在桌上，每对 2 分，前 6 次翻错免费、之后每次扣 1 分，限时 75 秒。词库 `Data/MiniGames/Vocab/VocabConfig.asset`（空时写默认，Reset Vocab Pairs To Defaults），文字 vocab.csv。
 - 有机化学 · 结构式识别（2026-12-19）：`Scripts/MiniGames/Organic/`，场景 **Build Organic Scene**。有机化学（organic_chem）课每节都是这个：画出键线式（UI 线段画键，双键两条线，杂原子红 / 蓝字），4 选 1 说名字，每题 12 秒，4 秒内答对 2 分、之后 1 分；答完显示官能团小知识。15 个分子（甲醇、乙醇、乙醛、乙酸、丙酮、乙酸乙酯、乙醚、乙胺、丙烯、苯、环己烷、苯酚、甲苯、苯胺、苯甲酸），坐标在 `Editor/MiniGames/OrganicSceneBuilder.cs`，数据 `Data/MiniGames/Organic/OrganicConfig.asset`，文字 organic.csv。现在只有《药理学》还用课堂提问（周五是周测）。
-- 校园人缘（2026-12-19）：`Scripts/Social/ReputationService`（Game Systems 上）按世界事件给 5 个圈子加减好感（0–100）：学霸圈（自习 / 上课 / 考试）、体育圈（夜跑 / 骑车）、文艺圈（社团演出 / 入社 / 看天鹅 / 风景点）、宿舍楼（和室友聊天 / 值日 / 帮忙；插队、晚归扣）、老师们（出勤 / 勤工助学 / 抓小偷；翘课 `class.skip`、代答到被抓 `rollcall.caught`、晚归扣）。规则（事件 → 圈子 → 加减 → 每天上限）在 `Data/Social/ReputationConfig.asset`（`Editor/Campus/ReputationSetup` 按事件 + 圈子追加），第一次到「友好」送钱 / 心情并发 `rep.friendly`（成就「受欢迎的人」）。友好福利：学霸圈 → 周测多 1 题提示；宿舍楼 → 代答到人情值减半；老师们 → 代答到被抓概率减半。手机新增第 7 个应用「人缘」。存 SaveData.flags `rep.<id>=n` / `repfriend.<id>`，文字 social.csv。
+- 校园人缘（2026-12-19）：`Scripts/Social/ReputationService`（Game Systems 上）按世界事件给 5 个圈子加减好感（0–100）：学霸圈（自习 / 上课 / 考试）、体育圈（夜跑 / 骑车）、文艺圈（社团演出 / 入社 / 看天鹅 / 风景点）、宿舍楼（和室友聊天 / 值日 / 帮忙；插队、晚归扣）、老师们（出勤 / 勤工助学 / 抓小偷；翘课 `class.skip`、代答到被抓 `rollcall.caught`、晚归扣）。规则（事件 → 圈子 → 加减 → 每天上限）在 `Data/Social/ReputationConfig.asset`（`Editor/Campus/ReputationSetup` 按事件 + 圈子追加），第一次到「友好」送钱 / 心情并发 `rep.friendly`（成就「受欢迎的人」）。友好福利：学霸圈 → 周测多 1 题提示；宿舍楼 → 代答到人情值减半；老师们 → 代答到被抓概率减半。手机新增第 7 个应用「人缘」。每个学生 NPC 属于一个圈子（住玩家宿舍楼的属于宿舍楼，其他轮流分学霸 / 体育 / 文艺，ReputationConfig.npcCircles），聊天气泡显示「名字（圈子）」，该圈子友好 / 冷淡时按 npcStandingLineChance 说对应台词（social.csv `rep.npc.<圈子>.<friendly|cold>.n`），友好时额外加心情；聊天发 `npc.chat.<圈子>`（每天 +1 上限 2）。存 SaveData.flags `rep.<id>=n` / `repfriend.<id>`，文字 social.csv。
 - 小游戏场景搭建共用 `Editor/MiniGames/MiniGameSceneKit.cs`（注意：NewScene 会卸载之前加载的资源，配置要在回调里重新 Load）。
 - 用户决定（2026-12-18）：
   - 楼名全部用虚构名（风格类似「求知楼 / 文轩苑」）：明德苑 7 栋、知行苑 1 栋、弘毅苑 2 栋、致远楼、博济实验楼、本草馆、明镜湖。代码 / OsmCampusConfig 里的真实楼名只用于匹配 OSM 数据，玩家看不到；玩家可见文字只在 CSV 里改。
@@ -130,7 +130,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 5. 新课堂小游戏「中药调剂实训 · 抓药」：中药学基础课上按处方从百子柜抓药、用戥子称克数。
 6. 校园 NPC 从 16 个增加到 22 个，约 1/3 住在你的宿舍楼（以前只有 1 个），楼里进进出出都是同性同学（数值 `Data/NPC/NpcPopulation.asset` 的 npcCount / playerDormShare）。
 7. 新课堂小游戏「药学英语 · 词卡配对」（英语课翻牌配对英文药学术语和中文意思）和「有机化学 · 结构式识别」（看键线式 4 选 1 说出化合物名字，答完讲官能团）。
-8. 校园人缘（类似「派系声望」）：学霸圈 / 体育圈 / 文艺圈 / 宿舍楼 / 老师们，你做的事会让他们更喜欢或更冷淡你，友好后有小福利；手机里「人缘」应用查看。
+8. 校园人缘（类似「派系声望」）：学霸圈 / 体育圈 / 文艺圈 / 宿舍楼 / 老师们，你做的事会让他们更喜欢或更冷淡你，友好后有小福利；手机里「人缘」应用查看。校园里的同学也分属这些圈子，聊天时会因为你的人缘说不同的话。
 
 需要你回来决定 / 注意：
 - 超市位置：在明德苑 7 栋（宿舍）附近、往操场方向的空地上，手机地图有「超市」标注；驿站在超市左边。

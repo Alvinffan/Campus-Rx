@@ -143,6 +143,22 @@ MonoBehaviour:
     groupId: dorm
     delta: 2
     maxPerDay: 2
+  - eventId: npc.chat.scholars
+    groupId: scholars
+    delta: 1
+    maxPerDay: 2
+  - eventId: npc.chat.athletes
+    groupId: athletes
+    delta: 1
+    maxPerDay: 2
+  - eventId: npc.chat.artists
+    groupId: artists
+    delta: 1
+    maxPerDay: 2
+  - eventId: npc.chat.dorm
+    groupId: dorm
+    delta: 1
+    maxPerDay: 2
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30
@@ -151,3 +167,10 @@ MonoBehaviour:
   scholarsExtraHints: 1
   staffCaughtMultiplier: 0.5
   dormProxyCostMultiplier: 0.5
+  npcCircles:
+  - scholars
+  - athletes
+  - artists
+  npcStandingLineChance: 0.5
+  npcFriendlyMood: 2
+  npcLinesPerStanding: 3

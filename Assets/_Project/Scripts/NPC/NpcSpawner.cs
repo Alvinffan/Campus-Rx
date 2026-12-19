@@ -21,6 +21,8 @@ namespace CampusRx.NPC
         [SerializeField] Material characterMaterial;
         [Tooltip("Chatting with students (names, lines, bubble). Empty = NPCs can't be talked to.")]
         [SerializeField] NpcTalkConfig talkConfig;
+        [Tooltip("Optional: 校园人缘 — each student belongs to a circle.")]
+        [SerializeField] CampusRx.Social.ReputationService reputation;
         [Tooltip("Inactive umbrella model copied onto NPCs who carry one (built with the campus). Optional.")]
         [SerializeField] GameObject umbrellaTemplate;
         [SerializeField] CampusRx.Weather.WeatherConfig weatherConfig;
@@ -215,6 +217,9 @@ namespace CampusRx.NPC
             {
                 var talk = go.AddComponent<NpcTalk>();
                 talk.Initialize(npc, talkConfig, linePicker, talkBubble, NameKey(index));
+                var circles = reputation != null && reputation.Config != null ? reputation.Config.npcCircles : null;
+                if (circles != null && circles.Length > 0)
+                    talk.SetCircle(reputation, home == p.playerDormId ? "dorm" : circles[index % circles.Length]);
             }
         }
 

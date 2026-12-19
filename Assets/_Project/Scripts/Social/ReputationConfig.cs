@@ -46,5 +46,15 @@ namespace CampusRx.Social
         [Range(0f, 1f)] public float staffCaughtMultiplier = 0.5f;
         [Tooltip("宿舍楼 友好: favour a roll-call proxy costs is multiplied by this.")]
         [Range(0f, 1f)] public float dormProxyCostMultiplier = 0.5f;
+
+        [Header("Students (NpcTalk)")]
+        [Tooltip("Circles handed out to students in turn; residents of the player's dorm belong to 'dorm'.")]
+        public string[] npcCircles = { "scholars", "athletes", "artists" };
+        [Tooltip("Chance a student whose circle is friendly / cold with you says a line about it instead of small talk.")]
+        [Range(0f, 1f)] public float npcStandingLineChance = 0.5f;
+        [Tooltip("Extra mood from a rewarded chat with a student whose circle is friendly.")]
+        public float npcFriendlyMood = 2f;
+        [Tooltip("Lines per circle and standing in social.csv: rep.npc.<circle>.<friendly|cold>.1..n")]
+        [Min(1)] public int npcLinesPerStanding = 3;
     }
 }

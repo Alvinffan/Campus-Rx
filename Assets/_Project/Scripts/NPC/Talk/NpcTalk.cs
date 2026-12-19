@@ -21,6 +21,17 @@ namespace CampusRx.NPC
         NpcTalkBubble bubble;
         int talkDay = -1;
         int talksToday;
+        CampusRx.Social.ReputationService reputation;
+        string circleId;
+
+        public string CircleId => circleId;
+
+        /// <summary>The campus circle this student belongs to (校园人缘): shown in the bubble, colours some lines.</summary>
+        public void SetCircle(CampusRx.Social.ReputationService service, string circle)
+        {
+            reputation = service;
+            circleId = circle;
+        }
 
         public override string PromptKey => "interact.talk";
         public string NameKey => nameKey;
@@ -50,16 +61,32 @@ namespace CampusRx.NPC
             bool rewarded = talksToday < config.rewardedTalksPerNpcPerDay;
             var context = ChooseContext(session, rewarded, talksToday == 0);
             string lineKey = picker.Pick(context) ?? picker.Pick(NpcTalkContext.Greeting);
+            bool friendly = false;
+            var rep = reputation != null && !string.IsNullOrEmpty(circleId) ? reputation.Config : null;
+            if (rep != null)
+            {
+                friendly = reputation.IsFriendly(circleId);
+                bool cold = !friendly && reputation.IsCold(circleId);
+                if ((friendly || cold) && context != NpcTalkContext.LimitReached && UnityEngine.Random.value < rep.npcStandingLineChance)
+                    lineKey = $"rep.npc.{circleId}.{(friendly ? "friendly" : "cold")}.{UnityEngine.Random.Range(1, rep.npcLinesPerStanding + 1)}";
+            }
 
             npc.PauseAndFace(session.Player, config.pauseSeconds, config.turnDegreesPerSecond);
             if (bubble != null && lineKey != null)
-                bubble.Show(npc, Loc.Get(config.bubbleFormatKey, Loc.Get(nameKey), Loc.Get(lineKey)));
+            {
+                string text = rep != null
+                    ? Loc.Get("rep.npc.bubble", Loc.Get(nameKey), Loc.Get(lineKey), Loc.Get("rep.group." + circleId))
+                    : Loc.Get(config.bubbleFormatKey, Loc.Get(nameKey), Loc.Get(lineKey));
+                bubble.Show(npc, text);
+            }
 
             if (rewarded)
             {
                 talksToday++;
-                if (!Mathf.Approximately(config.moodPerTalk, 0f))
-                    session.ModifyStats(mood: config.moodPerTalk);
+                float mood = config.moodPerTalk + (friendly ? rep.npcFriendlyMood : 0f);
+                if (!Mathf.Approximately(mood, 0f))
+                    session.ModifyStats(mood: mood);
+                if (!string.IsNullOrEmpty(circleId)) CampusRx.Quests.QuestEvents.Raise("npc.chat." + circleId);
             }
         }
 

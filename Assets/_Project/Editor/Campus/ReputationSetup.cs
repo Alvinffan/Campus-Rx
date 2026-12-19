@@ -43,6 +43,7 @@ namespace CampusRx.Editor.Campus
             Wire(Object.FindAnyObjectByType<CampusRx.Phone.PhoneView>(), service);
             Wire(Object.FindAnyObjectByType<CampusRx.Exams.WeeklyTest>(), service);
             Wire(Object.FindAnyObjectByType<CampusRx.Interactions.RollCallService>(), service);
+            Wire(Object.FindAnyObjectByType<CampusRx.NPC.NpcSpawner>(), service);
         }
 
         static void Wire(Object target, ReputationService service)
@@ -82,6 +83,10 @@ namespace CampusRx.Editor.Campus
             R("canteen.cut_caught", "dorm", -4),
             R("canteen.cut_caught", "staff", -2),
             R("quest.completed", "dorm", 2, 2),
+            R("npc.chat.scholars", "scholars", 1, 2),
+            R("npc.chat.athletes", "athletes", 1, 2),
+            R("npc.chat.artists", "artists", 1, 2),
+            R("npc.chat.dorm", "dorm", 1, 2),
         };
     }
 }
