@@ -110,6 +110,10 @@ namespace CampusRx.Editor.Automation
             UnityEditor.EditorApplication.isPlaying = false;
         }
 
+        long worstGc = -1;
+        Vector3 worstGcSpot;
+        string worstGcLabel = "?";
+
         IEnumerator Sample(string label, Vector3 at, Vector3 lookAt)
         {
             var loop = new List<double>();
@@ -141,6 +145,7 @@ namespace CampusRx.Editor.Automation
             double mavg = main.Count > 0 ? main.Average() : -1;
             Debug.Log($"[Campus Rx] Perf probe: sampled {label}.");
             report.AppendLine($"{label,-22} {avg,8:0.0} {p95,6:0.0} {mavg,6:0.0} {b,6} {sp,7} {dc,6} {tr / 1000,7} {gc / System.Math.Max(1, n),7}");
+            if (gc / System.Math.Max(1, n) > worstGc) { worstGc = gc / System.Math.Max(1, n); worstGcSpot = at; worstGcLabel = label; }
         }
 
         /// <summary>Visible renderers (camera frustum, this direction) grouped by the top two levels of their hierarchy.</summary>
@@ -170,8 +175,8 @@ namespace CampusRx.Editor.Automation
         IEnumerator GcHunt()
         {
             session.Clock.SetTime(new GameTime(session.Clock.Now.Day, 10 * 60));
-            if (session.Campus.TryGet("dorm_a", out var dorm))
-                session.TeleportPlayer(dorm.Entrance + Vector3.up * 0.05f, 0f);
+            session.TeleportPlayer(worstGcSpot + Vector3.up * 0.05f, 0f);
+            report.AppendLine($"GC hunt at {worstGcLabel}");
             yield return 1f;
             double baseline = 0;
             yield return MeasureGc(v => baseline = v);
@@ -180,9 +185,16 @@ namespace CampusRx.Editor.Automation
                 .Where(m => m != null && m.enabled && m.GetType().Assembly.GetName().Name == "CampusRx.Runtime")
                 .GroupBy(m => m.GetType()).ToList();
             var results = new List<(string, double)>();
+            float started = Time.realtimeSinceStartup;
             foreach (var g in types)
             {
                 if (g.Key == typeof(GameSession)) continue;
+                if (Time.realtimeSinceStartup - started > 150f)
+                {
+                    report.AppendLine($"    (GC hunt stopped after 150 s, next type was {g.Key.Name}; Time.timeScale {Time.timeScale})");
+                    break;
+                }
+                Debug.Log($"[Campus Rx] Perf probe: GC hunt {g.Key.Name}");
                 var list = g.ToList();
                 foreach (var m in list) m.enabled = false;
                 yield return 0.1f;
