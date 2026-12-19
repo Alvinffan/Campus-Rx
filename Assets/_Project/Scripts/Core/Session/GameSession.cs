@@ -126,6 +126,20 @@ namespace CampusRx.Core
         /// <summary>Place id the phone map highlights over the next class (e.g. a delivery target); null = none.</summary>
         public string NavigationTargetId { get; set; }
 
+        /// <summary>Destination the player picked on the big map (a place); beats classes and quests until reached.</summary>
+        public string ManualNavigationPlaceId { get; set; }
+
+        /// <summary>A free point picked on the big map (world space); beats everything until reached.</summary>
+        public Vector3? ManualNavigationPoint { get; set; }
+
+        public bool HasManualNavigation => ManualNavigationPoint.HasValue || !string.IsNullOrEmpty(ManualNavigationPlaceId);
+
+        public void ClearManualNavigation()
+        {
+            ManualNavigationPlaceId = null;
+            ManualNavigationPoint = null;
+        }
+
         /// <summary>A full-screen UI (the phone) has focus: movement, camera and interaction pause, time keeps running.</summary>
         public bool UiOpen { get; private set; }
         public event Action<bool> UiOpenChanged;

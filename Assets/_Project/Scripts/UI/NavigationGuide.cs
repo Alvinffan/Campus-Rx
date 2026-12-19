@@ -29,10 +29,12 @@ namespace CampusRx.UI
         int count;
         string targetPlace;
         Vector3 targetPos;
-        bool hasTarget;
+        bool hasTarget, targetIsManual;
 
         /// <summary>Place id the line currently leads to (null = none).</summary>
         public string TargetPlaceId => hasTarget ? targetPlace : null;
+        public bool TargetIsManual => hasTarget && targetIsManual;
+        public Vector3 TargetPosition => targetPos;
         public bool LineVisible => line != null && line.enabled;
         public int PointCount => count;
 
@@ -83,7 +85,7 @@ namespace CampusRx.UI
                 refreshTimer = config.refreshSeconds;
                 Rebuild();
             }
-            bool show = GameSettings.NavigationLine && hasTarget && count >= 2 && !session.InputLocked;
+            bool show = (GameSettings.NavigationLine || targetIsManual) && hasTarget && count >= 2 && !session.InputLocked;
             if (line.enabled != show) line.enabled = show;
             if (show && material != null)
             {
@@ -98,12 +100,18 @@ namespace CampusRx.UI
         {
             count = 0;
             hasTarget = PickTarget(out targetPlace, out targetPos);
-            if (!hasTarget || !GameSettings.NavigationLine) { line.positionCount = 0; return; }
+            if (!hasTarget || (!GameSettings.NavigationLine && !targetIsManual)) { line.positionCount = 0; return; }
             Vector3 from = session.Player.position;
             Vector3 flat = targetPos - from; flat.y = 0f;
-            if (flat.magnitude < config.hideWithin) { hasTarget = false; line.positionCount = 0; return; }
-            if (session.Campus != null && session.Campus.TryGet(targetPlace, out var place) && place.ContainsPoint(from))
+            bool arrived = flat.magnitude < config.hideWithin
+                           || (session.Campus != null && session.Campus.TryGet(targetPlace, out var place) && place.ContainsPoint(from));
+            if (arrived)
             {
+                if (targetIsManual)
+                {
+                    session.ClearManualNavigation();
+                    session.Toast("map.arrived");
+                }
                 hasTarget = false; line.positionCount = 0; return;
             }
             if (!NavMesh.SamplePosition(from, out var a, 3f, NavMesh.AllAreas) ||
@@ -144,6 +152,20 @@ namespace CampusRx.UI
         bool PickTarget(out string placeId, out Vector3 position)
         {
             placeId = null; position = default;
+            targetIsManual = false;
+            // Picked on the big map: first, until reached or cleared.
+            if (session.ManualNavigationPoint.HasValue)
+            {
+                position = session.ManualNavigationPoint.Value;
+                targetIsManual = true;
+                return true;
+            }
+            if (!string.IsNullOrEmpty(session.ManualNavigationPlaceId) && Place(session.ManualNavigationPlaceId, out position))
+            {
+                placeId = session.ManualNavigationPlaceId;
+                targetIsManual = true;
+                return true;
+            }
             var now = session.Clock.Now;
             var schedule = session.Schedule;
             if (schedule != null)

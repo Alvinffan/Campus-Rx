@@ -165,3 +165,27 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 0
     secret: 1
+  - id: swan_friend
+    titleKey: achievement.swan_friend
+    descriptionKey: achievement.swan_friend.desc
+    eventId: swan.feed
+    count: 5
+    rewardMoney: 0
+    rewardMood: 5
+    secret: 0
+  - id: museum_buff
+    titleKey: achievement.museum_buff
+    descriptionKey: achievement.museum_buff.desc
+    eventId: museum.visit
+    count: 8
+    rewardMoney: 0
+    rewardMood: 4
+    secret: 0
+  - id: bookworm_job
+    titleKey: achievement.bookworm_job
+    descriptionKey: achievement.bookworm_job.desc
+    eventId: library.job
+    count: 3
+    rewardMoney: 20
+    rewardMood: 3
+    secret: 0

@@ -21,3 +21,7 @@ cat.name.09,药丸,Pill
 cat.name.10,当归,Danggui
 cat.name.11,黄芪,Huangqi
 cat.name.12,咪咪,Mimi
+interact.feed_swans,喂天鹅,Feed the swans
+wildlife.swans_fed,撒了一把饲料，天鹅一家围过来，“嗝——嗝——”叫了两声。心情变好了！（饲料还剩 {0} 包）,"You scatter some feed; the swan family gathers round and honks twice. Feeling great! ({0} bags of feed left)"
+wildlife.swans_fed_again,天鹅又吃了一点，叫了两声表示感谢。（饲料还剩 {0} 包）,"The swans nibble a bit more and honk their thanks. ({0} bags left)"
+wildlife.swans_watch_hint,你看了一会儿小天鹅排队游泳，心情变好了。（校园超市有卖天鹅饲料，可以来喂它们）,"You watch the cygnets paddle in a neat little line. Feeling better. (The campus shop sells swan feed.)"

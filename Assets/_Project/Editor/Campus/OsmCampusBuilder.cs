@@ -89,6 +89,12 @@ namespace CampusRx.Editor.Campus
             var boundary = PolygonUtil.Clean(OsmCampusData.Points(data.boundary).Select(p => p * ps).ToList());
             var roads = LoadRoads(data, config);
             var water = data.water.Select(w => (w.name, pts: PolygonUtil.Clean(OsmCampusData.Points(w.pts).Select(p => p * ps).ToList()))).ToList();
+            // The phone map is painted from the same data (MapPainter, consumed by PhoneSetup).
+            var mapSketch = new MapPainter.Sketch { boundary = boundary };
+            foreach (var w in water) mapSketch.water.Add(w.pts);
+            foreach (var r in roads) mapSketch.roads.Add((r.pts, r.width));
+            foreach (var a in data.areas)
+                mapSketch.areas.Add((a.kind, OsmCampusData.Points(a.pts).Select(p => p * ps).ToList()));
 
             // --- Gameplay buildings: a box at each mapped OSM building, door towards the nearest road ---
             var layout = GreyboxKit.LoadOrCreate<CampusLayout>(LayoutPath);
@@ -146,6 +152,7 @@ namespace CampusRx.Editor.Campus
                     continue;
                 }
                 footprints.Add(fp);
+                mapSketch.buildings.Add(fp);
                 BuildExtrusion(otherRoot, b, fp, config, mats, meshes);
             }
             foreach (var s in specs)
@@ -205,6 +212,11 @@ namespace CampusRx.Editor.Campus
             Vector3 spawnPos = new Vector3(spawnSpec.position.x, 0.05f, spawnSpec.position.y) + front * (spawnSpec.size.y * 0.5f + 4f);
             var player = GreyboxKit.CreatePlayerRig(spawnPos, spawnSpec.yaw, settings, inputActions, mats.grey.player, mats.grey.marker);
             gameplay.player = player;
+            foreach (var s in specs) mapSketch.places.Add(SpecCorners(s, 0f));
+            if (shopPlaced != null) mapSketch.places.Add(shopPlaced.footprint);
+            if (clubStage != null) mapSketch.places.Add(clubStage.footprint);
+            if (sportsFootprints.Count > 0) mapSketch.track = sportsFootprints[0];
+            MapPainter.Pending = mapSketch;
             var systems = CampusGameplayBuilder.Build(gameplay);
             CampusStage2Content.Build(gameplay, systems);
             PhoneSetup.Build(gameplay, systems);
@@ -299,6 +311,7 @@ namespace CampusRx.Editor.Campus
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
             WildlifeBuilder.Build(systems.session, water, roads.Select(r => (r.type, r.width, r.pts)).ToList(), footprints, boundary, config.waterLevel, config.swanLake, meshes);
+            ShopBuilder.WireSwans(systems.systems.GetComponent<CampusRx.Shop.ShopService>());
 
             {
                 // Draw calls: merge each building's decorative static cubes into one mesh per material.

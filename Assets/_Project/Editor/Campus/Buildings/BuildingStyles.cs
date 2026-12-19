@@ -35,6 +35,8 @@ namespace CampusRx.Editor.Campus
         public Material matProp, matCounter;
         /// <summary>Add every Mesh you create here (may be null: then the mesh stays in the scene).</summary>
         public List<Mesh> meshes;
+        /// <summary>Id of the building the player lives in (only that dorm gets the player's room set-up).</summary>
+        public string playerDormId;
     }
 
     /// <summary>Routes each gameplay building to its own builder file in Editor/Campus/Buildings.</summary>

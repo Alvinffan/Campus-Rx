@@ -41,8 +41,10 @@ namespace CampusRx.Editor.Campus
                 int i = b.v.Count;
                 b.v.Add(a); b.v.Add(bb); b.v.Add(cc); b.v.Add(dd);
                 for (int k = 0; k < 4; k++) b.n.Add(nrm);
-                if (Vector3.Dot(Vector3.Cross(bb - a, cc - a), nrm) >= 0f) { b.t.Add(i); b.t.Add(i + 2); b.t.Add(i + 1); b.t.Add(i); b.t.Add(i + 3); b.t.Add(i + 2); }
-                else { b.t.Add(i); b.t.Add(i + 1); b.t.Add(i + 2); b.t.Add(i); b.t.Add(i + 2); b.t.Add(i + 3); }
+                // Unity: a triangle faces Cross(b - a, c - a) (clockwise seen from the front). This used to be flipped, so every
+                // box showed its far faces (the ground-floor slab's visible face sat under the ground: grass showed through).
+                if (Vector3.Dot(Vector3.Cross(bb - a, cc - a), nrm) >= 0f) { b.t.Add(i); b.t.Add(i + 1); b.t.Add(i + 2); b.t.Add(i); b.t.Add(i + 2); b.t.Add(i + 3); }
+                else { b.t.Add(i); b.t.Add(i + 2); b.t.Add(i + 1); b.t.Add(i); b.t.Add(i + 3); b.t.Add(i + 2); }
             }
             Face(P(-1, 1, -1), P(1, 1, -1), P(1, 1, 1), P(-1, 1, 1), r * Vector3.up);
             Face(P(-1, -1, -1), P(-1, -1, 1), P(1, -1, 1), P(1, -1, -1), r * Vector3.down);

@@ -25,6 +25,8 @@ namespace CampusRx.Phone
         [SerializeField] PhoneConfig config;
         [SerializeField] HudStyle style;
         [SerializeField] SaveService saveService;
+        [Tooltip("Full-screen map (Enter on the map app); optional.")]
+        [SerializeField] CampusRx.UI.MapView bigMap;
         [SerializeField] InputActionAsset inputActions;
         [SerializeField] CampusRx.Quests.QuestService quests;
         [Tooltip("Optional: the 成就 app.")]
@@ -185,6 +187,12 @@ namespace CampusRx.Phone
             }
             if (app == App.Map)
             {
+                if (submit && bigMap != null)
+                {
+                    SetOpen(false);
+                    bigMap.SetOpen(true);
+                    return;
+                }
                 if (up && zoomIndex < ZoomLevels.Length - 1) zoomIndex++;
                 if (down && zoomIndex > 0) zoomIndex--;
                 return;
@@ -393,7 +401,7 @@ namespace CampusRx.Phone
         void RefreshMapLabels(GameTime now)
         {
             if (session.Campus == null) return;
-            string target = session.NavigationTargetId;
+            string target = !string.IsNullOrEmpty(session.ManualNavigationPlaceId) ? session.ManualNavigationPlaceId : session.NavigationTargetId;
             if (target == null && session.Schedule != null)
             {
                 if (session.Schedule.TryGetCurrent(now, out var cur)) target = cur.placeId;
@@ -623,6 +631,8 @@ namespace CampusRx.Phone
         }
 
 #if UNITY_EDITOR
+        public void SetBigMap(CampusRx.UI.MapView map) => bigMap = map;
+
         public void Configure(GameSession owner, PhoneService service, PhoneConfig settings, HudStyle hudStyle, SaveService save, InputActionAsset actions)
         {
             session = owner; phone = service; config = settings; style = hudStyle; saveService = save; inputActions = actions;

@@ -26,6 +26,10 @@ namespace CampusRx.Wildlife
         public ClockTime shoreWalkUntil = new ClockTime(18, 0);
         [Tooltip("Mood from watching the swans (once per game day).")]
         public float swanWatchMood = 2f;
+        [Tooltip("Shop item (Consumable) used to feed the swans.")]
+        public string swanFeedItemId = "swan_feed";
+        [Tooltip("Mood the first time you feed them on a game day.")]
+        public float swanFeedMood = 4f;
         [Tooltip("Players within this distance get the 'family on the road' toast.")]
         [Min(0f)] public float walkToastRadius = 35f;
         public Material swanBody, swanBeak, cygnetBody;

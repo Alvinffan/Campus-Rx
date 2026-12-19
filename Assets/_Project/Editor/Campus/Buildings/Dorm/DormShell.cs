@@ -97,12 +97,18 @@ namespace CampusRx.Editor.Campus
 
         // ------------------------------------------------------------------ slabs and walls
 
+        /// <summary>Half width of the ground-floor entrance opening in the front wall.</summary>
+        const float EntranceHalf = 1.5f;
+        /// <summary>Top of the ground-floor slab (m).</summary>
+        const float GroundFloorTop = 0.075f;
+
         static void Slab(DormMeshBatch b, DormLayout L, M m, int lv)
         {
             float y = L.Y(lv), hw = L.w * 0.5f, hd = L.d * 0.5f;
             if (lv == 0)
             {
-                b.Range(m.corrFloor, L.x0, L.x1, -0.1f, 0.01f, L.zBack + DormLayout.OuterWall, L.zFront, true);
+                // Top above the campus ground overlays (grass areas up to 0.03 m, roads up to 0.06 m) so they never show through.
+                b.Range(m.corrFloor, L.x0, L.x1, -0.1f, GroundFloorTop, L.zBack + DormLayout.OuterWall, L.zFront + DormLayout.OuterWall, true);
                 return;
             }
             float ya = y - DormLayout.Slab;
@@ -194,7 +200,7 @@ namespace CampusRx.Editor.Campus
                 wins.Add(new Vector2(cx - ww, cx + ww));
                 holes.Add(new Vector4(cx - ww, cx + ww, 0.9f, 2.5f));
             }
-            if (lv == 0) holes.Add(new Vector4(-1.5f, 1.5f, 0f, 2.8f));
+            if (lv == 0) holes.Add(new Vector4(-EntranceHalf, EntranceHalf, 0f, 2.8f));
             WallX(b, m.ext, -hw, hw, y, wallH, L.zFront, hd, holes);
             foreach (var wv in wins) WindowX(b, m, wv.x, wv.y, y + 0.9f, y + 2.5f, hd, 1f);
             // Slate pilasters between bays (the photo's dark columns, also outside).
@@ -353,11 +359,18 @@ namespace CampusRx.Editor.Campus
             foreach (var (z0, z1) in new[] { (zf - 0.02f, zf), (zc, zc + 0.02f) })
             {
                 if (lv == 0 && z0 < zc + 0.1f) continue; // ground floor: open lobby, no room wall
-                b.Range(m.wainscot, L.x0, L.x1, y, y + wh, z0, z1);
-                b.Range(m.seam, L.x0, L.x1, y + wh - 0.01f, y + wh + 0.01f, z0 - 0.005f, z1 + 0.005f);
-                b.Range(m.seam, L.x0, L.x1, y + wh * 0.5f - 0.005f, y + wh * 0.5f + 0.005f, z0 - 0.005f, z1 + 0.005f);
-                for (float x = L.x0 + 0.6f; x < L.x1; x += 0.6f)
-                    b.Range(m.seam, x - 0.005f, x + 0.005f, y, y + wh, z0 - 0.005f, z1 + 0.005f);
+                // Ground floor front wall: the wainscot stops at the entrance (it used to run across the doorway).
+                var spans = lv == 0
+                    ? new[] { (L.x0, -EntranceHalf), (EntranceHalf, L.x1) }
+                    : new[] { (L.x0, L.x1) };
+                foreach (var (xa, xb) in spans)
+                {
+                    b.Range(m.wainscot, xa, xb, y, y + wh, z0, z1);
+                    b.Range(m.seam, xa, xb, y + wh - 0.01f, y + wh + 0.01f, z0 - 0.005f, z1 + 0.005f);
+                    b.Range(m.seam, xa, xb, y + wh * 0.5f - 0.005f, y + wh * 0.5f + 0.005f, z0 - 0.005f, z1 + 0.005f);
+                    for (float x = xa + 0.6f; x < xb; x += 0.6f)
+                        b.Range(m.seam, x - 0.005f, x + 0.005f, y, y + wh, z0 - 0.005f, z1 + 0.005f);
+                }
             }
             // Suspended grid ceiling with long light panels.
             b.Range(m.ceiling, L.x0, L.x1, ch, ch + 0.03f, zc, zf);

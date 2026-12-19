@@ -43,7 +43,7 @@ MonoBehaviour:
     yaw: -179.38882
     size: {x: 23.490425, y: 12.52668}
     floors: 6
-    enterable: 0
+    enterable: 1
   - id: dorm_c
     objectName: "\u6587\u67A2\u82D12\u53F7\u697C"
     kind: 0
@@ -51,7 +51,7 @@ MonoBehaviour:
     yaw: 99.130974
     size: {x: 17.342186, y: 39.274662}
     floors: 6
-    enterable: 0
+    enterable: 1
   - id: teaching
     objectName: "\u6C42\u77E5\u697C / \u6559\u5B66\u697CA"
     kind: 1

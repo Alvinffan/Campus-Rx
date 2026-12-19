@@ -167,6 +167,7 @@ namespace CampusRx.Wildlife
             Vector3 look = s.Player.position - transform.position; look.y = 0f;
             if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(look);
             Enter(State.Purr);
+            WildlifeSounds.Raise(AnimalCall.CatMeow, transform.position);
             if (day == pettedDay)
             {
                 s.Toast("wildlife.cat_petted_again", name);

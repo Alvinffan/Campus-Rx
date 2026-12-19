@@ -59,13 +59,13 @@ MonoBehaviour:
     osmName: "\u6587\u8403\u82D11\u53F7\u697C"
     kind: 0
     floors: 6
-    enterable: 0
+    enterable: 1
     minSize: {x: 12, y: 8}
   - id: dorm_c
     osmName: "\u6587\u67A2\u82D12\u53F7\u697C"
     kind: 0
     floors: 6
-    enterable: 0
+    enterable: 1
     minSize: {x: 12, y: 8}
   - id: teaching
     osmName: "\u6C42\u77E5\u697C / \u6559\u5B66\u697CA"

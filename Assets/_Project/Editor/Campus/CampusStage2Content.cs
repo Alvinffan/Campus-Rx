@@ -73,7 +73,7 @@ namespace CampusRx.Editor.Campus
                     props = props, spec = spec, w = w, d = d,
                     storeyHeight = ctx.layout.floorHeight, wallThickness = ctx.layout.wallThickness,
                     balance = balance, save = save, session = systems.session, matProp = matProp, matCounter = matCounter,
-                    meshes = ctx.meshes,
+                    meshes = ctx.meshes, playerDormId = ctx.layout.spawnBuildingId,
                 };
                 BuildingStyles.Interior(ictx);
             }

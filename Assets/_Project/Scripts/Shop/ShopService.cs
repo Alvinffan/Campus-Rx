@@ -20,6 +20,8 @@ namespace CampusRx.Shop
         [SerializeField] QuestService quests;
 
         readonly HashSet<string> owned = new HashSet<string>();
+        readonly Dictionary<string, int> stock = new Dictionary<string, int>();
+        const string CountPrefix = FlagPrefix + "count.";
 
         public ShopConfig Config => config;
         public event System.Action Changed;
@@ -39,6 +41,19 @@ namespace CampusRx.Shop
         }
 
         public bool Owns(string id) => id != null && owned.Contains(id);
+
+        /// <summary>How many of a consumable the player has.</summary>
+        public int Count(string id) => id != null && stock.TryGetValue(id, out int n) ? n : 0;
+
+        /// <summary>Use up one of a consumable; false if there is none.</summary>
+        public bool Use(string id)
+        {
+            int n = Count(id);
+            if (n <= 0) return false;
+            stock[id] = n - 1;
+            Changed?.Invoke();
+            return true;
+        }
         public bool OwnsBike => Owns(BikeId());
 
         string BikeId()
@@ -67,7 +82,7 @@ namespace CampusRx.Shop
             if (item == null || session == null) return BuyResult.Locked;
             if (session.Clock != null && config != null && !config.IsOpenAt(session.Clock.Now.MinuteOfDay)) return BuyResult.Closed;
             if (!IsOnSale(item, out _)) return BuyResult.Locked;
-            if (item.kind != ShopItemKind.Snack && Owns(item.id)) return BuyResult.AlreadyOwned;
+            if (item.kind != ShopItemKind.Snack && item.kind != ShopItemKind.Consumable && Owns(item.id)) return BuyResult.AlreadyOwned;
             if (session.Stats.money < item.price) return BuyResult.NoMoney;
             switch (item.kind)
             {
@@ -90,6 +105,11 @@ namespace CampusRx.Shop
                     Own(item);
                     session.Toast("shop.bought_gear", Loc.Get(item.nameKey));
                     break;
+                case ShopItemKind.Consumable:
+                    session.ModifyStats(money: -item.price);
+                    stock[item.id] = Count(item.id) + 1;
+                    session.Toast("shop.bought_consumable", Loc.Get(item.nameKey), Count(item.id));
+                    break;
             }
             QuestEvents.Raise("shop.buy");
             QuestEvents.Raise("shop.buy." + item.id); // e.g. quests that need one particular thing
@@ -107,13 +127,22 @@ namespace CampusRx.Shop
         {
             data.flags.RemoveAll(f => f.StartsWith(FlagPrefix));
             foreach (var id in owned) data.flags.Add(FlagPrefix + id);
+            foreach (var kv in stock) if (kv.Value > 0) data.flags.Add(CountPrefix + kv.Key + "=" + kv.Value);
         }
 
         void OnLoaded(SaveData data)
         {
             owned.Clear();
+            stock.Clear();
             OutfitUnlocks.Clear();
             if (data.flags == null || config == null) { Changed?.Invoke(); return; }
+            foreach (var f in data.flags)
+            {
+                if (!f.StartsWith(CountPrefix)) continue;
+                int eq = f.IndexOf('=');
+                if (eq > CountPrefix.Length && int.TryParse(f.Substring(eq + 1), out int n))
+                    stock[f.Substring(CountPrefix.Length, eq - CountPrefix.Length)] = n;
+            }
             foreach (var item in config.items)
                 if (item != null && data.flags.Contains(FlagPrefix + item.id)) Own(item);
             Changed?.Invoke();
@@ -126,7 +155,7 @@ namespace CampusRx.Shop
         }
 
         /// <summary>Playtest hook: forget everything bought.</summary>
-        public void DebugReset() { owned.Clear(); OutfitUnlocks.Clear(); Changed?.Invoke(); }
+        public void DebugReset() { owned.Clear(); stock.Clear(); OutfitUnlocks.Clear(); Changed?.Invoke(); }
 #endif
     }
 }

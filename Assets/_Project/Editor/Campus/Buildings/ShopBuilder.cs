@@ -198,6 +198,16 @@ namespace CampusRx.Editor.Campus
             BuildBike(systems, shop, config);
         }
 
+        /// <summary>Swan feed comes from the shop: call after the wildlife is built.</summary>
+        internal static void WireSwans(CampusRx.Shop.ShopService shop)
+        {
+            foreach (var flock in Object.FindObjectsByType<CampusRx.Wildlife.SwanFlock>(FindObjectsSortMode.None))
+            {
+                flock.SetShop(shop);
+                EditorUtility.SetDirty(flock);
+            }
+        }
+
         /// <summary>Default goods (written when empty; new ids from code are appended, Inspector edits stay).</summary>
         static void SeedItems(ShopConfig config)
         {
@@ -209,6 +219,7 @@ namespace CampusRx.Editor.Campus
                 Snack("snack_sports", 5, 16f, 2f, "run"),
                 new ShopItem { id = "bike", nameKey = "shop.item.bike", kind = ShopItemKind.Bike, price = 120 },
                 new ShopItem { id = "umbrella", nameKey = "shop.item.umbrella", noteKey = "shop.note_umbrella", kind = ShopItemKind.Gear, price = 25 },
+                new ShopItem { id = "swan_feed", nameKey = "shop.item.swan_feed", noteKey = "shop.note_swan_feed", kind = ShopItemKind.Consumable, price = 4 },
                 Outfit("outfit_cardigan", 88, "top_cardigan_wine"),
                 Outfit("outfit_longskirt", 68, "bottom_longskirt_slate"),
                 Outfit("outfit_flats", 58, "shoes_flats_navy"),

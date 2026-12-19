@@ -166,6 +166,15 @@ MonoBehaviour:
     mood: 0
     outfitId: hair_curly_dark
     unlockQuest: birthday
+  - id: swan_feed
+    nameKey: shop.item.swan_feed
+    noteKey: shop.note_swan_feed
+    kind: 4
+    price: 4
+    energy: 0
+    mood: 0
+    outfitId: 
+    unlockQuest: 
   open:
     hour: 7
     minute: 0

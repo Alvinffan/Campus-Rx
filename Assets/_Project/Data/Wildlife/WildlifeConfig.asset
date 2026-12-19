@@ -29,6 +29,8 @@ MonoBehaviour:
     hour: 18
     minute: 0
   swanWatchMood: 2
+  swanFeedItemId: swan_feed
+  swanFeedMood: 4
   walkToastRadius: 35
   swanBody: {fileID: 2100000, guid: 065d8ec8916e54086ac30ee07642419f, type: 2}
   swanBeak: {fileID: 2100000, guid: 3433b48cb6c7c4b47957d0ae2dfbd585, type: 2}

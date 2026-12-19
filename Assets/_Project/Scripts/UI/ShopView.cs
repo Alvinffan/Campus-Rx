@@ -135,13 +135,14 @@ namespace CampusRx.UI
                 if (!has) continue;
                 var item = shown[i];
                 bool onSale = shop.IsOnSale(item, out var questKey);
-                bool owned = item.kind != ShopItemKind.Snack && shop.Owns(item.id);
+                bool owned = item.kind != ShopItemKind.Snack && item.kind != ShopItemKind.Consumable && shop.Owns(item.id);
                 bool afford = session.Stats.money >= item.price;
                 names[i].text = Loc.Get(item.nameKey);
                 names[i].color = onSale && (afford || owned) ? config.textColor : config.mutedColor;
                 string note;
                 if (!onSale) note = Loc.Get("shop.locked_note", questKey != null ? Loc.Get(questKey) : "?");
                 else if (item.kind == ShopItemKind.Snack) note = Loc.Get("canteen.effect", Mathf.RoundToInt(item.energy), Mathf.RoundToInt(item.mood));
+                else if (item.kind == ShopItemKind.Consumable) note = (string.IsNullOrEmpty(item.noteKey) ? "" : Loc.Get(item.noteKey)) + Loc.Get("shop.have_count", shop.Count(item.id));
                 else note = string.IsNullOrEmpty(item.noteKey) ? Loc.Get(item.kind == ShopItemKind.Bike ? "shop.note_bike" : item.kind == ShopItemKind.Gear ? "shop.note_gear" : "shop.note_outfit") : Loc.Get(item.noteKey);
                 notes[i].text = note;
                 prices[i].text = owned ? Loc.Get("shop.owned_tag") : Loc.Get("canteen.price", item.price);

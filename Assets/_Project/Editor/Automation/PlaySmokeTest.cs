@@ -377,6 +377,30 @@ namespace CampusRx.Editor.Automation
             Check(study != null && job != null, "library study and work-study boards exist");
             if (study == null || job == null || interactor == null) yield break;
             LibraryDesk.DebugReset();
+            // The reading hall is reachable on foot from the plaza (up the steps, through the glass doors).
+            var libPlace = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "library");
+            if (libPlace != null)
+            {
+                var navPath = new NavMeshPath();
+                bool walk = NavMesh.SamplePosition(libPlace.Entrance, out var from, 6f, NavMesh.AllAreas)
+                            && NavMesh.SamplePosition(study.Position, out var to, 2f, NavMesh.AllAreas)
+                            && NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, navPath)
+                            && navPath.status == NavMeshPathStatus.PathComplete;
+                Check(walk, "walk from the library plaza into the reading hall");
+            }
+            // 本草馆 exhibits tell facts.
+            var exhibits = Object.FindObjectsByType<MuseumExhibit>(FindObjectsSortMode.None);
+            Check(exhibits.Length >= 4, $"museum exhibits ({exhibits.Length})");
+            if (exhibits.Length > 0)
+            {
+                var museumPlace = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "museum");
+                bool inMuseum = StandFacing(exhibits[0].Position, 1.0f, exhibits[0].transform.forward);
+                yield return 0.4f;
+                Check(inMuseum && interactor.Current is MuseumExhibit, $"E prompt at a museum exhibit ({(interactor.Current != null ? interactor.Current.name : "none")})");
+                yield return PressKey(UnityEngine.InputSystem.Key.E);
+                yield return 0.3f;
+                yield return Screenshot("museum_exhibit");
+            }
             session.Clock.SetTime(new GameTime(0, 18 * 60 + 30));
             session.ModifyStats(energy: 100f);
             bool stood = StandFacing(study.Position, 1.0f, study.transform.forward);
@@ -1004,6 +1028,28 @@ namespace CampusRx.Editor.Automation
                 session.TeleportPlayer(new Vector3(eye.x, 0.05f, eye.z), Quaternion.LookRotation(swan - eye).eulerAngles.y);
                 yield return 1f;
                 yield return Screenshot("swans_walking");
+                // Feed them: swan feed from the shop, two honks, mood up.
+                var shopSvc = Object.FindAnyObjectByType<CampusRx.Shop.ShopService>();
+                var audio = Object.FindAnyObjectByType<CampusRx.Audio.CampusAudio>();
+                var feedItem = shopSvc != null ? shopSvc.Config.items.FirstOrDefault(i => i.id == "swan_feed") : null;
+                Check(feedItem != null, "the shop sells swan feed");
+                if (feedItem != null)
+                {
+                    var clockWas = session.Clock.Now;
+                    session.Clock.SetTime(new GameTime(clockWas.Day, 15 * 60));
+                    var bought = shopSvc.Buy(feedItem);
+                    Check(bought == CampusRx.Shop.ShopService.BuyResult.Bought && shopSvc.Count("swan_feed") == 1, $"swan feed bought ({bought}, {shopSvc.Count("swan_feed")})");
+                    Check(swanWatch[0].PromptKey == "interact.feed_swans", $"with feed the prompt is 喂天鹅 ({swanWatch[0].PromptKey})");
+                    float mood0 = session.Stats.mood;
+                    int calls = audio != null ? audio.AnimalCallsPlayed : 0;
+                    session.ModifyStats(mood: -20f);
+                    mood0 = session.Stats.mood;
+                    swanWatch[0].Interact(session);
+                    yield return 0.3f;
+                    Check(shopSvc.Count("swan_feed") == 0 && session.Stats.mood > mood0 && (audio == null || audio.AnimalCallsPlayed == calls + 1),
+                        $"feeding uses the feed, lifts the mood and the swans honk (feed {shopSvc.Count("swan_feed")}, mood {mood0:0} -> {session.Stats.mood:0}, calls {(audio != null ? audio.AnimalCallsPlayed : -1)})");
+                    yield return Screenshot("swans_fed");
+                }
             }
             var cats = Object.FindObjectsByType<CampusRx.Wildlife.CampusCat>();
             Check(cats.Length > 0, $"cats spawned ({cats.Length})");
@@ -1382,6 +1428,43 @@ namespace CampusRx.Editor.Automation
                     yield return 0.1f;
                     Check(!nav.LineVisible, "guide line can be switched off");
                     GameSettings.NavigationLine = navWas;
+
+                    // Big map: pick the library and go there (beats the class); then a free point; then cancel.
+                    var bigMap = Object.FindAnyObjectByType<CampusRx.UI.MapView>();
+                    Check(bigMap != null, "big campus map exists");
+                    if (bigMap != null)
+                    {
+                        yield return PressKey(UnityEngine.InputSystem.Key.M);
+                        yield return 0.3f;
+                        Check(bigMap.IsOpen && session.UiOpen, "M opens the big map");
+                        Check(bigMap.Select("library"), "the library is on the map list");
+                        yield return 0.2f;
+                        yield return Screenshot("big_map");
+                        yield return PressKey(UnityEngine.InputSystem.Key.Enter);
+                        yield return 0.3f;
+                        Check(!bigMap.IsOpen && session.ManualNavigationPlaceId == "library", $"Enter navigates to the library ({session.ManualNavigationPlaceId})");
+                        nav.Rebuild();
+                        yield return 0.1f;
+                        Check(nav.TargetPlaceId == "library" && nav.TargetIsManual && nav.LineVisible, $"guide line leads to the picked place ({nav.TargetPlaceId}, manual {nav.TargetIsManual})");
+                        yield return Screenshot("big_map_navigation");
+                        // Arrive: navigation clears itself.
+                        var libPlace = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "library");
+                        if (libPlace != null) session.TeleportPlayer(libPlace.Entrance + Vector3.up * 0.05f, 0f);
+                        yield return 0.3f;
+                        nav.Rebuild();
+                        Check(!session.HasManualNavigation, "navigation clears on arrival");
+                        bigMap.SetOpen(true);
+                        var point = libPlace != null ? libPlace.Entrance + new Vector3(30f, 0f, 30f) : Vector3.zero;
+                        bigMap.SelectPoint(point);
+                        bigMap.NavigateToSelection();
+                        Check(session.ManualNavigationPoint.HasValue && !bigMap.IsOpen, "a free point on the map can be the destination");
+                        bigMap.SetOpen(true);
+                        yield return PressKey(UnityEngine.InputSystem.Key.X);
+                        Check(!session.HasManualNavigation, "X cancels navigation");
+                        yield return PressKey(UnityEngine.InputSystem.Key.Escape);
+                        yield return 0.3f;
+                        Check(!bigMap.IsOpen && !session.UiOpen, "Esc closes the big map");
+                    }
                 }
             }
 

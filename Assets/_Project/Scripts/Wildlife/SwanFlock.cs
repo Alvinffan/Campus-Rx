@@ -14,6 +14,8 @@ namespace CampusRx.Wildlife
     {
         [SerializeField] GameSession session;
         [SerializeField] WildlifeConfig config;
+        [Tooltip("For feeding (swan feed from the campus shop); optional.")]
+        [SerializeField] CampusRx.Shop.ShopService shop;
         [Tooltip("Lake outline on the ground (x, z), world space.")]
         [SerializeField] Vector2[] lake;
         [SerializeField] float waterHeight = 0.04f;
@@ -45,6 +47,10 @@ namespace CampusRx.Wildlife
         readonly List<Bird> birds = new List<Bird>();
         Rect bounds;
         int toastDay = -1;
+
+#if UNITY_EDITOR
+        public void SetShop(CampusRx.Shop.ShopService service) => shop = service;
+#endif
 
         public bool AnyFamilyOnLand
         {
@@ -101,7 +107,7 @@ namespace CampusRx.Wildlife
                         fam.members.Add(prev);
                     }
                     fam.members.Add(Spawn(AnimalBodies.Swan(transform, config.swanBody, config.swanBeak), start, prev)); // father at the back
-                    fam.lead.t.gameObject.AddComponent<SwanWatch>().Init(config);
+                    fam.lead.t.gameObject.AddComponent<SwanWatch>().Init(config, shop);
                 }
                 fam.target = RandomWaterPoint();
                 families.Add(fam);

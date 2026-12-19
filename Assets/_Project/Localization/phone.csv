@@ -18,7 +18,7 @@ phone.app.timetable,课表,Timetable
 phone.app.messages,消息,Messages
 phone.app.messages_unread,消息 ({0}),Messages ({0})
 phone.app.map,地图,Map
-phone.keys_map,← → 切换   ↑ ↓ 缩放   Esc 关闭,← → switch   ↑ ↓ zoom   Esc close
+phone.keys_map,← → 切换   ↑ ↓ 缩放   Enter 大地图   Esc 关闭,← → switch   ↑ ↓ zoom   Enter big map   Esc close
 phone.keys_app,← → 切换   Esc 关闭,← → switch   Esc close
 phone.keys_list,← → 切换   ↑ ↓ 选择   回车 打开   Esc 关闭,← → switch   ↑ ↓ select   Enter open   Esc close
 phone.keys_thread,↑ ↓ 选择回复   回车 发送   Esc 返回,↑ ↓ pick reply   Enter send   Esc back

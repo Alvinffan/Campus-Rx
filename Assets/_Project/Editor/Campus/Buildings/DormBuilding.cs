@@ -7,6 +7,9 @@ namespace CampusRx.Editor.Campus
     /// <summary>The player's dorm building (宿舍楼, Reference/宿舍1-3): shell, facade, corridor, staircase and rooms.</summary>
     internal static class DormBuilding
     {
+        /// <summary>Narrowest room (m) that still fits the bunk-desk + wardrobe layout of DormRoomBuilder.</summary>
+        const float MinFurnishedRoomWidth = 3.2f;
+
         /// <summary>Outside + architecture (DormShell): every floor windowed, floors 1-3 walkable.</summary>
         public static bool BuildExterior(ExteriorContext ctx)
         {
@@ -41,6 +44,9 @@ namespace CampusRx.Editor.Campus
             var L = new DormLayout(ctx.w, ctx.d, ctx.storeyHeight, ctx.spec.floors);
             var mats = DormRoomBuilder.LoadMats();
             DormRoomBuilder.Result player = default;
+            bool playerDorm = ctx.spec.id == ctx.playerDormId;
+            // Other dorms: walk-in lobby, corridor and stairs; rooms only when there is space for the four-bed layout.
+            if (!playerDorm && L.roomW < MinFurnishedRoomWidth) return;
             for (int lv = 1; lv < DormLayout.HollowLevels; lv++)
                 for (int i = 0; i < DormLayout.RoomsPerFloor; i++)
                 {
@@ -48,7 +54,7 @@ namespace CampusRx.Editor.Campus
                     var r = DormRoomBuilder.Build(ctx.props, L, lv, i, mats);
                     if (lv == DormLayout.PlayerLevel && i == DormLayout.PlayerRoom) player = r;
                 }
-            SetupPlayerRoom(ctx, player);
+            if (playerDorm) SetupPlayerRoom(ctx, player);
         }
 
         static void SetupPlayerRoom(InteriorContext ctx, DormRoomBuilder.Result room)

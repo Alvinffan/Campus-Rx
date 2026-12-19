@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1bc8b0ec8b9f4b4fb885e58597e7f5a, type: 3}
+  m_Name: MapViewConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.UI.MapViewConfig
+  toggleBinding: <Keyboard>/m
+  toggleBindingGamepad: <Gamepad>/dpad/down
+  minZoom: 0.12
+  startZoom: 0.45
+  wheelZoomStep: 1.15
+  panSpeed: 0.7
+  labelsBelowZoom: 0.6
+  clickSlop: 6
+  iconPickRadius: 26
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 0.5
+  sortingOrder: 150
+  fontNames:
+  - PingFang SC
+  - Hiragino Sans GB
+  - Microsoft YaHei
+  - Noto Sans CJK SC
+  - Arial Unicode MS
+  - Arial
+  fontBaseSize: 28
+  titleFontSize: 40
+  rowFontSize: 26
+  labelFontSize: 20
+  hintFontSize: 20
+  mapSize: 960
+  listWidth: 640
+  rowHeight: 44
+  iconSize: 34
+  backdropColor: {r: 0.05, g: 0.06, b: 0.08, a: 0.82}
+  panelColor: {r: 0.97, g: 0.96, b: 0.93, a: 0.98}
+  frameColor: {r: 1, g: 1, b: 1, a: 1}
+  textColor: {r: 0.15, g: 0.15, b: 0.17, a: 1}
+  mutedColor: {r: 0.48, g: 0.48, b: 0.5, a: 1}
+  accentColor: {r: 0.18, g: 0.55, b: 0.42, a: 1}
+  selectedRowColor: {r: 1, g: 0.85, b: 0.45, a: 0.6}
+  playerColor: {r: 0.9, g: 0.3, b: 0.25, a: 1}
+  pinColor: {r: 0.9, g: 0.2, b: 0.3, a: 1}
+  labelColor: {r: 0.12, g: 0.13, b: 0.16, a: 1}
+  defaultIconColor: {r: 0.45, g: 0.45, b: 0.48, a: 1}
+  iconStyles:
+  - idPrefix: dorm
+    color: {r: 0.4, g: 0.62, b: 0.85, a: 1}
+  - idPrefix: teaching
+    color: {r: 0.52, g: 0.45, b: 0.76, a: 1}
+  - idPrefix: canteen
+    color: {r: 0.9, g: 0.55, b: 0.2, a: 1}
+  - idPrefix: lab
+    color: {r: 0.25, g: 0.52, b: 0.56, a: 1}
+  - idPrefix: library
+    color: {r: 0.22, g: 0.5, b: 0.78, a: 1}
+  - idPrefix: museum
+    color: {r: 0.64, g: 0.3, b: 0.47, a: 1}
+  - idPrefix: shop
+    color: {r: 0.38, g: 0.64, b: 0.3, a: 1}
+  - idPrefix: parcel
+    color: {r: 0.7, g: 0.4, b: 0.1, a: 1}
+  - idPrefix: sports
+    color: {r: 0.2, g: 0.55, b: 0.3, a: 1}
+  - idPrefix: club
+    color: {r: 0.78, g: 0.45, b: 0.62, a: 1}
+  - idPrefix: gate
+    color: {r: 0.55, g: 0.55, b: 0.55, a: 1}

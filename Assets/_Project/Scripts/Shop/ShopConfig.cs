@@ -14,6 +14,8 @@ namespace CampusRx.Shop
         Bike,
         /// <summary>Gear kept once bought (the umbrella opens by itself in the rain).</summary>
         Gear,
+        /// <summary>Kept in a stack and used up one at a time (swan feed).</summary>
+        Consumable,
     }
 
     [Serializable]

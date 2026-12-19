@@ -14,6 +14,9 @@ namespace CampusRx.Audio
         public AudioClip notifyClip;
         public AudioClip toastClip;
         public AudioClip canteenLoopClip;
+        [Tooltip("Black swans calling when fed (two honks).")]
+        public AudioClip swanClip;
+        public AudioClip catClip;
 
         [Header("Volumes")]
         [Range(0f, 1f)] public float masterVolume = 0.8f;
@@ -23,6 +26,9 @@ namespace CampusRx.Audio
         [Range(0f, 1f)] public float footstepVolume = 0.12f;
         [Range(0f, 1f)] public float notifyVolume = 0.45f;
         [Range(0f, 1f)] public float toastVolume = 0.25f;
+        [Range(0f, 1f)] public float animalVolume = 0.6f;
+        [Tooltip("3D distance range of animal calls (full volume within x, silent beyond y), metres.")]
+        public Vector2 animalDistance = new Vector2(4f, 35f);
 
         [Header("Bells: ring at every class start and end on days with classes")]
         public bool bellsEnabled = true;

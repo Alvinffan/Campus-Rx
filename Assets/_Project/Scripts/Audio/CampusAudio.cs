@@ -17,7 +17,8 @@ namespace CampusRx.Audio
         [SerializeField] PhoneService phone;
         [SerializeField] PlayerController player;
 
-        AudioClip bell, night, notify, toast, canteen;
+        AudioClip bell, night, notify, toast, canteen, swan, cat;
+        AudioSource animalSource;
         AudioSource[] canteenSources = System.Array.Empty<AudioSource>();
         AudioClip[] birds, steps;
         AudioSource ui, bellSource, nightSource, birdSource, stepSource;
@@ -42,6 +43,8 @@ namespace CampusRx.Audio
             notify = config.notifyClip != null ? config.notifyClip : SoundSynth.Notify(sr);
             toast = config.toastClip != null ? config.toastClip : SoundSynth.Toast(sr);
             canteen = config.canteenLoopClip != null ? config.canteenLoopClip : SoundSynth.CanteenLoop(sr);
+            swan = config.swanClip != null ? config.swanClip : SoundSynth.SwanHonks(sr);
+            cat = config.catClip != null ? config.catClip : SoundSynth.CatMeow(sr);
             birds = config.birdClips != null && config.birdClips.Length > 0 ? config.birdClips : MakeBirds(sr);
             steps = config.footstepClips != null && config.footstepClips.Length > 0 ? config.footstepClips : MakeSteps(sr);
 
@@ -55,6 +58,9 @@ namespace CampusRx.Audio
             birdSource.minDistance = 6f;
             birdSource.maxDistance = 60f;
             stepSource = Source("Steps", false);
+            animalSource = Source("Animals", true);
+            animalSource.minDistance = config.animalDistance.x;
+            animalSource.maxDistance = config.animalDistance.y;
             birdTimer = Random.Range(config.birdInterval.x, config.birdInterval.y);
         }
 
@@ -92,6 +98,7 @@ namespace CampusRx.Audio
             session.ToastRequested += OnToast;
             if (phone != null)
                 phone.Posted += OnPosted;
+            CampusRx.Wildlife.WildlifeSounds.Called += OnAnimal;
             subscribed = true;
             if (player != null)
                 lastPos = player.transform.position;
@@ -107,6 +114,20 @@ namespace CampusRx.Audio
             session.ToastRequested -= OnToast;
             if (phone != null)
                 phone.Posted -= OnPosted;
+            CampusRx.Wildlife.WildlifeSounds.Called -= OnAnimal;
+        }
+
+        public int AnimalCallsPlayed { get; private set; }
+
+        void OnAnimal(CampusRx.Wildlife.AnimalCall call, Vector3 at)
+        {
+            if (animalSource == null) return;
+            var clip = call == CampusRx.Wildlife.AnimalCall.SwanHonks ? swan : cat;
+            if (clip == null) return;
+            animalSource.transform.position = at + Vector3.up * 0.5f;
+            animalSource.pitch = Random.Range(0.94f, 1.06f);
+            animalSource.PlayOneShot(clip, config.animalVolume * config.masterVolume * GameSettings.EffectsVolume);
+            AnimalCallsPlayed++;
         }
 
         void Start()

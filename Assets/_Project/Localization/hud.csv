@@ -23,3 +23,14 @@ hud.class_started,{1}的{0}开始了！点名不等人哦,"{0} just started at {
 # 导航引导线 (NavigationGuide)
 nav.on,导航引导线：开（N 键切换）,Guide line on (N to toggle)
 nav.off,导航引导线：关（N 键切换）,Guide line off (N to toggle)
+map.title,校园地图,Campus Map
+map.current,当前导航：{0},Navigating to: {0}
+map.none,未设置,nothing
+map.point,地图上的标记点,the pin on the map
+map.selected,选中：{0}（约 {1} 米）· Enter 导航,Selected: {0} (about {1} m) · Enter to go
+map.selected_point,选中：地图上的点（约 {0} 米）· Enter 导航,Selected: a point on the map (about {0} m) · Enter to go
+map.hint,"WASD / 拖动 平移 · 滚轮 / Q E 缩放\n↑↓ 选地点 · 点击图标或任意位置 · 双击 / 右键 / Enter 导航\nX 取消导航 · Esc / M 关闭","WASD / drag to pan · wheel / Q E to zoom\n↑↓ pick a place · click an icon or anywhere · double-click / right-click / Enter to go\nX cancel navigation · Esc / M close"
+map.nav_set,导航到「{0}」：跟着地上的箭头走,Navigating to “{0}”: follow the arrows on the ground
+map.nav_set_point,导航到地图上的标记点：跟着地上的箭头走,Navigating to the pin: follow the arrows on the ground
+map.nav_cleared,已取消导航,Navigation cancelled
+map.arrived,到达目的地！,You've arrived!

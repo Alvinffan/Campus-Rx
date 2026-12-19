@@ -28,3 +28,7 @@ shop.item.umbrella,折叠伞,Folding umbrella
 shop.note_umbrella,下雨时在室外自动撑开，不会淋湿,"Opens by itself outdoors in the rain, so you stay dry"
 shop.note_gear,买一次一直能用,Yours to keep
 shop.bought_gear,买了「{0}」！,Bought “{0}”!
+shop.item.swan_feed,天鹅饲料（水禽专用）,Swan feed (waterfowl pellets)
+shop.note_swan_feed,去镜湖边喂天鹅（别喂面包哦）,"Feed the swans at the lake (not bread!)"
+shop.have_count,（已有 {0} 包）, (you have {0})
+shop.bought_consumable,买了「{0}」（现在有 {1} 份）,"Bought “{0}” (you now have {1})"

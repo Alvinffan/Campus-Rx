@@ -14,7 +14,7 @@ namespace CampusRx.Editor.Campus
     {
         const string DataDir = GreyboxKit.Root + "/Data";
         const string MapPath = GreyboxKit.Root + "/Art/UI/CampusMap.png";
-        const int MapResolution = 1024;
+        const int MapResolution = 2048;
 
         public static void Build(CampusGameplayBuilder.Context ctx, CampusGameplayBuilder.Result systems)
         {
@@ -37,6 +37,11 @@ namespace CampusRx.Editor.Campus
             var viewGo = new GameObject("Phone");
             var view = viewGo.AddComponent<PhoneView>();
             view.Configure(systems.session, service, phoneConfig, hudStyle, save, ctx.inputActions);
+            // Full-screen campus map (M / Enter on the phone's map app): pick a place or a point to navigate to.
+            var bigMap = systems.systems.AddComponent<CampusRx.UI.MapView>();
+            bigMap.Configure(systems.session, phoneConfig, GreyboxKit.LoadOrCreate<CampusRx.UI.MapViewConfig>(GreyboxKit.Root + "/Data/UI/MapViewConfig.asset"));
+            EditorUtility.SetDirty(bigMap);
+            view.SetBigMap(bigMap);
             EditorUtility.SetDirty(view);
 
             var camInput = Object.FindAnyObjectByType<ThirdPersonCameraInput>();
@@ -55,6 +60,17 @@ namespace CampusRx.Editor.Campus
             float half = Mathf.Max(b.extents.x, b.extents.z) - 25f; // trim the empty margin around the walls
             var centre = new Vector2(b.center.x, b.center.z);
 
+            // Painted campus map (roads, water, buildings) when the OSM builder left a sketch; else a photo from above.
+            if (MapPainter.Pending != null)
+            {
+                var painted = MapPainter.Paint(MapPainter.Pending, centre - Vector2.one * half, centre + Vector2.one * half, MapResolution);
+                MapPainter.Pending = null;
+                GreyboxKit.EnsureFolder(Path.GetDirectoryName(MapPath).Replace('\\', '/'));
+                File.WriteAllBytes(MapPath, painted.EncodeToPNG());
+                Object.DestroyImmediate(painted);
+                ImportMap(config, centre, half);
+                return;
+            }
             bool playerWasActive = ctx.player != null && ctx.player.activeSelf;
             if (ctx.player != null) ctx.player.SetActive(false);
             var camGo = new GameObject("_MapCam");
@@ -91,6 +107,11 @@ namespace CampusRx.Editor.Campus
                 if (ctx.player != null) ctx.player.SetActive(playerWasActive);
             }
 
+            ImportMap(config, centre, half);
+        }
+
+        static void ImportMap(PhoneConfig config, Vector2 centre, float half)
+        {
             AssetDatabase.ImportAsset(MapPath, ImportAssetOptions.ForceUpdate);
             if (AssetImporter.GetAtPath(MapPath) is TextureImporter importer)
             {

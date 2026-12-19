@@ -229,6 +229,49 @@ namespace CampusRx.Audio
         public static AudioClip Notify(int sr) => TwoTone("Synth_Notify", Midi(84), Midi(91), 0.09f, sr);
 
         /// <summary>Soft single pop (toasts).</summary>
+        /// <summary>Black swan: two bugling honks (a rising nasal whistle, rich in harmonics), about 1.2 s.</summary>
+        public static AudioClip SwanHonks(int sr)
+        {
+            float len = 1.25f;
+            var d = new float[Mathf.CeilToInt(len * sr)];
+            foreach (var (start, dur, f0, f1) in new[] { (0.02f, 0.34f, 560f, 760f), (0.62f, 0.42f, 600f, 820f) })
+            {
+                int s0 = Mathf.RoundToInt(start * sr), n = Mathf.CeilToInt(dur * sr);
+                float phase = 0f;
+                for (int i = 0; i < n && s0 + i < d.Length; i++)
+                {
+                    float u = i / (float)n;
+                    float f = Mathf.Lerp(f0, f1, Mathf.Sqrt(u)) * (1f + 0.012f * Mathf.Sin(u * 60f));
+                    phase += 2f * Mathf.PI * f / sr;
+                    float env = Mathf.Min(1f, u * 18f) * Mathf.Pow(1f - u, 0.6f);
+                    float v = Mathf.Sin(phase) + 0.7f * Mathf.Sin(2f * phase) + 0.55f * Mathf.Sin(3f * phase)
+                            + 0.35f * Mathf.Sin(4f * phase) + 0.15f * Mathf.Sin(6f * phase);
+                    d[s0 + i] += env * v;
+                }
+            }
+            return Make("Synth_SwanHonks", d, sr);
+        }
+
+        /// <summary>A cat's "mi-aow": pitch rises then falls, vowel colour from bright to dark, about 0.7 s.</summary>
+        public static AudioClip CatMeow(int sr)
+        {
+            float len = 0.75f;
+            var d = new float[Mathf.CeilToInt(len * sr)];
+            float phase = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float u = i / (float)d.Length;
+                float f = 480f + 380f * Mathf.Sin(Mathf.Clamp01(u * 1.3f) * Mathf.PI) - 60f * u;
+                phase += 2f * Mathf.PI * f / sr;
+                float bright = Mathf.Lerp(1f, 0.25f, u);           // i -> a -> u
+                float env = Mathf.Min(1f, u * 12f) * Mathf.Pow(1f - u, 1.2f);
+                float v = Mathf.Sin(phase) + bright * 0.8f * Mathf.Sin(2f * phase) + bright * 0.6f * Mathf.Sin(3f * phase)
+                        + bright * bright * 0.4f * Mathf.Sin(4f * phase);
+                d[i] = env * v;
+            }
+            return Make("Synth_CatMeow", d, sr);
+        }
+
         public static AudioClip Toast(int sr) => TwoTone("Synth_Toast", Midi(79), 0f, 0.07f, sr);
 
         static AudioClip TwoTone(string name, float f1, float f2, float noteLen, int sr)

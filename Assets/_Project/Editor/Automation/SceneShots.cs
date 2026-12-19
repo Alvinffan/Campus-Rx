@@ -1,3 +1,4 @@
+using System.Linq;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -138,6 +139,112 @@ namespace CampusRx.Editor.Automation
 
         /// <summary>操场: aerial and ground views of the track (Track mesh bounds) and the grandstand.</summary>
         /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.ShopArea → shop_top.png / shop_front.png</summary>
+        /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.DormEntrance → dorm_entry_*.png (lit, as in game).</summary>
+        public static void DormEntrance()
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 60f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 1500f;
+                PreviewKit.InitSigns();
+                foreach (var p in Object.FindObjectsByType<CampusRx.Core.CampusPlace>(FindObjectsSortMode.None))
+                {
+                    if (p.PlaceId == "gate" || !p.Enterable) continue;
+                    var t = p.transform;
+                    float hd = 0f;
+                    var spec = System.Array.Find(UnityEditor.AssetDatabase.LoadAssetAtPath<CampusRx.Editor.Campus.CampusLayout>(CampusRx.Editor.Campus.OsmCampusBuilder.LayoutPath).buildings, b => b.id == p.PlaceId);
+                    if (spec != null) hd = spec.size.y * 0.5f;
+                    Vector3 W(float x, float y, float z) => t.TransformPoint(new Vector3(x, y, z));
+                    Shoot(cam, W(0f, 1.6f, hd + 5f), W(0f, 1.2f, 0f), $"dorm_entry_{p.PlaceId}_outside.png");
+                    Shoot(cam, W(0f, 1.6f, hd - 0.6f), W(spec != null ? spec.size.x * 0.25f : 4f, 1.2f, hd - 3f), $"dorm_entry_{p.PlaceId}_door_right.png");
+                    Shoot(cam, W(0f, 1.6f, hd - 0.6f), W(spec != null ? -spec.size.x * 0.25f : -4f, 1.2f, hd - 3f), $"dorm_entry_{p.PlaceId}_door_left.png");
+                    Shoot(cam, W(0f, 1.6f, hd - 0.6f), W(0f, 1.2f, -hd), $"dorm_entry_{p.PlaceId}_door_ahead.png");
+                    // Third-person view as the player walks in: camera ~4 m behind, 2 m up.
+                    Shoot(cam, W(0f, 2.2f, hd + 3.5f), W(0f, 1.0f, hd - 1.5f), $"dorm_entry_{p.PlaceId}_follow_in.png");
+                    Shoot(cam, W(0f, 2.2f, hd + 0.5f), W(0f, 1.0f, hd - 4.5f), $"dorm_entry_{p.PlaceId}_follow_lobby.png");
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        /// <summary>Debug: logs the renderers a ray from the dorm_a door hits (fan of directions), nearest first.</summary>
+        public static void ProbeDormDoor()
+        {
+            CampusRx.Core.CampusPlace dorm = null;
+            foreach (var p in Object.FindObjectsByType<CampusRx.Core.CampusPlace>(FindObjectsSortMode.None)) if (p.PlaceId == "dorm_a") dorm = p;
+            if (dorm == null) return;
+            var spec = System.Array.Find(UnityEditor.AssetDatabase.LoadAssetAtPath<CampusRx.Editor.Campus.CampusLayout>(CampusRx.Editor.Campus.OsmCampusBuilder.LayoutPath).buildings, b => b.id == "dorm_a");
+            var t = dorm.transform; float hd = spec.size.y * 0.5f;
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"root {t.position} spec h-d {hd}");
+            foreach (var z in new[] { hd - 1f, hd - 3f, 0f })
+            {
+                var o = t.TransformPoint(new Vector3(0f, 3f, z));
+                foreach (var h in Physics.RaycastAll(o, Vector3.down, 6f).OrderBy(h => h.distance))
+                    sb.AppendLine($"  down z{z:0.0}: y {h.point.y:0.000} {h.collider.name} ({h.collider.GetType().Name})");
+            }
+            var rs = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            var lobbyPt = t.TransformPoint(new Vector3(0f, 0.04f, hd - 3f));
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                if (r.bounds.Contains(lobbyPt) || (r.bounds.min.y < 0.2f && r.bounds.max.y > -0.05f && r.bounds.Contains(new Vector3(lobbyPt.x, r.bounds.center.y, lobbyPt.z)) && r.bounds.size.y < 1f))
+                    sb.AppendLine($"  at lobby: {UnityEditor.AnimationUtility.CalculateTransformPath(r.transform, null)} mat {r.sharedMaterial?.name} y {r.bounds.min.y:0.000}..{r.bounds.max.y:0.000}");
+            foreach (var mr in t.GetComponentsInChildren<MeshRenderer>(true))
+                if (mr.name.Contains("Floor"))
+                {
+                    var mf = mr.GetComponent<MeshFilter>();
+                    sb.AppendLine($"  renderer {mr.name} enabled {mr.enabled} active {mr.gameObject.activeInHierarchy} mat {mr.sharedMaterial?.name} shader {mr.sharedMaterial?.shader.name} mesh {(mf != null && mf.sharedMesh != null ? mf.sharedMesh.vertexCount.ToString() : "null")} bounds {mr.bounds.min.y:0.000}..{mr.bounds.max.y:0.000}");
+                }
+            foreach (var (label, from, dir) in new[] {
+                ("outside->door", new Vector3(0f, 1.2f, hd + 5f), new Vector3(0f, 0f, -1f)),
+                ("door->right", new Vector3(0f, 1.6f, hd - 0.6f), new Vector3(spec.size.x * 0.25f, -0.4f, -2.4f)),
+                ("door->left", new Vector3(0f, 1.6f, hd - 0.6f), new Vector3(-spec.size.x * 0.25f, -0.4f, -2.4f)),
+                ("door->down", new Vector3(0f, 1.6f, hd - 1.5f), new Vector3(0f, -1f, 0f)) })
+            {
+                var ray = new Ray(t.TransformPoint(from), t.TransformDirection(dir).normalized);
+                var hits = new System.Collections.Generic.List<(float, string)>();
+                foreach (var r in rs)
+                    if (r.enabled && r.gameObject.activeInHierarchy && r.bounds.IntersectRay(ray, out float dist) && dist < 12f)
+                        hits.Add((dist, $"{UnityEditor.AnimationUtility.CalculateTransformPath(r.transform, null)} [{r.sharedMaterial?.name}] b={r.bounds.size}"));
+                hits.Sort((a, b) => a.Item1.CompareTo(b.Item1));
+                sb.AppendLine(label);
+                foreach (var h in hits.Take(8)) sb.AppendLine($"  {h.Item1:0.0} {h.Item2}");
+            }
+            Debug.Log("[Probe]\n" + sb);
+        }
+
+        /// <summary>Debug: dorm_a lobby shot with ground / areas / roads hidden.</summary>
+        public static void DormLobbyNoGround()
+        {
+            var hidden = new System.Collections.Generic.List<Renderer>();
+            foreach (var n in new[] { "Campus/Ground", "Campus/Areas", "Campus/Roads" })
+            {
+                var g = GameObject.Find(n);
+                if (g == null) continue;
+                foreach (var r in g.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hidden.Add(r); }
+            }
+            foreach (var r in hidden)
+                Debug.Log($"[Probe] {r.name}: {string.Join(", ", System.Array.ConvertAll(r.sharedMaterials, m => m == null ? "null" : $"{m.name} {m.shader.name} q{m.renderQueue} ztest {(m.HasProperty("_ZTest") ? m.GetFloat("_ZTest") : -1)} zwrite {(m.HasProperty("_ZWrite") ? m.GetFloat("_ZWrite") : -1)}"))} layer {r.gameObject.layer} prio {r.rendererPriority} sort {r.sortingOrder}");
+            try { DormEntrance(); }
+            finally { foreach (var r in hidden) r.enabled = true; }
+        }
+
+        /// <summary>Debug: dorm_a lobby shot with the corridor floor mesh lifted 0.3 m.</summary>
+        public static void DormLobbyLiftFloor()
+        {
+            var f = GameObject.Find("Campus/Buildings/文轩苑7号楼/Dorm_Shell/Dorm_dorm_a_M_Dorm_CorridorFloor");
+            if (f == null) { Debug.Log("[Probe] no floor"); return; }
+            var mesh = f.GetComponent<MeshFilter>().sharedMesh;
+            float lo = float.MaxValue; int near0 = 0;
+            foreach (var v in mesh.vertices) { lo = Mathf.Min(lo, v.y); if (Mathf.Abs(v.y - 0.075f) < 0.001f) near0++; }
+            Debug.Log($"[Probe] floor local {f.transform.localPosition} world {f.transform.position} scale {f.transform.lossyScale} minY {lo} vertsAt0.075 {near0}");
+            var p0 = f.transform.position;
+            f.transform.position = p0 + Vector3.up * 0.3f;
+            try { DormEntrance(); }
+            finally { f.transform.position = p0; }
+        }
+
         public static void ShopArea()
         {
             var go = new GameObject("_ShotCam");
