@@ -18,6 +18,12 @@ Shader "CampusRx/Sky"
         _CloudScale ("Cloud Scale", Range(0.1, 4)) = 1.1
         _CloudSpeed ("Cloud Drift Speed", Range(0, 0.05)) = 0.006
         _CloudBrightness ("Cloud Brightness", Range(0.5, 2)) = 1.15
+        _HillTint ("Distant Hills Tint", Color) = (0.50, 0.58, 0.60, 1)
+        _HillStrength ("Distant Hills Strength", Range(0, 1)) = 0.28
+        _HillHeight ("Distant Hills Height", Range(0, 0.15)) = 0.045
+        _CityTint ("Distant City Tint", Color) = (0.62, 0.64, 0.68, 1)
+        _CityStrength ("Distant City Strength", Range(0, 1)) = 0.22
+        _CityHeight ("Distant City Height", Range(0, 0.1)) = 0.026
     }
     SubShader
     {
@@ -34,6 +40,8 @@ Shader "CampusRx/Sky"
                 float4 _SunDir;
                 float _SunSize, _Stars, _HorizonSharpness;
                 float _CloudCoverage, _CloudOpacity, _CloudScale, _CloudSpeed, _CloudBrightness;
+                half4 _HillTint, _CityTint;
+                float _HillStrength, _HillHeight, _CityStrength, _CityHeight;
             CBUFFER_END
             struct A { float4 pos : POSITION; };
             struct V { float4 pos : SV_POSITION; float3 dir : TEXCOORD0; };
@@ -87,6 +95,30 @@ Shader "CampusRx/Sky"
                     float r = Hash(cell);
                     float star = step(0.985, r) * saturate(1.0 - length(frac(p) - 0.5) * 3.0);
                     col += star * _Stars * saturate(h * 5.0) * (0.6 + 0.4 * Hash(cell + 7.0));
+                }
+                // Distant hills and a city skyline around the horizon (behind every mesh; the far clip and fog
+                // hide the real ground before it). Sampled on a circle so the azimuth has no seam.
+                if (h < _HillHeight + _CityHeight && h > -0.25)
+                {
+                    float2 ring = normalize(v.xz + 1e-5);
+                    float lum = dot(_Horizon.rgb, float3(0.299, 0.587, 0.114));
+                    float hill = _HillHeight * (0.25 + 0.75 * Fbm(ring * 2.2 + 11.0)) * smoothstep(0.25, 0.55, Noise2(ring * 1.3 + 3.0) + 0.3);
+                    if (h < hill) col = lerp(col, _HillTint.rgb * lum, _HillStrength * (0.75 + 0.25 * saturate(1.0 - h / max(hill, 1e-4))));
+                    float az = (atan2(ring.y, ring.x) / 6.2831853 + 0.5) * 420.0;
+                    float cell = floor(az);
+                    float district = Noise2(ring * 3.1 + 7.0);
+                    float r = Hash(float3(cell, 3.0, 9.0));
+                    float tower = (district > 0.45 && r > 0.22) ? _CityHeight * (0.25 + 0.75 * r * r) * saturate((district - 0.45) * 5.0) : 0.0;
+                    float edge = frac(az);
+                    tower *= step(0.08, edge) * step(edge, 0.92) + step(0.5, Hash(float3(cell, 5.0, 1.0))); // gaps between some towers
+                    if (h < tower)
+                    {
+                        col = lerp(col, _CityTint.rgb * lum, _CityStrength);
+                        // Lit windows at night (stars curve = night strength).
+                        float2 win = float2(az * 5.0, h * 1600.0);
+                        float on = step(0.82, Hash(float3(floor(win), 2.0))) * step(0.3, frac(win.x)) * step(0.35, frac(win.y));
+                        col += half3(1.0, 0.78, 0.5) * on * saturate(_Stars) * 0.35;
+                    }
                 }
                 return half4(col, 1);
             }

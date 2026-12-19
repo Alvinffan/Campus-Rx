@@ -196,6 +196,8 @@ namespace CampusRx.Editor.Campus
             var gateRoot = BuildGates(env, data, boundary, roads, mats, ps);
             gameplay.gateRoot = gateRoot;
             BuildBoundary(env, boundary, config, data.gates.Select(g => new Vector2(g.x, g.y) * ps).ToList());
+            SurroundingsBuilder.Build(env, new Vector2(boundary.Min(p => p.x), boundary.Min(p => p.y)) - Vector2.one * 30f,
+                new Vector2(boundary.Max(p => p.x), boundary.Max(p => p.y)) + Vector2.one * 30f, meshes);
             var propDoors = specs.Select(sp => new StreetPropsBuilder.Door
             {
                 position = sp.position + new Vector2(Mathf.Sin(sp.yaw * Mathf.Deg2Rad), Mathf.Cos(sp.yaw * Mathf.Deg2Rad)) * (sp.size.y * 0.5f),

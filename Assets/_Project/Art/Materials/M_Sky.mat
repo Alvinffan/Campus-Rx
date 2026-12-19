@@ -27,20 +27,26 @@ Material:
     m_Ints: []
     m_Floats:
     - _AtmosphereThickness: 1
+    - _CityHeight: 0.026
+    - _CityStrength: 0.22
     - _CloudBrightness: 1.15
     - _CloudCoverage: 0.5
     - _CloudOpacity: 0.9
     - _CloudScale: 1.1
     - _CloudSpeed: 0.006
     - _Exposure: 1.1
+    - _HillHeight: 0.045
+    - _HillStrength: 0.28
     - _HorizonSharpness: 0.55
     - _Stars: 0
     - _SunDisk: 2
     - _SunSize: 0.04
     - _SunSizeConvergence: 5
     m_Colors:
+    - _CityTint: {r: 0.62, g: 0.6399999, b: 0.68, a: 1}
     - _Ground: {r: 0.827451, g: 0.8666667, b: 0.8784314, a: 1}
     - _GroundColor: {r: 0.827451, g: 0.8666667, b: 0.8784314, a: 1}
+    - _HillTint: {r: 0.5, g: 0.58, b: 0.6, a: 1}
     - _Horizon: {r: 0.827451, g: 0.8862745, b: 0.9254902, a: 1}
     - _SkyTint: {r: 0.49803922, g: 0.5019608, b: 0.52156866, a: 1}
     - _SunColor: {r: 1, g: 0.96, b: 0.88, a: 1}

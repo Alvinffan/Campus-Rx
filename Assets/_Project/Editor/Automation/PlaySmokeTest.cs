@@ -2337,6 +2337,20 @@ namespace CampusRx.Editor.Automation
                             Check(nightWindows != null && nightWindows.GlowLevel > 0.3f, $"the library glass glows at night ({nightWindows?.GlowLevel:0.00})");
                             yield return Screenshot("library_night");
                         }
+                        // Outside the wall: residential towers with lit windows, distant skyline in the sky.
+                        var around = GameObject.Find("Surroundings");
+                        var aroundLit = around != null ? around.transform.Find("NightWindows")?.GetComponent<Renderer>() : null;
+                        var towersR = around != null ? around.transform.Find("Towers_A")?.GetComponent<Renderer>() : null;
+                        Check(aroundLit != null && aroundLit.enabled && towersR != null, "towers outside the campus light their windows at night");
+                        if (towersR != null)
+                        {
+                            var tc = towersR.bounds.ClosestPoint(basePos);
+                            var fromDir = basePos - tc; fromDir.y = 0f; fromDir = fromDir.normalized;
+                            camGo.transform.position = tc + fromDir * 140f + Vector3.up * 20f;
+                            camGo.transform.LookAt(tc + Vector3.up * 30f);
+                            yield return 0.3f;
+                            yield return Screenshot("towers_night");
+                        }
                     }
                     Object.Destroy(camGo);
                 }

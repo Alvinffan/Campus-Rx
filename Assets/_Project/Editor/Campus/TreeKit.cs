@@ -304,10 +304,10 @@ namespace CampusRx.Editor.Campus
         /// <summary>Hanging willow twigs with narrow leaves (垂柳); stems run from the top edge downwards.</summary>
         static void PaintWillow(Canvas c, System.Random rng)
         {
-            c.Fill(new Color(0.50f, 0.62f, 0.32f));
-            for (int s = 0; s < 18; s++)
+            c.Fill(new Color(0.40f, 0.52f, 0.26f));
+            for (int s = 0; s < 30; s++)
             {
-                float x = R(rng, 30f, c.n - 30f);
+                float x = R(rng, 20f, c.n - 20f);
                 float len = R(rng, 0.6f, 0.97f) * c.n;
                 float sway = R(rng, -25f, 25f);
                 var prev = new Vector2(x, c.n - 2f);
@@ -316,14 +316,14 @@ namespace CampusRx.Editor.Campus
                 {
                     float t = (float)i / steps;
                     var p = new Vector2(x + sway * t * t, c.n - 2f - len * t);
-                    c.Line(prev, p, 1.6f, new Color(0.42f, 0.45f, 0.25f));
+                    c.Line(prev, p, 1.6f, new Color(0.34f, 0.38f, 0.22f));
                     float v = R(rng, 0.8f, 1.1f);
-                    var leafCol = new Color(0.52f * v, 0.66f * v, 0.30f * v);
+                    var leafCol = new Color(0.40f * v, 0.54f * v, 0.25f * v);
                     for (int side = -1; side <= 1; side += 2)
                     {
                         float ang = -Mathf.PI * 0.5f + side * R(rng, 0.25f, 0.6f);
                         var dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
-                        c.Ellipse(p + dir * 7f, 8f, 2.2f, ang, leafCol, 0.25f);
+                        c.Ellipse(p + dir * 8f, 10f, 3f, ang, leafCol, 0.25f);
                     }
                     prev = p;
                 }

@@ -33,7 +33,7 @@ namespace CampusRx.Core
         [Tooltip("Frame rate caps; 0 = unlimited.")]
         public int[] frameCaps = { 30, 60, 120, 0 };
         [Tooltip("Camera far clip per view distance option (near / medium / far), metres.")]
-        public float[] viewDistances = { 300f, 600f, 1000f };
+        public float[] viewDistances = { 400f, 1000f, 1500f };
 
         [Header("Look")]
         public Vector2 panelSize = new Vector2(760f, 950f);

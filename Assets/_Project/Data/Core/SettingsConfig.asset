@@ -30,9 +30,9 @@ MonoBehaviour:
   sensitivityStep: 0.25
   frameCaps: 1e0000003c0000007800000000000000i
   viewDistances:
-  - 300
-  - 600
+  - 400
   - 1000
+  - 1500
   panelSize: {x: 760, y: 950}
   titleFontSize: 40
   rowFontSize: 28
