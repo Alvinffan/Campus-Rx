@@ -120,6 +120,7 @@ namespace CampusRx.Editor.Campus
                 const float previewT = 10f / 24f;
                 TrilightProbe.Apply(dayConfig.ambientSky.Evaluate(previewT), dayConfig.ambientEquator.Evaluate(previewT), dayConfig.ambientGround.Evaluate(previewT));
                 CampusRx.Editor.Art.SkyReflection.Build();
+                CampusRx.Editor.Art.CloudShadowSetup.Setup();
                 var lamps = ctx.campusRoot.GetComponentsInChildren<MeshRenderer>(true)
                     .Where(r => r.sharedMaterial != null && r.sharedMaterial.name == "M_Prop_LampGlow").ToArray();
                 var so = new SerializedObject(lighting);

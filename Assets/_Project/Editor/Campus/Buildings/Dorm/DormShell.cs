@@ -135,6 +135,7 @@ namespace CampusRx.Editor.Campus
             r.sharedMaterial = GreyboxKit.LoadOrCreateMaterial("M_NightWindow", new Color(1f, 0.7f, 0.4f));
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+            r.enabled = false; // NightWindows turns them on at night
             glowVerts.Clear();
         }
 
