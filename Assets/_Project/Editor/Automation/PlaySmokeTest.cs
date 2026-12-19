@@ -323,6 +323,9 @@ namespace CampusRx.Editor.Automation
             var lighting = Object.FindAnyObjectByType<DayLighting>();
             Check(weather.IsRaining && !weather.Indoors && (lighting == null || lighting.Overcast > 0.3f), $"forced shower: raining outdoors, sky overcast ({lighting?.Overcast:0.00})");
             yield return Screenshot("rain");
+            var wet = Object.FindAnyObjectByType<CampusRx.Weather.WetSurfaces>();
+            Check(wet != null && wet.Wetness > 0f, $"the ground starts getting wet ({wet?.Wetness:0.00})");
+            if (wet != null) { wet.DebugSetWetness(1f); yield return 0.2f; yield return Screenshot("rain_wet"); }
             float mood = session.Stats.mood;
             session.Clock.JumpTo(session.Clock.Now.AddMinutes(20));
             yield return 0.3f;

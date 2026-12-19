@@ -61,6 +61,23 @@ namespace CampusRx.Editor.Campus
                 host.GetComponent<CampusRx.Shop.ShopService>(), ps, audio, umbrella);
             EditorUtility.SetDirty(weather);
 
+            // Wet paving in the rain (darker, glossier); grass barely.
+            var wet = host.AddComponent<WetSurfaces>();
+            var entries = new System.Collections.Generic.List<WetSurfaces.Entry>();
+            void Wet(string name, float smooth, float darken)
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>($"{GreyboxKit.Root}/Art/Materials/{name}.mat");
+                if (m != null) entries.Add(new WetSurfaces.Entry { material = m, wetSmoothness = smooth, wetDarken = darken });
+                else Debug.LogWarning($"[Campus Rx] Wet surfaces: {name} not found.");
+            }
+            Wet("M_Road_Asphalt", 0.6f, 0.62f);
+            Wet("M_Grey_Path", 0.55f, 0.72f);
+            Wet("M_Grey_Area_parking", 0.58f, 0.68f);
+            Wet("M_Grey_Area_stadium", 0.5f, 0.75f);
+            Wet("M_Grey_Ground", 0.15f, 0.88f);
+            wet.Configure(entries.ToArray());
+            EditorUtility.SetDirty(wet);
+
             // NPC umbrellas: an inactive template under the spawner, copied onto NPCs at runtime.
             var spawner = Object.FindAnyObjectByType<CampusRx.NPC.NpcSpawner>();
             if (spawner != null)
