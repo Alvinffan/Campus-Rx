@@ -27,6 +27,10 @@ namespace CampusRx.Interactions
         [Tooltip("Shifts per day.")]
         [Min(1)] public int jobShiftsPerDay = 1;
         [Min(0f)] public float jobMinEnergy = 20f;
+        [Tooltip("整理书籍 mini-game: share of jobPay paid even with no book shelved right; the rest scales with the score.")]
+        [Range(0f, 1f)] public float jobBasePayFraction = 0.4f;
+        [Tooltip("Extra yuan for a perfect cart.")]
+        [Min(0)] public int jobPerfectBonus = 10;
 
         public bool IsOpenAt(int minuteOfDay) => minuteOfDay >= open.Minutes && minuteOfDay < close.Minutes;
     }

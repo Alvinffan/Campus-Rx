@@ -23,6 +23,15 @@ namespace CampusRx.Editor.Campus
     }
 
     [Serializable]
+    public sealed class PlaceFacing
+    {
+        public string id;
+        [Tooltip("OSM name of a lake, building or gate the front door should face (the box face pointing most towards it).")]
+        public string toward;
+        public PlaceFacing(string id, string toward) { this.id = id; this.toward = toward; }
+    }
+
+    [Serializable]
     public sealed class RoadWidth
     {
         public string highway;
@@ -146,10 +155,18 @@ namespace CampusRx.Editor.Campus
             new OsmPlaceMapping("canteen_1", "学生第一食堂", BuildingKind.Canteen, 3, true, new Vector2(28f, 20f)),
             new OsmPlaceMapping("canteen_2", "学生第二食堂", BuildingKind.Canteen, 3, false, new Vector2(20f, 16f)),
             new OsmPlaceMapping("lab", "药学院实验楼", BuildingKind.Lab, 6, true, new Vector2(24f, 18f)),
-            new OsmPlaceMapping("library", "图书馆", BuildingKind.Library, 7, false, new Vector2(20f, 16f)),
-            new OsmPlaceMapping("museum", "药学博物馆", BuildingKind.Museum, 3, false, new Vector2(14f, 12f)),
+            new OsmPlaceMapping("library", "图书馆", BuildingKind.Library, 7, true, new Vector2(20f, 16f)),
+            new OsmPlaceMapping("museum", "药学博物馆", BuildingKind.Museum, 3, true, new Vector2(14f, 12f)),
+        };
+        [Tooltip("Places whose front door faces a landmark instead of the nearest road. 图书馆 / 药学博物馆 face 镜湖 and the 1936 plaza (Reference/图书馆和镜湖.png, 部分地图.jpeg).")]
+        public PlaceFacing[] placeFacing =
+        {
+            new PlaceFacing("library", "镜湖"),
+            new PlaceFacing("museum", "镜湖"),
         };
         public string spawnBuildingId = "dorm_a";
+        [Tooltip("校园超市: how far along from the dorm door towards the sports ground it is placed (0 = by the dorm, 1 = at the track).")]
+        [Range(0f, 1f)] public float shopTowardSports = 0.45f;
         [Tooltip("OSM name of the lake with the black swans.")]
         public string swanLake = "镜湖";
 

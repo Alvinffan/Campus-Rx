@@ -137,6 +137,32 @@ namespace CampusRx.Editor.Automation
         }
 
         /// <summary>操场: aerial and ground views of the track (Track mesh bounds) and the grandstand.</summary>
+        /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.ShopArea → shop_top.png / shop_front.png</summary>
+        public static void ShopArea()
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 60f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
+                PreviewKit.InitSigns();
+                var shop = GameObject.Find("CampusShop");
+                var track = GameObject.Find("SportsGround/Track");
+                CampusRx.Core.CampusPlace dorm = null;
+                foreach (var p in Object.FindObjectsByType<CampusRx.Core.CampusPlace>(FindObjectsSortMode.None))
+                    if (p.PlaceId == "dorm_a") dorm = p;
+                if (shop == null || dorm == null) { Debug.LogWarning("[Campus Rx] ShopArea: no shop / dorm."); return; }
+                Vector3 a = dorm.Entrance, s = shop.transform.position;
+                Vector3 t = track != null ? track.GetComponent<Renderer>().bounds.center : s;
+                Vector3 mid = (a + s + t) / 3f;
+                float span = Mathf.Max(Vector3.Distance(a, t), Vector3.Distance(a, s)) * 1.1f + 30f;
+                Shoot(cam, mid + Vector3.up * span + Vector3.back * 0.01f, mid, "shop_top.png");
+                Shoot(cam, s + shop.transform.forward * 14f + Vector3.up * 4f, s + Vector3.up * 1.5f, "shop_front.png");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         public static void SportsGround()
         {
             var go = new GameObject("_ShotCam");
@@ -198,6 +224,30 @@ namespace CampusRx.Editor.Automation
                         Shoot(cam, c + d * 140f + Vector3.up * 6f, c + Vector3.up * 10f, $"library_ring_{k}.png");
                     }
                     Shoot(cam, c + Vector3.up * 260f + f * 1f, c, "library_top.png");
+                    var hall = GameObject.Find("Reading_Hall");
+                    if (hall != null)
+                    {
+                        var ht = hall.transform; // building-local frame (Props under the library root)
+                        var hb = hall.GetComponent<Renderer>().bounds;
+                        float floorY = hb.min.y + 0.1f;
+                        Vector3 door = ht.TransformPoint(new Vector3(0f, 0f, 0f));
+                        Vector3 inDoor = new Vector3(c.x, floorY + 1.4f, c.z) + f * (hb.extents.magnitude * 0.05f);
+                        var studyT = ht.parent.Find("StudySeat");
+                        var cartT = ht.parent.Find("ReturnCart");
+                        Shoot(cam, hb.center + f * (hb.extents.z * 0.0f) + Vector3.up * 0.5f - f * 2f, hb.center - f * 8f, "library_hall_center.png");
+                        if (cartT != null) Shoot(cam, cartT.position + cartT.forward * 3.5f + Vector3.up * 1.6f, cartT.position + Vector3.up * 0.6f, "library_hall_cart.png");
+                        if (studyT != null) Shoot(cam, studyT.position + studyT.forward * -3f + studyT.right * 2f + Vector3.up * 1.8f, studyT.position + studyT.forward * 2f, "library_hall_study.png");
+                        // From just inside the doorway, looking in.
+                        var lib = ht.parent.parent;
+                        Shoot(cam, lib.TransformPoint(new Vector3(0f, 6.2f, (hb.max - hb.min).z * 0f)) , lib.TransformPoint(new Vector3(-6f, 5.2f, -10f)), "library_hall_entry.png");
+                    }
+                    var exhibit = GameObject.Find("Exhibition_Hall");
+                    if (exhibit != null)
+                    {
+                        var eb = exhibit.GetComponent<Renderer>().bounds;
+                        var mus = exhibit.transform.parent.parent;
+                        Shoot(cam, mus.TransformPoint(new Vector3(0f, 2f, mus.GetComponent<CampusRx.Core.CampusPlace>() != null ? 4f : 4f)), mus.TransformPoint(new Vector3(0f, 1.2f, -6f)), "museum_hall.png");
+                    }
                     var museum = GameObject.Find("Museum_Exterior");
                     if (museum != null)
                     {

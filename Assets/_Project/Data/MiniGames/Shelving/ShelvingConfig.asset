@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41d8b8bace9b04d1abf79bdc65a52081, type: 3}
+  m_Name: ShelvingConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.MiniGames.Shelving.ShelvingConfig
+  sections:
+  - letter: R
+    nameKey: shelving.section.r
+    color: {r: 0.6901961, g: 0.2901961, b: 0.24705882, a: 1}
+  - letter: Q
+    nameKey: shelving.section.q
+    color: {r: 0.24705882, g: 0.49019608, b: 0.30588236, a: 1}
+  - letter: O
+    nameKey: shelving.section.o
+    color: {r: 0.23137255, g: 0.41568628, b: 0.56078434, a: 1}
+  - letter: H
+    nameKey: shelving.section.h
+    color: {r: 0.6901961, g: 0.5411765, b: 0.22745098, a: 1}
+  - letter: I
+    nameKey: shelving.section.i
+    color: {r: 0.47843137, g: 0.32156864, b: 0.5882353, a: 1}
+  - letter: K
+    nameKey: shelving.section.k
+    color: {r: 0.47843137, g: 0.38431373, b: 0.3137255, a: 1}
+  books:
+  - titleKey: shelving.book.pharmacology
+    letter: R
+  - titleKey: shelving.book.pharmaceutics
+    letter: R
+  - titleKey: shelving.book.tcm
+    letter: R
+  - titleKey: shelving.book.anatomy
+    letter: R
+  - titleKey: shelving.book.natural_products
+    letter: R
+  - titleKey: shelving.book.bencao
+    letter: R
+  - titleKey: shelving.book.biochem
+    letter: Q
+  - titleKey: shelving.book.cell
+    letter: Q
+  - titleKey: shelving.book.micro
+    letter: Q
+  - titleKey: shelving.book.botany
+    letter: Q
+  - titleKey: shelving.book.organic
+    letter: O
+  - titleKey: shelving.book.analytical
+    letter: O
+  - titleKey: shelving.book.calculus
+    letter: O
+  - titleKey: shelving.book.physchem
+    letter: O
+  - titleKey: shelving.book.english
+    letter: H
+  - titleKey: shelving.book.grammar
+    letter: H
+  - titleKey: shelving.book.classical_chinese
+    letter: H
+  - titleKey: shelving.book.honglou
+    letter: I
+  - titleKey: shelving.book.tang_poems
+    letter: I
+  - titleKey: shelving.book.fortress
+    letter: I
+  - titleKey: shelving.book.ordinary_world
+    letter: I
+  - titleKey: shelving.book.shiji
+    letter: K
+  - titleKey: shelving.book.world_geo
+    letter: K
+  - titleKey: shelving.book.china_history
+    letter: K
+  booksPerRound: 12
+  timeLimit: 45
+  wrongPenaltySeconds: 3
+  smudgeEvery: 3
+  introSeconds: 10
+  summarySeconds: 6
+  feedbackSeconds: 0.9
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 0.5
+  sortingOrder: 200
+  fontNames:
+  - PingFang SC
+  - Hiragino Sans GB
+  - Microsoft YaHei
+  - Noto Sans CJK SC
+  - Arial Unicode MS
+  - Arial
+  fontBaseSize: 32
+  titleFontSize: 40
+  bookFontSize: 46
+  callFontSize: 36
+  shelfFontSize: 30
+  smallFontSize: 26
+  boardSize: {x: 1560, y: 880}
+  bookCardSize: {x: 620, y: 230}
+  shelfSize: {x: 210, y: 300}
+  shelfSpacing: 24
+  backdropColor: {r: 0, g: 0, b: 0, a: 0.55}
+  boardColor: {r: 0.96, g: 0.94, b: 0.89, a: 0.98}
+  cardColor: {r: 1, g: 1, b: 1, a: 1}
+  textColor: {r: 0.16, g: 0.14, b: 0.12, a: 1}
+  mutedColor: {r: 0.45, g: 0.42, b: 0.38, a: 1}
+  accentColor: {r: 0.36, g: 0.24, b: 0.14, a: 1}
+  selectedColor: {r: 1, g: 0.82, b: 0.35, a: 1}
+  goodColor: {r: 0.16, g: 0.58, b: 0.28, a: 1}
+  badColor: {r: 0.8, g: 0.24, b: 0.2, a: 1}

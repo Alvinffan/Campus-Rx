@@ -26,21 +26,42 @@ namespace CampusRx.Editor.Campus
             public Transform parcelPoint;
         }
 
+        /// <summary>Unit vector from <paramref name="c"/> to the nearest point of any road (so the shop front faces the path).</summary>
+        static Vector2 NearestRoadFacing(Vector2 c, List<(List<Vector2> pts, float width)> roads)
+        {
+            float best = float.MaxValue;
+            Vector2 dir = Vector2.up;
+            foreach (var (pts, _) in roads)
+                for (int i = 0; i + 1 < pts.Count; i++)
+                {
+                    Vector2 a = pts[i], b = pts[i + 1], ab = b - a;
+                    float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(c - a, ab) / ab.sqrMagnitude) : 0f;
+                    Vector2 p = a + ab * t;
+                    float d = (p - c).sqrMagnitude;
+                    if (d < best && d > 1e-4f) { best = d; dir = (p - c).normalized; }
+                }
+            return dir;
+        }
+
         public static Placed Build(Transform env, BuildingSpec near, List<List<Vector2>> footprints,
-            List<(List<Vector2> pts, float width)> roads, List<List<Vector2>> water, List<Vector2> boundary)
+            List<(List<Vector2> pts, float width)> roads, List<List<Vector2>> water, List<Vector2> boundary,
+            Vector2? toward = null, float towardFraction = 0f)
         {
             Vector2 fwd = new Vector2(Mathf.Sin(near.yaw * Mathf.Deg2Rad), Mathf.Cos(near.yaw * Mathf.Deg2Rad));
             Vector2 door = near.position + fwd * (near.size.y * 0.5f);
+            // Aim between the dorm and the sports ground (on the way to the track), else right by the dorm door.
+            Vector2 aim = toward.HasValue ? Vector2.Lerp(door, toward.Value, towardFraction) : door;
             float best = float.MaxValue;
             Vector2 bestPos = default, bestFacing = default;
-            for (float r = 8f; r <= 60f; r += 2f)
+            for (float r = toward.HasValue ? 0f : 8f; r <= 70f; r += 2f)
                 for (int a = 0; a < 48; a++)
                 {
                     float ang = a * 7.5f * Mathf.Deg2Rad;
                     Vector2 dir = new Vector2(Mathf.Sin(ang), Mathf.Cos(ang));
-                    Vector2 c = door + dir * r;
-                    Vector2 facing = (door - c).normalized; // shop front towards the dorm door
-                    float cost = r + (1f - Vector2.Dot(dir, fwd)) * 6f;
+                    Vector2 c = aim + dir * r;
+                    if (Vector2.Distance(c, door) < 8f) continue;
+                    Vector2 facing = toward.HasValue ? NearestRoadFacing(c, roads) : (door - c).normalized; // shop front towards the path
+                    float cost = toward.HasValue ? r : r + (1f - Vector2.Dot(dir, fwd)) * 6f;
                     if (cost >= best || !ClubStageBuilder.IsFree(c, facing, Size, Clearance, footprints, roads, water, boundary))
                         continue;
                     best = cost; bestPos = c; bestFacing = facing;
@@ -56,7 +77,8 @@ namespace CampusRx.Editor.Campus
             root.rotation = Quaternion.LookRotation(new Vector3(bestFacing.x, 0f, bestFacing.y));
             var placed = new Placed { root = root, footprint = ClubStageBuilder.Rect(bestPos, bestFacing, Size, Clearance, 1f) };
             Geometry(placed);
-            Debug.Log($"[Campus Rx] Campus shop placed {Vector2.Distance(bestPos, door):0} m from '{near.id}'.");
+            Debug.Log($"[Campus Rx] Campus shop placed {Vector2.Distance(bestPos, door):0} m from '{near.id}'" +
+                      (toward.HasValue ? $", {Vector2.Distance(bestPos, toward.Value):0} m from the sports ground." : "."));
             return placed;
         }
 

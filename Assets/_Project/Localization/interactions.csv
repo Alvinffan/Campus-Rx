@@ -57,8 +57,8 @@ thief.spotted,他好像发现你了，快步走开了……从背后悄悄靠近
 thief.photo_taken,咔嚓！拍到了他的正脸和外卖袋,Click! Got his face and the takeaway bag
 interact.queue_join,排队,Join the line
 # 图书馆 自习 / 勤工助学 (LibraryDesk)
-interact.study,去图书馆自习,Study in the library
-interact.library_job,勤工助学：整理书架,Work-study: shelve books
+interact.study,坐下自习,Sit down and study
+interact.library_job,勤工助学：整理还书车,Work-study: shelve the returned books
 library.sign_study,自习室,Study Room
 library.sign_job,勤工助学,Work-Study
 library.closed,图书馆还没开（开放 {0}:{1:00}–{2}:{3:00}）,The library is closed (open {0}:{1:00}–{2}:{3:00})
@@ -71,3 +71,26 @@ library.job_paid,整理了两个小时书架，拿到 ¥{0} 勤工助学补贴,"
 curfew.reminder,人呢？{0}:{1:00} 门禁了，宿管阿姨可不等人啊！,"Where are you? Curfew's at {0}:{1:00} and the dorm auntie won't wait!"
 curfew.late,宿管阿姨：“几点了还回来？下次早点！”（登记了晚归）,"Dorm auntie: “Do you know what time it is? Earlier next time!” (late return logged)"
 curfew.counselor,同学，宿管反映你已经晚归 {0} 次了。注意作息和安全，有事可以随时找我聊聊。,"The dorm staff say you've come back late {0} times. Please mind your sleep and safety; come and talk to me any time."
+library.job_paid_sorted,整理还书车：放对 {0}/{1} 本，拿到 ¥{2} 勤工助学补贴,"Returned books: {0}/{1} shelved right, ¥{2} work-study pay"
+library.job_quit,没整理完就走了……这班不算钱,"Left before finishing… no pay for this shift"
+library.hall.desk,借还服务台,Circulation Desk
+library.hall.quiet,请保持安静,Please Keep Quiet
+library.hall.stacks,书库 · 开架借阅,Open Stacks
+library.hall.reading,阅览区,Reading Area
+interact.museum_exhibit,看展品,Look at the exhibit
+museum.hall.title,本草馆 · 中国药学史陈列,Museum of Pharmacy · History of Chinese Medicine
+museum.hall.specimens,药用植物标本,Medicinal Plant Specimens
+museum.fact.cabinet.0,百子柜：中药房装饮片的药斗柜，抽屉又多又小，每个抽屉常分格放两三味药,"The 'hundred-drawer' cabinet holds sliced herbs; each little drawer often has two or three herbs in compartments"
+museum.fact.cabinet.1,药斗的排法叫“斗谱”：常用药放在中间顺手的位置，药性相反的药不放在一起,"The drawer layout is a craft: common herbs sit in easy reach, incompatible herbs are kept apart"
+museum.fact.cabinet.2,熟练的药工抓药不用看抽屉，伸手一拉就是要的那味药,"A skilled apothecary pulls the right drawer without even looking"
+museum.fact.mortar.0,药碾子（铁船）把药材碾成粉，碾轮在船形槽里来回推,"The iron 'boat' mill: a wheel rolled back and forth grinds herbs into powder"
+museum.fact.mortar.1,研钵适合研磨少量药粉，配散剂时常用，越研越细,"A mortar grinds small amounts very fine, handy for powders"
+museum.fact.balance.0,戥子是称贵重药材的小秤，能称到“分”甚至“厘”,"The tiny steelyard weighs precious herbs down to the fen or even li"
+museum.fact.balance.1,旧制一斤是十六两，所以才有“半斤八两”这个说法,"An old jin was sixteen liang, hence the saying 'half a jin, eight liang' (six of one, half a dozen of the other)"
+museum.fact.jars.0,很多药装在棕色瓶里，是为了挡住光，防止药品见光分解,"Brown bottles block light so medicines don't break down"
+museum.fact.jars.1,说明书上的“阴凉处”一般指不超过 20℃，“冷处”是 2–10℃,"'Cool place' on a label usually means at most 20 °C; 'cold place' means 2–10 °C"
+museum.fact.tablets.0,肠溶片外面有一层包衣，到肠道才溶解，所以不能掰开或嚼碎吃,"Enteric-coated tablets dissolve only in the gut, so don't split or chew them"
+museum.fact.tablets.1,阿司匹林来自柳树皮里的水杨苷，1897 年合成出乙酰水杨酸,"Aspirin traces back to salicin in willow bark; acetylsalicylic acid was synthesised in 1897"
+museum.fact.specimens.0,《本草纲目》由明代李时珍编写，收录药物 1892 种,"The Compendium of Materia Medica, by Li Shizhen of the Ming dynasty, lists 1,892 drugs"
+museum.fact.specimens.1,屠呦呦团队从青蒿中发现青蒿素，2015 年获诺贝尔生理学或医学奖,"Tu Youyou's team found artemisinin in sweet wormwood: Nobel Prize in Physiology or Medicine, 2015"
+museum.fact.specimens.2,人参和三七都是五加科植物，三七又叫“田七”,"Ginseng and notoginseng are both in the ivy family; notoginseng is also called tianqi"

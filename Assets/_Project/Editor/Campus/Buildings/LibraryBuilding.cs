@@ -23,6 +23,7 @@ namespace CampusRx.Editor.Campus
         const int TowerRows = 5;
         const float TowerRecess = 0.7f;
         const float PodiumRecess = 0.6f;
+        const float PlazaDepth = 16f;       // paved square in front of the footprint
 
         public static bool BuildExterior(ExteriorContext ctx)
         {
@@ -63,15 +64,38 @@ namespace CampusRx.Editor.Campus
             return a;
         }
 
+        /// <summary>Key planes of the library in building-local metres (shared by the exterior and the reading hall).</summary>
+        internal readonly struct Plan
+        {
+            public readonly float hw, hd, ex, tx, zp, zf, zb, zt;
+            public Plan(Vector2 size)
+            {
+                hw = size.x * 0.5f; hd = size.y * 0.5f;
+                ex = Mathf.Clamp(size.x * 0.24f, 6f, hw - 4f);   // half width of the entrance recess
+                tx = hw - 3f;                                     // tower half width
+                zp = hd - 5f;                                     // podium / wing front
+                zf = zp - 2.5f;                                   // tower front
+                zb = Mathf.Max(-hd + 2f, zf - 2f * tx * 1.05f);   // tower back
+                zt = zf - 6.5f;                                   // entrance glass wall (back of the terrace)
+            }
+            /// <summary>Reading hall (阅览大厅) behind the entrance glass: floor at the terrace, ceiling under the crown band.</summary>
+            public float HallX0 => -hw + PodiumRecess + WallT;
+            public float HallX1 => hw - PodiumRecess - WallT;
+            public float HallZ0 => -hd + PodiumRecess + WallT;
+            public float HallZ1 => zt - WallT;
+            public float Floor => TerraceHeight;
+            public float Ceiling => PodiumHeight - 1.6f;
+        }
+
+        internal const float WallT = 0.3f;     // reading hall wall thickness
+        internal const float DoorHalf = 2.4f;  // half width of the entrance door opening
+        internal const float DoorHeight = 3.2f;
+
         static void BuildLibrary(ExteriorContext ctx)
         {
-            float W = ctx.spec.size.x, D = ctx.spec.size.y, hw = W * 0.5f, hd = D * 0.5f;
-            float ex = Mathf.Clamp(W * 0.24f, 6f, hw - 4f);           // half width of the entrance recess
-            float tx = hw - 3f;                                        // tower half width
-            float zp = hd - 5f;                                        // podium / wing front
-            float zf = zp - 2.5f;                                      // tower front
-            float zb = Mathf.Max(-hd + 2f, zf - 2f * tx * 1.05f);      // tower back
-            float zt = zf - 6.5f;                                      // entrance glass wall (back of the terrace)
+            float W = ctx.spec.size.x, D = ctx.spec.size.y;
+            var plan = new Plan(ctx.spec.size);
+            float hw = plan.hw, hd = plan.hd, ex = plan.ex, tx = plan.tx, zp = plan.zp, zf = plan.zf, zb = plan.zb, zt = plan.zt;
             float ph = PodiumHeight;
 
             var kit = new LibraryMeshKit(7);
@@ -79,7 +103,14 @@ namespace CampusRx.Editor.Campus
             // ---------------- podium: back block across the full width + two front wings, terrace notch between
             float r = PodiumRecess, crown = ph - 1.6f;
             kit.Sub = GlassDark;
-            kit.Box(new Vector3(-hw + r, 0f, -hd + r), new Vector3(hw - r, crown, zt));
+            // Ground storey solid; above the terrace the back block is a hollow reading hall (thin glass walls,
+            // ceiling = underside of the crown band, floor = top of the ground storey).
+            kit.Box(new Vector3(-hw + r, 0f, -hd + r), new Vector3(hw - r, TerraceHeight, zt));
+            kit.Box(new Vector3(-hw + r, TerraceHeight, -hd + r), new Vector3(hw - r, crown, -hd + r + WallT));
+            kit.Box(new Vector3(-hw + r, TerraceHeight, -hd + r), new Vector3(-hw + r + WallT, crown, zt));
+            kit.Box(new Vector3(hw - r - WallT, TerraceHeight, -hd + r), new Vector3(hw - r, crown, zt));
+            kit.Box(new Vector3(-hw + r, TerraceHeight, zt - WallT), new Vector3(-ex, crown, zt));
+            kit.Box(new Vector3(ex, TerraceHeight, zt - WallT), new Vector3(hw - r, crown, zt));
             kit.Box(new Vector3(ex, 0f, zt - 0.1f), new Vector3(hw - r, crown, zp - r));
             kit.Box(new Vector3(-hw + r, 0f, zt - 0.1f), new Vector3(-ex, crown, zp - r));
             float rowH = (crown) / 2f;
@@ -100,12 +131,12 @@ namespace CampusRx.Editor.Campus
             // inner wing walls facing the terrace, and the plinth under the tower / behind the entrance
             kit.Box(new Vector3(ex, 0f, zt), new Vector3(ex + r, ph, zp));
             kit.Box(new Vector3(-ex - r, 0f, zt), new Vector3(-ex, ph, zp));
-            kit.Box(new Vector3(-ex, 0f, -hd + r + 0.05f), new Vector3(ex, ph, zt));
+            kit.Box(new Vector3(-ex, 0f, -hd + r + 0.05f), new Vector3(ex, TerraceHeight, zt));
             // terrace (top of the steps)
             kit.Box(new Vector3(-ex, 0f, zt), new Vector3(ex, TerraceHeight, zp));
             // crown band + parapet
             kit.Sub = StoneLight;
-            kit.Box(new Vector3(-hw, crown, -hd), new Vector3(hw, ph, zt));
+            kit.Box(new Vector3(-hw, crown, -hd), new Vector3(hw, ph, zt), bottom: true); // underside = hall ceiling
             kit.Box(new Vector3(ex, crown, zt - 0.01f), new Vector3(hw, ph, zp));
             kit.Box(new Vector3(-hw, crown, zt - 0.01f), new Vector3(-ex, ph, zp));
             const float rim = 0.35f, rimH = 0.7f;
@@ -118,10 +149,16 @@ namespace CampusRx.Editor.Campus
             kit.Box(new Vector3(-ex - rim, ph, zf), new Vector3(-ex, ph + rimH, zp));
 
             // ---------------- entrance recess under the tower front: glass wall, doors, tall columns
+            // Glass wall with an open doorway in the middle (walk in to the reading hall); dark door frames.
             kit.Sub = GlassLight;
-            kit.Box(new Vector3(-ex + 0.2f, TerraceHeight, zt), new Vector3(ex - 0.2f, ph - 0.2f, zt + 0.15f));
-            kit.Sub = GlassDark;
-            kit.Box(new Vector3(-2.4f, TerraceHeight, zt + 0.15f), new Vector3(2.4f, TerraceHeight + 3.2f, zt + 0.25f));
+            kit.Box(new Vector3(-ex + 0.2f, TerraceHeight, zt), new Vector3(-DoorHalf, ph - 0.2f, zt + 0.15f));
+            kit.Box(new Vector3(DoorHalf, TerraceHeight, zt), new Vector3(ex - 0.2f, ph - 0.2f, zt + 0.15f));
+            kit.Box(new Vector3(-DoorHalf, TerraceHeight + DoorHeight, zt), new Vector3(DoorHalf, ph - 0.2f, zt + 0.15f));
+            kit.Box(new Vector3(-ex, TerraceHeight, zt - WallT), new Vector3(-ex + 0.2f, crown, zt + 0.15f));
+            kit.Box(new Vector3(ex - 0.2f, TerraceHeight, zt - WallT), new Vector3(ex, crown, zt + 0.15f));
+            kit.Sub = Metal;
+            kit.Box(new Vector3(-DoorHalf - 0.12f, TerraceHeight, zt - WallT), new Vector3(-DoorHalf, TerraceHeight + DoorHeight, zt + 0.25f));
+            kit.Box(new Vector3(DoorHalf, TerraceHeight, zt - WallT), new Vector3(DoorHalf + 0.12f, TerraceHeight + DoorHeight, zt + 0.25f));
             kit.Sub = StoneLight;
             kit.Box(new Vector3(-2.8f, TerraceHeight + 3.2f, zt + 0.1f), new Vector3(2.8f, TerraceHeight + 3.6f, zt + 0.6f));
             kit.Sub = Stone;
@@ -205,8 +242,14 @@ namespace CampusRx.Editor.Campus
             }
 
             // ---------------- plaza paving in front (may extend 5 m past the footprint)
+            // 1936 广场 (Reference/图书馆和镜湖.png): a broad paved square down towards the lake, with a flagpole.
             kit.Sub = Paving;
-            kit.Box(new Vector3(-hw, 0f, zp), new Vector3(hw, 0.04f, hd + 5f));
+            kit.Box(new Vector3(-hw, 0f, zp), new Vector3(hw, 0.04f, hd + PlazaDepth));
+            kit.Sub = StoneLight; // flagpole base
+            var pole = new Vector3(-ex - 6f, 0f, hd + PlazaDepth * 0.55f);
+            kit.Box(pole + new Vector3(-0.9f, 0f, -0.9f), pole + new Vector3(0.9f, 0.35f, 0.9f));
+            kit.Sub = Metal;
+            kit.Box(pole + new Vector3(-0.06f, 0.35f, -0.06f), pole + new Vector3(0.06f, 14f, 0.06f));
 
             var mesh = kit.ToMesh($"Library_{ctx.spec.id}");
             AddObject(ctx, "Library_Exterior", mesh, Materials(), collider: true);
@@ -306,7 +349,14 @@ namespace CampusRx.Editor.Campus
             PreviewKit.Shoot(root.TransformPoint(new Vector3(30f, 14f, 45f)), root.TransformPoint(new Vector3(0f, 7f, 0f)), "museum_photo", 50f);
         }
 
-        /// <summary>Inside (none yet). Building-local: +Z = door wall, origin = ground-floor centre.</summary>
-        public static void BuildInterior(InteriorContext ctx) { }
+        /// <summary>Inside: the library's reading hall (LibraryInterior); the museum's exhibition hall (MuseumBuilding).
+        /// Building-local: +Z = door wall, origin = ground-floor centre.</summary>
+        public static void BuildInterior(InteriorContext ctx)
+        {
+            if (ctx.spec.kind == BuildingKind.Museum || ctx.spec.id == "museum")
+                MuseumBuilding.BuildInterior(ctx);
+            else
+                LibraryInterior.Build(ctx);
+        }
     }
 }

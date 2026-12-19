@@ -29,6 +29,8 @@ namespace CampusRx.Editor.Campus
             public CampusLayout layout;
             public readonly Dictionary<string, Transform> buildingRoots = new Dictionary<string, Transform>();
             public Transform gateRoot;
+            /// <summary>Generated meshes to save with the scene (OSM builder); null = meshes stay in the scene.</summary>
+            public List<Mesh> meshes;
         }
 
         /// <summary>Everything later build steps (HUD, interactables, NPCs) need.</summary>

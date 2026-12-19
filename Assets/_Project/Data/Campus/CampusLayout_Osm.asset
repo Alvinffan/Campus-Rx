@@ -31,7 +31,7 @@ MonoBehaviour:
   - id: dorm_a
     objectName: "\u6587\u8F69\u82D17\u53F7\u697C"
     kind: 0
-    position: {x: 31.568378, y: -100.3581}
+    position: {x: 30.143967, y: -103.55513}
     yaw: 179.93524
     size: {x: 30, y: 16}
     floors: 6
@@ -88,18 +88,18 @@ MonoBehaviour:
     objectName: "\u56FE\u4E66\u9986"
     kind: 4
     position: {x: -104.05966, y: -24.352757}
-    yaw: 121.94176
-    size: {x: 37.340523, y: 54.907463}
+    yaw: -148.05824
+    size: {x: 54.907463, y: 37.340523}
     floors: 7
-    enterable: 0
+    enterable: 1
   - id: museum
     objectName: "\u836F\u5B66\u535A\u7269\u9986"
     kind: 5
-    position: {x: -135.79419, y: -15.405613}
-    yaw: 32.932243
+    position: {x: -143.4939, y: -13.234745}
+    yaw: -147.06776
     size: {x: 19.965385, y: 24.63916}
     floors: 3
-    enterable: 0
+    enterable: 1
   spawnBuildingId: dorm_a
   routeChecks:
   - fromId: dorm_a

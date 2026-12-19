@@ -33,6 +33,8 @@ namespace CampusRx.Editor.Campus
         public SaveService save;
         public GameSession session;
         public Material matProp, matCounter;
+        /// <summary>Add every Mesh you create here (may be null: then the mesh stays in the scene).</summary>
+        public List<Mesh> meshes;
     }
 
     /// <summary>Routes each gameplay building to its own builder file in Editor/Campus/Buildings.</summary>

@@ -5,8 +5,10 @@ using UnityEngine;
 namespace CampusRx.Interactions
 {
     /// <summary>
-    /// At the library door: <see cref="Mode.Study"/> (自习: time passes, energy and mood down, every few sessions a
-    /// credit) or <see cref="Mode.Job"/> (勤工助学: shelve books for pay, once a day). Totals are saved in SaveData.flags.
+    /// In the library's reading hall: <see cref="Mode.Study"/> (自习 at a reading table: time passes, energy and mood
+    /// down, every few sessions a credit) or <see cref="Mode.Job"/> (勤工助学 at the returned-books cart: the 整理书籍
+    /// mini-game, then the shift's time passes and the pay scales with the score; once a day). Totals are saved in
+    /// SaveData.flags.
     /// </summary>
     public sealed class LibraryDesk : ScriptedInteractable
     {
@@ -15,6 +17,11 @@ namespace CampusRx.Interactions
         [SerializeField] Mode mode;
         [SerializeField] LibraryConfig config;
         [SerializeField] SaveService save;
+        [Tooltip("Job only: runs the shelving mini-game (without it the shift is paid in full behind a blackout).")]
+        [SerializeField] CampusRx.MiniGames.MiniGameRunner miniGames;
+        [SerializeField] CampusRx.MiniGames.MiniGameDefinition shelvingGame;
+
+        int jobScore = -1, jobMax;
 
         const string StudyFlag = "library.study=", JobFlag = "library.job=";
 
@@ -25,6 +32,8 @@ namespace CampusRx.Interactions
         static void ResetStatics() { studySessions = 0; jobShifts = 0; jobDay = -1; }
 
         public static int StudySessions => studySessions;
+        /// <summary>Tests: what the last shift paid.</summary>
+        public int LastJobPay { get; private set; }
         public Mode DeskMode => mode;
 
         public override string PromptKey => mode == Mode.Study ? "interact.study" : "interact.library_job";
@@ -84,6 +93,15 @@ namespace CampusRx.Interactions
             {
                 if (jobDay == now.Day && jobShifts >= config.jobShiftsPerDay) { session.Toast("library.job_done_today"); return; }
                 if (session.Stats.energy < config.jobMinEnergy) { session.Toast("library.too_tired"); return; }
+                jobScore = -1;
+                if (miniGames != null && shelvingGame != null && miniGames.TryRun(shelvingGame,
+                        new CampusRx.MiniGames.MiniGameRequest { seed = Random.Range(int.MinValue, int.MaxValue) }, r =>
+                        {
+                            if (r == null || !r.Completed) { session.Toast("library.job_quit"); return; }
+                            jobScore = r.score; jobMax = Mathf.Max(1, r.maxScore);
+                            RunScripted(session);
+                        }))
+                    return;
             }
             RunScripted(session);
         }
@@ -105,14 +123,24 @@ namespace CampusRx.Interactions
                 if (jobDay != now.Day) { jobDay = now.Day; jobShifts = 0; }
                 jobShifts++;
                 JumpClockWithoutDrain(session, now.AddMinutes(config.jobMinutes));
-                session.ModifyStats(money: config.jobPay, energy: config.jobEnergy, mood: config.jobMood);
-                QueueToast("library.job_paid", config.jobPay);
+                int pay = config.jobPay;
+                if (jobScore >= 0)
+                {
+                    float share = config.jobBasePayFraction + (1f - config.jobBasePayFraction) * jobScore / (float)jobMax;
+                    pay = Mathf.RoundToInt(config.jobPay * share) + (jobScore >= jobMax ? config.jobPerfectBonus : 0);
+                }
+                session.ModifyStats(money: pay, energy: config.jobEnergy, mood: config.jobMood);
+                if (jobScore >= 0) QueueToast("library.job_paid_sorted", jobScore, jobMax, pay);
+                else QueueToast("library.job_paid", pay);
+                LastJobPay = pay;
+                jobScore = -1;
                 CampusRx.Quests.QuestEvents.Raise("library.job");
             }
         }
 
 #if UNITY_EDITOR
         public void Configure(Mode deskMode, LibraryConfig settings, SaveService saveService) { mode = deskMode; config = settings; save = saveService; }
+        public void ConfigureJobGame(CampusRx.MiniGames.MiniGameRunner runner, CampusRx.MiniGames.MiniGameDefinition game) { miniGames = runner; shelvingGame = game; }
         public static void DebugReset() { studySessions = 0; jobShifts = 0; jobDay = -1; }
 #endif
     }

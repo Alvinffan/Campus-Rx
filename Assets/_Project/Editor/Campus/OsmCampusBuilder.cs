@@ -103,8 +103,9 @@ namespace CampusRx.Editor.Campus
                     continue;
                 }
                 usedOsm.Add(osm);
-                specs.Add(MakeSpec(map, ScaledFootprint(osm, config), roads));
+                specs.Add(MakeSpec(map, ScaledFootprint(osm, config), roads, FacingTarget(map.id, data, config)));
             }
+            SeparateOverlaps(specs);
             layout.buildings = specs.ToArray();
             layout.spawnBuildingId = config.spawnBuildingId;
             layout.routeChecks = config.routeChecks;
@@ -123,7 +124,7 @@ namespace CampusRx.Editor.Campus
             // --- Buildings ---
             var buildingsRoot = new GameObject("Buildings").transform;
             buildingsRoot.SetParent(env);
-            var gameplay = new CampusGameplayBuilder.Context { campusRoot = env, layout = layout, settings = settings, inputActions = inputActions };
+            var gameplay = new CampusGameplayBuilder.Context { campusRoot = env, layout = layout, settings = settings, inputActions = inputActions, meshes = meshes };
             foreach (var spec in specs)
             {
                 var root = CampusGreyboxBuilder.BuildBuilding(buildingsRoot, layout, spec, mats.grey);
@@ -158,7 +159,9 @@ namespace CampusRx.Editor.Campus
                 if (pergolaFootprint != null) footprints.Add(pergolaFootprint);
             }
             // 田径场: blue track, turf pitch, grandstand; basketball courts.
-            footprints.AddRange(SportsGroundBuilder.Build(env, data, config, meshes));
+            var sportsFootprints = SportsGroundBuilder.Build(env, data, config, meshes);
+            Vector2? sportsCentre = sportsFootprints.Count > 0 ? PolygonUtil.Centroid(sportsFootprints[0]) : (Vector2?)null;
+            footprints.AddRange(sportsFootprints);
             // Club stage (music + dubbing clubs) on open ground near its building.
             ClubStageBuilder.Placed clubStage = null;
             foreach (var nearId in config.clubStageNearBuildings)
@@ -175,7 +178,8 @@ namespace CampusRx.Editor.Campus
                 var shopNear = specs.FirstOrDefault(sp => sp.id == "dorm_a");
                 if (shopNear != null)
                 {
-                    shopPlaced = ShopBuilder.Build(env, shopNear, footprints, roads.Select(r => (r.pts, r.width)).ToList(), water.Select(w => w.pts).ToList(), boundary);
+                    shopPlaced = ShopBuilder.Build(env, shopNear, footprints, roads.Select(r => (r.pts, r.width)).ToList(), water.Select(w => w.pts).ToList(), boundary,
+                        sportsCentre, config.shopTowardSports);
                     if (shopPlaced != null) footprints.Add(shopPlaced.footprint);
                 }
             }
@@ -354,7 +358,21 @@ namespace CampusRx.Editor.Campus
             return PolygonUtil.Clean(real.Select(p => c * config.positionScale + (p - c) * config.footprintScale).ToList());
         }
 
-        static BuildingSpec MakeSpec(OsmPlaceMapping map, List<Vector2> fp, List<Road> roads)
+        /// <summary>Scaled position of the landmark a place's front should face (OsmCampusConfig.placeFacing), or null.</summary>
+        static Vector2? FacingTarget(string id, OsmCampusData data, OsmCampusConfig config)
+        {
+            var f = config.placeFacing?.FirstOrDefault(x => x != null && x.id == id);
+            if (f == null || string.IsNullOrEmpty(f.toward)) return null;
+            float[] pts = data.water?.FirstOrDefault(w => w.name == f.toward)?.pts
+                          ?? data.buildings?.FirstOrDefault(b => b.name == f.toward)?.pts;
+            if (pts != null) return PolygonUtil.Centroid(OsmCampusData.Points(pts)) * config.positionScale;
+            var gate = data.gates?.FirstOrDefault(g => g.name == f.toward);
+            if (gate != null) return new Vector2(gate.x, gate.y) * config.positionScale;
+            Debug.LogWarning($"[Campus Rx] placeFacing: '{f.toward}' for '{id}' not found in the OSM data.");
+            return null;
+        }
+
+        static BuildingSpec MakeSpec(OsmPlaceMapping map, List<Vector2> fp, List<Road> roads, Vector2? faceToward = null)
         {
             PolygonUtil.OrientedBox(fp, out var centre, out var axis, out var size);
             var perp = new Vector2(-axis.y, axis.x);
@@ -365,7 +383,9 @@ namespace CampusRx.Editor.Campus
             foreach (var (n, along, across) in faces)
             {
                 Vector2 mid = centre + n * along * 0.5f;
-                float d = DistanceToRoads(mid, roads, minWidth: 3f);
+                // Facing a landmark: the face pointing most towards it wins (lower = better, like a road distance).
+                float d = faceToward.HasValue ? -Vector2.Dot(n, (faceToward.Value - centre).normalized)
+                                              : DistanceToRoads(mid, roads, minWidth: 3f);
                 if (d < best) { best = d; normal = n; depth = along; width = across; }
             }
             float yaw = Mathf.Atan2(normal.x, normal.y) * Mathf.Rad2Deg;
@@ -391,6 +411,47 @@ namespace CampusRx.Editor.Campus
             float hx = s.size.x * 0.5f + margin, hz = s.size.y * 0.5f + margin;
             return new[] { new Vector3(-hx, 0, -hz), new Vector3(hx, 0, -hz), new Vector3(hx, 0, hz), new Vector3(-hx, 0, hz) }
                 .Select(v => { var w = rot * v; return new Vector2(w.x + s.position.x, w.z + s.position.y); }).ToList();
+        }
+
+        /// <summary>
+        /// Footprints scaled up to their minimum size can run into each other (the museum into the library's side):
+        /// push the smaller of each overlapping pair straight away from the other until there is a gap.
+        /// </summary>
+        static void SeparateOverlaps(List<BuildingSpec> specs)
+        {
+            const float gap = 1.5f;
+            for (int i = 0; i < specs.Count; i++)
+                for (int j = i + 1; j < specs.Count; j++)
+                {
+                    var a = specs[i]; var b = specs[j];
+                    if (!RectsOverlap(SpecCorners(a, -0.5f), SpecCorners(b, -0.5f))) continue; // only real overlaps
+                    var small = a.size.x * a.size.y < b.size.x * b.size.y ? a : b;
+                    var big = small == a ? b : a;
+                    var dir = (small.position - big.position).normalized;
+                    if (dir.sqrMagnitude < 0.5f) dir = Vector2.right;
+                    float moved = 0f;
+                    while (moved < 40f && RectsOverlap(SpecCorners(small, gap * 0.5f), SpecCorners(big, gap * 0.5f)))
+                    {
+                        small.position += dir * 0.5f;
+                        moved += 0.5f;
+                    }
+                    Debug.Log($"[Campus Rx] '{small.id}' overlapped '{big.id}': moved {moved:0.0} m away.");
+                }
+        }
+
+        static bool RectsOverlap(List<Vector2> p, List<Vector2> q)
+        {
+            foreach (var poly in new[] { p, q })
+                for (int k = 0; k < poly.Count; k++)
+                {
+                    var e = poly[(k + 1) % poly.Count] - poly[k];
+                    var axis = new Vector2(-e.y, e.x);
+                    float pMin = float.MaxValue, pMax = float.MinValue, qMin = float.MaxValue, qMax = float.MinValue;
+                    foreach (var v in p) { float d = Vector2.Dot(v, axis); pMin = Mathf.Min(pMin, d); pMax = Mathf.Max(pMax, d); }
+                    foreach (var v in q) { float d = Vector2.Dot(v, axis); qMin = Mathf.Min(qMin, d); qMax = Mathf.Max(qMax, d); }
+                    if (pMax < qMin || qMax < pMin) return false;
+                }
+            return true;
         }
 
         static bool InsideSpec(Vector2 p, BuildingSpec s, float margin)

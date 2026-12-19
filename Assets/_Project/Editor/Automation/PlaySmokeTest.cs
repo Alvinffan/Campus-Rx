@@ -397,8 +397,36 @@ namespace CampusRx.Editor.Automation
             session.ModifyStats(energy: 100f);
             int money = session.Stats.money;
             job.Interact(session);
+            // 整理书籍: play the cart (all right but one), then the shift passes behind the blackout.
+            CampusRx.MiniGames.Shelving.ShelvingController shelving = null;
+            for (float t = 0f; t < 5f && shelving == null; t += 0.1f)
+            {
+                yield return 0.1f;
+                shelving = Object.FindAnyObjectByType<CampusRx.MiniGames.Shelving.ShelvingController>();
+            }
+            Check(shelving != null, "the work-study cart opens the shelving mini-game");
+            if (shelving != null)
+            {
+                yield return 0.5f;
+                yield return Screenshot("shelving_intro");
+                int shelved = 0;
+                for (float t = 0f; t < 20f && shelving != null && shelving.IsRunning; t += 0.1f)
+                {
+                    if (shelving.IsPlaying || shelved == 0)
+                    {
+                        int right = shelving.DebugCorrectShelf;
+                        shelving.DebugShelve(shelved == 1 ? (right + 1) % 6 : right); // one mistake on purpose
+                        shelved++;
+                        if (shelved == 2) yield return Screenshot("shelving_wrong");
+                    }
+                    shelving.DebugSkipFeedback();
+                    shelving.DebugContinue();
+                    yield return 0.1f;
+                }
+                Check(shelving == null || !shelving.IsRunning, $"the cart is finished ({shelved} books)");
+            }
             yield return WaitWhileBusy();
-            Check(session.Stats.money > money, $"work-study pays ({money} -> {session.Stats.money})");
+            Check(session.Stats.money > money && job.LastJobPay < 45 + 10, $"work-study pays by the score ({money} -> {session.Stats.money}, paid {job.LastJobPay})");
             money = session.Stats.money;
             session.Clock.SetTime(new GameTime(0, 18 * 60 + 30));
             job.Interact(session);
@@ -451,9 +479,16 @@ namespace CampusRx.Editor.Automation
             Check(probe.flags.Contains("shop.bike") && probe.flags.Contains("shop.outfit_cardigan"), $"purchases saved ({string.Join(",", probe.flags)})");
 
             // Ride: B outdoors, hold W, compare with walking.
-            Vector3 outside = window.Position + window.transform.forward * 3f;
+            // Stand in front of the counter, facing away from the shop (open ground towards the path).
+            var shopRoot = GameObject.Find("CampusShop");
+            Vector3 away = shopRoot != null ? window.Position - shopRoot.transform.position : window.transform.forward;
+            away.y = 0f; away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward;
+            Vector3 outside = window.Position + away * 3f;
             if (NavMesh.SamplePosition(outside, out var hit, 3f, NavMesh.AllAreas)) outside = hit.position;
-            session.TeleportPlayer(outside + Vector3.up * 0.05f, window.transform.eulerAngles.y);
+            float rideYaw = Quaternion.LookRotation(away).eulerAngles.y;
+            session.TeleportPlayer(outside + Vector3.up * 0.05f, rideYaw);
+            var orbital = Object.FindAnyObjectByType<Unity.Cinemachine.CinemachineOrbitalFollow>();
+            if (orbital != null) orbital.HorizontalAxis.Value = Mathf.Repeat(rideYaw + 180f, 360f) - 180f; // W moves along the camera's view
             yield return 0.3f;
             yield return PressKey(UnityEngine.InputSystem.Key.B);
             yield return 0.2f;

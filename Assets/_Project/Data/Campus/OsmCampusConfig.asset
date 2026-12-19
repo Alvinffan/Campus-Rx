@@ -95,13 +95,13 @@ MonoBehaviour:
     osmName: "\u56FE\u4E66\u9986"
     kind: 4
     floors: 7
-    enterable: 0
+    enterable: 1
     minSize: {x: 20, y: 16}
   - id: museum
     osmName: "\u836F\u5B66\u535A\u7269\u9986"
     kind: 5
     floors: 3
-    enterable: 0
+    enterable: 1
     minSize: {x: 14, y: 12}
   spawnBuildingId: dorm_a
   routeChecks:

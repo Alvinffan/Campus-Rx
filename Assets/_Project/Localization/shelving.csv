@@ -1,0 +1,47 @@
+key,zh-Hans,en
+# 整理书籍 mini-game (library work-study)
+minigame.shelving.name,整理书籍,Shelving Books
+shelving.title,勤工助学 · 整理还书车,Work-Study · Returned Books Cart
+shelving.intro,"按索书号的第一个字母把书放回对应的书架。\n{0:0} 秒内尽量多放对，放错扣 {1:0} 秒。\n有的标签磨花了，只能看书名判断。\n","Shelve each book by the first letter of its call number.\nGet as many right as you can in {0:0} s; a wrong shelf costs {1:0} s.\nSome labels are smudged: judge by the title.\n"
+shelving.time,剩余 {0} 秒,{0} s left
+shelving.counter,第 {0}/{1} 本 · 已放对 {2},Book {0}/{1} · {2} right
+shelving.call,索书号  {0},Call no.  {0}
+shelving.smudged,索书号  （标签磨花了，看书名！）,Call no.  (smudged: go by the title!)
+shelving.right,放对了！,Right shelf!
+shelving.wrong,放错了，应该放 {0}（{1}），扣 {2:0} 秒,"Wrong: it goes in {0} ({1}), -{2:0} s"
+shelving.hint,←/→ 选书架，Enter 放入；或直接按 1–{0} · Esc 放弃,←/→ pick a shelf · Enter to shelve · or press 1–{0} · Esc to quit
+shelving.hint_continue,按 Enter / 空格继续,Press Enter / Space to continue
+shelving.summary,"整理完毕：放对 {0}/{1} 本\n{2}","Done: {0}/{1} shelved right\n{2}"
+shelving.grade_perfect,一本没错，管理员老师直夸你！,"Not a single mistake, the librarian is impressed!"
+shelving.grade_good,还不错，剩下的老师帮你调整好了,"Not bad, the librarian fixed the rest"
+shelving.grade_poor,放乱了不少……下次细心点,"Quite a mess… be more careful next time"
+shelving.section.r,医药、卫生,Medicine & Health
+shelving.section.q,生物科学,Life Sciences
+shelving.section.o,数理科学和化学,Maths & Chemistry
+shelving.section.h,语言、文字,Languages
+shelving.section.i,文学,Literature
+shelving.section.k,历史、地理,History & Geography
+shelving.book.pharmacology,《药理学》,Pharmacology
+shelving.book.pharmaceutics,《药剂学》,Pharmaceutics
+shelving.book.tcm,《中药学》,Chinese Materia Medica
+shelving.book.anatomy,《人体解剖学》,Human Anatomy
+shelving.book.natural_products,《天然药物化学》,Natural Product Chemistry
+shelving.book.bencao,《本草纲目》,Compendium of Materia Medica
+shelving.book.biochem,《生物化学》,Biochemistry
+shelving.book.cell,《细胞生物学》,Cell Biology
+shelving.book.micro,《微生物学》,Microbiology
+shelving.book.botany,《植物学》,Botany
+shelving.book.organic,《有机化学》,Organic Chemistry
+shelving.book.analytical,《分析化学》,Analytical Chemistry
+shelving.book.calculus,《高等数学》,Advanced Mathematics
+shelving.book.physchem,《物理化学》,Physical Chemistry
+shelving.book.english,《大学英语》,College English
+shelving.book.grammar,《英语语法》,English Grammar
+shelving.book.classical_chinese,《古代汉语》,Classical Chinese
+shelving.book.honglou,《红楼梦》,Dream of the Red Chamber
+shelving.book.tang_poems,《唐诗三百首》,300 Tang Poems
+shelving.book.fortress,《围城》,Fortress Besieged
+shelving.book.ordinary_world,《平凡的世界》,Ordinary World
+shelving.book.shiji,《史记》,Records of the Grand Historian
+shelving.book.world_geo,《世界地理》,World Geography
+shelving.book.china_history,《中国通史》,General History of China
