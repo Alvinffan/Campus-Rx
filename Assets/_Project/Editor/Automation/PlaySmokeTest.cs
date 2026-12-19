@@ -1312,6 +1312,82 @@ namespace CampusRx.Editor.Automation
             rep.DebugReset();
         }
 
+        IEnumerator RunArtGala()
+        {
+            var gala = Object.FindAnyObjectByType<CampusRx.Events.ArtGala>();
+            var exam = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
+            var stage = Object.FindObjectsByType<ClubStage>().FirstOrDefault(x => x.ClubId == "band");
+            var phoneSvc = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var seat = Resources.FindObjectsOfTypeAll<CampusRx.Events.ArtGalaSeat>().FirstOrDefault(x => x.gameObject.scene.IsValid());
+            Check(gala != null && exam != null && stage != null && seat != null, "arts gala: service, stage and audience spot present");
+            if (gala == null || exam == null || stage == null || seat == null || phoneSvc == null) yield break;
+            if (gala.GalaDay <= session.Clock.Now.Day) exam.DebugScheduleFromNow(exam.Config.semesterWeeks);
+            var c = gala.Config;
+            int day = gala.GalaDay;
+            Check(day > session.Clock.Now.Day && (CampusRx.Core.Weekday)(day % 7) == c.day, $"the gala is ahead on a {c.day} (day {day})");
+            session.Clock.SetTime(new GameTime(day - (int)c.day + (int)c.announceDay, c.announceAt.Minutes + 5));
+            yield return 0.3f;
+            var cls = phoneSvc.Thread(CampusRx.Phone.PhoneThreads.Class);
+            Check(cls.Count > 0 && cls[cls.Count - 1].textKey == "gala.announce", "the class monitor announces the gala");
+            Check(!seat.gameObject.activeInHierarchy, "the gala dressing is hidden before the night");
+            session.Clock.SetTime(new GameTime(day, c.start.Minutes + 10));
+            if (session.Stats.energy < 40f) session.ModifyStats(energy: 60f);
+            yield return 0.4f;
+            Check(gala.IsOn && seat.gameObject.activeInHierarchy && seat.IsAvailable(session), "on gala night the stage is dressed and the audience spot opens");
+            var stageRoot = stage.transform.parent;
+            var p = stageRoot.position + stageRoot.forward * 13f;
+            session.TeleportPlayer(new Vector3(p.x, 0.05f, p.z), Quaternion.LookRotation(-stageRoot.forward).eulerAngles.y);
+            yield return 1.2f;
+            {
+                var camGo = new GameObject("_GalaShotCam");
+                var cam = camGo.AddComponent<Camera>();
+                cam.fieldOfView = 55f;
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                CampusRx.Editor.Automation.SceneShots.Shoot(cam, stageRoot.position + stageRoot.forward * 15f + stageRoot.right * 3f + Vector3.up * 3.2f,
+                    stageRoot.position + Vector3.up * 2.2f, "gala_stage_night.png");
+                Object.Destroy(camGo);
+            }
+
+            int money = session.Stats.money;
+            stage.Interact(session);
+            RhythmController rc = null;
+            for (float t = 0f; t < 5f && (rc == null || !rc.IsRunning); t += 0.1f)
+            {
+                rc = Object.FindAnyObjectByType<RhythmController>();
+                yield return 0.1f;
+            }
+            Check(rc != null && rc.IsRunning, "gala: the band takes the stage");
+            if (rc == null) yield break;
+            rc.DebugAutoPlay = true;
+            rc.DebugContinue();
+            yield return 2f;
+            rc.DebugFinishPerfect();
+            yield return 0.4f;
+            rc.DebugContinue();
+            var runner = Object.FindAnyObjectByType<MiniGameRunner>();
+            for (float t = 0f; t < 8f && runner != null && runner.IsRunning; t += 0.1f) yield return 0.1f;
+            yield return 0.3f;
+            Check(gala.Performances == 1 && gala.LastPrizeKey == "gala.prize.0", $"a perfect show wins first prize ({gala.LastPrizeKey})");
+            Check(session.Stats.money >= money + c.prizeMoney[0], $"first prize pays ¥{c.prizeMoney[0]} (¥{money} → ¥{session.Stats.money})");
+            stage.Interact(session);
+            yield return 0.3f;
+            Check(runner == null || !runner.IsRunning, "one gala performance per night");
+
+            // Watch the rest of the show from the audience.
+            session.Clock.SetTime(new GameTime(day, c.start.Minutes + 15));
+            float mood = session.Stats.mood;
+            session.ModifyStats(mood: -20f);
+            mood = session.Stats.mood;
+            yield return 0.3f;
+            seat.Interact(session);
+            for (float t = 0f; t < 6f && !seat.WatchedTonight(session); t += 0.1f) yield return 0.1f;
+            yield return 1.5f;
+            Check(seat.WatchedTonight(session) && session.Stats.mood > mood, $"watching the gala lifts mood ({mood:0} → {session.Stats.mood:0})");
+            session.Clock.SetTime(new GameTime(day + 1, 9 * 60));
+            yield return 0.3f;
+            Check(!seat.gameObject.activeInHierarchy, "the dressing is cleared the next morning");
+        }
+
         IEnumerator RunFinalExam()
         {
             var exam = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
@@ -2187,6 +2263,7 @@ namespace CampusRx.Editor.Automation
             yield return RunWeekend();
             yield return RunWeeklyLetter();
             yield return RunFinalExam();
+            yield return RunArtGala();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");

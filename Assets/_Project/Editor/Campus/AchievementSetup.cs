@@ -44,6 +44,7 @@ namespace CampusRx.Editor.Campus
                 A("movie_night", "weekend.movie", 1, 0, 3f),
                 A("bargain_hunter", "weekend.market", 3, 0, 4f),
                 A("final_a", "exam.final.a", 1, 0, 5f),
+                A("gala_star", "gala.first_prize", 1, 0, 6f),
                 A("semester_done", "exam.final", 1, 30, 4f),
                 A("caught_cheating", "exam.cheat_caught", 1, 0, 0f, secret: true),
             };

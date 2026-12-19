@@ -246,6 +246,7 @@ namespace CampusRx.Editor.Campus
             AchievementSetup.Build(systems);
             ReputationSetup.Build(systems);
             if (clubStage != null) ClubStageBuilder.Wire(clubStage, systems);
+            ArtGalaSetup.Build(systems); // after the stage spots are wired
             DormChoresSetup.WirePhone();
             {
                 // Phone-map label for the sports ground (centre of the track).

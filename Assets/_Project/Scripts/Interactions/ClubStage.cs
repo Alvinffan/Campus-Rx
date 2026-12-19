@@ -22,6 +22,8 @@ namespace CampusRx.Interactions
         [SerializeField] MiniGameDefinition game;
         [Tooltip("Keeps the joined flag in the save.")]
         [SerializeField] SaveService save;
+        [Tooltip("文艺汇演: while it is on, performing here is the gala show (prize, no open-hours / daily limit).")]
+        [SerializeField] CampusRx.Events.ArtGala gala;
 
         static readonly HashSet<string> Joined = new HashSet<string>();
         int playsDay = -1;
@@ -35,7 +37,10 @@ namespace CampusRx.Interactions
         public bool IsJoined => Joined.Contains(clubId);
         public string ClubId => clubId;
 
-        public override string PromptKey => IsJoined ? "interact.club_perform_" + clubId : "interact.club_join_" + clubId;
+        bool GalaOn => gala != null && gala.IsOn;
+
+        public override string PromptKey => GalaOn ? "gala.prompt_perform_" + clubId
+            : IsJoined ? "interact.club_perform_" + clubId : "interact.club_join_" + clubId;
 
         public override bool IsAvailable(GameSession session) => runner == null || !runner.IsRunning;
 
@@ -84,7 +89,13 @@ namespace CampusRx.Interactions
             if (session.IsBusy || runner.IsRunning)
                 return;
             var now = session.Clock.Now;
-            if (now.Hour < club.openFromHour || now.Hour >= club.openToHour)
+            bool galaShow = GalaOn;
+            if (galaShow && gala.PerformedTonight)
+            {
+                session.Toast("gala.performed_already");
+                return;
+            }
+            if (!galaShow && (now.Hour < club.openFromHour || now.Hour >= club.openToHour))
             {
                 session.Toast("toast.club_closed", Loc.Get(club.nameKey), club.openFromHour, club.openToHour);
                 return;
@@ -94,7 +105,7 @@ namespace CampusRx.Interactions
                 playsDay = now.Day;
                 playsToday = 0;
             }
-            if (playsToday >= club.playsPerDay)
+            if (!galaShow && playsToday >= club.playsPerDay)
             {
                 session.Toast("toast.club_enough", Loc.Get(club.nameKey));
                 return;
@@ -121,6 +132,12 @@ namespace CampusRx.Interactions
                 if (result == null || !result.Completed)
                     return;
                 songIndex++;
+                if (galaShow && gala.TryPerform(result, club.nameKey))
+                {
+                    QuestEvents.Raise("club." + clubId + ".perform");
+                    QuestEvents.Raise("club.perform");
+                    return;
+                }
                 playsToday++;
                 if (club.minutesPerPerformance > 0)
                 {

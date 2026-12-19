@@ -28,6 +28,8 @@ namespace CampusRx.Exams
 
         public FinalExamConfig Config => config;
         public int Semester => semester;
+        /// <summary>The game week the current semester began in.</summary>
+        public int SemesterStartWeek => startWeek;
         public bool HasCheatSheet => hasCheat;
         public string History => history;
         public int ExamDayIndex => retakeDay >= 0 ? retakeDay : (startWeek + config.semesterWeeks - 2) * 7 + (int)config.examDay;

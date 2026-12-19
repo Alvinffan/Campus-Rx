@@ -203,6 +203,18 @@ MonoBehaviour:
     groupId: staff
     delta: -8
     maxPerDay: 0
+  - eventId: gala.perform
+    groupId: artists
+    delta: 8
+    maxPerDay: 0
+  - eventId: gala.first_prize
+    groupId: artists
+    delta: 6
+    maxPerDay: 0
+  - eventId: gala.watch
+    groupId: artists
+    delta: 3
+    maxPerDay: 0
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

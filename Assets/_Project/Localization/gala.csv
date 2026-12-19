@@ -1,0 +1,18 @@
+key,zh-Hans,en
+# 文艺汇演 (Events/ArtGala, ArtGalaSeat; ClubStage during the gala)
+gala.banner,文艺汇演,ARTS GALA
+gala.announce,"本周{0} {1} 在{2}举办文艺汇演！音乐社、配音社的同学可以上台表演（有奖品），其他同学欢迎来当观众～","Arts gala this {0} at {1}, {2}! Music and dubbing club members can perform for prizes; everyone else, come and watch~"
+gala.prompt_perform_band,文艺汇演 · 音乐社上台,Arts gala: perform with the band
+gala.prompt_perform_dub,文艺汇演 · 配音社上台,Arts gala: perform a dub
+gala.watch,看文艺汇演,Watch the arts gala
+gala.watched,看了 {0} 分钟文艺汇演，心情变好了,Watched the gala for {0} minutes — mood up
+gala.watched_already,今晚已经看过了,You've already watched tonight
+gala.performed_already,你今晚已经上过台了,You've already performed tonight
+gala.performed,{0}演出结束：{1},{0} performance over: {1}
+gala.performed_money,{0}演出结束：{1}！奖金 ¥{2},{0} performance over: {1}! Prize ¥{2}
+gala.prize.0,一等奖,First prize
+gala.prize.1,二等奖,Second prize
+gala.prize.2,三等奖,Third prize
+gala.prize.3,优秀参与奖,Honourable mention
+achievement.gala_star,汇演之星,Gala Star
+achievement.gala_star.desc,在文艺汇演拿到一等奖,Win first prize at the arts gala
