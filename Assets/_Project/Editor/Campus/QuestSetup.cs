@@ -116,6 +116,38 @@ namespace CampusRx.Editor.Campus
                     };
                     q.reward = new QuestReward { money = 30, mood = 5, favor = 5 };
                 }),
+                Seed("Quest_English", q =>
+                {
+                    q.id = "english"; Text(q, "english");
+                    q.phoneThread = PhoneThreads.Dorm; q.senderKey = "phone.sender.roommate1";
+                    q.offerDay = 1; q.offerAt = new ClockTime(21, 0);
+                    q.steps = new[]
+                    {
+                        new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.english.step1", eventId = "class.course.english", count = 1 },
+                        Place("quest.english.step2", "dorm_a", "quest.prompt.teach_english", null),
+                    };
+                    q.reward = new QuestReward { mood = 3, favor = 4 };
+                }),
+                Seed("Quest_Movie", q =>
+                {
+                    q.id = "movie"; Text(q, "movie");
+                    q.phoneThread = PhoneThreads.Dorm; q.senderKey = "phone.sender.roommate2";
+                    q.offerDay = 3; q.offerAt = new ClockTime(20, 0);
+                    q.steps = new[] { new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.movie.step1", eventId = "weekend.movie", count = 1 } };
+                    q.reward = new QuestReward { mood = 5, favor = 3 };
+                }),
+                Seed("Quest_Market", q =>
+                {
+                    q.id = "market"; Text(q, "market");
+                    q.phoneThread = PhoneThreads.Class; q.senderKey = "phone.sender.monitor";
+                    q.offerDay = 4; q.offerAt = new ClockTime(12, 0);
+                    q.steps = new[]
+                    {
+                        new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.market.step1", eventId = "weekend.market", count = 1 },
+                        Place("quest.market.step2", "teaching", "quest.prompt.give_textbook", "quest.market.given"),
+                    };
+                    q.reward = new QuestReward { money = 20, mood = 2, favor = 3 };
+                }),
                 Seed("Quest_Milktea", q =>
                 {
                     q.id = "milktea"; Text(q, "milktea");

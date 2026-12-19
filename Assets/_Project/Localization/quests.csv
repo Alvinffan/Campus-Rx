@@ -173,3 +173,26 @@ quest.main5.step2,到图书馆广场参加校庆晚会,Join the party on the lib
 quest.prompt.main5_party,参加校庆晚会,Join the party
 quest.main5.party,广场上灯都亮了。陈馆长把《百草笺》挂回了本草馆的展柜：「谢谢你，让老校长的方子回家了。」,"The plaza lights up. Curator Chen hangs the Baicao Recipe back in its case: “Thank you for bringing the president's recipe home.”"
 quest.main5.thanks,百草笺回家了！本学期主线到此结束，谢谢你一路帮忙。下学期见～（自由探索还有很多东西等你发现）,"The recipe is home! That's the end of this term's story. Thank you for everything. See you next term~ (there's still lots to discover on campus)"
+# 药学英语互助 / 露天电影 / 市集淘教材（2026-12-19）
+quest.english.title,药学英语互助,Pharmacy English Buddy
+quest.english.desc,老大的药学英语单词总记不住，上完一次药学英语课后回宿舍教教他。,The eldest keeps forgetting pharmacy English words; after an English class, go back to the dorm and help.
+quest.english.desc#f,老大的药学英语单词总记不住，上完一次药学英语课后回宿舍教教她。,The eldest keeps forgetting pharmacy English words; after an English class, go back to the dorm and help.
+quest.english.offer,bioavailability 到底是啥……下次英语课你帮我记记？回来教我（手机 → 任务 接受）,What even is bioavailability… take notes for me next English class and teach me? (Phone → Quests to accept)
+quest.english.step1,上一节药学英语课,Attend a pharmacy English class
+quest.english.step2,回明德苑 7 栋教室友,Go back to Mingde Dorm 7 and teach your roommate
+quest.prompt.teach_english,教室友单词,Teach the words
+quest.english.thanks,记住了！生物利用度 = bioavailability，周测稳了😎,"Got it! Bioavailability = 生物利用度. Weekly test, here I come 😎"
+quest.movie.title,周日露天电影,Sunday Open-Air Film
+quest.movie.desc,阿杰约你周日晚上去田径场看露天电影。,Jay wants to watch the open-air film at the sports ground on Sunday evening.
+quest.movie.desc#f,阿洁约你周日晚上去田径场看露天电影。,Jie wants to watch the open-air film at the sports ground on Sunday evening.
+quest.movie.offer,周日晚上操场有露天电影！一起去呗，我带瓜子（手机 → 任务 接受）,"Open-air film on the sports ground Sunday night! Come along, I'll bring sunflower seeds (Phone → Quests to accept)"
+quest.movie.step1,周日 19:00 后去田径场看露天电影,Watch the open-air film at the sports ground after 19:00 on Sunday
+quest.movie.thanks,电影不错！下周还去～,"Good film! Same again next week~"
+quest.market.title,市集淘教材,Textbooks from the Market
+quest.market.desc,班长想要几本旧版教材给班里传阅：周六上午去二手市集逛逛，再送到致远楼。,The class monitor wants some old textbooks for the class: browse the Saturday flea market and bring them to Zhiyuan Hall.
+quest.market.offer,周六上午一食堂门口有二手市集，谁能帮忙淘几本旧教材？送到致远楼就行，班费报销！（手机 → 任务 接受）,"Flea market outside Canteen 1 on Saturday morning — can someone find a few old textbooks? Drop them at Zhiyuan Hall, the class fund pays! (Phone → Quests to accept)"
+quest.market.step1,周六上午逛一次二手市集,Browse the flea market on Saturday morning
+quest.market.step2,把教材送到致远楼,Bring the textbooks to Zhiyuan Hall
+quest.prompt.give_textbook,放下教材,Leave the textbooks
+quest.market.given,教材放在讲台上了。,You leave the textbooks on the lectern.
+quest.market.thanks,收到！班费给你报了，谢谢～,"Got them! Reimbursed from the class fund, thanks~"

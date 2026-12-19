@@ -151,6 +151,7 @@ namespace CampusRx.Interactions
 
             CampusRx.Quests.QuestEvents.Raise("class.attend");
             CampusRx.Quests.QuestEvents.Raise("class.attend." + placeId); // e.g. class.attend.lab (主线 chapter 4)
+            CampusRx.Quests.QuestEvents.Raise("class.course." + course.courseId); // e.g. class.course.english
             toastKey = pendingLate ? "toast.class_done_late" : "toast.class_done";
             toastArgs = new object[] { Loc.Get(course.nameKey), credits };
             return true;

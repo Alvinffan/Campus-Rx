@@ -634,11 +634,21 @@ namespace CampusRx.Editor.Automation
                 yield break;
             session.Clock.JumpTo(session.Clock.Now.Next(10 * 60 + 30));
             yield return 0.3f;
-            foreach (var id in new[] { "meal", "book", "cats", "senior", "club", "thief", "run", "milktea", "notes", "birthday" })
+            foreach (var id in new[] { "meal", "book", "cats", "senior", "club", "thief", "run", "milktea", "notes", "english", "movie", "market", "birthday" })
             {
+                if (id == "english" || id == "movie" || id == "market")
+                {
+                    // Newer quests: wait for their offer like a player would.
+                    var waitDef = quests.Definition(id);
+                    for (int k = 0; k < 6 && waitDef != null && quests.Get(id)?.status == CampusRx.Quests.QuestStatus.NotOffered; k++)
+                    {
+                        session.Clock.JumpTo(session.Clock.Now.Next(waitDef.offerAt.Minutes + 5));
+                        yield return 0.3f;
+                    }
+                }
                 if (id == "birthday")
                 {
-                    while (session.Clock.Now.Day < 4) // Friday evening
+                    while (session.Clock.Now.Day < 4 || (session.Clock.Now.Day == 4 && session.Clock.Now.MinuteOfDay < 18 * 60 + 5)) // Friday evening
                     {
                         session.Clock.JumpTo(session.Clock.Now.Next(18 * 60 + 5));
                         yield return 0.3f;
