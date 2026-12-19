@@ -308,6 +308,44 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>Library front with the glass emission forced on (checks the night glow path).</summary>
+        public static void LibraryGlowProbe()
+        {
+            var mats = new[] { "M_Lib_GlassDark", "M_Lib_GlassLight" };
+            var saved = new Color[mats.Length];
+            var loaded = new Material[mats.Length];
+            for (int i = 0; i < mats.Length; i++)
+            {
+                loaded[i] = AssetDatabase.LoadAssetAtPath<Material>($"Assets/_Project/Art/Materials/{mats[i]}.mat");
+                saved[i] = loaded[i].GetColor("_EmissionColor");
+                loaded[i].SetColor("_EmissionColor", new Color(3f, 0f, 0f)); loaded[i].EnableKeyword("_EMISSION");
+                Debug.Log($"[GlowProbe] {mats[i]} shader={loaded[i].shader.name} emissionKw={loaded[i].IsKeywordEnabled("_EMISSION")}");
+            }
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 60f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1000f;
+                foreach (var place in Object.FindObjectsByType<CampusRx.Core.CampusPlace>(FindObjectsSortMode.None))
+                {
+                    if (place.PlaceId != "library") continue;
+                    var t = place.transform;
+                    Shoot(cam, t.position + t.forward * 55f + Vector3.up * 1.7f, t.position + Vector3.up * 12f, "library_glowprobe.png");
+                    int n = 0;
+                    foreach (var r in place.GetComponentsInChildren<Renderer>(true))
+                        foreach (var m in r.sharedMaterials)
+                            if (m != null && System.Array.IndexOf(loaded, m) >= 0) { n++; Debug.Log($"[GlowProbe] uses: {r.name}"); }
+                    Debug.Log($"[GlowProbe] renderers using glass under library: {n}");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+                for (int i = 0; i < mats.Length; i++) loaded[i].SetColor("_EmissionColor", saved[i]);
+            }
+        }
+
         public static void Library()
         {
             var go = new GameObject("_ShotCam");

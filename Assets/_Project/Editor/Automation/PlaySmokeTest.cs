@@ -1984,6 +1984,18 @@ namespace CampusRx.Editor.Automation
                             yield return 0.3f;
                             yield return Screenshot("dorm_night");
                         }
+                        var libNight = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "library");
+                        if (libNight != null)
+                        {
+                            var door = libNight.Entrance;
+                            var outDir = door - libNight.Inside; outDir.y = 0f;
+                            outDir = outDir.sqrMagnitude > 0.01f ? outDir.normalized : Vector3.forward;
+                            camGo.transform.position = door + outDir * 45f + Vector3.up * 8f;
+                            camGo.transform.LookAt(door + Vector3.up * 10f);
+                            yield return 0.3f;
+                            Check(nightWindows != null && nightWindows.GlowLevel > 0.3f, $"the library glass glows at night ({nightWindows?.GlowLevel:0.00})");
+                            yield return Screenshot("library_night");
+                        }
                     }
                     Object.Destroy(camGo);
                 }

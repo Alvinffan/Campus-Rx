@@ -82,7 +82,26 @@ namespace CampusRx.Editor.Campus
             var lighting = Object.FindAnyObjectByType<DayLighting>();
             if (lighting == null) { Debug.LogWarning("[Campus Rx] Night windows: no DayLighting."); return; }
             var nw = lighting.GetComponent<NightWindows>() ?? lighting.gameObject.AddComponent<NightWindows>();
-            nw.Configure(lighting, renderers.ToArray());
+            // The library's glass walls glow as a whole (reading hall lights).
+            var glowing = new List<NightWindows.GlowMaterial>();
+            void Glow(string matName, Color c)
+            {
+                foreach (var guid in AssetDatabase.FindAssets(matName + " t:Material"))
+                {
+                    var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (m == null || m.name != matName) continue;
+                    m.EnableKeyword("_EMISSION");
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                    m.SetColor("_EmissionColor", Color.black);
+                    EditorUtility.SetDirty(m);
+                    glowing.Add(new NightWindows.GlowMaterial { material = m, color = c });
+                    return;
+                }
+                Debug.LogWarning($"[Campus Rx] Night windows: material {matName} not found.");
+            }
+            Glow("M_Lib_GlassLight", new Color(0.62f, 0.45f, 0.26f));
+            Glow("M_Lib_GlassDark", new Color(0.42f, 0.31f, 0.18f));
+            nw.Configure(lighting, renderers.ToArray(), glowing.ToArray());
             EditorUtility.SetDirty(nw);
             Debug.Log($"[Campus Rx] Night windows: {windows} lit windows in {renderers.Count} buildings.");
         }
