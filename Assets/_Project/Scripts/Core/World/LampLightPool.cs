@@ -12,21 +12,23 @@ namespace CampusRx.Core
         [SerializeField] DayLighting lighting;
         [Tooltip("Light positions: just under each lamp head.")]
         [SerializeField] Vector3[] lamps;
-        [SerializeField, Min(1)] int poolSize = 6;
-        [SerializeField, Min(1f)] float range = 9f;
-        [Tooltip("Light intensity at full glow (lamp glow multiplier 2.5).")]
-        [SerializeField, Min(0f)] float intensity = 2.2f;
+        [SerializeField, Min(1)] int poolSize = 8;
+        [SerializeField, Min(1f)] float range = 12f;
+        [Tooltip("Light intensity at full glow (lamp glow multiplier 2.5). Lamps hang about 3 m up, so the ground gets about intensity / 9.")]
+        [SerializeField, Min(0f)] float intensity = 10f;
         [SerializeField] Color color = new Color(1f, 0.85f, 0.62f);
         [SerializeField, Min(0.05f)] float reassignInterval = 0.5f;
 
         Light[] pool;
         int[] nearest;
+        float[] best;
         float nextAssign;
 
         void Awake()
         {
             pool = new Light[poolSize];
             nearest = new int[poolSize];
+            best = new float[poolSize];
             for (int i = 0; i < poolSize; i++)
             {
                 var go = new GameObject($"LampLight_{i}");
@@ -62,7 +64,6 @@ namespace CampusRx.Core
 
         void FindNearest(Vector3 p)
         {
-            var best = new float[pool.Length];
             for (int i = 0; i < pool.Length; i++) { best[i] = float.MaxValue; nearest[i] = -1; }
             for (int k = 0; k < lamps.Length; k++)
             {

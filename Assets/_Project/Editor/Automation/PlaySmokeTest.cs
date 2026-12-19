@@ -1881,10 +1881,19 @@ namespace CampusRx.Editor.Automation
                     {
                         cam.fieldOfView = 60f;
                         Vector3 basePos = new Vector3(lamp.position.x, 0f, lamp.position.z);
+                        // Stand the player by the lamp so the lamp light pool (it follows the player) is on.
+                        session.TeleportPlayer(basePos + new Vector3(1.5f, 0.1f, 1.5f), 0f);
+                        yield return 1.0f;
                         camGo.transform.position = basePos + new Vector3(6f, 2.2f, 6f);
                         camGo.transform.LookAt(basePos + Vector3.up * 2.5f);
                         yield return 0.3f;
                         yield return Screenshot("lamp_night");
+                        var nightWindows = Object.FindAnyObjectByType<CampusRx.Core.NightWindows>();
+                        Check(nightWindows != null && nightWindows.RendererCount >= 1 && nightWindows.Shown, $"windows light up at night ({nightWindows?.RendererCount} buildings)");
+                        camGo.transform.position = basePos + new Vector3(-25f, 14f, -25f);
+                        camGo.transform.LookAt(basePos + Vector3.up * 6f);
+                        yield return 0.3f;
+                        yield return Screenshot("campus_night");
                     }
                     Object.Destroy(camGo);
                 }
