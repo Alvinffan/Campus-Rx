@@ -240,6 +240,7 @@ namespace CampusRx.Editor.Campus
             LibrarySetup.Build(systems);
             WeatherSetup.Build(systems);
             WeeklyTestSetup.Build(systems);
+            FinalExamSetup.Build(systems);
             ParcelSetup.Build(shopPlaced, systems);
             DormCurfewSetup.Build(systems);
             AchievementSetup.Build(systems);

@@ -18,6 +18,8 @@ namespace CampusRx.MiniGames
         /// <summary>Localization key of a one-line summary (e.g. for a toast), or empty for none.</summary>
         public string summaryKey;
         public object[] summaryArgs = Array.Empty<object>();
+        /// <summary>Game-specific outcome detail for the caller, e.g. "caught" when the final exam caught a cheat sheet.</summary>
+        public string tag;
 
         public bool Completed => outcome == MiniGameOutcome.Completed;
         public bool HasSummary => !string.IsNullOrEmpty(summaryKey);

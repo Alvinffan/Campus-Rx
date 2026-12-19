@@ -1,0 +1,45 @@
+key,zh-Hans,en
+# 期末考试 + 成绩单 (Exams/FinalExamService, FinalExamDesk; MiniGames/FinalExam)
+minigame.final_exam.name,期末考试,Final Exam
+final.title,期末考试,Final Exam
+final.prompt,参加期末考试,Sit the final exam
+final.prompt_retake,参加补考,Sit the retake
+final.unavailable,考场还没准备好……,The exam room isn't ready…
+final.announce,"【第 {0} 学期期末考试】时间：本周{1} {2}，地点：{3}（讲台签到）。迟到 {4} 分钟不得入场。考试范围：本学期所有课程，请认真复习，诚信应考。","[Semester {0} final exam] This {1} at {2}, {3} (sign in at the lectern). No entry more than {4} minutes late. Covers every course this semester — revise well and sit it honestly."
+final.cheat_offer,明天期末，我搞到一张小抄，给你复印一份？（被监考抓到就完了哈）,"Final tomorrow — I got hold of a cheat sheet, want a copy? (If the invigilator catches you, you're done.)"
+final.cheat_offer#f,明天期末，我搞到一张小抄，给你复印一份？（被监考抓到就完了哈）,"Final tomorrow — I got hold of a cheat sheet, want a copy? (If the invigilator catches you, you're done.)"
+final.cheat_take,收下,Take it
+final.cheat_refuse,不用了，我靠自己,"No thanks, I'll do it myself"
+final.missed,"你缺考了期末考试。按规定安排一次补考：下周{0} {1}，{2}。补考再缺考按不及格处理。","You missed the final exam. One retake: next {0} at {1}, {2}. Miss that too and it counts as a fail."
+final.intro,"期末考试开始。\n共 {0} 题，全部课程都有：课堂提问、药理学、药学英语、中药学……\n整张卷子限时 {1} 分钟。方向键 / 1–4 选择，Enter 作答；Esc 提前交卷。","The final exam begins.\n{0} questions from every course: class questions, pharmacology, English, Chinese medicine…\n{1} minutes for the whole paper. Arrows / 1–4 to choose, Enter to answer; Esc hands the paper in early."
+final.intro_cheat,"你口袋里有一张小抄：答题时按 C 偷看（最多 {0} 次），每次都可能被监考老师发现。","There's a cheat sheet in your pocket: press C to peek while answering (up to {0} times). Each peek might be spotted."
+final.counter,第 {0}/{1} 题,Question {0}/{1}
+final.time,剩余 {0}:{1},Time left {0}:{1}
+final.hint_play,方向键 / 1–4 选择 · Enter 作答 · Esc 交卷,Arrows / 1–4: choose · Enter: answer · Esc: hand in
+final.hint_cheat,C 偷看小抄（剩 {0} 次）,C: peek at the cheat sheet ({0} left)
+final.hint_continue,按 Enter 继续,Press Enter to continue
+final.right,✓,✓
+final.wrong,✗ 正确答案：{0},✗ Answer: {0}
+final.time_up,时间到！收卷。,Time's up! Pens down.
+final.caught,"监考老师走到你身边，从你袖子里抽出一张纸条……\n「同学，这是什么？」\n\n试卷被收走了，本次考试按作弊处理。","The invigilator stops beside you and pulls a slip of paper from your sleeve…\n'What's this, then?'\n\nYour paper is taken away. This counts as cheating."
+final.summary,"答对 {0}/{1}\n卷面 {2} 分\n\n成绩单会发到手机上。","{0}/{1} right\nPaper score {2}\n\nYour report card will arrive on your phone."
+final.q.drug,{0} 属于哪一类药？,Which class of drug is {0}?
+final.q.vocab,“{0}” 是什么意思？,What does "{0}" mean?
+final.q.herb,下列哪味药是《{0}》的组成？,Which herb is part of {0}?
+final.report,"【第 {0} 学期成绩单】\n期末卷面：{1}\n出勤：{2}\n总评：{3} 分 · {4}（绩点 {5}）\n学分 +{6}\n{7}","[Semester {0} report card]\nFinal paper: {1}\nAttendance: {2}\nOverall: {3} · {4} (GPA {5})\nCredits +{6}\n{7}"
+final.report.absent,缺考,absent
+final.report.caught,作弊（0 分）,cheating (0)
+final.report.note_scholarship,恭喜获得一等奖学金 ¥{0}，继续保持！,"Congratulations on a first-class scholarship of ¥{0}, keep it up!"
+final.report.note_ok,下学期继续加油。,Keep it up next semester.
+final.report.note_fail,这学期挂科了，来办公室找我聊聊。,"You failed this semester — come and see me in the office."
+final.report.note_caught,考试作弊已记入档案。下学期好好学，别再犯了。,"The cheating is on your record. Study properly next semester, and don't do it again."
+final.toast,第 {0} 学期总评：{1}（{2} 分）,Semester {0} overall: {1} ({2})
+achievement.final_a,期末全优,Straight A
+achievement.final_a.desc,期末总评拿到 A,Get an A overall at the end of a semester
+achievement.semester_done,熬过期末周,Survived Finals Week
+achievement.semester_done.desc,参加一次期末考试,Sit a final exam
+achievement.caught_cheating,袖里乾坤,Sleeve Trick
+achievement.caught_cheating.desc,期末作弊被抓,Get caught cheating in a final
+final.peek_mark,← 小抄,← cheat sheet
+final.report.attendance,{0}%（{1}/{2} 节）,{0}% ({1}/{2} classes)
+final.report.no_classes,本学期没有记录,none recorded

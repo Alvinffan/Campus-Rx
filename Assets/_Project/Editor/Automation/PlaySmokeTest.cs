@@ -1312,6 +1312,108 @@ namespace CampusRx.Editor.Automation
             rep.DebugReset();
         }
 
+        IEnumerator RunFinalExam()
+        {
+            var exam = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
+            var desk = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamDesk>();
+            var phoneSvc = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var def = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.FinalExamSceneBuilder.DefinitionPath);
+            Check(exam != null && desk != null && def != null && phoneSvc != null, "final exam: service, lectern desk and game present");
+            if (exam == null || desk == null || def == null || phoneSvc == null) yield break;
+            CampusRx.Phone.PhoneMessage Last(string thread)
+            {
+                var t = phoneSvc.Thread(thread);
+                return t.Count > 0 ? t[t.Count - 1] : null;
+            }
+            exam.DebugScheduleFromNow(1);
+            int semester = exam.Semester, examDay = exam.ExamDayIndex;
+            Check((CampusRx.Core.Weekday)(examDay % 7) == exam.Config.examDay && examDay > session.Clock.Now.Day, $"the exam is on a {exam.Config.examDay} ahead (day {examDay})");
+            // Monday of exam week: the counselor announces it.
+            session.Clock.SetTime(new GameTime(examDay - (int)exam.Config.examDay, exam.Config.announceAt.Minutes + 5));
+            yield return 0.3f;
+            Check(Last(CampusRx.Phone.PhoneThreads.Counselor)?.textKey == "final.announce", "the counselor announces the final exam");
+            // The night before: a roommate offers a cheat sheet; take it.
+            session.Clock.SetTime(new GameTime(examDay - 1, exam.Config.cheatOfferAt.Minutes + 5));
+            yield return 0.3f;
+            var offer = Last(CampusRx.Phone.PhoneThreads.Dorm);
+            Check(offer != null && offer.textKey == "final.cheat_offer" && offer.AwaitingReply, "a roommate offers a cheat sheet the night before");
+            if (offer != null && offer.AwaitingReply) phoneSvc.Reply(offer, 0);
+            Check(exam.HasCheatSheet, "taking it puts the cheat sheet in your pocket");
+            // Oversleep: the doors close → one retake a week later.
+            session.Clock.SetTime(new GameTime(examDay, exam.Config.examStart.Minutes + exam.Config.lateMinutes + 10));
+            yield return 0.3f;
+            Check(exam.IsRetake && exam.ExamDayIndex == examDay + exam.Config.retakeAfterDays && Last(CampusRx.Phone.PhoneThreads.Counselor)?.textKey == "final.missed",
+                "missing the exam schedules a retake a week later");
+            // Retake day: the lectern opens; sit it.
+            session.Clock.SetTime(new GameTime(exam.ExamDayIndex, exam.Config.examStart.Minutes - 10));
+            yield return 0.3f;
+            Check(exam.IsOpen && desk.IsAvailable(session), "the exam desk is open before the start");
+            session.TeleportPlayer(desk.Position + Vector3.up * 0.1f, 0f);
+            yield return 0.5f;
+            yield return Screenshot("final_desk");
+            int moneyBefore = session.Stats.money;
+            desk.Interact(session);
+            CampusRx.MiniGames.FinalExam.FinalExamController game = null;
+            for (float t = 0f; t < 6f && (game == null || !game.IsRunning); t += 0.1f)
+            {
+                game = Object.FindAnyObjectByType<CampusRx.MiniGames.FinalExam.FinalExamController>();
+                yield return 0.1f;
+            }
+            Check(game != null && game.IsRunning && game.QuestionCount == 20 && game.PeeksLeft == 3, $"the final exam paper: 20 questions, 3 peeks ({game?.QuestionCount}, {game?.PeeksLeft})");
+            if (game == null || !game.IsRunning) yield break;
+            yield return Screenshot("final_intro");
+            game.DebugStart();
+            yield return 0.1f;
+            game.DebugPeek(false);
+            yield return 0.1f;
+            Check(game.PeeksLeft == 2 && !game.Caught, "a lucky peek shows the answer");
+            yield return Screenshot("final_peek");
+            for (int q = 0; q < game.QuestionCount; q++)
+            {
+                if (q > 0) game.DebugContinue(); // to the next question before reading its answer
+                game.DebugAnswer(game.CorrectOption);
+                yield return 0.03f;
+                if (q == 1) yield return Screenshot("final_question");
+            }
+            game.DebugContinue();
+            yield return 0.2f;
+            Check(game.Points == game.QuestionCount, $"every answer right ({game.Points}/{game.QuestionCount})");
+            yield return Screenshot("final_summary");
+            game.DebugContinue();
+            for (float t = 0f; t < 6f && desk.Running; t += 0.1f) yield return 0.1f;
+            yield return 0.3f;
+            Check(exam.Semester == semester + 1 && exam.LastGrade == "A", $"report card: grade A, next semester ({exam.LastGrade}, {exam.LastTotal}, semester {exam.Semester})");
+            Check(session.Stats.money >= moneyBefore + exam.Config.scholarship, $"an A brings the scholarship (¥{moneyBefore} → ¥{session.Stats.money})");
+            var report = Last(CampusRx.Phone.PhoneThreads.Counselor);
+            Check(report != null && report.textKey == "final.report", "the report card arrives from the counselor");
+            if (report != null) Debug.Log("[Smoke] report card: " + Loc.Get(report.textKey, report.args).Replace('\n', ' '));
+            Check(!exam.HasCheatSheet && session.Clock.Now >= new GameTime(examDay + exam.Config.retakeAfterDays, exam.Config.examStart.Minutes + exam.Config.durationMinutes - 1),
+                "the cheat sheet is gone and the clock moved past the exam");
+            yield return Screenshot("final_report");
+
+            // A peek that gets caught: the paper is taken away.
+            var runner = Object.FindAnyObjectByType<MiniGameRunner>();
+            MiniGameResult caughtResult = null;
+            if (runner != null && runner.TryRun(def, new MiniGameRequest(def.id, "", "final.title", 1, 3) { mode = "final", hints = 1 }, r => caughtResult = r))
+            {
+                game = null;
+                for (float t = 0f; t < 6f && (game == null || !game.IsRunning); t += 0.1f)
+                {
+                    game = Object.FindAnyObjectByType<CampusRx.MiniGames.FinalExam.FinalExamController>();
+                    yield return 0.1f;
+                }
+                if (game != null)
+                {
+                    game.DebugPeek(true);
+                    yield return 0.2f;
+                    yield return Screenshot("final_caught");
+                    game.DebugContinue();
+                }
+                for (float t = 0f; t < 5f && caughtResult == null; t += 0.1f) yield return 0.1f;
+            }
+            Check(caughtResult != null && caughtResult.tag == "caught" && caughtResult.score == 0, "a caught peek ends the exam with 0, tagged caught");
+        }
+
         IEnumerator RunWeeklyLetter()
         {
             var letter = Object.FindAnyObjectByType<CampusRx.Events.WeeklyLetter>();
@@ -2084,6 +2186,7 @@ namespace CampusRx.Editor.Automation
             yield return RunReputation();
             yield return RunWeekend();
             yield return RunWeeklyLetter();
+            yield return RunFinalExam();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");

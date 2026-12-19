@@ -167,6 +167,42 @@ MonoBehaviour:
     groupId: dorm
     delta: 2
     maxPerDay: 0
+  - eventId: exam.final.a
+    groupId: scholars
+    delta: 10
+    maxPerDay: 0
+  - eventId: exam.final.a
+    groupId: staff
+    delta: 6
+    maxPerDay: 0
+  - eventId: exam.final.b
+    groupId: scholars
+    delta: 5
+    maxPerDay: 0
+  - eventId: exam.final.f
+    groupId: staff
+    delta: -6
+    maxPerDay: 0
+  - eventId: exam.cheat_caught
+    groupId: staff
+    delta: -20
+    maxPerDay: 0
+  - eventId: exam.cheat_caught
+    groupId: scholars
+    delta: -8
+    maxPerDay: 0
+  - eventId: final.cheat_refused
+    groupId: scholars
+    delta: 2
+    maxPerDay: 0
+  - eventId: final.cheat_taken
+    groupId: dorm
+    delta: 2
+    maxPerDay: 0
+  - eventId: final.missed
+    groupId: staff
+    delta: -8
+    maxPerDay: 0
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

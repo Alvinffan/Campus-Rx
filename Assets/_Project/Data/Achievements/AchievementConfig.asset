@@ -237,3 +237,27 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 4
     secret: 0
+  - id: final_a
+    titleKey: achievement.final_a
+    descriptionKey: achievement.final_a.desc
+    eventId: exam.final.a
+    count: 1
+    rewardMoney: 0
+    rewardMood: 5
+    secret: 0
+  - id: semester_done
+    titleKey: achievement.semester_done
+    descriptionKey: achievement.semester_done.desc
+    eventId: exam.final
+    count: 1
+    rewardMoney: 30
+    rewardMood: 4
+    secret: 0
+  - id: caught_cheating
+    titleKey: achievement.caught_cheating
+    descriptionKey: achievement.caught_cheating.desc
+    eventId: exam.cheat_caught
+    count: 1
+    rewardMoney: 0
+    rewardMood: 0
+    secret: 1

@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c720b4d4edf94f6f8385464dd22ee23, type: 3}
+  m_Name: FinalExamGameConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.MiniGames.FinalExam.FinalExamGameConfig
+  questionBank: {fileID: 11400000, guid: 0d5d35588c9334ea7852dd2f4dc3f7ae, type: 2}
+  drugs: {fileID: 11400000, guid: 7effae460202648fc936d1a22840c584, type: 2}
+  vocab: {fileID: 11400000, guid: d7f8c4b5a49cb4e259ec8bf6560caf17, type: 2}
+  dispensary: {fileID: 11400000, guid: f142bf60674504184ae3357ecc861212, type: 2}
+  bankQuestions: 8
+  drugQuestions: 4
+  vocabQuestions: 4
+  herbQuestions: 4
+  timeLimit: 300
+  catchChance: 0.3
+  feedbackSeconds: 0.9
+  introSeconds: 10
+  summarySeconds: 7
+  energyCost: 15
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 0.5
+  sortingOrder: 200
+  fontNames:
+  - PingFang SC
+  - Hiragino Sans GB
+  - Microsoft YaHei
+  - Noto Sans CJK SC
+  - Arial Unicode MS
+  - Arial
+  fontBaseSize: 32
+  titleFontSize: 40
+  questionFontSize: 36
+  optionFontSize: 30
+  smallFontSize: 26
+  boardSize: {x: 1500, y: 940}
+  optionSize: {x: 620, y: 84}
+  backdropColor: {r: 0, g: 0, b: 0, a: 0.6}
+  boardColor: {r: 0.97, g: 0.96, b: 0.92, a: 0.99}
+  optionColor: {r: 0.9, g: 0.9, b: 0.88, a: 1}
+  selectedColor: {r: 1, g: 0.82, b: 0.35, a: 1}
+  peekColor: {r: 0.8, g: 0.88, b: 1, a: 1}
+  rightColor: {r: 0.72, g: 0.9, b: 0.72, a: 1}
+  wrongColor: {r: 0.98, g: 0.76, b: 0.74, a: 1}
+  textColor: {r: 0.14, g: 0.14, b: 0.16, a: 1}
+  mutedColor: {r: 0.42, g: 0.44, b: 0.48, a: 1}
+  accentColor: {r: 0.55, g: 0.16, b: 0.14, a: 1}
+  goodColor: {r: 0.16, g: 0.58, b: 0.28, a: 1}
+  badColor: {r: 0.8, g: 0.24, b: 0.2, a: 1}

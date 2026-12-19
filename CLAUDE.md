@@ -105,6 +105,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 有机化学 · 结构式识别（2026-12-19）：`Scripts/MiniGames/Organic/`，场景 **Build Organic Scene**。有机化学（organic_chem）课每节都是这个：画出键线式（UI 线段画键，双键两条线，杂原子红 / 蓝字），4 选 1 说名字，每题 12 秒，4 秒内答对 2 分、之后 1 分；答完显示官能团小知识。15 个分子（甲醇、乙醇、乙醛、乙酸、丙酮、乙酸乙酯、乙醚、乙胺、丙烯、苯、环己烷、苯酚、甲苯、苯胺、苯甲酸），坐标在 `Editor/MiniGames/OrganicSceneBuilder.cs`，数据 `Data/MiniGames/Organic/OrganicConfig.asset`，文字 organic.csv。
 - 药理学 · 药物归类（2026-12-19）：`Scripts/MiniGames/DrugSort/`，场景 **Build Drug Sort Scene**。药理学（pharmacology）课每节都是这个（第 2 周起周五仍是周测，用课堂提问题库）：药卡从上往下落，下面 4 个药物类别筐（每节课从 6 类里随机抽 4 类、每类 3 张），1–4 直接放、← → 移动 + Enter / ↓ 放下，落到底掉进下方那筐；前半程放对 2 分、之后 1 分，放下后显示一句作用机制（标注教学模拟）。6 类 24 种常用药：抗菌 / 解热镇痛 / 降压 / 降糖 / 抗组胺 / 抑酸，数据 `Data/MiniGames/DrugSort/DrugSortConfig.asset`（空时写默认，Reset Drug Sort Cards To Defaults），文字 drugsort.csv。现在每门理论课都有自己的小游戏，课堂提问只剩周测在用。
 - 校园人缘（2026-12-19）：`Scripts/Social/ReputationService`（Game Systems 上）按世界事件给 5 个圈子加减好感（0–100）：学霸圈（自习 / 上课 / 考试）、体育圈（夜跑 / 骑车）、文艺圈（社团演出 / 入社 / 看天鹅 / 风景点）、宿舍楼（和室友聊天 / 值日 / 帮忙；插队、晚归扣）、老师们（出勤 / 勤工助学 / 抓小偷；翘课 `class.skip`、代答到被抓 `rollcall.caught`、晚归扣）。规则（事件 → 圈子 → 加减 → 每天上限）在 `Data/Social/ReputationConfig.asset`（`Editor/Campus/ReputationSetup` 按事件 + 圈子追加），第一次到「友好」送钱 / 心情并发 `rep.friendly`（成就「受欢迎的人」）。友好福利：学霸圈 → 周测多 1 题提示；宿舍楼 → 代答到人情值减半；老师们 → 代答到被抓概率减半。手机新增第 7 个应用「人缘」。每个学生 NPC 属于一个圈子（住玩家宿舍楼的属于宿舍楼，其他轮流分学霸 / 体育 / 文艺，ReputationConfig.npcCircles），聊天气泡显示「名字（圈子）」，该圈子友好 / 冷淡时按 npcStandingLineChance 说对应台词（social.csv `rep.npc.<圈子>.<friendly|cold>.n`），友好时额外加心情；聊天发 `npc.chat.<圈子>`（每天 +1 上限 2）。存 SaveData.flags `rep.<id>=n` / `repfriend.<id>`，文字 social.csv。
+- 期末考试 + 学期（2026-12-19）：`Scripts/Exams/FinalExamService`（Game Systems 上）+ `FinalExamDesk`（致远楼第一间教室的讲台 Lectern，`Editor/Campus/FinalExamSetup`）+ 小游戏 `Scripts/MiniGames/FinalExam/`（场景 **Build Final Exam Scene**，要在 Class Quiz / Drug Sort / Vocab / Dispensary 场景之后建，配置引用它们的数据出题）。每学期 semesterWeeks（4）周，最后一周周一 8:00 辅导员发考试通知，周六 9:00 考（提前 60 分钟开门、迟到 30 分钟不能进），考前一晚 22:00 阿杰在宿舍群问要不要小抄（手机回复「收下 / 不用了」）。卷子 20 题限时 5 分钟：题库 8 + 药物分类 4 + 英语词义 4 + 方剂组成 4；有小抄时按 C 偷看（最多 3 次，每次 30% 被抓 → 收卷按作弊、结果 tag "caught"）。缺考 → 下周补考一次，再缺按不及格。成绩单（辅导员消息）：卷面 70% + 本学期出勤 30%，A/B/C/D/F + 绩点，按等级给学分 / 心情，A 有 ¥300 奖学金；然后进入下一学期。人缘规则 exam.final.<等级> / exam.cheat_caught / final.cheat_refused / final.missed，成就 final_a / semester_done / caught_cheating（隐藏）。设置 `Data/Exams/FinalExamConfig.asset`（日历 / 权重 / 奖励）和 `Data/MiniGames/FinalExam/FinalExamGameConfig.asset`（题数 / 限时 / 被抓概率），存 SaveData.flags `final.*`，文字 final.csv。
 - 家里来信（2026-12-19）：`Scripts/Events/WeeklyLetter`（Game Systems 上，`Editor/Campus/WeeklyLetterSetup`）：手机新聊天「家人」（PhoneThreads.Family），每周日 20:30 妈妈写一段本周小结（上课 / 缺课 / 食堂 / 帮忙次数（`quest.completed`）/ 本周学分），缺课多 → 担心，学分涨得多 → 夸奖，否则日常叮嘱；钱少于 lowMoney 转生活费。时钟跳过了就在下次补发。设置 `Data/Events/WeeklyLetterConfig.asset`，计数存 SaveData.flags `letter.*`，世界事件 family.letter / family.pocket_money，文字 letter.csv（女生用 `#f` 变体称「闺女」）。
 - 小游戏场景搭建共用 `Editor/MiniGames/MiniGameSceneKit.cs`（注意：NewScene 会卸载之前加载的资源，配置要在回调里重新 Load）。
 - 用户决定（2026-12-18）：
@@ -120,7 +121,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 1. 安装 Unity Hub + **Unity 6000.7.1f1**（加 Windows Build Support 可选）；装 Git 和 Git LFS（`git lfs install`）。
 2. `git clone <仓库地址> ~/UnityProjects/Campus-Rx`，用 Unity Hub 打开（首次导入较久）。
 3. `Reference/` 不在 Git 里（仓库公开，照片有版权）：从旧电脑拷 `Campus-Rx-Reference.zip` 解压到项目根目录。
-4. 在 Unity 里依次跑：**Campus Rx → Mini Games → Build Class Quiz Scene**（以及 Lab / Rhythm / Shelving / Dispensary / Vocab / Organic / Drug Sort 各个 Build ... Scene），再 **Campus Rx → Stage 1 → Build Campus From OSM**（会重新生成不进 Git 的 `Scenes/Campus_Meshes.asset`）。
+4. 在 Unity 里依次跑：**Campus Rx → Mini Games → Build Class Quiz Scene**（以及 Lab / Rhythm / Shelving / Dispensary / Vocab / Organic / Drug Sort / Final Exam 各个 Build ... Scene），再 **Campus Rx → Stage 1 → Build Campus From OSM**（会重新生成不进 Git 的 `Scenes/Campus_Meshes.asset`）。
 5. 打开 `Scenes/Campus.unity` 点 Play。
 6. Claude Code 自动化脚本在 `Tools/claude/`：`ucompile.sh`（编译并报错）、`ubridge.sh "<命令>"`（发 EditorBridge 命令并等结果）、`uq.sh`（多个 agent 共用编辑器时排队加锁）、`offline_compile.py`（Unity 不响应时用 Unity 自带的 Roslyn 离线类型检查两个程序集，结果 `OFFLINE COMPILE: OK/FAILED`）。EditorBridge 会把 `Temp/EditorBridge/state.txt` 写成 playing/idle；播放中存在 `Temp/EditorBridge/stop` 文件时自动退出播放模式（ubridge/ucompile 会自动用它）。路径都相对仓库，换机器直接能用。
 7. 建议在 Unity Preferences → General → Script Changes While Playing 选「Recompile After Finished Playing」，避免播放时改脚本导致每帧报错刷爆日志。
@@ -142,7 +143,10 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 
 11. 新课堂小游戏「药理学 · 药物归类」：药卡往下掉，按 1–4 放进抗菌药 / 降压药 / 降糖药…的筐，放对后讲一句作用机制。现在每门理论课都有自己的玩法。
 
+12. 期末考试 + 学期成绩单（设计文档里的「期末周 Boss 战」）：每 4 周一个学期，周六在致远楼讲台考试，20 题限时 5 分钟、各门课都考；考前一晚室友会问你要不要小抄（偷看可能被抓）；缺考有一次补考。辅导员发成绩单（卷面 + 出勤 → A–F、绩点、学分，A 有奖学金），然后进入下一学期。
+
 需要你回来决定 / 注意：
+- 学期长度：现在一学期 4 个游戏周（约 4–6 小时实际游玩）。如果你觉得太短 / 太长，改 `Data/Exams/FinalExamConfig.asset` 的 semesterWeeks。
 - 超市位置：在明德苑 7 栋（宿舍）附近、往操场方向的空地上，手机地图有「超市」标注；驿站在超市左边。
 - 任务标记：支线是金色菱形，主线另有一个红色菱形（两个同时显示；同一地点时并排），都带微光，夜里也看得见。导航线仍跟支线 / 课程优先。
 - 自动 playtest 偶尔会因为 Unity 窗口失去键盘焦点而大量失败（按键没被收到），重跑就过，不是游戏 bug。
