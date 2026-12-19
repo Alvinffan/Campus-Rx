@@ -26,7 +26,7 @@ final.summary,"答对 {0}/{1}\n卷面 {2} 分\n\n成绩单会发到手机上。"
 final.q.drug,{0} 属于哪一类药？,Which class of drug is {0}?
 final.q.vocab,“{0}” 是什么意思？,What does "{0}" mean?
 final.q.herb,下列哪味药是《{0}》的组成？,Which herb is part of {0}?
-final.report,"【第 {0} 学期成绩单】\n期末卷面：{1}\n出勤：{2}\n总评：{3} 分 · {4}（绩点 {5}）\n学分 +{6}\n{7}","[Semester {0} report card]\nFinal paper: {1}\nAttendance: {2}\nOverall: {3} · {4} (GPA {5})\nCredits +{6}\n{7}"
+final.report,"【第 {0} 学期成绩单】\n期末卷面：{1}\n出勤：{2}\n平时复习：{3}\n总评：{4} 分 · {5}（绩点 {6}）\n学分 +{7}\n{8}","[Semester {0} report card]\nFinal paper: {1}\nAttendance: {2}\nRevision: {3}\nOverall: {4} · {5} (GPA {6})\nCredits +{7}\n{8}"
 final.report.absent,缺考,absent
 final.report.caught,作弊（0 分）,cheating (0)
 final.report.note_scholarship,恭喜获得一等奖学金 ¥{0}，继续保持！,"Congratulations on a first-class scholarship of ¥{0}, keep it up!"
@@ -43,3 +43,4 @@ achievement.caught_cheating.desc,期末作弊被抓,Get caught cheating in a fin
 final.peek_mark,← 小抄,← cheat sheet
 final.report.attendance,{0}%（{1}/{2} 节）,{0}% ({1}/{2} classes)
 final.report.no_classes,本学期没有记录,none recorded
+final.report.study,图书馆自习 {0} 次（满分 {1} 次）,{0} library study sessions (full marks at {1})

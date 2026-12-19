@@ -22,7 +22,7 @@ namespace CampusRx.Exams
         [SerializeField] PhoneService phone;
         [SerializeField] SaveService save;
 
-        int semester = 1, startWeek = 1, attended, skipped, retakeDay = -1, announced = -1, cheatOffered = -1;
+        int semester = 1, startWeek = 1, attended, skipped, studied, retakeDay = -1, announced = -1, cheatOffered = -1;
         bool hasCheat;
         string history = ""; // grade letters of finished semesters, e.g. "AB"
 
@@ -73,6 +73,7 @@ namespace CampusRx.Exams
         {
             if (id == "class.attend") attended++;
             else if (id == "class.skip") skipped++;
+            else if (id == "library.study") studied++;
         }
 
         void Update()
@@ -130,8 +131,9 @@ namespace CampusRx.Exams
             bool caught = result != null && result.tag == "caught";
             float exam = result != null && result.Completed && !caught && result.maxScore > 0 ? 100f * result.score / result.maxScore : 0f;
             float att = attended + skipped > 0 ? 100f * attended / (attended + skipped) : 100f;
-            float wSum = Mathf.Max(0.0001f, config.examWeight + config.attendanceWeight);
-            int total = Mathf.RoundToInt((exam * config.examWeight + att * config.attendanceWeight) / wSum);
+            float study = 100f * Mathf.Clamp01((float)studied / Mathf.Max(1, config.studyTarget));
+            float wSum = Mathf.Max(0.0001f, config.examWeight + config.attendanceWeight + config.studyWeight);
+            int total = Mathf.RoundToInt((exam * config.examWeight + att * config.attendanceWeight + study * config.studyWeight) / wSum);
             int g = 4;
             for (int i = 0; i < config.gradeFloors.Length && i < 4; i++)
                 if (total >= config.gradeFloors[i]) { g = i; break; }
@@ -147,7 +149,7 @@ namespace CampusRx.Exams
                 : money > 0 ? Loc.Get("final.report.note_scholarship", money)
                 : g == 4 ? Loc.Get("final.report.note_fail") : Loc.Get("final.report.note_ok");
             phone.Post(PhoneThreads.Counselor, "phone.sender.counselor", "final.report",
-                new object[] { semester, examText, attended + skipped > 0 ? Loc.Get("final.report.attendance", Mathf.RoundToInt(att), attended, attended + skipped) : Loc.Get("final.report.no_classes"), total, letter,
+                new object[] { semester, examText, attended + skipped > 0 ? Loc.Get("final.report.attendance", Mathf.RoundToInt(att), attended, attended + skipped) : Loc.Get("final.report.no_classes"), Loc.Get("final.report.study", studied, config.studyTarget), total, letter,
                     At(config.gradePoints, g).ToString("0.0"), credits, extra });
             session.Toast("final.toast", semester, letter, total);
 
@@ -161,7 +163,7 @@ namespace CampusRx.Exams
             // Next semester starts the week after the (original) exam week.
             startWeek += config.semesterWeeks;
             semester++;
-            attended = skipped = 0;
+            attended = skipped = studied = 0;
             hasCheat = false;
             retakeDay = -1;
         }
@@ -175,6 +177,7 @@ namespace CampusRx.Exams
             data.flags.Add($"{Prefix}start={startWeek}");
             data.flags.Add($"{Prefix}att={attended}");
             data.flags.Add($"{Prefix}skip={skipped}");
+            data.flags.Add($"{Prefix}study={studied}");
             data.flags.Add($"{Prefix}retake={retakeDay}");
             data.flags.Add($"{Prefix}ann={announced}");
             data.flags.Add($"{Prefix}offer={cheatOffered}");
@@ -184,7 +187,7 @@ namespace CampusRx.Exams
 
         void OnLoaded(SaveData data)
         {
-            semester = 1; startWeek = 1; attended = skipped = 0; retakeDay = announced = cheatOffered = -1; hasCheat = false; history = "";
+            semester = 1; startWeek = 1; attended = skipped = studied = 0; retakeDay = announced = cheatOffered = -1; hasCheat = false; history = "";
             if (data.flags == null) return;
             foreach (var f in data.flags)
             {
@@ -200,6 +203,7 @@ namespace CampusRx.Exams
                     case "start": startWeek = v; break;
                     case "att": attended = v; break;
                     case "skip": skipped = v; break;
+                    case "study": studied = v; break;
                     case "retake": retakeDay = v; break;
                     case "ann": announced = v; break;
                     case "offer": cheatOffered = v; break;
@@ -216,7 +220,7 @@ namespace CampusRx.Exams
         {
             startWeek = session.Clock.Now.Week + weeksAhead - config.semesterWeeks + 1;
             retakeDay = announced = cheatOffered = -1;
-            attended = skipped = 0;
+            attended = skipped = studied = 0;
         }
         public void DebugSetCheat(bool value) => hasCheat = value;
         public int Attended => attended;

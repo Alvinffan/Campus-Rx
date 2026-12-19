@@ -31,8 +31,11 @@ namespace CampusRx.Exams
         public string cheatOfferSenderKey = "phone.sender.roommate2";
 
         [Header("Grading (0–100)")]
-        [Range(0f, 1f)] public float examWeight = 0.7f;
-        [Range(0f, 1f)] public float attendanceWeight = 0.3f;
+        [Range(0f, 1f)] public float examWeight = 0.6f;
+        [Range(0f, 1f)] public float attendanceWeight = 0.25f;
+        [Tooltip("平时复习: library study sessions this semester, full marks at studyTarget.")]
+        [Range(0f, 1f)] public float studyWeight = 0.15f;
+        [Min(1)] public int studyTarget = 6;
         [Tooltip("Lowest total for A, B, C, D; below D is F.")]
         public int[] gradeFloors = { 90, 80, 70, 60 };
         [Tooltip("Grade points for A, B, C, D, F.")]

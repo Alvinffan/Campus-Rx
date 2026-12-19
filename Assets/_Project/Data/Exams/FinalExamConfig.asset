@@ -30,8 +30,8 @@ MonoBehaviour:
     hour: 22
     minute: 0
   cheatOfferSenderKey: phone.sender.roommate2
-  examWeight: 0.7
-  attendanceWeight: 0.3
+  examWeight: 0.6
+  attendanceWeight: 0.25
   gradeFloors: 5a00000050000000460000003c000000i
   gradePoints:
   - 4

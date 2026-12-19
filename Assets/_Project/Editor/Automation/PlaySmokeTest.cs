@@ -1402,6 +1402,7 @@ namespace CampusRx.Editor.Automation
                 return t.Count > 0 ? t[t.Count - 1] : null;
             }
             exam.DebugScheduleFromNow(1);
+            for (int k = 0; k < exam.Config.studyTarget; k++) CampusRx.Quests.QuestEvents.Raise("library.study"); // revised all semester
             int semester = exam.Semester, examDay = exam.ExamDayIndex;
             Check((CampusRx.Core.Weekday)(examDay % 7) == exam.Config.examDay && examDay > session.Clock.Now.Day, $"the exam is on a {exam.Config.examDay} ahead (day {examDay})");
             // Monday of exam week: the counselor announces it.
