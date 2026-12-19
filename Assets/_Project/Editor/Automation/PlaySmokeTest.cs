@@ -1894,6 +1894,18 @@ namespace CampusRx.Editor.Automation
                         camGo.transform.LookAt(basePos + Vector3.up * 6f);
                         yield return 0.3f;
                         yield return Screenshot("campus_night");
+                        var dormNight = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "dorm_a");
+                        if (dormNight != null)
+                        {
+                            // Facing the dorm entrance from 30 m out.
+                            var door = dormNight.Entrance;
+                            var outDir = door - dormNight.Inside; outDir.y = 0f;
+                            outDir = outDir.sqrMagnitude > 0.01f ? outDir.normalized : Vector3.forward;
+                            camGo.transform.position = door + outDir * 30f + Vector3.up * 6f;
+                            camGo.transform.LookAt(door + Vector3.up * 8f);
+                            yield return 0.3f;
+                            yield return Screenshot("dorm_night");
+                        }
                     }
                     Object.Destroy(camGo);
                 }

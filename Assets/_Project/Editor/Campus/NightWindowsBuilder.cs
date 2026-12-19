@@ -71,6 +71,10 @@ namespace CampusRx.Editor.Campus
                 renderers.Add(r);
             }
 
+            // Window glow made by other builders (the dorm shells) uses the same material.
+            foreach (var mr in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include))
+                if (mr.sharedMaterial == mat && !renderers.Contains(mr)) renderers.Add(mr);
+
             var lighting = Object.FindAnyObjectByType<DayLighting>();
             if (lighting == null) { Debug.LogWarning("[Campus Rx] Night windows: no DayLighting."); return; }
             var nw = lighting.GetComponent<NightWindows>() ?? lighting.gameObject.AddComponent<NightWindows>();

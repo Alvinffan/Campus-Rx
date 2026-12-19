@@ -69,6 +69,7 @@ namespace CampusRx.Editor.Campus
             var L = new DormLayout(ctx.spec.size.x, ctx.spec.size.y, ctx.storeyHeight, ctx.spec.floors);
             var m = Load(ctx);
             var b = new DormMeshBatch();
+            glowVerts.Clear();
             var shell = new GameObject("Dorm_Shell").transform;
             shell.SetParent(root, false);
             var rng = new System.Random(7);
@@ -93,6 +94,48 @@ namespace CampusRx.Editor.Campus
             Roof(b, L, m, top);
             Entrance(b, L, m, shell);
             b.Build(shell, $"Dorm_{ctx.spec.id}", ctx.meshes);
+            BuildNightGlow(shell, $"Dorm_{ctx.spec.id}_NightWindows", ctx.meshes);
+        }
+
+        // ------------------------------------------------------------------ night window glow
+
+        const float GlowChance = 0.5f;
+        static readonly List<Vector3> glowVerts = new List<Vector3>();
+
+        /// <summary>A lit-window quad just outside the glass (facing out, so invisible from inside), for about half the windows.</summary>
+        static void Glow(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward)
+        {
+            var centre = (a + c) * 0.5f;
+            unchecked
+            {
+                int h = Mathf.RoundToInt(centre.x * 3f) * 73856093 ^ Mathf.RoundToInt(centre.y * 3f) * 19349663 ^ Mathf.RoundToInt(centre.z * 3f) * 83492791;
+                h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+                if ((h & 0xffff) / 65536f >= GlowChance) return;
+            }
+            bool flip = Vector3.Dot(Vector3.Cross(b - a, c - a), outward) < 0f;
+            if (flip) { glowVerts.Add(a); glowVerts.Add(d); glowVerts.Add(c); glowVerts.Add(b); }
+            else { glowVerts.Add(a); glowVerts.Add(b); glowVerts.Add(c); glowVerts.Add(d); }
+        }
+
+        static void BuildNightGlow(Transform shell, string name, List<Mesh> meshes)
+        {
+            if (glowVerts.Count == 0) return;
+            var tris = new List<int>();
+            for (int i = 0; i < glowVerts.Count; i += 4) { tris.Add(i); tris.Add(i + 1); tris.Add(i + 2); tris.Add(i); tris.Add(i + 2); tris.Add(i + 3); }
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(glowVerts);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            meshes.Add(mesh);
+            var go = new GameObject("NightWindows");
+            go.transform.SetParent(shell, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = GreyboxKit.LoadOrCreateMaterial("M_NightWindow", new Color(1f, 0.7f, 0.4f));
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            glowVerts.Clear();
         }
 
         // ------------------------------------------------------------------ slabs and walls
@@ -167,6 +210,8 @@ namespace CampusRx.Editor.Campus
         {
             float zg = face - outward * 0.12f;
             b.Range(m.winGlass, xa, xb, ya, yb, zg - 0.02f, zg + 0.02f, true);
+            float zl = zg + outward * 0.05f;
+            Glow(new Vector3(xa + 0.06f, ya + 0.06f, zl), new Vector3(xb - 0.06f, ya + 0.06f, zl), new Vector3(xb - 0.06f, yb - 0.06f, zl), new Vector3(xa + 0.06f, yb - 0.06f, zl), new Vector3(0f, 0f, outward));
             float zf = face - outward * 0.06f;
             b.Range(m.slate, xa, xb, yb - 0.06f, yb, zf - 0.06f, zf + 0.06f);
             b.Range(m.slate, xa, xb, ya, ya + 0.06f, zf - 0.06f, zf + 0.06f);
@@ -180,6 +225,8 @@ namespace CampusRx.Editor.Campus
         {
             float xg = face - outward * 0.12f;
             b.Range(m.winGlass, xg - 0.02f, xg + 0.02f, ya, yb, za, zb, true);
+            float xl = xg + outward * 0.05f;
+            Glow(new Vector3(xl, ya + 0.06f, za + 0.06f), new Vector3(xl, ya + 0.06f, zb - 0.06f), new Vector3(xl, yb - 0.06f, zb - 0.06f), new Vector3(xl, yb - 0.06f, za + 0.06f), new Vector3(outward, 0f, 0f));
             float xf = face - outward * 0.06f;
             b.Range(m.slate, xf - 0.06f, xf + 0.06f, yb - 0.06f, yb, za, zb);
             b.Range(m.slate, xf - 0.06f, xf + 0.06f, ya, ya + 0.06f, za, zb);
