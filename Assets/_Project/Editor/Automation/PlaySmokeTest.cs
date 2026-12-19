@@ -1312,6 +1312,90 @@ namespace CampusRx.Editor.Automation
             rep.DebugReset();
         }
 
+        IEnumerator RunGraduation()
+        {
+            var grad = Object.FindAnyObjectByType<CampusRx.Exams.GraduationService>();
+            var exam = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
+            var desk = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamDesk>();
+            var view = Object.FindAnyObjectByType<CampusRx.Exams.GraduationView>();
+            var phoneSvc = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            Check(grad != null && exam != null && desk != null && view != null && phoneSvc != null, "graduation: service, ceremony view and defence desk present");
+            if (grad == null || exam == null || desk == null || view == null || phoneSvc == null) yield break;
+            CampusRx.Phone.PhoneMessage Last(string thread)
+            {
+                var t = phoneSvc.Thread(thread);
+                return t.Count > 0 ? t[t.Count - 1] : null;
+            }
+            // Jump to the thesis semester: it began last week, its exam day is two weeks out.
+            grad.DebugReset();
+            exam.DebugScheduleFromNow(2);
+            exam.DebugSetSemester(grad.Config.semestersToGraduate);
+            yield return 0.3f;
+            Check(grad.IsThesisSemester && !exam.IsOpen, "the thesis semester replaces the final exam");
+            var offer = Last(CampusRx.Phone.PhoneThreads.Curator);
+            Check(offer != null && offer.textKey == "thesis.offer" && offer.AwaitingReply, "the supervisor sends a thesis topic");
+            string first = grad.TopicText;
+            Debug.Log("[Smoke] thesis topic: " + first);
+            if (offer != null && offer.AwaitingReply) phoneSvc.Reply(offer, 1); // another one
+            yield return 0.1f;
+            var second = Last(CampusRx.Phone.PhoneThreads.Curator);
+            Check(second != null && second.textKey == "thesis.reroll_offer" && grad.TopicText != first, $"换一个 draws a new topic ({grad.TopicText})");
+            if (second != null && second.AwaitingReply) phoneSvc.Reply(second, 0); // keep it
+            yield return 0.1f;
+            Check(grad.TopicAccepted && Last(CampusRx.Phone.PhoneThreads.Curator)?.textKey == "thesis.accepted", "keeping the topic settles it");
+            for (int k = 0; k < grad.Config.writingTarget + 2; k++) CampusRx.Quests.QuestEvents.Raise("library.study");
+            Check(grad.Written == grad.Config.writingTarget, $"library study writes the thesis ({grad.Written}/{grad.Config.writingTarget})");
+
+            // Defence day at the lectern.
+            int day = grad.DefenceDay;
+            session.Clock.SetTime(new GameTime(day, exam.Config.examStart.Minutes - 10));
+            yield return 0.3f;
+            Check(desk.IsAvailable(session) && desk.PromptKey == "thesis.prompt_defence", "the lectern holds the defence");
+            session.TeleportPlayer(desk.Position + Vector3.up * 0.1f, 0f);
+            yield return 0.4f;
+            desk.Interact(session);
+            CampusRx.MiniGames.Defense.DefenseController game = null;
+            for (float t = 0f; t < 6f && (game == null || !game.IsRunning); t += 0.1f)
+            {
+                game = Object.FindAnyObjectByType<CampusRx.MiniGames.Defense.DefenseController>();
+                yield return 0.1f;
+            }
+            Check(game != null && game.IsRunning && game.QuestionCount == 5, $"the defence: 5 questions ({game?.QuestionCount})");
+            if (game == null || !game.IsRunning) yield break;
+            yield return Screenshot("defense_intro");
+            for (int q = 0; q < game.QuestionCount; q++)
+            {
+                game.DebugContinue(); // intro → question, or feedback → next question
+                yield return 0.05f;
+                if (q == 0) yield return Screenshot("defense_question");
+                game.DebugAnswer(game.BestOption);
+                yield return 0.05f;
+                if (q == 0) yield return Screenshot("defense_feedback");
+            }
+            game.DebugContinue();
+            yield return 0.2f;
+            Check(game.Points == game.MaxPoints, $"best answers score full marks ({game.Points}/{game.MaxPoints})");
+            yield return Screenshot("defense_summary");
+            game.DebugContinue();
+            for (float t = 0f; t < 6f && desk.Running; t += 0.1f) yield return 0.1f;
+            yield return 0.3f;
+            Check(grad.ThesisGrade == "thesis.grade.0" && grad.CeremonyDay == day + grad.Config.ceremonyAfterDays
+                  && Last(CampusRx.Phone.PhoneThreads.Curator)?.textKey == "thesis.passed", $"an excellent thesis, ceremony scheduled ({grad.ThesisGrade}, day {grad.CeremonyDay})");
+
+            // The ceremony.
+            session.Clock.SetTime(new GameTime(grad.CeremonyDay, grad.Config.ceremonyAt.Minutes + 5));
+            for (float t = 0f; t < 4f && !view.IsShowing; t += 0.1f) yield return 0.1f;
+            Check(view.IsShowing && session.IsBusy, "the graduation ceremony rolls");
+            yield return 4f;
+            yield return Screenshot("graduation_roll");
+            view.DebugFinish();
+            yield return 0.3f;
+            Check(grad.Graduated && !session.IsBusy && Last(CampusRx.Phone.PhoneThreads.Family)?.textKey == "grad.mum", "graduated: free mode, Mum writes");
+            session.Clock.SetTime(new GameTime(exam.ExamDayIndex + 14, exam.Config.examStart.Minutes));
+            yield return 0.3f;
+            Check(!exam.IsOpen && !desk.IsAvailable(session), "no more exams after graduating");
+        }
+
         IEnumerator RunArtGala()
         {
             var gala = Object.FindAnyObjectByType<CampusRx.Events.ArtGala>();
@@ -2265,6 +2349,7 @@ namespace CampusRx.Editor.Automation
             yield return RunWeeklyLetter();
             yield return RunFinalExam();
             yield return RunArtGala();
+            yield return RunGraduation();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");

@@ -15,19 +15,31 @@ namespace CampusRx.Exams
         [SerializeField] FinalExamService service;
         [SerializeField] MiniGameRunner runner;
         [SerializeField] MiniGameDefinition game;
+        [Tooltip("毕业答辩: in the thesis semester the lectern holds the defence instead.")]
+        [SerializeField] GraduationService graduation;
+        [SerializeField] MiniGameDefinition defenceGame;
         [Tooltip("Cheat-sheet peeks allowed when the player took the 小抄.")]
         [SerializeField, Min(0)] int cheatPeeks = 3;
         [SerializeField, Min(0f)] float blackoutSeconds = 0.6f;
 
         Coroutine routine;
 
-        public override string PromptKey => service != null && service.IsRetake ? "final.prompt_retake" : "final.prompt";
-        public override bool IsAvailable(GameSession session) => service != null && service.IsOpen;
+        bool Defence => graduation != null && graduation.IsDefenceOpen;
+
+        public override string PromptKey => Defence ? "thesis.prompt_defence" : service != null && service.IsRetake ? "final.prompt_retake" : "final.prompt";
+        public override bool IsAvailable(GameSession session) => Defence || (service != null && service.IsOpen);
         public bool Running => routine != null;
 
         public override void Interact(GameSession session)
         {
-            if (service == null || !service.IsOpen || session == null || session.IsBusy || routine != null) return;
+            if (session == null || session.IsBusy || routine != null) return;
+            if (Defence)
+            {
+                if (runner == null || defenceGame == null || !runner.CanRun(defenceGame)) { session.Toast("final.unavailable"); return; }
+                routine = StartCoroutine(Defend(session));
+                return;
+            }
+            if (service == null || !service.IsOpen) return;
             if (runner == null || game == null || !runner.CanRun(game)) { session.Toast("final.unavailable"); return; }
             routine = StartCoroutine(Sit(session));
         }
@@ -61,6 +73,31 @@ namespace CampusRx.Exams
             service.Grade(result ?? MiniGameResult.Aborted());
         }
 
+        IEnumerator Defend(GameSession session)
+        {
+            bool paused = session.Clock.Paused;
+            session.SetBusy(true);
+            session.Clock.Paused = true;
+            yield return new WaitForSecondsRealtime(blackoutSeconds);
+            MiniGameResult result = null;
+            bool done = false;
+            var request = new MiniGameRequest(defenceGame.id, graduation.SubjectKey, "defense.title", 1, Random.Range(int.MinValue, int.MaxValue)) { mode = "defence" };
+            if (runner.TryRun(defenceGame, request, r => { result = r; done = true; }))
+                while (!done) yield return null;
+            session.Clock.Paused = paused;
+            var end = graduation.DefenceEnd;
+            if (session.Clock.Now < end)
+            {
+                bool drain = session.SuppressTimeDrain;
+                session.SuppressTimeDrain = true;
+                session.Clock.JumpTo(end);
+                session.SuppressTimeDrain = drain;
+            }
+            session.SetBusy(false);
+            routine = null;
+            graduation.GradeDefence(result);
+        }
+
         protected override void OnDisable()
         {
             base.OnDisable();
@@ -72,6 +109,7 @@ namespace CampusRx.Exams
 #if UNITY_EDITOR
         public void Configure(FinalExamService examService, MiniGameRunner gameRunner, MiniGameDefinition definition)
         { service = examService; runner = gameRunner; game = definition; }
+        public void ConfigureDefence(GraduationService grad, MiniGameDefinition definition) { graduation = grad; defenceGame = definition; }
 #endif
     }
 }

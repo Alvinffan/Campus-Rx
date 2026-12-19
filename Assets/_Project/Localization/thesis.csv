@@ -1,0 +1,116 @@
+key,zh-Hans,en
+# 毕业论文 / 答辩 / 毕业典礼 (Exams/GraduationService, GraduationView; MiniGames/Defense)
+thesis.topic,《{0}对{1}{2}》,"""{0}"" and {1}: {2}"
+thesis.subject.0,二食堂红烧肉,Canteen 2's braised pork
+thesis.subject.1,明镜湖黑天鹅,the black swans of Mingjing Lake
+thesis.subject.2,校园流浪猫,campus cats
+thesis.subject.3,早八课,8 a.m. classes
+thesis.subject.4,期末周的奶茶,finals-week milk tea
+thesis.subject.5,图书馆空调,library air conditioning
+thesis.subject.6,宿舍楼下的快递,parcels at the dorm door
+thesis.subject.7,樱花季游客,cherry-blossom tourists
+thesis.subject.8,鸭血粉丝汤,duck blood vermicelli soup
+thesis.subject.9,二手自行车,second-hand bikes
+thesis.subject.10,社团音游,club rhythm games
+thesis.subject.11,实验课白大褂,lab coats
+thesis.object.0,药学生心率,pharmacy students' heart rate
+thesis.object.1,期末成绩,final grades
+thesis.object.2,宿舍睡眠质量,dorm sleep quality
+thesis.object.3,室友关系,roommate relations
+thesis.object.4,学习效率,study efficiency
+thesis.object.5,绩点,GPA
+thesis.object.6,体重,body weight
+thesis.object.7,早晨情绪,morning mood
+thesis.object.8,社团出勤率,club attendance
+thesis.object.9,校园人缘,campus popularity
+thesis.angle.0,的影响及其药理学解释,a pharmacological explanation
+thesis.angle.1,的影响：一项为期四年的观察研究,a four-year observational study
+thesis.angle.2,的影响——基于南方药科大学的问卷调查,a questionnaire survey at Nanfang Pharmaceutical University
+thesis.angle.3,的相关性初探,a first look at the correlation
+thesis.angle.4,的影响及中医理论解读,a reading through Chinese medicine theory
+thesis.angle.5,的影响：一项随机对照试验,a randomised controlled trial
+thesis.angle.6,的作用机制研究,a study of the mechanism
+thesis.angle.7,的影响及对策建议,effects and recommendations
+thesis.offer,"同学，最后一个学期了，毕业论文我来带你。我先给你拟了个题目：\n{0}\n喜欢就定下来，不喜欢可以换（还能换 {1} 次）。","You're in your final semester — I'll supervise your thesis. Here's a topic to start with:\n{0}\nKeep it if you like it, or ask for another ({1} changes left)."
+thesis.reroll_offer,"那换一个：\n{0}\n（还能换 {1} 次）","Another one, then:\n{0}\n({1} changes left)"
+thesis.keep,就这个,This one
+thesis.reroll,换一个,Another one
+thesis.accepted,"好，题目定了：{0}\n这学期多去图书馆查资料、认真上实验课，写够 {1} 次进度。答辩安排在学期最后一周的周六，在致远楼。","Settled: {0}\nGo to the library and the lab classes this semester — {1} sessions of writing. The defence is on the last Saturday of the semester at Zhiyuan Hall."
+thesis.progress,论文进度 {0}/{1},Thesis progress {0}/{1}
+thesis.prompt_defence,参加毕业答辩,Defend your thesis
+thesis.missed,"你没来答辩？给你改到下周{0} {1}，别再错过了。","You missed your defence? I've moved it to next {0} at {1}. Don't miss it again."
+thesis.passed,"恭喜，答辩通过！论文总评 {0} 分 · {1}。毕业典礼在{2} {3}，记得来。","Congratulations, you passed! Thesis score {0} · {1}. The graduation ceremony is on {2} at {3} — don't be late."
+thesis.failed,"总评 {0} 分，这次没通过。回去再写写（进度要写满 {1} 次），下周再答辩一次。","Score {0} — not a pass this time. Keep writing (aim for all {1} sessions) and defend again next week."
+thesis.toast,毕业论文：{0}（{1} 分）,Thesis: {0} ({1})
+thesis.grade.0,优秀,Excellent
+thesis.grade.1,良好,Good
+thesis.grade.2,中等,Fair
+thesis.grade.3,及格,Pass
+thesis.grade.4,不及格,Fail
+minigame.defense.name,毕业答辩,Thesis Defence
+defense.title,毕业答辩,Thesis Defence
+defense.panel,答辩委员会：,The panel:
+defense.intro,"答辩开始。你的论文和「{0}」有关。\n三位老师会轮流提 {1} 个问题，选一个回答（↑↓ / 1–3，Enter）。\n说得在理加分，胡说八道……老师们的表情会告诉你。","The defence begins. Your thesis is about {0}.\nThree examiners will ask {1} questions; pick an answer (↑↓ / 1–3, Enter).\nSound answers score; nonsense… their faces will tell you."
+defense.counter,第 {0}/{1} 问,Question {0}/{1}
+defense.hint_play,↑↓ / 1–3 选择 · Enter 回答,↑↓ / 1–3: choose · Enter: answer
+defense.hint_continue,按 Enter 继续,Press Enter to continue
+defense.react.good,老师们点点头。,The panel nods.
+defense.react.ok,老师们互相看了一眼，没说话。,The examiners exchange a glance and say nothing.
+defense.react.bad,一位老师摘下眼镜，揉了揉眉心……,One examiner takes off his glasses and rubs his brow…
+defense.summary,"答辩结束。\n得分 {0}/{1}\n\n{2}","The defence is over.\nScore {0}/{1}\n\n{2}"
+defense.verdict.good,老师们说：「回答得很清楚，辛苦了。」,"The panel: ""Clear answers. Well done."""
+defense.verdict.ok,老师们说：「还有不少地方要改，回去完善一下。」,"The panel: ""Quite a few things to fix — go and polish it."""
+defense.verdict.bad,老师们说：「……你先出去一下，我们商量商量。」,"The panel: ""…Step outside for a moment, please. We need to talk."""
+defense.q.1,你的题目是关于{0}的，样本量够吗？,"Your thesis is about {0}. Is the sample big enough?"
+defense.q.1.a,四年里系统记录了两百多次，数据在附录二,"I recorded over 200 observations in four years, see Appendix 2"
+defense.q.1.b,我和室友轮流观察，大概三十次吧,"My roommates and I took turns watching, about 30 times"
+defense.q.1.c,样本量……是什么量？,Sample… what?
+defense.q.2,研究为什么没有设置对照组？,Why is there no control group?
+defense.q.2.a,对照组被我吃了,I ate the control group
+defense.q.2.b,第三章设置了空白对照和阳性对照,Chapter 3 has a blank control and a positive control
+defense.q.2.c,时间来不及，下次一定,"No time, next time for sure"
+defense.q.3,你的结论能推广到其他学校吗？,Do your conclusions apply to other universities?
+defense.q.3.a,只代表江宁校区，局限性在讨论部分写了,"Only to this campus — the limits are in the discussion"
+defense.q.3.b,能，全国的{0}都一样,"Yes, {0} is the same everywhere"
+defense.q.3.c,应该……大概可以？,Probably… maybe?
+defense.q.4,参考文献里为什么有一篇公众号文章？,Why is a social-media post in your references?
+defense.q.4.a,那是我舅舅写的,My uncle wrote it
+defense.q.4.b,已经换成同主题的核心期刊论文了,I've replaced it with a peer-reviewed paper on the same topic
+defense.q.4.c,因为它写得很好懂,Because it's easy to understand
+defense.q.5,你用的是什么统计学检验？,Which statistical test did you use?
+defense.q.5.a,t 检验，之前先做了正态性检验,"A t-test, after checking normality"
+defense.q.5.b,Excel 里那个按钮,The button in Excel
+defense.q.5.c,目测,Eyeballing
+defense.q.6,如果继续做下去，下一步怎么做？,"If you carried on, what would you do next?"
+defense.q.6.a,扩大样本，再做一次双盲实验,"A bigger sample, and a double-blind trial"
+defense.q.6.b,先睡一觉,Sleep first
+defense.q.6.c,看导师安排,Whatever my supervisor says
+defense.q.7,你觉得这个研究的意义在哪里？,What is the point of this research?
+defense.q.7.a,让大家更了解{0}，也练了一遍科研方法,"People understand {0} better, and I learned research methods"
+defense.q.7.b,能毕业,I get to graduate
+defense.q.7.c,为后续研究提供一点参考,It gives later studies something to build on
+defense.q.8,致谢里感谢了二食堂阿姨，为什么？,Why do your acknowledgements thank the Canteen 2 staff?
+defense.q.8.a,她给我多打了四年的菜,She gave me extra helpings for four years
+defense.q.8.b,她提供了实验材料和场地支持,She provided materials and a place to work
+defense.q.8.c,……这个能删吗,…Can I delete that?
+defense.q.9,图 3-2 的纵坐标单位是什么？,What is the unit on the y-axis of Figure 3-2?
+defense.q.9.a,老师，这张图我也看不懂,"Honestly, I don't understand that figure either"
+defense.q.9.b,毫克每千克，图注里写了,"mg/kg, it's in the caption"
+defense.q.9.c,应该是个数吧,A count of things?
+defense.q.10,研究过程符合伦理规范吗？,Did the research follow ethical guidelines?
+defense.q.10.a,观察不干扰对象，问卷都签了知情同意,"Observation never disturbed anyone, and every survey had consent"
+defense.q.10.b,黑天鹅没有表示反对,The swans didn't object
+defense.q.10.c,伦理委员会是什么？,What's an ethics committee?
+grad.roll.title,南方药科大学 毕业典礼,Nanfang Pharmaceutical University · Graduation
+grad.roll.thesis,"毕业论文\n{0}\n总评：{1}","Thesis\n{0}\nGrade: {1}"
+grad.roll.semesters,"读完 {0} 个学期\n每学期总评：{1}","{0} semesters completed\nSemester grades: {1}"
+grad.roll.stats,"累计学分 {0}\n毕业时还剩 ¥{1}","{0} credits in total\n¥{1} left in your pocket"
+grad.roll.achievements,解锁成就 {0} 个,{0} badges earned
+grad.roll.friends,和这些圈子成了朋友：{0},Friends with: {0}
+grad.roll.friends_none,四年里你独来独往，也很自在,"You kept to yourself for four years, and that was fine too"
+grad.roll.thanks,"感谢一路陪伴的室友、同学、老师、\n二食堂阿姨、宿管阿姨，\n还有明镜湖的黑天鹅和校园里的每一只猫。","Thanks to roommates, classmates and teachers,\nthe Canteen 2 staff and the dorm auntie,\nthe black swans of Mingjing Lake and every campus cat."
+grad.roll.free,"恭喜毕业！\n\n你可以继续在校园里闲逛、补完收藏和支线。\n（按 Enter）","Congratulations, graduate!\n\nYou can keep wandering the campus and finish your collections and side quests.\n(Press Enter)"
+grad.mum,"儿子，毕业快乐！妈妈和你爸在家给你做了一桌菜，有空回来吃饭。","Happy graduation, son! Dad and I are cooking you a feast — come home when you can."
+grad.mum#f,"闺女，毕业快乐！妈妈和你爸在家给你做了一桌菜，有空回来吃饭。","Happy graduation, sweetheart! Dad and I are cooking you a feast — come home when you can."
+achievement.graduate,顺利毕业,Graduated
+achievement.graduate.desc,完成毕业论文和答辩，参加毕业典礼,"Finish your thesis and defence, and attend the ceremony"

@@ -21,6 +21,8 @@ namespace CampusRx.Exams
         [SerializeField] FinalExamConfig config;
         [SerializeField] PhoneService phone;
         [SerializeField] SaveService save;
+        [Tooltip("In the thesis semester the defence replaces the final; after graduating semesters stop.")]
+        [SerializeField] GraduationService graduation;
 
         int semester = 1, startWeek = 1, attended, skipped, studied, retakeDay = -1, announced = -1, cheatOffered = -1;
         bool hasCheat;
@@ -46,6 +48,7 @@ namespace CampusRx.Exams
             get
             {
                 if (session == null || session.Clock == null || config == null) return false;
+                if (graduation != null && (graduation.IsThesisSemester || graduation.Graduated)) return false;
                 var now = session.Clock.Now;
                 return now.Day == ExamDayIndex && now.MinuteOfDay >= OpenMinute && now.MinuteOfDay <= CloseMinute;
             }
@@ -79,6 +82,7 @@ namespace CampusRx.Exams
         void Update()
         {
             if (session == null || session.Clock == null || config == null || phone == null) return;
+            if (graduation != null && (graduation.IsThesisSemester || graduation.Graduated)) return;
             var now = session.Clock.Now;
             int examDay = ExamDayIndex;
             string where = Loc.Get("place." + config.placeId);
@@ -223,6 +227,8 @@ namespace CampusRx.Exams
             attended = skipped = studied = 0;
         }
         public void DebugSetCheat(bool value) => hasCheat = value;
+        public void DebugSetSemester(int value) => semester = value;
+        public void SetGraduation(GraduationService g) => graduation = g;
         public int Attended => attended;
 #endif
     }

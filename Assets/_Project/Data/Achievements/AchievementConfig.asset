@@ -269,3 +269,11 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 6
     secret: 0
+  - id: graduate
+    titleKey: achievement.graduate
+    descriptionKey: achievement.graduate.desc
+    eventId: graduated
+    count: 1
+    rewardMoney: 0
+    rewardMood: 10
+    secret: 0
