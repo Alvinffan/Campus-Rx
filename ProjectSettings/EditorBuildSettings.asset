@@ -35,6 +35,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/MiniGames/Organic.unity
     guid: d5703a02465ad493caa06f7926a1ef1c
+  - enabled: 1
+    path: Assets/_Project/Scenes/MiniGames/DrugSort.unity
+    guid: 84a3d0c94214e4cb7b1f8f6990c4ba55
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -1,0 +1,174 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c5e39a0de39b442bbebecb3b91b213a, type: 3}
+  m_Name: DrugSortConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.MiniGames.DrugSort.DrugSortConfig
+  classes:
+  - id: antibacterial
+    nameKey: drugsort.class.antibacterial
+  - id: analgesic
+    nameKey: drugsort.class.analgesic
+  - id: antihypertensive
+    nameKey: drugsort.class.antihypertensive
+  - id: antidiabetic
+    nameKey: drugsort.class.antidiabetic
+  - id: antihistamine
+    nameKey: drugsort.class.antihistamine
+  - id: antacid
+    nameKey: drugsort.class.antacid
+  drugs:
+  - id: amoxicillin
+    classId: antibacterial
+    nameKey: drugsort.drug.amoxicillin
+    noteKey: drugsort.drug.amoxicillin.note
+  - id: cefalexin
+    classId: antibacterial
+    nameKey: drugsort.drug.cefalexin
+    noteKey: drugsort.drug.cefalexin.note
+  - id: azithromycin
+    classId: antibacterial
+    nameKey: drugsort.drug.azithromycin
+    noteKey: drugsort.drug.azithromycin.note
+  - id: levofloxacin
+    classId: antibacterial
+    nameKey: drugsort.drug.levofloxacin
+    noteKey: drugsort.drug.levofloxacin.note
+  - id: aspirin
+    classId: analgesic
+    nameKey: drugsort.drug.aspirin
+    noteKey: drugsort.drug.aspirin.note
+  - id: ibuprofen
+    classId: analgesic
+    nameKey: drugsort.drug.ibuprofen
+    noteKey: drugsort.drug.ibuprofen.note
+  - id: paracetamol
+    classId: analgesic
+    nameKey: drugsort.drug.paracetamol
+    noteKey: drugsort.drug.paracetamol.note
+  - id: diclofenac
+    classId: analgesic
+    nameKey: drugsort.drug.diclofenac
+    noteKey: drugsort.drug.diclofenac.note
+  - id: nifedipine
+    classId: antihypertensive
+    nameKey: drugsort.drug.nifedipine
+    noteKey: drugsort.drug.nifedipine.note
+  - id: captopril
+    classId: antihypertensive
+    nameKey: drugsort.drug.captopril
+    noteKey: drugsort.drug.captopril.note
+  - id: losartan
+    classId: antihypertensive
+    nameKey: drugsort.drug.losartan
+    noteKey: drugsort.drug.losartan.note
+  - id: metoprolol
+    classId: antihypertensive
+    nameKey: drugsort.drug.metoprolol
+    noteKey: drugsort.drug.metoprolol.note
+  - id: metformin
+    classId: antidiabetic
+    nameKey: drugsort.drug.metformin
+    noteKey: drugsort.drug.metformin.note
+  - id: glibenclamide
+    classId: antidiabetic
+    nameKey: drugsort.drug.glibenclamide
+    noteKey: drugsort.drug.glibenclamide.note
+  - id: acarbose
+    classId: antidiabetic
+    nameKey: drugsort.drug.acarbose
+    noteKey: drugsort.drug.acarbose.note
+  - id: insulin
+    classId: antidiabetic
+    nameKey: drugsort.drug.insulin
+    noteKey: drugsort.drug.insulin.note
+  - id: loratadine
+    classId: antihistamine
+    nameKey: drugsort.drug.loratadine
+    noteKey: drugsort.drug.loratadine.note
+  - id: cetirizine
+    classId: antihistamine
+    nameKey: drugsort.drug.cetirizine
+    noteKey: drugsort.drug.cetirizine.note
+  - id: diphenhydramine
+    classId: antihistamine
+    nameKey: drugsort.drug.diphenhydramine
+    noteKey: drugsort.drug.diphenhydramine.note
+  - id: chlorphenamine
+    classId: antihistamine
+    nameKey: drugsort.drug.chlorphenamine
+    noteKey: drugsort.drug.chlorphenamine.note
+  - id: omeprazole
+    classId: antacid
+    nameKey: drugsort.drug.omeprazole
+    noteKey: drugsort.drug.omeprazole.note
+  - id: famotidine
+    classId: antacid
+    nameKey: drugsort.drug.famotidine
+    noteKey: drugsort.drug.famotidine.note
+  - id: lansoprazole
+    classId: antacid
+    nameKey: drugsort.drug.lansoprazole
+    noteKey: drugsort.drug.lansoprazole.note
+  - id: pantoprazole
+    classId: antacid
+    nameKey: drugsort.drug.pantoprazole
+    noteKey: drugsort.drug.pantoprazole.note
+  bins: 4
+  cardsPerClass: 3
+  startFallSeconds: 7
+  endFallSeconds: 3.5
+  fastFraction: 0.5
+  feedbackSeconds: 1.8
+  introSeconds: 8
+  summarySeconds: 6
+  credits: 1
+  creditsMinRatio: 0.6
+  moodPerPoint: 0.35
+  moodPerfectBonus: 4
+  energyCost: 3
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 0.5
+  sortingOrder: 200
+  fontNames:
+  - PingFang SC
+  - Hiragino Sans GB
+  - Microsoft YaHei
+  - Noto Sans CJK SC
+  - Arial Unicode MS
+  - Arial
+  fontBaseSize: 32
+  titleFontSize: 40
+  bodyFontSize: 32
+  cardFontSize: 34
+  binFontSize: 28
+  smallFontSize: 26
+  boardSize: {x: 1500, y: 940}
+  areaSize: {x: 1320, y: 470}
+  cardSize: {x: 300, y: 84}
+  binSize: {x: 310, y: 110}
+  backdropColor: {r: 0, g: 0, b: 0, a: 0.55}
+  boardColor: {r: 0.96, g: 0.96, b: 0.94, a: 0.98}
+  areaColor: {r: 1, g: 1, b: 1, a: 1}
+  laneColor: {r: 0.93, g: 0.94, b: 0.95, a: 1}
+  cardColor: {r: 1, g: 0.93, b: 0.7, a: 1}
+  binColors:
+  - {r: 0.7, g: 0.84, b: 0.95, a: 1}
+  - {r: 0.78, g: 0.9, b: 0.74, a: 1}
+  - {r: 0.97, g: 0.8, b: 0.72, a: 1}
+  - {r: 0.86, g: 0.78, b: 0.94, a: 1}
+  rightColor: {r: 0.72, g: 0.9, b: 0.72, a: 1}
+  wrongColor: {r: 0.98, g: 0.76, b: 0.74, a: 1}
+  textColor: {r: 0.14, g: 0.14, b: 0.16, a: 1}
+  mutedColor: {r: 0.42, g: 0.44, b: 0.48, a: 1}
+  accentColor: {r: 0.18, g: 0.36, b: 0.52, a: 1}
+  goodColor: {r: 0.16, g: 0.58, b: 0.28, a: 1}
+  badColor: {r: 0.8, g: 0.24, b: 0.2, a: 1}

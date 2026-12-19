@@ -21,6 +21,7 @@ namespace CampusRx.Editor.Campus
         static MiniGameDefinition dispensary;
         static MiniGameDefinition vocab;
         static MiniGameDefinition organic;
+        static MiniGameDefinition drugSort;
 
         const string DataDir = GreyboxKit.Root + "/Data";
 
@@ -47,6 +48,9 @@ namespace CampusRx.Editor.Campus
             dispensary = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.DispensarySceneBuilder.DefinitionPath);
             vocab = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.VocabSceneBuilder.DefinitionPath);
             organic = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.OrganicSceneBuilder.DefinitionPath);
+            drugSort = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.DrugSortSceneBuilder.DefinitionPath);
+            if (drugSort == null)
+                Debug.LogWarning("[Campus Rx] DrugSort.asset not found: run Campus Rx/Mini Games/Build Drug Sort Scene. 药理学 classes will use the quiz.");
             if (organic == null)
                 Debug.LogWarning("[Campus Rx] Organic.asset not found: run Campus Rx/Mini Games/Build Organic Scene. 有机化学 classes will use the quiz.");
             if (vocab == null)
@@ -159,6 +163,7 @@ namespace CampusRx.Editor.Campus
                 if (dispensary != null) courseGames.Add(("tcm_basics", dispensary));
                 if (vocab != null) courseGames.Add(("english", vocab));
                 if (organic != null) courseGames.Add(("organic_chem", organic));
+                if (drugSort != null) courseGames.Add(("pharmacology", drugSort)); // Fridays from week 2 are still the weekly test
                 {
                     var so = new UnityEditor.SerializedObject(seat);
                     var games = so.FindProperty("courseGames");

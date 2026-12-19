@@ -1014,6 +1014,57 @@ namespace CampusRx.Editor.Automation
             Check(result != null && result.Completed && result.score == 16, $"card match reports its result ({result?.score}/{result?.maxScore})");
         }
 
+        IEnumerator RunDrugSort()
+        {
+            var def = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.DrugSortSceneBuilder.DefinitionPath);
+            var seat = Object.FindObjectsByType<ClassroomSeat>().FirstOrDefault(x => x.PlaceId == "teaching");
+            var games = seat != null ? new UnityEditor.SerializedObject(seat).FindProperty("courseGames") : null;
+            bool wired = false;
+            if (games != null)
+                for (int i = 0; i < games.arraySize; i++)
+                    wired |= games.GetArrayElementAtIndex(i).FindPropertyRelative("courseId").stringValue == "pharmacology" &&
+                             games.GetArrayElementAtIndex(i).FindPropertyRelative("game").objectReferenceValue == def;
+            Check(def != null && wired, "teaching seats run 药物归类 for 药理学");
+            var runner = Object.FindAnyObjectByType<MiniGameRunner>();
+            if (runner == null || def == null) yield break;
+            MiniGameResult result = null;
+            bool started = runner.TryRun(def, new MiniGameRequest(def.id, "pharmacology", "course.pharmacology", 1, 7), r => result = r);
+            Check(started, "drug sort starts");
+            if (!started) yield break;
+            CampusRx.MiniGames.DrugSort.DrugSortController game = null;
+            for (float t = 0f; t < 5f && (game == null || !game.IsRunning); t += 0.1f)
+            {
+                game = Object.FindAnyObjectByType<CampusRx.MiniGames.DrugSort.DrugSortController>();
+                yield return 0.1f;
+            }
+            Check(game != null && game.IsRunning && game.CardCount == 12 && game.BinCount == 4, $"drug sort running with 12 cards in 4 bins ({game?.CardCount}, {game?.BinCount})");
+            if (game == null || !game.IsRunning) yield break;
+            yield return Screenshot("drugsort_intro");
+            game.DebugStart();
+            yield return 1.2f; // let the first card fall a little
+            Check(game.IsFalling, "the first card is falling");
+            yield return Screenshot($"drugsort_fall_{game.CurrentId}");
+            int n = game.CardCount;
+            for (int c = 0; c < n; c++)
+            {
+                if (c > 0) game.DebugContinue();
+                yield return 0.05f;
+                int pick = c == n - 1 ? (game.CorrectBin + 1) % game.BinCount : game.CorrectBin; // last one wrong
+                game.DebugSort(pick, c == 1 ? 0.8f : 0.1f);                                     // 2nd one late
+                yield return 0.05f;
+                if (c == 0) yield return Screenshot("drugsort_feedback");
+            }
+            game.DebugContinue();
+            yield return 0.2f;
+            int expected = (n - 2) * 2 + 1;
+            Check(game.Points == expected, $"drug sort: early right = 2, late right = 1, wrong = 0 ({game.Points}/{game.MaxPoints}, expected {expected})");
+            yield return Screenshot("drugsort_summary");
+            game.DebugContinue();
+            for (float t = 0f; t < 5f && result == null; t += 0.1f)
+                yield return 0.1f;
+            Check(result != null && result.Completed && result.score == expected, $"drug sort reports its result ({result?.score}/{result?.maxScore})");
+        }
+
         IEnumerator RunOrganic()
         {
             var def = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.OrganicSceneBuilder.DefinitionPath);
@@ -1758,6 +1809,7 @@ namespace CampusRx.Editor.Automation
             yield return RunDispensary();
             yield return RunVocab();
             yield return RunOrganic();
+            yield return RunDrugSort();
 
             // --- Club stage: music club (rhythm game) and dubbing club ---
             yield return RunClubStage("band", "club_band");

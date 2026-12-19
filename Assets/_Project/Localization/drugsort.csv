@@ -1,0 +1,71 @@
+key,zh-Hans,en
+# 药理学 · 药物归类 (MiniGames/DrugSort). Teaching simulation; notes are one-line textbook mechanisms, not medical advice.
+minigame.drugsort.name,药理学 · 药物归类,Pharmacology: Drug Sorting
+drugsort.title,药理学 · 药物归类,Pharmacology: Drug Sorting
+drugsort.intro,"老师发下 {0} 张药卡，把每张卡放进它所属的药物类别（共 {1} 类）。\n数字键 1–4 直接放进对应筐；或 ← → 移动、Enter / ↓ 放下。\n卡片落到底会掉进下面那一筐。越早放对分越高：前半程放对 2 分，之后 1 分。\n（教学模拟，不是用药建议）","The teacher hands out {0} drug cards; put each into its drug class ({1} classes).\nNumber keys 1–4 drop it straight into that bin; or ← → to move, Enter / ↓ to drop.\nA card that reaches the bottom lands in the bin below it. Right in the first half of the fall = 2 points, later = 1.\n(Teaching simulation, not medical advice.)"
+drugsort.counter,第 {0}/{1} 张 · {2} 分,Card {0}/{1} · {2} pts
+drugsort.bin,{0}. {1},{0}. {1}
+drugsort.hint_play,1–4 放进对应筐 · ← → 移动 · Enter / ↓ 放下 · Esc 放弃,1–4: drop into a bin · ← →: move · Enter / ↓: drop · Esc: give up
+drugsort.hint_continue,按 Enter 继续,Press Enter to continue
+drugsort.right,对：{0} 属于{1},Right: {0} is {1}
+drugsort.right_fast,秒答！{0} 属于{1}（+2）,Quick! {0} is {1} (+2)
+drugsort.wrong,不对，{0} 属于{1},"No, {0} is {1}"
+drugsort.summary,"放对 {0}/{1}\n得分 {2}/{3}\n\n{4}","Right {0}/{1}\nScore {2}/{3}\n\n{4}"
+drugsort.grade_perfect,满分！药理学老师说你可以去药房实习了。,Perfect! The pharmacology teacher says you're ready for a pharmacy placement.
+drugsort.grade_good,不错，常用药的分类基本掌握了。,"Good, you know the common drug classes."
+drugsort.grade_poor,药名有点混，回去再翻翻药理学课本吧……,Those names got mixed up — back to the pharmacology textbook…
+drugsort.result_toast,药理学：放对 {0}/{1}，得分 {2}/{3}，学分 +{4},Pharmacology: {0}/{1} right, score {2}/{3}, credits +{4}
+drugsort.class.antibacterial,抗菌药,Antibacterials
+drugsort.class.analgesic,解热镇痛药,Analgesics / antipyretics
+drugsort.class.antihypertensive,降压药,Antihypertensives
+drugsort.class.antidiabetic,降糖药,Antidiabetics
+drugsort.class.antihistamine,抗过敏药（抗组胺）,Antihistamines
+drugsort.class.antacid,抑酸药,Acid suppressants
+drugsort.drug.amoxicillin,阿莫西林,amoxicillin
+drugsort.drug.amoxicillin.note,青霉素类（β-内酰胺）：抑制细菌细胞壁合成,Penicillin (β-lactam): blocks bacterial cell-wall synthesis
+drugsort.drug.cefalexin,头孢氨苄,cefalexin
+drugsort.drug.cefalexin.note,第一代头孢菌素（β-内酰胺）：抑制细胞壁合成,First-generation cephalosporin (β-lactam): blocks cell-wall synthesis
+drugsort.drug.azithromycin,阿奇霉素,azithromycin
+drugsort.drug.azithromycin.note,大环内酯类：作用于细菌核糖体 50S 亚基，抑制蛋白质合成,Macrolide: binds the bacterial 50S ribosome and blocks protein synthesis
+drugsort.drug.levofloxacin,左氧氟沙星,levofloxacin
+drugsort.drug.levofloxacin.note,喹诺酮类：抑制细菌 DNA 回旋酶,Fluoroquinolone: inhibits bacterial DNA gyrase
+drugsort.drug.aspirin,阿司匹林,aspirin
+drugsort.drug.aspirin.note,不可逆抑制环氧合酶（COX）；小剂量还能抗血小板,Irreversibly inhibits cyclo-oxygenase (COX); low doses are antiplatelet
+drugsort.drug.ibuprofen,布洛芬,ibuprofen
+drugsort.drug.ibuprofen.note,非甾体抗炎药：可逆抑制 COX，减少前列腺素,NSAID: reversibly inhibits COX and lowers prostaglandins
+drugsort.drug.paracetamol,对乙酰氨基酚,paracetamol
+drugsort.drug.paracetamol.note,解热镇痛，抗炎作用很弱；过量会伤肝,Relieves pain and fever but barely anti-inflammatory; overdose harms the liver
+drugsort.drug.diclofenac,双氯芬酸,diclofenac
+drugsort.drug.diclofenac.note,非甾体抗炎药：抑制 COX，常做成外用凝胶,NSAID: inhibits COX; often used as a topical gel
+drugsort.drug.nifedipine,硝苯地平,nifedipine
+drugsort.drug.nifedipine.note,钙通道阻滞药：舒张血管平滑肌,Calcium-channel blocker: relaxes vascular smooth muscle
+drugsort.drug.captopril,卡托普利,captopril
+drugsort.drug.captopril.note,ACE 抑制剂（普利类）：减少血管紧张素 II 生成；常见副作用干咳,ACE inhibitor (-pril): less angiotensin II; dry cough is a common side effect
+drugsort.drug.losartan,氯沙坦,losartan
+drugsort.drug.losartan.note,血管紧张素 II 受体拮抗剂（沙坦类）,Angiotensin II receptor blocker (-sartan)
+drugsort.drug.metoprolol,美托洛尔,metoprolol
+drugsort.drug.metoprolol.note,选择性 β1 受体阻滞药（洛尔类）：减慢心率、降低心输出量,Selective β1 blocker (-olol): slows the heart and lowers output
+drugsort.drug.metformin,二甲双胍,metformin
+drugsort.drug.metformin.note,双胍类：减少肝糖输出，2 型糖尿病一线用药,Biguanide: less glucose from the liver; first-line for type 2 diabetes
+drugsort.drug.glibenclamide,格列本脲,glibenclamide
+drugsort.drug.glibenclamide.note,磺酰脲类：促进胰岛 β 细胞分泌胰岛素,Sulfonylurea: makes pancreatic β cells release insulin
+drugsort.drug.acarbose,阿卡波糖,acarbose
+drugsort.drug.acarbose.note,α-葡萄糖苷酶抑制剂：延缓肠道吸收糖,α-glucosidase inhibitor: slows sugar absorption in the gut
+drugsort.drug.insulin,胰岛素,insulin
+drugsort.drug.insulin.note,蛋白质激素，口服会被消化，所以要注射,"A protein hormone — digested if swallowed, so it is injected"
+drugsort.drug.loratadine,氯雷他定,loratadine
+drugsort.drug.loratadine.note,第二代 H1 受体拮抗剂：不太犯困,Second-generation H1 blocker: little drowsiness
+drugsort.drug.cetirizine,西替利嗪,cetirizine
+drugsort.drug.cetirizine.note,第二代 H1 受体拮抗剂，常用于过敏性鼻炎,"Second-generation H1 blocker, common for hay fever"
+drugsort.drug.diphenhydramine,苯海拉明,diphenhydramine
+drugsort.drug.diphenhydramine.note,第一代 H1 受体拮抗剂：能进入脑内，明显嗜睡,First-generation H1 blocker: enters the brain and causes drowsiness
+drugsort.drug.chlorphenamine,氯苯那敏,chlorphenamine
+drugsort.drug.chlorphenamine.note,第一代 H1 受体拮抗剂（扑尔敏），感冒药里常见,First-generation H1 blocker; common in cold remedies
+drugsort.drug.omeprazole,奥美拉唑,omeprazole
+drugsort.drug.omeprazole.note,质子泵抑制剂（拉唑类）：抑制胃壁细胞 H⁺/K⁺-ATP 酶,Proton-pump inhibitor (-prazole): blocks the H⁺/K⁺-ATPase in parietal cells
+drugsort.drug.famotidine,法莫替丁,famotidine
+drugsort.drug.famotidine.note,H2 受体拮抗剂（替丁类）：减少胃酸分泌,H2 blocker (-tidine): reduces acid secretion
+drugsort.drug.lansoprazole,兰索拉唑,lansoprazole
+drugsort.drug.lansoprazole.note,质子泵抑制剂（拉唑类）,Proton-pump inhibitor (-prazole)
+drugsort.drug.pantoprazole,泮托拉唑,pantoprazole
+drugsort.drug.pantoprazole.note,质子泵抑制剂（拉唑类），可静脉给药,"Proton-pump inhibitor (-prazole), also given IV"
