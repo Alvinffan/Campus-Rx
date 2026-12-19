@@ -16,9 +16,12 @@ namespace CampusRx.Editor.Campus
     {
         const float LitChance = 0.42f;
         const float Offset = 0.03f;
-        // Glass rectangle inside a tile (from FacadeTextures: x 15..49, y 20..52 of 64 px).
-        static readonly Vector2 GlassMin = new Vector2(15f / 64f, 20f / 64f);
-        static readonly Vector2 GlassMax = new Vector2(50f / 64f, 53f / 64f);
+        // Window textures (one window per UV tile) and the glass rectangle inside a tile, as tile fractions.
+        static readonly Dictionary<string, (Vector2 min, Vector2 max)> GlassByTexture = new Dictionary<string, (Vector2, Vector2)>
+        {
+            { "T_Facade_Window3", (new Vector2(15f / 64f, 20f / 64f), new Vector2(50f / 64f, 53f / 64f)) },        // FacadeTextures
+            { "T_Teach_FacadeWindow", (new Vector2(62f / 256f, 69f / 256f), new Vector2(201f / 256f, 192f / 256f)) }, // TeachingTextures.Window
+        };
 
         public static void Build(Transform buildingsRoot, List<Mesh> meshes)
         {
@@ -43,8 +46,8 @@ namespace CampusRx.Editor.Campus
                     for (int s = 0; s < mesh.subMeshCount && s < mats.Length; s++)
                     {
                         var m = mats[s];
-                        if (m == null || !m.name.StartsWith("M_Facade_") || m.mainTexture == null || m.mainTexture.name != "T_Facade_Window3") continue;
-                        windows += Collect(mesh, s, mr.transform.localToWorldMatrix, m.mainTextureScale, m.mainTextureOffset, verts, tris);
+                        if (m == null || m.mainTexture == null || !GlassByTexture.TryGetValue(m.mainTexture.name, out var glass)) continue;
+                        windows += Collect(mesh, s, mr.transform.localToWorldMatrix, m.mainTextureScale, m.mainTextureOffset, glass.min, glass.max, verts, tris);
                     }
                 }
                 if (tris.Count == 0) continue;
@@ -86,7 +89,7 @@ namespace CampusRx.Editor.Campus
 
         struct Tri { public Vector3 p0, p1, p2; public Vector2 t0, t1, t2; public Vector3 n; }
 
-        static int Collect(Mesh mesh, int sub, Matrix4x4 toWorld, Vector2 scale, Vector2 offset, List<Vector3> outVerts, List<int> outTris)
+        static int Collect(Mesh mesh, int sub, Matrix4x4 toWorld, Vector2 scale, Vector2 offset, Vector2 GlassMin, Vector2 GlassMax, List<Vector3> outVerts, List<int> outTris)
         {
             var v = mesh.vertices;
             var uv = mesh.uv;
