@@ -342,6 +342,7 @@ namespace CampusRx.Editor.Campus
                 Debug.Log($"[Campus Rx] Merged {mergedCount} static decorative renderers in buildings.");
             }
             NightWindowsBuilder.Build(buildingsRoot, meshes);
+            CampusRx.Editor.Art.ReflectionSetup.Wire(env);
             {
                 // Wall grain (detail maps) needs metre UVs on the plain-colour wall meshes.
                 var detailMats = CampusRx.Editor.Art.SurfaceDetail.ApplyMaterials(CampusRx.Editor.Art.RealisticLook.Settings);

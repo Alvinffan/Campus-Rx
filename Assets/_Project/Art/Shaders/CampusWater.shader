@@ -18,6 +18,8 @@ Shader "CampusRx/Water"
         _FlowDir ("Flow Direction (xz)", Vector) = (1, 0, 0.3, 0)
         _Refraction ("Refraction Offset", Range(0, 0.1)) = 0.03
         _ReflectionStrength ("Reflection Strength", Range(0, 1.5)) = 0.9
+        _PlanarDistort ("Mirror Reflection Ripple Distortion", Range(0, 0.1)) = 0.025
+        _PlanarBoost ("Mirror Reflection Extra Strength", Range(0, 1)) = 0.25
         _DayAmbientLum ("Sky Horizon Brightness At Noon", Range(0.05, 2)) = 0.85
         _SunGlint ("Sun Glint", Range(0, 20)) = 6
         _GlintPower ("Glint Sharpness", Range(16, 2048)) = 600
@@ -46,10 +48,13 @@ Shader "CampusRx/Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 
             half4 _CampusSkyZenith, _CampusSkyHorizon; // globals
+            float _CampusPlanarOn;                     // PlanarReflection
+            TEXTURE2D(_CampusPlanarReflection); SAMPLER(sampler_CampusPlanarReflection);
             CBUFFER_START(UnityPerMaterial)
                 half4 _ShallowColor, _DeepColor, _EdgeColor;
                 float4 _FlowDir;
                 float _DepthMaxDistance, _Clarity, _WaveScale, _WaveSpeed, _WaveStrength, _Refraction;
+                float _PlanarDistort, _PlanarBoost;
                 float _ReflectionStrength, _DayAmbientLum, _SunGlint, _GlintPower, _EdgeWidth;
             CBUFFER_END
 
@@ -126,7 +131,15 @@ Shader "CampusRx/Water"
                 half amb = dot(_CampusSkyHorizon.rgb, half3(0.299, 0.587, 0.114));
                 float ndv = saturate(dot(n, viewDir));
                 float fres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
-                half3 col = lerp(body, refl, saturate(fres * _ReflectionStrength + 0.08));
+                float reflAmount = saturate(fres * _ReflectionStrength + 0.08);
+                if (_CampusPlanarOn > 0.5)
+                {
+                    // Mirror image of the banks (alpha 0 where only sky was rendered: keep the sky gradient there).
+                    half4 mirror = SAMPLE_TEXTURE2D(_CampusPlanarReflection, sampler_CampusPlanarReflection, uv + n.xz * _PlanarDistort);
+                    refl = lerp(refl, mirror.rgb, saturate(mirror.a));
+                    reflAmount = saturate(reflAmount + _PlanarBoost * saturate(mirror.a));
+                }
+                half3 col = lerp(body, refl, reflAmount);
 
                 // Sun glints.
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));

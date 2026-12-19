@@ -99,6 +99,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 夜景（2026-12-19）：路灯光源池（`Core/World/LampLightPool`，跟随玩家最近的 8 盏灯）强度 2.2 → 10、范围 12 m，地面能看到光圈。普通外立面楼（M_Facade_* + T_Facade_Window3）夜里约 42% 的窗户亮暖光：`Editor/Campus/NightWindowsBuilder` 生成校园时按开间格子在玻璃前 3 cm 贴发光面片（按位置哈希稳定随机，合并成每个楼节点一个网格），`Core/World/NightWindows`（DayLighting 上）在路灯亮时显示并跟夜色调亮度。明德苑宿舍楼（`DormShell.WindowX/WindowZ` 里按位置哈希约 50% 窗户，`Glow` 面片朝外，楼内看不到）也有；教学楼外立面（T_Teach_FacadeWindow）也有；生成器按贴图名查玻璃区域（NightWindowsBuilder.GlassByTexture），新立面贴图要在那里加一行。图书馆玻璃幕墙（M_Lib_GlassLight / GlassDark）夜里自发光暖色（NightWindows.glowMaterials 改共享材质的 _EmissionColor，退出播放时恢复黑色；本草馆同材质也亮）。
 - 云影（2026-12-19）：太阳光加了一张可平铺的云噪声 cookie（`Art/Textures/T_CloudShadow.png`，由 `Editor/Art/CloudShadowSetup` 生成，菜单 Campus Rx → Art → Rebuild Cloud Shadows），`Core/World/CloudShadows`（太阳上）按风向慢慢移动，夜里和下雨时关闭。云下亮度、覆盖率在 CloudShadowSetup 常量里，平铺尺寸 / 漂移速度在组件上。
 - 校园外围（2026-12-19）：`Editor/Campus/SurroundingsBuilder.cs`（生成校园时在围墙之后跑）：围墙外 1.1 km 的农田 / 草地平面（M_Far_Fields）、贴着围墙外的成片树林带（M_Far_Trees）、170–430 m 外 11 组高层住宅小区（窗户贴图 T_Facade_Window3，3 种颜色，约 28% 窗户夜里亮，用 M_NightWindow 自动跟夜窗开关）。更远的山和城市天际线画在天空着色器里（`CampusSky` 的 _Hill* / _City* 参数，颜色跟地平线亮度走，夜里天际线有点点灯光），不受视距影响。视距三档改为 400 / 1000 / 1500 m（原来 600 m 处会把远处楼切掉一截）。都没有碰撞和阴影；数量 / 距离是 SurroundingsBuilder 顶部的常量。
+- 水面倒影（2026-12-19）：`Core/World/PlanarReflection`（DayLighting 上，`Editor/Art/ReflectionSetup` 在生成校园时配置）：一台隐藏的镜像相机按水面（y = waterLevel）镜像主相机、斜裁剪面切掉水下，半分辨率渲染到贴图，`CampusWater.shader` 用它替换天空反射（贴图 alpha 0 的地方仍是天空渐变，_PlanarDistort 波纹扰动、_PlanarBoost 加强）。只在水面在画面里、相机在水面以上时渲染；不画阴影 / 后处理，用单独的无 SSAO 渲染器 `Assets/Settings/PC_Reflection_Renderer.asset`（加在 PC_RPAsset 渲染器列表第 2 个）；水面放在内置 Water 层（镜像相机不画它）。设置菜单「水面倒影」开关（GameSettings.WaterReflections，默认开）。截图相机可用 `PlanarReflection.ViewOverride` 指定。
 - 雨天湿地面（2026-12-19）：`Scripts/Weather/WetSurfaces`（Game Systems 上，WeatherSetup 配置）下雨约 20 秒内把沥青 / 人行道 / 停车场 / 广场 / 草地材质变深、变光滑（反射天空），雨停 90 秒慢慢变干。直接改共享材质，销毁 / 退出时恢复原值（playtest 后材质文件不会变）。每种材质的湿光滑度 / 变暗倍数在 WeatherSetup 的 Wet(...) 调用。
 - 周末活动（2026-12-19）：`Scripts/Events/`（WeekendEvents 在 Game Systems 上 + WeekendEventSpot 活动点），`Editor/Campus/WeekendEventsSetup` 放置：周六 9:00–12:00 一食堂门口「二手市集」（4 个彩色摊位，花 ¥15 随机淘到：学长旧笔记 / 旧版《中药学》= 下次周测多一个提示、多肉、旧漫画、砍价退钱），周日 19:00–21:30 田径场「露天电影」（发光幕布 + 补光、3 排小凳，100 分钟，心情 +10）。道具只在活动时段出现；每个活动每天一次；周五 19:00 班长在班级群预告；活动当天早间广播也会提（CampusBroadcast.weekend）；手机地图标「二手市集（周六）」。数据 `Data/Events/WeekendEventsConfig.asset`（按 id 追加），世界事件 weekend.market / weekend.movie（人缘、成就「露天影院」「淘宝达人」），文字 weekend.csv。
 - 中药调剂实训 · 抓药（2026-12-19）：`Scripts/MiniGames/Dispensary/`，场景由 **Campus Rx → Mini Games → Build Dispensary Scene** 生成（新机器要先跑一次，再生成校园）。教学楼座位 `ClassroomSeat.courseGames`：中药学基础（tcm_basics）每节课都是抓药，其他课仍是课堂提问。玩法：处方笺上一个经典方（四君子汤 / 四物汤 / 二陈汤 / 玉屏风散 / 桑菊饮简化 / 银翘散简化，教学剂量，标注「教学模拟，非用药建议」），百子柜 20 个抽屉每节课打乱，方向键选、Enter 开；戥子：按住空格加药越来越快，Enter 倒进药纸，R 倒回；误差 ≤0.6 g 满分 2、≤1.5 g 得 1；开错抽屉扣时间。数据 `Data/MiniGames/Dispensary/DispensaryConfig.asset`（空时写默认，菜单 Reset Dispensary Formulas To Defaults），文字 dispensary.csv。
@@ -154,7 +155,10 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 
 15. 校园外不再是空地：围墙外有树林带、远处一圈高层住宅小区（夜里窗户亮灯），天边有淡淡的远山和城市天际线；垂柳更密、颜色更自然。默认视距从 600 m 提到 1000 m。
 
+16. 镜湖有真实的倒影了：岸边的楼、树会倒映在水面上（随波纹轻微晃动），早晚的阳光在水面上有一条光带。设置菜单新增「水面倒影」开关。
+
 需要你回来决定 / 注意：
+- 性能：加了外围环境、视距 1000 m 和水面倒影以后，编辑器里平均帧时间约 12.3 ms（之前约 10.4 ms），还在 60 帧以内。电脑卡的话可以在设置里关「水面倒影」或把视野距离调到「近」。
 - 学期长度：现在一学期 4 个游戏周（约 4–6 小时实际游玩）。如果你觉得太短 / 太长，改 `Data/Exams/FinalExamConfig.asset` 的 semesterWeeks。
 - 超市位置：在明德苑 7 栋（宿舍）附近、往操场方向的空地上，手机地图有「超市」标注；驿站在超市左边。
 - 任务标记：支线是金色菱形，主线另有一个红色菱形（两个同时显示；同一地点时并排），都带微光，夜里也看得见。导航线仍跟支线 / 课程优先。

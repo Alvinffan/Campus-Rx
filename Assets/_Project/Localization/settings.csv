@@ -14,6 +14,7 @@ settings.row.vsync,垂直同步,V-Sync
 settings.row.nav_line,导航引导线,Guide line
 settings.row.frame_cap,帧率上限,Frame rate limit
 settings.row.shadows,阴影,Shadows
+settings.row.reflections,水面倒影,Water reflections
 settings.row.view_distance,视野距离,View distance
 settings.row.hints,新手引导提示,Tutorial hints
 settings.row.reset,恢复默认设置,Reset to defaults

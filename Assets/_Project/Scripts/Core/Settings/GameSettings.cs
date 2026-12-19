@@ -13,7 +13,7 @@ namespace CampusRx.Core
         const string Prefix = "settings.";
 
         public static float MasterVolume = 1f, MusicVolume = 1f, EffectsVolume = 1f, AmbienceVolume = 1f, MouseSensitivity = 1f;
-        public static bool InvertY, Fullscreen = true, VSync = true, Shadows = true, TutorialHints = true, NavigationLine = true;
+        public static bool InvertY, Fullscreen = true, VSync = true, Shadows = true, TutorialHints = true, NavigationLine = true, WaterReflections = true;
         public static int FrameCapIndex = -1, ViewDistanceIndex = -1;
 
         public static event Action Changed;
@@ -24,7 +24,7 @@ namespace CampusRx.Core
             Changed = null;
             MasterVolume = MusicVolume = EffectsVolume = AmbienceVolume = MouseSensitivity = 1f;
             InvertY = false;
-            Fullscreen = VSync = Shadows = TutorialHints = NavigationLine = true;
+            Fullscreen = VSync = Shadows = TutorialHints = NavigationLine = WaterReflections = true;
             FrameCapIndex = ViewDistanceIndex = -1;
         }
 
@@ -43,6 +43,7 @@ namespace CampusRx.Core
             ViewDistanceIndex = PlayerPrefs.GetInt(Prefix + "viewDistance", d.viewDistanceIndex);
             TutorialHints = PlayerPrefs.GetInt(Prefix + "tutorialHints", d.tutorialHints ? 1 : 0) != 0;
             NavigationLine = PlayerPrefs.GetInt(Prefix + "navLine", d.navigationLine ? 1 : 0) != 0;
+            WaterReflections = PlayerPrefs.GetInt(Prefix + "waterReflections", d.waterReflections ? 1 : 0) != 0;
         }
 
         public static void Save()
@@ -60,12 +61,13 @@ namespace CampusRx.Core
             PlayerPrefs.SetInt(Prefix + "viewDistance", ViewDistanceIndex);
             PlayerPrefs.SetInt(Prefix + "tutorialHints", TutorialHints ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "navLine", NavigationLine ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "waterReflections", WaterReflections ? 1 : 0);
             PlayerPrefs.Save();
         }
 
         public static void ResetToDefaults(SettingsConfig d)
         {
-            foreach (var k in new[] { "master", "music", "effects", "ambience", "mouse", "invertY", "fullscreen", "vsync", "frameCap", "shadows", "viewDistance", "tutorialHints", "navLine" })
+            foreach (var k in new[] { "master", "music", "effects", "ambience", "mouse", "invertY", "fullscreen", "vsync", "frameCap", "shadows", "viewDistance", "tutorialHints", "navLine", "waterReflections" })
                 PlayerPrefs.DeleteKey(Prefix + k);
             Load(d);
         }

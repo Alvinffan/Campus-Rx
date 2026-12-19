@@ -19,6 +19,8 @@ namespace CampusRx.Core
         [Tooltip("Index into frameCaps.")]
         public int frameCapIndex = 3;
         public bool shadows = true;
+        [Tooltip("Mirror reflections of buildings and trees in the lakes (renders the scene a second time at half resolution).")]
+        public bool waterReflections = true;
         [Tooltip("Index into viewDistances.")]
         public int viewDistanceIndex = 1;
         public bool tutorialHints = true;

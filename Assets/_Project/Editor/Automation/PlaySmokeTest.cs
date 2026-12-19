@@ -1734,6 +1734,38 @@ namespace CampusRx.Editor.Automation
                 camGo.transform.LookAt(koi.position);
                 yield return 0.4f;
                 yield return Screenshot("koi");
+                // Mirror reflections on the lake: look across the biggest water surface at the far bank.
+                var mirror = Object.FindAnyObjectByType<CampusRx.Core.PlanarReflection>();
+                var lake = mirror != null ? mirror.LargestWater : null;
+                Check(lake != null, "the lakes have mirror reflections");
+                if (lake != null)
+                {
+                    mirror.ViewOverride = cam;
+                    // From the koi (always in water) pick the direction with the longest run of open water.
+                    Vector3 bestDir = Vector3.forward; int bestRun = -1;
+                    for (int d = 0; d < 12; d++)
+                    {
+                        var dir = Quaternion.Euler(0f, d * 30f, 0f) * Vector3.forward;
+                        int run = 0;
+                        for (float m = 4f; m <= 80f; m += 4f, run++)
+                        {
+                            var probe = new Vector3(start.x, 6f, start.z) + dir * m;
+                            if (Physics.Raycast(probe, Vector3.down, out var hit, 20f) && hit.point.y > -0.3f) break; // land
+                        }
+                        if (run > bestRun) { bestRun = run; bestDir = dir; }
+                    }
+                    camGo.transform.position = new Vector3(start.x, 1.8f, start.z) - bestDir * 3f;
+                    camGo.transform.rotation = Quaternion.LookRotation(bestDir + Vector3.down * 0.1f);
+                    yield return 0.5f;
+                    Check(mirror.Rendering && mirror.Texture != null, "the mirror camera renders while the lake is in view");
+                    yield return Screenshot("lake_mirror");
+                    var turned = camGo.transform.rotation;
+                    camGo.transform.rotation = Quaternion.LookRotation(Vector3.up);
+                    yield return 0.3f;
+                    Check(!mirror.Rendering, "the mirror camera stops when no water is in view");
+                    camGo.transform.rotation = turned;
+                    mirror.ViewOverride = null;
+                }
                 camGo.transform.position = koi.position + new Vector3(-16f, 4f, -12f);
                 camGo.transform.LookAt(koi.position);
                 yield return 0.3f;
