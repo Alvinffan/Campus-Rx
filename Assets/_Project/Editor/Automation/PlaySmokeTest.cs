@@ -948,6 +948,59 @@ namespace CampusRx.Editor.Automation
                 $"dispensary reports its result ({result?.score}/{result?.maxScore}, credits {credits} -> {session.Stats.credits})");
         }
 
+        IEnumerator RunVocab()
+        {
+            var def = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.VocabSceneBuilder.DefinitionPath);
+            var seat = Object.FindObjectsByType<ClassroomSeat>().FirstOrDefault(x => x.PlaceId == "teaching");
+            var games = seat != null ? new UnityEditor.SerializedObject(seat).FindProperty("courseGames") : null;
+            bool wired = false;
+            if (games != null)
+                for (int i = 0; i < games.arraySize; i++)
+                    wired |= games.GetArrayElementAtIndex(i).FindPropertyRelative("courseId").stringValue == "english" &&
+                             games.GetArrayElementAtIndex(i).FindPropertyRelative("game").objectReferenceValue == def;
+            Check(def != null && wired, "teaching seats run the card match for 药学英语");
+            var runner = Object.FindAnyObjectByType<MiniGameRunner>();
+            if (runner == null || def == null) yield break;
+            MiniGameResult result = null;
+            bool started = runner.TryRun(def, new MiniGameRequest(def.id, "english", "course.english", 1, 7), r => result = r);
+            Check(started, "card match starts");
+            if (!started) yield break;
+            CampusRx.MiniGames.Vocab.VocabController game = null;
+            for (float t = 0f; t < 5f && (game == null || !game.IsRunning); t += 0.1f)
+            {
+                game = Object.FindAnyObjectByType<CampusRx.MiniGames.Vocab.VocabController>();
+                yield return 0.1f;
+            }
+            Check(game != null && game.IsRunning && game.CardCount == 16, $"card match running with 16 cards ({game?.CardCount})");
+            if (game == null || !game.IsRunning) yield break;
+            yield return Screenshot("vocab_intro");
+            // One miss first: card 0 and a card that is not its partner.
+            int wrong = game.PartnerOf(0) == 1 ? 2 : 1;
+            game.DebugFlip(0);
+            game.DebugFlip(wrong);
+            yield return 0.2f;
+            Check(game.Mistakes == 1 && game.IsFaceUp(0) && !game.IsMatched(0), "a wrong pair shows and counts a miss");
+            yield return Screenshot("vocab_miss");
+            var done = new bool[game.CardCount];
+            int shots = 0;
+            for (int i = 0; i < game.CardCount; i++)
+            {
+                if (done[i]) continue;
+                int j = game.PartnerOf(i);
+                game.DebugFlip(i);
+                game.DebugFlip(j);
+                done[i] = done[j] = true;
+                if (++shots == 4) { yield return 0.1f; yield return Screenshot("vocab_play"); }
+            }
+            yield return 0.2f;
+            Check(game.PairsFound == 8 && game.Points == game.MaxPoints, $"finding every pair scores full ({game.Points}/{game.MaxPoints}, one free miss)");
+            yield return Screenshot("vocab_summary");
+            game.DebugContinue();
+            for (float t = 0f; t < 5f && result == null; t += 0.1f)
+                yield return 0.1f;
+            Check(result != null && result.Completed && result.score == 16, $"card match reports its result ({result?.score}/{result?.maxScore})");
+        }
+
         IEnumerator RunLabGame(string course = "pharmaceutics_lab", string expectId = null, string shotPrefix = "lab")
         {
             var labDef = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.LabSceneBuilder.DefinitionPath);
@@ -1550,6 +1603,7 @@ namespace CampusRx.Editor.Automation
             yield return RunLabGame();
             yield return RunLabGame("pharmacology_lab", "gavage", "gavage");
             yield return RunDispensary();
+            yield return RunVocab();
 
             // --- Club stage: music club (rhythm game) and dubbing club ---
             yield return RunClubStage("band", "club_band");

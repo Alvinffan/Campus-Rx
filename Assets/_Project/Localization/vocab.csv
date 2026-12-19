@@ -1,0 +1,64 @@
+key,zh-Hans,en
+# 药学英语 · 词卡配对（VocabController）
+minigame.vocab.name,药学英语 · 词卡配对,Pharmacy English: Card Match
+vocab.title,药学英语 · 词卡配对,Pharmacy English: Card Match
+vocab.time,剩余 {0} 秒,{0} s left
+vocab.intro,"桌上有 {0} 对卡片：一张是英文药学术语，另一张是它的意思。\n方向键选卡，Enter / 空格翻开；翻开的两张是一对就会留在桌上。\n限时 {1:0} 秒，前 {2} 次翻错不扣分。","There are {0} pairs on the desk: an English pharmacy term and its meaning.\nArrows to choose, Enter / Space to flip; a matching pair stays face up.\n{1:0} seconds; the first {2} misses are free."
+vocab.hint_play,方向键选卡 · Enter / 空格翻开 · Esc 放弃,Arrows: choose · Enter / Space: flip · Esc: give up
+vocab.hint_continue,按 Enter 继续,Press Enter to continue
+vocab.match,配对成功：{0} = {1},Match: {0} = {1}
+vocab.miss,不是一对（还可以免费翻错 {0} 次）,Not a pair ({0} free misses left)
+vocab.miss_cost,不是一对，扣 1 分,"Not a pair, −1 point"
+vocab.summary,"配对 {0}/{1}，翻错 {2} 次\n得分 {3}/{4}\n\n{5}","Pairs {0}/{1}, misses {2}\nScore {3}/{4}\n\n{5}"
+vocab.grade_perfect,满分！老师让你下次领读。,Perfect! The teacher wants you to lead the reading next time.
+vocab.grade_good,不错，再背背就更熟了。,"Good, a bit more practice and you'll have it."
+vocab.grade_poor,还需要多背单词……,You need to learn more words…
+vocab.result_toast,药学英语：配对 {0}/{1}，得分 {2}/{3}，学分 +{4},Pharmacy English: {0}/{1} pairs, score {2}/{3}, credits +{4}
+vocab.term.tablet,tablet,tablet
+vocab.meaning.tablet,片剂,a pressed solid dose
+vocab.term.capsule,capsule,capsule
+vocab.meaning.capsule,胶囊剂,a dose in a gelatin shell
+vocab.term.injection,injection,injection
+vocab.meaning.injection,注射剂,a dose given with a needle
+vocab.term.dosage,dosage,dosage
+vocab.meaning.dosage,剂量,how much and how often
+vocab.term.side_effect,side effect,side effect
+vocab.meaning.side_effect,不良反应,an unwanted effect
+vocab.term.prescription,prescription,prescription
+vocab.meaning.prescription,处方,a doctor's written order
+vocab.term.placebo,placebo,placebo
+vocab.meaning.placebo,安慰剂,a dummy pill in a trial
+vocab.term.antibiotic,antibiotic,antibiotic
+vocab.meaning.antibiotic,抗生素,a drug against bacteria
+vocab.term.analgesic,analgesic,analgesic
+vocab.meaning.analgesic,镇痛药,a painkiller
+vocab.term.vaccine,vaccine,vaccine
+vocab.meaning.vaccine,疫苗,trains the immune system
+vocab.term.ointment,ointment,ointment
+vocab.meaning.ointment,软膏剂,a greasy preparation for the skin
+vocab.term.syrup,syrup,syrup
+vocab.meaning.syrup,糖浆剂,a sweet liquid medicine
+vocab.term.half_life,half-life,half-life
+vocab.meaning.half_life,半衰期,time for the level to halve
+vocab.term.bioavailability,bioavailability,bioavailability
+vocab.meaning.bioavailability,生物利用度,share of a dose that reaches the blood
+vocab.term.contraindication,contraindication,contraindication
+vocab.meaning.contraindication,禁忌证,a reason not to use a drug
+vocab.term.pharmacist,pharmacist,pharmacist
+vocab.meaning.pharmacist,药师,dispenses and advises on medicines
+vocab.term.clinical_trial,clinical trial,clinical trial
+vocab.meaning.clinical_trial,临床试验,testing a drug in people
+vocab.term.excipient,excipient,excipient
+vocab.meaning.excipient,辅料,an inactive ingredient
+vocab.term.overdose,overdose,overdose
+vocab.meaning.overdose,用药过量,too much of a drug
+vocab.term.generic,generic drug,generic drug
+vocab.meaning.generic,仿制药,a copy of an off-patent drug
+vocab.term.active_ingredient,active ingredient,active ingredient
+vocab.meaning.active_ingredient,活性成分,the part that does the work
+vocab.term.sustained_release,sustained release,sustained release
+vocab.meaning.sustained_release,缓释,slowly let out over hours
+vocab.term.receptor,receptor,receptor
+vocab.meaning.receptor,受体,where a drug binds on a cell
+vocab.term.metabolism,metabolism,metabolism
+vocab.meaning.metabolism,代谢,how the body breaks a drug down

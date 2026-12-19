@@ -1,0 +1,131 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb6d35a44536e43038afb69fe3c9dccd, type: 3}
+  m_Name: VocabConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.MiniGames.Vocab.VocabConfig
+  pairs:
+  - id: tablet
+    termKey: vocab.term.tablet
+    meaningKey: vocab.meaning.tablet
+  - id: capsule
+    termKey: vocab.term.capsule
+    meaningKey: vocab.meaning.capsule
+  - id: injection
+    termKey: vocab.term.injection
+    meaningKey: vocab.meaning.injection
+  - id: dosage
+    termKey: vocab.term.dosage
+    meaningKey: vocab.meaning.dosage
+  - id: side_effect
+    termKey: vocab.term.side_effect
+    meaningKey: vocab.meaning.side_effect
+  - id: prescription
+    termKey: vocab.term.prescription
+    meaningKey: vocab.meaning.prescription
+  - id: placebo
+    termKey: vocab.term.placebo
+    meaningKey: vocab.meaning.placebo
+  - id: antibiotic
+    termKey: vocab.term.antibiotic
+    meaningKey: vocab.meaning.antibiotic
+  - id: analgesic
+    termKey: vocab.term.analgesic
+    meaningKey: vocab.meaning.analgesic
+  - id: vaccine
+    termKey: vocab.term.vaccine
+    meaningKey: vocab.meaning.vaccine
+  - id: ointment
+    termKey: vocab.term.ointment
+    meaningKey: vocab.meaning.ointment
+  - id: syrup
+    termKey: vocab.term.syrup
+    meaningKey: vocab.meaning.syrup
+  - id: half_life
+    termKey: vocab.term.half_life
+    meaningKey: vocab.meaning.half_life
+  - id: bioavailability
+    termKey: vocab.term.bioavailability
+    meaningKey: vocab.meaning.bioavailability
+  - id: contraindication
+    termKey: vocab.term.contraindication
+    meaningKey: vocab.meaning.contraindication
+  - id: pharmacist
+    termKey: vocab.term.pharmacist
+    meaningKey: vocab.meaning.pharmacist
+  - id: clinical_trial
+    termKey: vocab.term.clinical_trial
+    meaningKey: vocab.meaning.clinical_trial
+  - id: excipient
+    termKey: vocab.term.excipient
+    meaningKey: vocab.meaning.excipient
+  - id: overdose
+    termKey: vocab.term.overdose
+    meaningKey: vocab.meaning.overdose
+  - id: generic
+    termKey: vocab.term.generic
+    meaningKey: vocab.meaning.generic
+  - id: active_ingredient
+    termKey: vocab.term.active_ingredient
+    meaningKey: vocab.meaning.active_ingredient
+  - id: sustained_release
+    termKey: vocab.term.sustained_release
+    meaningKey: vocab.meaning.sustained_release
+  - id: receptor
+    termKey: vocab.term.receptor
+    meaningKey: vocab.meaning.receptor
+  - id: metabolism
+    termKey: vocab.term.metabolism
+    meaningKey: vocab.meaning.metabolism
+  columns: 4
+  pairsPerRound: 8
+  timeLimit: 75
+  mismatchSeconds: 0.9
+  freeMistakes: 6
+  introSeconds: 8
+  summarySeconds: 6
+  credits: 1
+  creditsMinRatio: 0.6
+  moodPerPoint: 0.4
+  moodPerfectBonus: 4
+  energyCost: 3
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 0.5
+  sortingOrder: 200
+  fontNames:
+  - PingFang SC
+  - Hiragino Sans GB
+  - Microsoft YaHei
+  - Noto Sans CJK SC
+  - Arial Unicode MS
+  - Arial
+  fontBaseSize: 32
+  titleFontSize: 40
+  cardFontSize: 30
+  bodyFontSize: 30
+  smallFontSize: 26
+  boardSize: {x: 1500, y: 960}
+  cardSize: {x: 300, y: 160}
+  cardSpacing: 22
+  backdropColor: {r: 0, g: 0, b: 0, a: 0.55}
+  boardColor: {r: 0.93, g: 0.95, b: 0.97, a: 0.98}
+  cardBackColor: {r: 0.22, g: 0.36, b: 0.58, a: 1}
+  cardBackMarkColor: {r: 0.36, g: 0.52, b: 0.76, a: 1}
+  termFaceColor: {r: 1, g: 0.98, b: 0.92, a: 1}
+  meaningFaceColor: {r: 0.92, g: 0.97, b: 1, a: 1}
+  matchedColor: {r: 0.8, g: 0.93, b: 0.8, a: 1}
+  wrongColor: {r: 0.98, g: 0.82, b: 0.8, a: 1}
+  textColor: {r: 0.14, g: 0.16, b: 0.2, a: 1}
+  mutedColor: {r: 0.42, g: 0.45, b: 0.5, a: 1}
+  accentColor: {r: 0.16, g: 0.32, b: 0.6, a: 1}
+  selectedColor: {r: 1, g: 0.78, b: 0.25, a: 1}
+  goodColor: {r: 0.16, g: 0.58, b: 0.28, a: 1}
+  badColor: {r: 0.8, g: 0.24, b: 0.2, a: 1}

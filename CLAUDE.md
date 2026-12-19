@@ -96,6 +96,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 天空反射 + 玻璃（2026-12-19）：`Editor/Art/SkyReflection.cs` 用正午天空渐变画一张 64px 立方体贴图（`Art/Textures/T_SkyReflection.cubemap`）作场景自定义反射（菜单 Campus Rx → Art → Rebuild Sky Reflection，生成校园时自动跑），DayLighting 按天光亮度调 `RenderSettings.reflectionIntensity`（夜里玻璃变暗）。立面窗户贴图（`T_Facade_Window3` / `T_Facade_CurtainWall2`）的 alpha = 光滑度（墙哑光、玻璃高光），其他玻璃材质的光滑度在 RealisticLook.asset 的 glossRules。
 - 草丛（2026-12-19）：`Editor/Campus/GrassBuilder.cs` 在草地上按 Perlin 噪声成片撒小草丛（代码画的草叶贴图 `Art/Textures/Grass/T_GrassTuft.png`，约 10% 带小白花 / 小黄花），射线必须打到 Ground 碰撞体（楼、广场、台阶上不长），避开道路和 OSM 里非草地的区域；按 24 m 分块合并，LODGroup 在 grassCullDistance（55 m）外剔除。参数在 OsmCampusConfig「Lawn grass tufts」段。约 6.6 万丛、449 块。
 - 中药调剂实训 · 抓药（2026-12-19）：`Scripts/MiniGames/Dispensary/`，场景由 **Campus Rx → Mini Games → Build Dispensary Scene** 生成（新机器要先跑一次，再生成校园）。教学楼座位 `ClassroomSeat.courseGames`：中药学基础（tcm_basics）每节课都是抓药，其他课仍是课堂提问。玩法：处方笺上一个经典方（四君子汤 / 四物汤 / 二陈汤 / 玉屏风散 / 桑菊饮简化 / 银翘散简化，教学剂量，标注「教学模拟，非用药建议」），百子柜 20 个抽屉每节课打乱，方向键选、Enter 开；戥子：按住空格加药越来越快，Enter 倒进药纸，R 倒回；误差 ≤0.6 g 满分 2、≤1.5 g 得 1；开错抽屉扣时间。数据 `Data/MiniGames/Dispensary/DispensaryConfig.asset`（空时写默认，菜单 Reset Dispensary Formulas To Defaults），文字 dispensary.csv。
+- 药学英语 · 词卡配对（2026-12-19）：`Scripts/MiniGames/Vocab/`，场景 **Campus Rx → Mini Games → Build Vocab Scene**（新机器先跑一次再生成校园）。药学英语（english）课每节都是这个：4×4 翻牌，8 对「英文术语 ↔ 中文意思」（英文界面下是英文释义），从 24 对词库随机抽；方向键选、Enter / 空格翻，配对成功留在桌上，每对 2 分，前 6 次翻错免费、之后每次扣 1 分，限时 75 秒。词库 `Data/MiniGames/Vocab/VocabConfig.asset`（空时写默认，Reset Vocab Pairs To Defaults），文字 vocab.csv。
 - 校园人缘（2026-12-19）：`Scripts/Social/ReputationService`（Game Systems 上）按世界事件给 5 个圈子加减好感（0–100）：学霸圈（自习 / 上课 / 考试）、体育圈（夜跑 / 骑车）、文艺圈（社团演出 / 入社 / 看天鹅 / 风景点）、宿舍楼（和室友聊天 / 值日 / 帮忙；插队、晚归扣）、老师们（出勤 / 勤工助学 / 抓小偷；翘课 `class.skip`、代答到被抓 `rollcall.caught`、晚归扣）。规则（事件 → 圈子 → 加减 → 每天上限）在 `Data/Social/ReputationConfig.asset`（`Editor/Campus/ReputationSetup` 按事件 + 圈子追加），第一次到「友好」送钱 / 心情并发 `rep.friendly`（成就「受欢迎的人」）。友好福利：学霸圈 → 周测多 1 题提示；宿舍楼 → 代答到人情值减半；老师们 → 代答到被抓概率减半。手机新增第 7 个应用「人缘」。存 SaveData.flags `rep.<id>=n` / `repfriend.<id>`，文字 social.csv。
 - 小游戏场景搭建共用 `Editor/MiniGames/MiniGameSceneKit.cs`（注意：NewScene 会卸载之前加载的资源，配置要在回调里重新 Load）。
 - 用户决定（2026-12-18）：
@@ -111,7 +112,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 1. 安装 Unity Hub + **Unity 6000.7.1f1**（加 Windows Build Support 可选）；装 Git 和 Git LFS（`git lfs install`）。
 2. `git clone <仓库地址> ~/UnityProjects/Campus-Rx`，用 Unity Hub 打开（首次导入较久）。
 3. `Reference/` 不在 Git 里（仓库公开，照片有版权）：从旧电脑拷 `Campus-Rx-Reference.zip` 解压到项目根目录。
-4. 在 Unity 里依次跑：**Campus Rx → Mini Games → Build Class Quiz Scene**（以及 Lab / Rhythm / Shelving / Dispensary 各个 Build ... Scene），再 **Campus Rx → Stage 1 → Build Campus From OSM**（会重新生成不进 Git 的 `Scenes/Campus_Meshes.asset`）。
+4. 在 Unity 里依次跑：**Campus Rx → Mini Games → Build Class Quiz Scene**（以及 Lab / Rhythm / Shelving / Dispensary / Vocab 各个 Build ... Scene），再 **Campus Rx → Stage 1 → Build Campus From OSM**（会重新生成不进 Git 的 `Scenes/Campus_Meshes.asset`）。
 5. 打开 `Scenes/Campus.unity` 点 Play。
 6. Claude Code 自动化脚本在 `Tools/claude/`：`ucompile.sh`（编译并报错）、`ubridge.sh "<命令>"`（发 EditorBridge 命令并等结果）、`uq.sh`（多个 agent 共用编辑器时排队加锁）、`offline_compile.py`（Unity 不响应时用 Unity 自带的 Roslyn 离线类型检查两个程序集，结果 `OFFLINE COMPILE: OK/FAILED`）。EditorBridge 会把 `Temp/EditorBridge/state.txt` 写成 playing/idle；播放中存在 `Temp/EditorBridge/stop` 文件时自动退出播放模式（ubridge/ucompile 会自动用它）。路径都相对仓库，换机器直接能用。
 7. 建议在 Unity Preferences → General → Script Changes While Playing 选「Recompile After Finished Playing」，避免播放时改脚本导致每帧报错刷爆日志。
@@ -125,7 +126,8 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 4. 画面：ACES 色调、SSAO、更远的阴影、墙面抹灰 / 混凝土细节；修了一个大问题——阴影一直是死黑（环境光探针没更新 + 调色参数用错）。现在阴影里能看清东西。窗户 / 玻璃会反射天空；草地上成片长了小草丛和小野花。
 5. 新课堂小游戏「中药调剂实训 · 抓药」：中药学基础课上按处方从百子柜抓药、用戥子称克数。
 6. 校园 NPC 从 16 个增加到 22 个，约 1/3 住在你的宿舍楼（以前只有 1 个），楼里进进出出都是同性同学（数值 `Data/NPC/NpcPopulation.asset` 的 npcCount / playerDormShare）。
-7. 校园人缘（类似「派系声望」）：学霸圈 / 体育圈 / 文艺圈 / 宿舍楼 / 老师们，你做的事会让他们更喜欢或更冷淡你，友好后有小福利；手机里「人缘」应用查看。
+7. 新课堂小游戏「药学英语 · 词卡配对」：英语课上翻牌配对英文药学术语和中文意思。
+8. 校园人缘（类似「派系声望」）：学霸圈 / 体育圈 / 文艺圈 / 宿舍楼 / 老师们，你做的事会让他们更喜欢或更冷淡你，友好后有小福利；手机里「人缘」应用查看。
 
 需要你回来决定 / 注意：
 - 超市位置：在明德苑 7 栋（宿舍）附近、往操场方向的空地上，手机地图有「超市」标注；驿站在超市左边。
