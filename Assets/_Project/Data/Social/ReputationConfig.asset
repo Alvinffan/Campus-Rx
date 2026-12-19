@@ -159,6 +159,14 @@ MonoBehaviour:
     groupId: dorm
     delta: 1
     maxPerDay: 2
+  - eventId: weekend.movie
+    groupId: artists
+    delta: 4
+    maxPerDay: 0
+  - eventId: weekend.market
+    groupId: dorm
+    delta: 2
+    maxPerDay: 0
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

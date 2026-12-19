@@ -1248,6 +1248,48 @@ namespace CampusRx.Editor.Automation
             rep.DebugReset();
         }
 
+        IEnumerator RunWeekend()
+        {
+            var service = Object.FindAnyObjectByType<CampusRx.Events.WeekendEvents>();
+            var spots = Object.FindObjectsByType<CampusRx.Events.WeekendEventSpot>(FindObjectsSortMode.None);
+            Check(service != null && spots.Length == 2, $"weekend events: service and 2 spots ({spots.Length})");
+            if (service == null || spots.Length == 0) yield break;
+            int GoTo(CampusRx.Core.Weekday wd, int minute)
+            {
+                int day = session.Clock.Now.Day + 1;
+                while ((CampusRx.Core.Weekday)(day % 7) != wd) day++;
+                session.Clock.SetTime(new GameTime(day, minute));
+                return day;
+            }
+            // Friday evening: the class chat announces the weekend.
+            int before = service.Announcements;
+            GoTo(CampusRx.Core.Weekday.Friday, 19 * 60 + 5);
+            yield return 0.3f;
+            Check(service.Announcements == before + 1, "the class chat announces the weekend on Friday evening");
+            foreach (var spot in spots)
+            {
+                bool market = spot.EventId == "market";
+                GoTo(market ? CampusRx.Core.Weekday.Saturday : CampusRx.Core.Weekday.Sunday, market ? 10 * 60 : 19 * 60 + 30);
+                if (session.Stats.money < 40) session.ModifyStats(money: 40);
+                session.ModifyStats(mood: -20f);
+                session.TeleportPlayer(spot.Position + Vector3.up * 0.1f, 0f);
+                yield return 0.6f;
+                Check(spot.IsAvailable(session), $"{spot.EventId}: on at its time");
+                yield return Screenshot("weekend_" + spot.EventId);
+                var t0 = session.Clock.Now; int money0 = session.Stats.money; float mood0 = session.Stats.mood;
+                spot.DebugResetDay();
+                spot.Interact(session);
+                for (float t = 0f; t < 10f && !session.IsBusy; t += 0.1f) yield return 0.1f;
+                for (float t = 0f; t < 15f && session.IsBusy; t += 0.1f) yield return 0.1f;
+                Check(session.Clock.Now - t0 >= 30 && session.Stats.mood > mood0, $"{spot.EventId}: time passes and mood rises ({t0} -> {session.Clock.Now}, mood {mood0:0} -> {session.Stats.mood:0})");
+                if (market) Check(spot.LastFind != null && session.Stats.money != money0, $"market: found {spot.LastFind?.id}, money {money0} -> {session.Stats.money}");
+            }
+            // Outside the time the spot is gone.
+            GoTo(CampusRx.Core.Weekday.Tuesday, 10 * 60);
+            yield return 0.3f;
+            Check(spots.All(sp => !sp.IsAvailable(session)), "weekend spots are closed on a weekday");
+        }
+
         IEnumerator Run()
         {
             shot = 0; // static survives between playtests (domain reload is off)
@@ -1937,6 +1979,7 @@ namespace CampusRx.Editor.Automation
             // --- Free exploration + main story 「百草笺」 ---
             yield return RunStoryAndExploration();
             yield return RunReputation();
+            yield return RunWeekend();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");

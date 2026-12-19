@@ -257,6 +257,7 @@ namespace CampusRx.Editor.Campus
                     MapPlaces.Add(systems, "sports_ground", mapPoint);
                 }
             }
+            WeekendEventsSetup.Build(env, systems);
             {
                 // Sound: bells, ambience, footsteps, UI (synthesised unless AudioConfig has recorded clips).
                 var campusAudio = systems.systems.AddComponent<CampusRx.Audio.CampusAudio>();

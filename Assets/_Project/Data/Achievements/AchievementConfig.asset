@@ -221,3 +221,19 @@ MonoBehaviour:
     rewardMoney: 30
     rewardMood: 6
     secret: 0
+  - id: movie_night
+    titleKey: achievement.movie_night
+    descriptionKey: achievement.movie_night.desc
+    eventId: weekend.movie
+    count: 1
+    rewardMoney: 0
+    rewardMood: 3
+    secret: 0
+  - id: bargain_hunter
+    titleKey: achievement.bargain_hunter
+    descriptionKey: achievement.bargain_hunter.desc
+    eventId: weekend.market
+    count: 3
+    rewardMoney: 0
+    rewardMood: 4
+    secret: 0

@@ -41,6 +41,8 @@ namespace CampusRx.Editor.Campus
                 A("explorer", "collect.spots.complete", 1, 0, 5f),
                 A("recipe_home", "quest.completed.main_5", 1, 0, 8f),
                 A("popular", "rep.friendly", 3, 30, 6f),
+                A("movie_night", "weekend.movie", 1, 0, 3f),
+                A("bargain_hunter", "weekend.market", 3, 0, 4f),
             };
             var list = new List<Achievement>(config.achievements ?? new Achievement[0]);
             foreach (var d in defaults)

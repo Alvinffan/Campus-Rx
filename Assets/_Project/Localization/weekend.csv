@@ -1,0 +1,20 @@
+key,zh-Hans,en
+# 周末活动（WeekendEvents / WeekendEventSpot）
+weekend.join,参加活动,Join in
+weekend.market.name,逛二手市集,Browse the flea market
+weekend.movie.name,看露天电影,Watch the open-air film
+weekend.announce,同学们周末愉快！这周末的校园活动：\n{0},"Have a good weekend, everyone! On campus this weekend:\n{0}"
+weekend.announce_line,{0} {1}–{2}  {3}（一食堂门口 / 田径场）,{0} {1}–{2}  {3} (canteen 1 / sports ground)
+weekend.done_today,今天已经{0}过了,You've already done that today: {0}
+weekend.no_money,需要 ¥{0},You need ¥{0}
+weekend.market.done,花 ¥{1} 逛了一圈二手市集：{0},Spent ¥{1} at the flea market: {0}
+weekend.movie.done,在操场看了一场露天电影（{0} 分钟），晚风很舒服。,Watched an open-air film on the sports ground ({0} min); lovely evening breeze.
+weekend.find.old_notes,淘到学长的旧笔记，下次周测多一个提示！,Found a senior's old notes — one more hint in the next weekly test!
+weekend.find.succulent,买了一盆小多肉放在书桌上。,Bought a little succulent for your desk.
+weekend.find.comics,翻到一套旧漫画，看得停不下来。,Found a stack of old comics and couldn't put them down.
+weekend.find.bargain,砍价成功，摊主退了你 ¥10！,"You haggled well, the seller gave you ¥10 back!"
+weekend.find.herb_book,淘到一本旧版《中药学》，上面有前任主人的批注。下次周测多一个提示！,Found an old edition of the herbal textbook with notes in the margins — one more hint in the next weekly test!
+achievement.movie_night,露天影院,Open-Air Cinema
+achievement.movie_night.desc,在操场看一场露天电影,Watch a film on the sports ground
+achievement.bargain_hunter,淘宝达人,Bargain Hunter
+achievement.bargain_hunter.desc,逛 3 次二手市集,Visit the flea market 3 times

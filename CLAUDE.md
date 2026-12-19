@@ -98,6 +98,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 风吹植被（2026-12-19）：草丛和树叶卡片改用 `Art/Shaders/CampusFoliage.shader`（`CampusRx/Foliage`：属性名同 URP Lit，世界坐标风摆 + 阵风 + 抖动，带阴影 / 深度 / 法线 pass，接 SSAO）。草按卡片高度弯（_UVWeight = 1），树叶整片轻摆（0）；强度在 `Editor/Art/FoliageShader.cs` 的调用处（GrassBuilder / TreeKit），也可在材质 Inspector 调。下雨时 WeatherService 设全局 `_CampusWindScale`（WeatherConfig.rainWindBoost）风更大。性能不变（约 10.5 ms / 帧）。
 - 夜景（2026-12-19）：路灯光源池（`Core/World/LampLightPool`，跟随玩家最近的 8 盏灯）强度 2.2 → 10、范围 12 m，地面能看到光圈。普通外立面楼（M_Facade_* + T_Facade_Window3）夜里约 42% 的窗户亮暖光：`Editor/Campus/NightWindowsBuilder` 生成校园时按开间格子在玻璃前 3 cm 贴发光面片（按位置哈希稳定随机，合并成每个楼节点一个网格），`Core/World/NightWindows`（DayLighting 上）在路灯亮时显示并跟夜色调亮度。明德苑宿舍楼（`DormShell.WindowX/WindowZ` 里按位置哈希约 50% 窗户，`Glow` 面片朝外，楼内看不到）也有；教学楼外立面（T_Teach_FacadeWindow）也有；生成器按贴图名查玻璃区域（NightWindowsBuilder.GlassByTexture），新立面贴图要在那里加一行。图书馆 / 本草馆还没有。
 - 云影（2026-12-19）：太阳光加了一张可平铺的云噪声 cookie（`Art/Textures/T_CloudShadow.png`，由 `Editor/Art/CloudShadowSetup` 生成，菜单 Campus Rx → Art → Rebuild Cloud Shadows），`Core/World/CloudShadows`（太阳上）按风向慢慢移动，夜里和下雨时关闭。云下亮度、覆盖率在 CloudShadowSetup 常量里，平铺尺寸 / 漂移速度在组件上。
+- 周末活动（2026-12-19）：`Scripts/Events/`（WeekendEvents 在 Game Systems 上 + WeekendEventSpot 活动点），`Editor/Campus/WeekendEventsSetup` 放置：周六 9:00–12:00 一食堂门口「二手市集」（4 个彩色摊位，花 ¥15 随机淘到：学长旧笔记 / 旧版《中药学》= 下次周测多一个提示、多肉、旧漫画、砍价退钱），周日 19:00–21:30 田径场「露天电影」（发光幕布 + 补光、3 排小凳，100 分钟，心情 +10）。道具只在活动时段出现；每个活动每天一次；周五 19:00 班长在班级群预告。数据 `Data/Events/WeekendEventsConfig.asset`（按 id 追加），世界事件 weekend.market / weekend.movie（人缘、成就「露天影院」「淘宝达人」），文字 weekend.csv。
 - 中药调剂实训 · 抓药（2026-12-19）：`Scripts/MiniGames/Dispensary/`，场景由 **Campus Rx → Mini Games → Build Dispensary Scene** 生成（新机器要先跑一次，再生成校园）。教学楼座位 `ClassroomSeat.courseGames`：中药学基础（tcm_basics）每节课都是抓药，其他课仍是课堂提问。玩法：处方笺上一个经典方（四君子汤 / 四物汤 / 二陈汤 / 玉屏风散 / 桑菊饮简化 / 银翘散简化，教学剂量，标注「教学模拟，非用药建议」），百子柜 20 个抽屉每节课打乱，方向键选、Enter 开；戥子：按住空格加药越来越快，Enter 倒进药纸，R 倒回；误差 ≤0.6 g 满分 2、≤1.5 g 得 1；开错抽屉扣时间。数据 `Data/MiniGames/Dispensary/DispensaryConfig.asset`（空时写默认，菜单 Reset Dispensary Formulas To Defaults），文字 dispensary.csv。
 - 药学英语 · 词卡配对（2026-12-19）：`Scripts/MiniGames/Vocab/`，场景 **Campus Rx → Mini Games → Build Vocab Scene**（新机器先跑一次再生成校园）。药学英语（english）课每节都是这个：4×4 翻牌，8 对「英文术语 ↔ 中文意思」（英文界面下是英文释义），从 24 对词库随机抽；方向键选、Enter / 空格翻，配对成功留在桌上，每对 2 分，前 6 次翻错免费、之后每次扣 1 分，限时 75 秒。词库 `Data/MiniGames/Vocab/VocabConfig.asset`（空时写默认，Reset Vocab Pairs To Defaults），文字 vocab.csv。
 - 有机化学 · 结构式识别（2026-12-19）：`Scripts/MiniGames/Organic/`，场景 **Build Organic Scene**。有机化学（organic_chem）课每节都是这个：画出键线式（UI 线段画键，双键两条线，杂原子红 / 蓝字），4 选 1 说名字，每题 12 秒，4 秒内答对 2 分、之后 1 分；答完显示官能团小知识。15 个分子（甲醇、乙醇、乙醛、乙酸、丙酮、乙酸乙酯、乙醚、乙胺、丙烯、苯、环己烷、苯酚、甲苯、苯胺、苯甲酸），坐标在 `Editor/MiniGames/OrganicSceneBuilder.cs`，数据 `Data/MiniGames/Organic/OrganicConfig.asset`，文字 organic.csv。现在只有《药理学》还用课堂提问（周五是周测）。
@@ -131,7 +132,8 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 5. 新课堂小游戏「中药调剂实训 · 抓药」：中药学基础课上按处方从百子柜抓药、用戥子称克数。
 6. 校园 NPC 从 16 个增加到 22 个，约 1/3 住在你的宿舍楼（以前只有 1 个），楼里进进出出都是同性同学（数值 `Data/NPC/NpcPopulation.asset` 的 npcCount / playerDormShare）。
 7. 新课堂小游戏「药学英语 · 词卡配对」（英语课翻牌配对英文药学术语和中文意思）和「有机化学 · 结构式识别」（看键线式 4 选 1 说出化合物名字，答完讲官能团）。
-8. 校园人缘（类似「派系声望」）：学霸圈 / 体育圈 / 文艺圈 / 宿舍楼 / 老师们，你做的事会让他们更喜欢或更冷淡你，友好后有小福利；手机里「人缘」应用查看。校园里的同学也分属这些圈子，聊天时会因为你的人缘说不同的话。
+8. 周末活动：周六上午一食堂门口二手市集（淘旧笔记、多肉、漫画…），周日晚上操场露天电影；周五晚上班级群会预告。
+9. 校园人缘（类似「派系声望」）：学霸圈 / 体育圈 / 文艺圈 / 宿舍楼 / 老师们，你做的事会让他们更喜欢或更冷淡你，友好后有小福利；手机里「人缘」应用查看。校园里的同学也分属这些圈子，聊天时会因为你的人缘说不同的话。
 
 需要你回来决定 / 注意：
 - 超市位置：在明德苑 7 栋（宿舍）附近、往操场方向的空地上，手机地图有「超市」标注；驿站在超市左边。

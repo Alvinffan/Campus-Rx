@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 800ef8d33695d43e886ae500f8fdbda8, type: 3}
+  m_Name: WeekendEventsConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Events.WeekendEventsConfig
+  events:
+  - id: market
+    nameKey: weekend.market.name
+    day: 5
+    start:
+      hour: 9
+      minute: 0
+    end:
+      hour: 12
+      minute: 0
+    minutes: 40
+    moneyCost: 15
+    mood: 3
+    energy: -2
+    eventId: weekend.market
+    marketFinds: 1
+    doneKey: weekend.market.done
+  - id: movie
+    nameKey: weekend.movie.name
+    day: 6
+    start:
+      hour: 19
+      minute: 0
+    end:
+      hour: 21
+      minute: 30
+    minutes: 100
+    moneyCost: 0
+    mood: 10
+    energy: -3
+    eventId: weekend.movie
+    marketFinds: 0
+    doneKey: weekend.movie.done
+  finds:
+  - id: old_notes
+    textKey: weekend.find.old_notes
+    weight: 3
+    mood: 1
+    money: 0
+    testHints: 1
+  - id: succulent
+    textKey: weekend.find.succulent
+    weight: 3
+    mood: 5
+    money: 0
+    testHints: 0
+  - id: comics
+    textKey: weekend.find.comics
+    weight: 3
+    mood: 4
+    money: 0
+    testHints: 0
+  - id: bargain
+    textKey: weekend.find.bargain
+    weight: 2
+    mood: 2
+    money: 10
+    testHints: 0
+  - id: herb_book
+    textKey: weekend.find.herb_book
+    weight: 2
+    mood: 3
+    money: 0
+    testHints: 1
+  announceDay: 4
+  announceAt:
+    hour: 19
+    minute: 0
+  announceSenderKey: phone.sender.monitor

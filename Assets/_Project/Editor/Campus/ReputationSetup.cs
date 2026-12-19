@@ -87,6 +87,8 @@ namespace CampusRx.Editor.Campus
             R("npc.chat.athletes", "athletes", 1, 2),
             R("npc.chat.artists", "artists", 1, 2),
             R("npc.chat.dorm", "dorm", 1, 2),
+            R("weekend.movie", "artists", 4),
+            R("weekend.market", "dorm", 2),
         };
     }
 }
