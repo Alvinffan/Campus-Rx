@@ -40,6 +40,7 @@ namespace CampusRx.Editor.Campus
                 A("herbalist", "collect.herbs.complete", 1, 0, 5f),
                 A("explorer", "collect.spots.complete", 1, 0, 5f),
                 A("recipe_home", "quest.completed.main_5", 1, 0, 8f),
+                A("popular", "rep.friendly", 3, 30, 6f),
             };
             var list = new List<Achievement>(config.achievements ?? new Achievement[0]);
             foreach (var d in defaults)

@@ -1089,6 +1089,40 @@ namespace CampusRx.Editor.Automation
             Check(probe.flags.Count(f => f.StartsWith("collect.")) == col.Count("pages") + col.Count("herbs") + col.Count("spots"), "finds are saved");
         }
 
+        IEnumerator RunReputation()
+        {
+            var rep = Object.FindAnyObjectByType<CampusRx.Social.ReputationService>();
+            Check(rep != null && rep.Config != null && rep.Config.groups.Length >= 5, "reputation service with 5 campus circles exists");
+            if (rep == null || rep.Config == null) yield break;
+            rep.DebugReset();
+            int s0 = rep.Value("scholars"), d0 = rep.Value("dorm"), st0 = rep.Value("staff");
+            CampusRx.Quests.QuestEvents.Raise("library.study");
+            Check(rep.Value("scholars") == s0 + 3, $"studying raises 学霸圈 ({s0} -> {rep.Value("scholars")})");
+            for (int i = 0; i < 6; i++) CampusRx.Quests.QuestEvents.Raise("roommate.chat");
+            Check(rep.Value("dorm") == d0 + 3, $"roommate chats are capped per day ({d0} -> {rep.Value("dorm")})");
+            CampusRx.Quests.QuestEvents.Raise("class.skip");
+            Check(rep.Value("staff") == st0 - 6, $"skipping class annoys 老师们 ({st0} -> {rep.Value("staff")})");
+            int money = session.Stats.money;
+            rep.Add("artists", rep.Config.friendlyAt);
+            Check(rep.IsFriendly("artists") && session.Stats.money >= money + rep.Config.friendlyGiftMoney, $"becoming friendly brings a gift (plus any achievement reward) (money {money} -> {session.Stats.money})");
+            rep.Add("scholars", rep.Config.friendlyAt);
+            var wt = Object.FindAnyObjectByType<CampusRx.Exams.WeeklyTest>();
+            Check(wt != null, "weekly test exists for the 学霸圈 perk");
+            var probe = new SaveData();
+            rep.SendMessage("OnSaving", probe, SendMessageOptions.DontRequireReceiver);
+            Check(probe.flags.Contains("rep.artists=100") && probe.flags.Contains("repfriend.artists"), $"reputation is saved ({string.Join(",", probe.flags.Where(f => f.StartsWith("rep")))})");
+            var pv = Object.FindAnyObjectByType<CampusRx.Phone.PhoneView>();
+            if (pv != null)
+            {
+                pv.ShowApp(6);
+                yield return 0.3f;
+                yield return Screenshot("phone_reputation");
+                pv.SetOpen(false);
+                yield return 0.2f;
+            }
+            rep.DebugReset();
+        }
+
         IEnumerator Run()
         {
             shot = 0; // static survives between playtests (domain reload is off)
@@ -1754,6 +1788,7 @@ namespace CampusRx.Editor.Automation
 
             // --- Free exploration + main story 「百草笺」 ---
             yield return RunStoryAndExploration();
+            yield return RunReputation();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");

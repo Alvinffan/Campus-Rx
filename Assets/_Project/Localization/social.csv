@@ -1,0 +1,28 @@
+key,zh-Hans,en
+# 校园人缘（ReputationService）
+phone.app.reputation,人缘,Circles
+rep.group.scholars,学霸圈,The Bookworms
+rep.group.athletes,体育圈,The Athletes
+rep.group.artists,文艺圈,The Artsy Crowd
+rep.group.dorm,宿舍楼,Your Dorm
+rep.group.staff,老师们,The Teachers
+rep.likes.scholars,喜欢：去图书馆自习、认真上课、考得好,Likes: studying in the library, going to class, good grades
+rep.likes.athletes,喜欢：夜跑打卡、骑车逛校园,Likes: night runs, cycling around campus
+rep.likes.artists,喜欢：社团舞台表演、看天鹅、发现校园风景,Likes: club stage shows, watching the swans, finding scenic spots
+rep.likes.dorm,喜欢：和室友聊天、打扫宿舍、帮忙；讨厌插队和晚归,Likes: chatting with roommates, cleaning up, helping out; hates queue-jumping and late nights
+rep.likes.staff,喜欢：出勤、勤工助学、抓小偷；讨厌翘课和晚归,Likes: attendance, work-study, catching thieves; hates skipping class and late nights
+rep.perk.scholars,周测多一题提示,One extra hint in weekly tests
+rep.perk.athletes,友好时的小礼物,A small gift when you become friends
+rep.perk.artists,友好时的小礼物,A small gift when you become friends
+rep.perk.dorm,找室友代答到花的人情值减半,Half the favour cost when a roommate answers roll call for you
+rep.perk.staff,代答到被抓的概率减半,Half the chance of being caught when someone answers roll call for you
+rep.level.friendly,友好,Friendly
+rep.level.neutral,一般,Neutral
+rep.level.cold,冷淡,Cold
+rep.phone.line,{0}  {1}  {2}  {3},{0}  {1}  {2}  {3}
+rep.phone.perk_on,★ 已生效：{0},★ Active: {0}
+rep.phone.perk_off,☆ 友好后：{0},☆ When friendly: {0}
+rep.phone.hint,你在校园里做的事会被不同的圈子记住。,Different circles on campus remember what you do.
+rep.phone.none,暂无,Nothing yet
+rep.toast.friendly,{0}对你很有好感了！,{0} really like you now!
+rep.toast.cold,{0}对你有点冷淡了……,{0} are cooling on you…

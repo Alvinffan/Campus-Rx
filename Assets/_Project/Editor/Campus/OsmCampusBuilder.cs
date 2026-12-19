@@ -243,6 +243,7 @@ namespace CampusRx.Editor.Campus
             ParcelSetup.Build(shopPlaced, systems);
             DormCurfewSetup.Build(systems);
             AchievementSetup.Build(systems);
+            ReputationSetup.Build(systems);
             if (clubStage != null) ClubStageBuilder.Wire(clubStage, systems);
             DormChoresSetup.WirePhone();
             {

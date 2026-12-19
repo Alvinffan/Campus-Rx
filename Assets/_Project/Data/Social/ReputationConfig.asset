@@ -1,0 +1,153 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b765060466f584a2d896bb93c0acd1d3, type: 3}
+  m_Name: ReputationConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Social.ReputationConfig
+  groups:
+  - id: scholars
+    nameKey: rep.group.scholars
+    likesKey: rep.likes.scholars
+    perkKey: rep.perk.scholars
+    start: 50
+  - id: athletes
+    nameKey: rep.group.athletes
+    likesKey: rep.likes.athletes
+    perkKey: rep.perk.athletes
+    start: 50
+  - id: artists
+    nameKey: rep.group.artists
+    likesKey: rep.likes.artists
+    perkKey: rep.perk.artists
+    start: 50
+  - id: dorm
+    nameKey: rep.group.dorm
+    likesKey: rep.likes.dorm
+    perkKey: rep.perk.dorm
+    start: 50
+  - id: staff
+    nameKey: rep.group.staff
+    likesKey: rep.likes.staff
+    perkKey: rep.perk.staff
+    start: 50
+  rules:
+  - eventId: library.study
+    groupId: scholars
+    delta: 3
+    maxPerDay: 2
+  - eventId: class.attend
+    groupId: scholars
+    delta: 1
+    maxPerDay: 3
+  - eventId: class.attend
+    groupId: staff
+    delta: 2
+    maxPerDay: 3
+  - eventId: exam.taken
+    groupId: scholars
+    delta: 1
+    maxPerDay: 0
+  - eventId: exam.ace
+    groupId: scholars
+    delta: 6
+    maxPerDay: 0
+  - eventId: exam.ace
+    groupId: staff
+    delta: 4
+    maxPerDay: 0
+  - eventId: museum.visit
+    groupId: scholars
+    delta: 1
+    maxPerDay: 2
+  - eventId: collect.herbs
+    groupId: scholars
+    delta: 1
+    maxPerDay: 3
+  - eventId: class.skip
+    groupId: staff
+    delta: -6
+    maxPerDay: 0
+  - eventId: rollcall.caught
+    groupId: staff
+    delta: -4
+    maxPerDay: 0
+  - eventId: library.job
+    groupId: staff
+    delta: 2
+    maxPerDay: 0
+  - eventId: thief.photo
+    groupId: staff
+    delta: 8
+    maxPerDay: 0
+  - eventId: dorm.curfew
+    groupId: staff
+    delta: -5
+    maxPerDay: 0
+  - eventId: dorm.curfew
+    groupId: dorm
+    delta: -3
+    maxPerDay: 0
+  - eventId: quest.completed.run
+    groupId: athletes
+    delta: 8
+    maxPerDay: 0
+  - eventId: bike.ride
+    groupId: athletes
+    delta: 1
+    maxPerDay: 2
+  - eventId: club.perform
+    groupId: artists
+    delta: 4
+    maxPerDay: 2
+  - eventId: club.band.join
+    groupId: artists
+    delta: 5
+    maxPerDay: 0
+  - eventId: club.dub.join
+    groupId: artists
+    delta: 5
+    maxPerDay: 0
+  - eventId: swan.watch
+    groupId: artists
+    delta: 1
+    maxPerDay: 1
+  - eventId: collect.spots
+    groupId: artists
+    delta: 2
+    maxPerDay: 0
+  - eventId: roommate.chat
+    groupId: dorm
+    delta: 1
+    maxPerDay: 3
+  - eventId: dorm.trash
+    groupId: dorm
+    delta: 2
+    maxPerDay: 5
+  - eventId: canteen.cut_caught
+    groupId: dorm
+    delta: -4
+    maxPerDay: 0
+  - eventId: canteen.cut_caught
+    groupId: staff
+    delta: -2
+    maxPerDay: 0
+  - eventId: quest.completed
+    groupId: dorm
+    delta: 2
+    maxPerDay: 2
+  friendlyAt: 70
+  coldAt: 30
+  friendlyGiftMoney: 30
+  friendlyGiftMood: 5
+  barSegments: 10
+  scholarsExtraHints: 1
+  staffCaughtMultiplier: 0.5
+  dormProxyCostMultiplier: 0.5

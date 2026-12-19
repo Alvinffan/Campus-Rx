@@ -17,8 +17,8 @@ namespace CampusRx.Phone
     /// </summary>
     public sealed class PhoneView : MonoBehaviour
     {
-        enum App { Timetable, Messages, Map, Quests, Achievements, Collection }
-        const int AppCount = 6;
+        enum App { Timetable, Messages, Map, Quests, Achievements, Collection, Reputation }
+        const int AppCount = 7;
 
         [SerializeField] GameSession session;
         [SerializeField] PhoneService phone;
@@ -32,6 +32,7 @@ namespace CampusRx.Phone
         [Tooltip("Optional: the 成就 app.")]
         [SerializeField] CampusRx.Achievements.AchievementService achievements;
         [SerializeField] CampusRx.Exploration.CollectibleService collectibles;
+        [SerializeField] CampusRx.Social.ReputationService reputation;
         int questIndex;
 
         readonly string[] weekdayKeys = { "weekday.0", "weekday.1", "weekday.2", "weekday.3", "weekday.4", "weekday.5", "weekday.6" };
@@ -288,6 +289,7 @@ namespace CampusRx.Phone
             tabTexts[3].text = offered > 0 ? Loc.Get("phone.app.quests_new", offered) : Loc.Get("phone.app.quests");
             tabTexts[4].text = Loc.Get("phone.app.achievements");
             tabTexts[5].text = Loc.Get("phone.app.collection");
+            tabTexts[6].text = Loc.Get("phone.app.reputation");
 
             mapRoot.gameObject.SetActive(app == App.Map);
             switch (app)
@@ -298,6 +300,7 @@ namespace CampusRx.Phone
                 case App.Quests: titleText.text = Loc.Get("phone.app.quests"); bodyText.text = QuestsText(); break;
                 case App.Achievements: titleText.text = AchievementsTitle(); bodyText.text = AchievementsText(); break;
                 case App.Collection: titleText.text = Loc.Get("phone.app.collection"); bodyText.text = CollectionText(); break;
+                case App.Reputation: titleText.text = Loc.Get("phone.app.reputation"); bodyText.text = reputation != null ? reputation.PhoneText() + Loc.Get("rep.phone.hint") : Loc.Get("rep.phone.none"); break;
             }
             keysText.text = Loc.Get(app == App.Messages ? (openThread == null ? "phone.keys_list" : "phone.keys_thread")
                 : app == App.Map ? "phone.keys_map" : app == App.Quests ? "phone.keys_quests" : "phone.keys_app");
@@ -534,6 +537,9 @@ namespace CampusRx.Phone
                 UiBuild.Place(tabBacks[i].rectTransform, new Vector2(0f, 0f), new Vector2(i * w / AppCount, 0f), new Vector2(w / AppCount - 2f, tabH));
                 tabTexts[i] = UiBuild.CreateText("Label", tabBacks[i].rectTransform, font, config.bodyFontSize, config.textColor, TextAnchor.MiddleCenter, null);
                 UiBuild.Stretch(tabTexts[i].rectTransform);
+                tabTexts[i].resizeTextForBestFit = true;
+                tabTexts[i].resizeTextMinSize = config.smallFontSize - 6;
+                tabTexts[i].resizeTextMaxSize = config.bodyFontSize;
             }
             var keys = UiBuild.CreateText("Keys", screen, font, config.smallFontSize - 4, config.mutedColor, TextAnchor.LowerCenter, null);
             UiBuild.Place(keys.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, tabH + 6f), new Vector2(w, 28f));

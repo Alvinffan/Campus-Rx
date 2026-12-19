@@ -213,3 +213,11 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 8
     secret: 0
+  - id: popular
+    titleKey: achievement.popular
+    descriptionKey: achievement.popular.desc
+    eventId: rep.friendly
+    count: 3
+    rewardMoney: 30
+    rewardMood: 6
+    secret: 0

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CampusRx.Core;
 using CampusRx.Phone;
+using CampusRx.Quests;
 using UnityEngine;
 
 namespace CampusRx.Interactions
@@ -18,6 +19,8 @@ namespace CampusRx.Interactions
         [SerializeField] SaveService saveService;
         [SerializeField] PhoneService phone;
         [SerializeField] RollCallConfig config;
+        [Tooltip("Optional: 老师们 friendly lowers the proxy caught chance, 宿舍楼 friendly halves the favour cost.")]
+        [SerializeField] CampusRx.Social.ReputationService reputation;
 
         readonly Dictionary<string, int> planned = new Dictionary<string, int>(); // courseId -> minute of day, -1 = none
         int plannedDay = -1;
@@ -92,7 +95,7 @@ namespace CampusRx.Interactions
             deadline = now.AddMinutes(config.windowMinutes);
             choice = Choice.Waiting;
             var replies = new List<PhoneReply>();
-            if (session.Stats.favor >= config.proxyFavorCost)
+            if (session.Stats.favor >= ProxyCost)
                 replies.Add(new PhoneReply("rollcall.reply_proxy", ChooseProxy));
             replies.Add(new PhoneReply("rollcall.reply_rush", ChooseRush));
             replies.Add(new PhoneReply("rollcall.reply_giveup", ChooseGiveUp));
@@ -111,20 +114,26 @@ namespace CampusRx.Interactions
                 Absent();
         }
 
+        int ProxyCost => reputation != null && reputation.Config != null && reputation.IsFriendly("dorm")
+            ? Mathf.CeilToInt(config.proxyFavorCost * reputation.Config.dormProxyCostMultiplier) : config.proxyFavorCost;
+        float CaughtChance => reputation != null && reputation.Config != null && reputation.IsFriendly("staff")
+            ? config.proxyCaughtChance * reputation.Config.staffCaughtMultiplier : config.proxyCaughtChance;
+
         void ChooseProxy()
         {
             if (active == null) return;
             string className = Loc.Get(active.nameKey);
-            if (Random.value < config.proxyCaughtChance)
+            if (Random.value < CaughtChance)
             {
-                session.ModifyStats(credits: -config.caughtCreditPenalty, mood: -config.caughtMoodPenalty, favor: -config.proxyFavorCost);
+                QuestEvents.Raise("rollcall.caught");
+                session.ModifyStats(credits: -config.caughtCreditPenalty, mood: -config.caughtMoodPenalty, favor: -ProxyCost);
                 phone.Post(PhoneThreads.Dorm, config.roommateSenderKey, "rollcall.proxy_caught");
                 phone.Post(PhoneThreads.Counselor, "phone.sender.counselor", "rollcall.counselor_caught", new object[] { className, config.caughtCreditPenalty });
             }
             else
             {
-                session.ModifyStats(favor: -config.proxyFavorCost);
-                phone.Post(PhoneThreads.Dorm, config.roommateSenderKey, "rollcall.proxy_ok", new object[] { config.proxyFavorCost });
+                session.ModifyStats(favor: -ProxyCost);
+                phone.Post(PhoneThreads.Dorm, config.roommateSenderKey, "rollcall.proxy_ok", new object[] { ProxyCost });
             }
             Clear();
         }
@@ -151,6 +160,7 @@ namespace CampusRx.Interactions
         {
             if (active == null) return;
             phone.Expire(question);
+            QuestEvents.Raise("class.skip");
             session.ModifyStats(credits: -config.absenceCreditPenalty, mood: -config.absenceMoodPenalty);
             phone.Post(PhoneThreads.Counselor, "phone.sender.counselor", "rollcall.counselor_absent",
                 new object[] { Loc.Get(active.nameKey), config.absenceCreditPenalty });

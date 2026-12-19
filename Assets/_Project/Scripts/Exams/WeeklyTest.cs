@@ -19,6 +19,8 @@ namespace CampusRx.Exams
         [SerializeField] WeeklyTestConfig config;
         [SerializeField] SaveService save;
         [SerializeField] PhoneService phone;
+        [Tooltip("Optional: 学霸圈 friendly gives extra hints.")]
+        [SerializeField] CampusRx.Social.ReputationService reputation;
 
         int prepWeek = -1, prepCount;
         int doneWeek = -1, missedCheckedWeek = -1, announcedWeek = -1;
@@ -141,7 +143,7 @@ namespace CampusRx.Exams
             request.mode = "exam";
             request.questionCount = config.questionCount;
             request.difficulty = config.difficulty;
-            request.hints = HintsNow;
+            request.hints = HintsNow + (reputation != null && reputation.Config != null && reputation.IsFriendly("scholars") ? reputation.Config.scholarsExtraHints : 0);
         }
 
         /// <summary>Grades the finished test, pays the grade's rewards and returns its toast.</summary>
