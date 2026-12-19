@@ -56,6 +56,25 @@ namespace CampusRx.Editor.Art
         public bool surfaceDetail = true;
         public DetailRule[] detailRules = DefaultDetailRules();
 
+        [System.Serializable]
+        public sealed class GlossRule
+        {
+            public string material;
+            [Range(0f, 1f)] public float smoothness = 0.9f;
+            public GlossRule() { }
+            public GlossRule(string material, float smoothness) { this.material = material; this.smoothness = smoothness; }
+        }
+
+        [Header("Glass: smoothness so it reflects the sky cubemap (Art/SkyReflection)")]
+        public GlossRule[] glossRules =
+        {
+            new GlossRule("M_Dorm_WindowGlass", 0.92f), new GlossRule("M_Dorm_Glass", 0.92f), new GlossRule("M_Teach_GlassDark", 0.92f),
+            new GlossRule("M_Teach_GlassDoor", 0.9f), new GlossRule("M_Shop_Glass", 0.9f), new GlossRule("M_Gatehouse_Window", 0.9f),
+            new GlossRule("M_Lib_GlassDark", 0.9f), new GlossRule("M_Lib_GlassLight", 0.88f), new GlossRule("M_Lab_Skylight", 0.9f),
+            new GlossRule("M_Prop_VendingWindow", 0.85f), new GlossRule("M_Canteen_Storefront", 0.8f), new GlossRule("M_Lab_Storefront", 0.8f),
+            new GlossRule("M_Teach_FacadeWindow", 0.7f), new GlossRule("M_Facade_Library_Glass", 0.85f),
+        };
+
         public static DetailRule[] DefaultDetailRules()
         {
             var rules = new System.Collections.Generic.List<DetailRule>();

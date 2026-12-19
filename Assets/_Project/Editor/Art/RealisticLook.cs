@@ -69,6 +69,14 @@ namespace CampusRx.Editor.Art
                 EditorUtility.SetDirty(pipeline);
             }
             int detailed = SurfaceDetail.ApplyMaterials(s).Count;
+            if (s.glossRules != null)
+                foreach (var g in s.glossRules)
+                {
+                    var mat = g == null ? null : AssetDatabase.LoadAssetAtPath<Material>($"{GreyboxKit.MaterialsDir}/{g.material}.mat");
+                    if (mat == null || !mat.HasProperty("_Smoothness")) continue;
+                    mat.SetFloat("_Smoothness", g.smoothness);
+                    EditorUtility.SetDirty(mat);
+                }
             AssetDatabase.SaveAssets();
             Debug.Log($"[Campus Rx] Realistic look applied ({detailed} materials with wall detail).");
         }

@@ -23,6 +23,7 @@ namespace CampusRx.Core
         /// <summary>0 = clear, 1 = heavy rain: dims the sun, greys the sky, ambient and fog (set by the weather).</summary>
         public float Overcast { get; set; }
 
+        const float NoonSkyGrey = 0.77f; // ambientSky grey at midday (#B8C8D6)
         static readonly Color OvercastGrey = new Color(0.55f, 0.58f, 0.62f);
         static readonly int SkyZenithId = Shader.PropertyToID("_CampusSkyZenith");
         static readonly int SkyHorizonId = Shader.PropertyToID("_CampusSkyHorizon");
@@ -102,7 +103,10 @@ namespace CampusRx.Core
                 sun.color = config.sunColor.Evaluate(t);
                 sun.shadows = intensity > 0.02f && GameSettings.Shadows ? LightShadows.Soft : LightShadows.None;
             }
-            TrilightProbe.Apply(Grey(config.ambientSky.Evaluate(t)), Grey(config.ambientEquator.Evaluate(t)), Grey(config.ambientGround.Evaluate(t)));
+            Color ambientSky = Grey(config.ambientSky.Evaluate(t));
+            TrilightProbe.Apply(ambientSky, Grey(config.ambientEquator.Evaluate(t)), Grey(config.ambientGround.Evaluate(t)));
+            // The reflection cubemap is the noon sky: fade it with the sky light so glass goes dark at night.
+            RenderSettings.reflectionIntensity = Mathf.Clamp(ambientSky.grayscale / NoonSkyGrey, 0.05f, 1f);
             RenderSettings.fogColor = Grey(config.fogColor.Evaluate(t));
             if (skyMaterial != null)
             {

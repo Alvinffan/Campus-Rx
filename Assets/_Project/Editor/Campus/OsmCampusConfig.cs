@@ -145,6 +145,26 @@ namespace CampusRx.Editor.Campus
         [Tooltip("Pink blossom (spring) or green leaves.")]
         public bool cherryBloom = true;
 
+        [Header("Lawn grass tufts (GrassBuilder)")]
+        public bool grassTufts = true;
+        [Tooltip("Grid step for candidate tufts, game metres (smaller = denser).")]
+        [Min(0.5f)] public float grassSpacing = 1.3f;
+        [Tooltip("Perlin-noise patchiness: only cells where the noise is above this get grass (0 = everywhere).")]
+        [Range(0f, 1f)] public float grassPatchThreshold = 0.42f;
+        [Tooltip("Noise scale of the patches, 1/metres.")]
+        [Min(0.001f)] public float grassPatchScale = 0.11f;
+        public Vector2 grassHeight = new Vector2(0.22f, 0.42f);
+        [Min(0.05f)] public float grassWidth = 0.55f;
+        [Range(0f, 1f)] public float grassFlowerChance = 0.1f;
+        [Tooltip("Keep this far off road edges, metres.")]
+        [Min(0f)] public float grassRoadMargin = 0.6f;
+        [Tooltip("Chunk size of the merged tuft meshes, metres.")]
+        [Min(4f)] public float grassChunk = 24f;
+        [Tooltip("Chunks disappear beyond this camera distance, metres (LODGroup).")]
+        [Min(5f)] public float grassCullDistance = 55f;
+        [Tooltip("OSM area kinds that are not lawn (no tufts there).")]
+        public string[] grassExcludedAreas = { "parking", "pitch", "pool", "stadium", "main", "side" };
+
         [Header("Gameplay places")]
         public OsmPlaceMapping[] places =
         {

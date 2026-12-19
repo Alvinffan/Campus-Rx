@@ -6,11 +6,11 @@ namespace CampusRx.Editor.Campus
 {
     /// <summary>
     /// Procedural greybox facade: one window bay per tile (3.2 m wide x 3 m storey), generated once into
-    /// Art/Textures/T_Facade_Window2.png. Materials tint it per building type. Placeholder until the art pass.
+    /// Art/Textures/T_Facade_Window3.png. Materials tint it per building type. Placeholder until the art pass.
     /// </summary>
     internal static class FacadeTextures
     {
-        const string TexturePath = GreyboxKit.Root + "/Art/Textures/T_Facade_Window2.png";
+        const string TexturePath = GreyboxKit.Root + "/Art/Textures/T_Facade_Window3.png";
         public const float BayWidth = 3.2f;
         public const float StoreyHeight = 3.0f;
 
@@ -22,12 +22,21 @@ namespace CampusRx.Editor.Campus
             {
                 mat.mainTexture = tex;
                 mat.mainTextureScale = new Vector2(1f / BayWidth, 1f / StoreyHeight);
-                EditorUtility.SetDirty(mat);
             }
+            GlossFromAlpha(mat, 0.92f);
+            EditorUtility.SetDirty(mat);
             return mat;
         }
 
-        const string CurtainPath = GreyboxKit.Root + "/Art/Textures/T_Facade_CurtainWall.png";
+        /// <summary>Smoothness = texture alpha × <paramref name="max"/>: the glass panes reflect the sky, the wall stays matte.</summary>
+        static void GlossFromAlpha(Material mat, float max)
+        {
+            mat.SetFloat("_SmoothnessTextureChannel", 1f);
+            mat.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            mat.SetFloat("_Smoothness", max);
+        }
+
+        const string CurtainPath = GreyboxKit.Root + "/Art/Textures/T_Facade_CurtainWall2.png";
 
         /// <summary>
         /// Glass curtain wall (library in the 「场景设定」 sheet): a white floor slab band per storey and
@@ -38,10 +47,10 @@ namespace CampusRx.Editor.Campus
             var mat = GreyboxKit.LoadOrCreateMaterial(name, tint);
             var tex = Texture(CurtainPath, (x, y) =>
             {
-                var slab = new Color(0.90f, 0.89f, 0.86f);
-                var mullion = new Color(0.82f, 0.81f, 0.78f);
-                var glass = new Color(0.56f, 0.66f, 0.71f);
-                var glassHi = new Color(0.72f, 0.80f, 0.83f);
+                var slab = new Color(0.90f, 0.89f, 0.86f, 0.15f);
+                var mullion = new Color(0.82f, 0.81f, 0.78f, 0.5f);
+                var glass = new Color(0.40f, 0.49f, 0.55f, 0.97f);
+                var glassHi = new Color(0.52f, 0.60f, 0.65f, 0.97f);
                 if (y <= 9) return slab;                        // floor slab band
                 if (x <= 1 || x >= 62 || x == 31 || x == 32) return mullion;
                 if (y == 40) return mullion;                    // transom
@@ -53,7 +62,7 @@ namespace CampusRx.Editor.Campus
                 mat.mainTexture = tex;
                 mat.mainTextureScale = new Vector2(1f / BayWidth, 1f / StoreyHeight);
             }
-            mat.SetFloat("_Smoothness", 0.65f);
+            GlossFromAlpha(mat, 0.92f);
             EditorUtility.SetDirty(mat);
             return mat;
         }
@@ -65,12 +74,14 @@ namespace CampusRx.Editor.Campus
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
             if (tex != null) return tex;
             const int w = 64, h = 64;
-            var t = new Texture2D(w, h, TextureFormat.RGB24, false);
-            var wall = new Color(1f, 1f, 1f);
-            var frame = new Color(0.77f, 0.75f, 0.72f);
-            var glass = new Color(0.56f, 0.65f, 0.70f);
-            var glassHi = new Color(0.62f, 0.71f, 0.76f);
-            var sill = new Color(0.70f, 0.69f, 0.66f);
+            // Alpha = smoothness (wall matte, frames satin, glass glossy); the glass is darker than before because it
+            // now reflects the sky cubemap (Art/SkyReflection) on top.
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var wall = new Color(1f, 1f, 1f, 0.12f);
+            var frame = new Color(0.77f, 0.75f, 0.72f, 0.45f);
+            var glass = new Color(0.36f, 0.44f, 0.50f, 0.97f);
+            var glassHi = new Color(0.42f, 0.50f, 0.56f, 0.97f);
+            var sill = new Color(0.70f, 0.69f, 0.66f, 0.2f);
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
