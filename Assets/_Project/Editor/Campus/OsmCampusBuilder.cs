@@ -229,6 +229,11 @@ namespace CampusRx.Editor.Campus
                 specs = specs, roads = roads.Select(r => r.pts).ToList(), water = water.Select(w => w.pts).ToList(), footprints = footprints,
                 pergola = pergolaCentre, sports = sportsCentre, cherry = config.cherryCentre * config.positionScale, gate = gateRoot,
             }, meshes);
+            {
+                var excluded = data.areas.Where(ar => System.Array.IndexOf(config.grassExcludedAreas, ar.kind) >= 0)
+                    .Select(ar => OsmCampusData.Points(ar.pts).Select(p => p * config.positionScale).ToList()).ToList();
+                GrassBuilder.Build(env, config, boundary, roads.Select(r => (r.pts, r.width)).ToList(), excluded, meshes);
+            }
             QuestSetup.Build(gameplay, systems);
             NavigationSetup.Build(systems);
             ShopBuilder.Wire(shopPlaced, systems, inputActions);

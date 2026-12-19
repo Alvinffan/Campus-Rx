@@ -27,6 +27,7 @@ namespace CampusRx.Editor.Automation
         public static void Start()
         {
             Application.runInBackground = true;
+            Debug.Log("[Campus Rx] Perf probe started.");
             var probe = new PerfProbe();
             probe.stack.Push(probe.Run());
             UnityEditor.EditorApplication.update += probe.Step;
@@ -80,6 +81,7 @@ namespace CampusRx.Editor.Automation
             gcAlloc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", 600);
 
             SceneCounts();
+            Debug.Log("[Campus Rx] Perf probe: scene counted, sampling spots.");
             report.AppendLine($"{"spot",-22} {"loop ms",8} {"p95",6} {"main",6} {"batch",6} {"setpass",7} {"draws",6} {"tris k",7} {"GC B/f",7}");
 
             session.Clock.SetTime(new GameTime(session.Clock.Now.Day, 10 * 60));
@@ -98,6 +100,8 @@ namespace CampusRx.Editor.Automation
             if (session.Campus.TryGet("dorm_a", out var dorm))
                 yield return Sample("dorm_a (21:00)", dorm.Entrance, dorm.transform.position);
 
+            // Write the frame table now: the GC hunt below is slow and may outlast the play time.
+            System.IO.File.WriteAllText("Temp/EditorBridge/perf.txt", report + "(GC hunt still running...)\n");
             yield return GcHunt();
 
             string text = report.ToString();
@@ -135,6 +139,7 @@ namespace CampusRx.Editor.Automation
             loop.Sort(); main.Sort();
             double avg = loop.Count > 0 ? loop.Average() : -1, p95 = loop.Count > 0 ? loop[(int)(loop.Count * 0.95f)] : -1;
             double mavg = main.Count > 0 ? main.Average() : -1;
+            Debug.Log($"[Campus Rx] Perf probe: sampled {label}.");
             report.AppendLine($"{label,-22} {avg,8:0.0} {p95,6:0.0} {mavg,6:0.0} {b,6} {sp,7} {dc,6} {tr / 1000,7} {gc / System.Math.Max(1, n),7}");
         }
 
@@ -208,8 +213,12 @@ namespace CampusRx.Editor.Automation
             int shadowCasters = renderers.Count(r => r != null && r.enabled && r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off);
             long triangles = 0;
             foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude))
-                if (mf.sharedMesh != null && mf.TryGetComponent<Renderer>(out var r) && r.enabled)
-                    triangles += mf.sharedMesh.triangles.Length / 3;
+            {
+                // GetComponent + Unity null check: invisible walls keep a MeshFilter whose renderer was removed.
+                var r = mf.GetComponent<Renderer>();
+                if (mf.sharedMesh == null || r == null || !r.enabled) continue;
+                for (int sm = 0; sm < mf.sharedMesh.subMeshCount; sm++) triangles += (long)mf.sharedMesh.GetIndexCount(sm) / 3;
+            }
             var lights = Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude);
             int realtime = lights.Count(l => l.enabled && l.lightmapBakeType != LightmapBakeType.Baked);
             int shadowLights = lights.Count(l => l.enabled && l.shadows != LightShadows.None);
@@ -223,7 +232,7 @@ namespace CampusRx.Editor.Automation
             var qs = QualitySettings.renderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset
                      ?? UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
             if (qs != null)
-                report.AppendLine($"URP: shadow distance {qs.shadowDistance}, cascades {qs.shadowCascadeCount}, additional lights {qs.maxAdditionalLightsCount}, " +
+                report.AppendLine($"URP ({qs.name}, quality '{QualitySettings.names[QualitySettings.GetQualityLevel()]}'): shadow distance {qs.shadowDistance}, cascades {qs.shadowCascadeCount}, additional lights {qs.maxAdditionalLightsCount}, " +
                                   $"render scale {qs.renderScale}, MSAA {qs.msaaSampleCount}, SRP batcher {qs.useSRPBatcher}.");
             report.AppendLine($"Screen {Screen.width}x{Screen.height}, vSync {QualitySettings.vSyncCount}, target {Application.targetFrameRate}.");
         }

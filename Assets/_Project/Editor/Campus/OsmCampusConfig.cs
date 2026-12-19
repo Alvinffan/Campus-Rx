@@ -148,12 +148,12 @@ namespace CampusRx.Editor.Campus
         [Header("Lawn grass tufts (GrassBuilder)")]
         public bool grassTufts = true;
         [Tooltip("Grid step for candidate tufts, game metres (smaller = denser).")]
-        [Min(0.5f)] public float grassSpacing = 1.3f;
+        [Min(0.5f)] public float grassSpacing = 1.0f;
         [Tooltip("Perlin-noise patchiness: only cells where the noise is above this get grass (0 = everywhere).")]
-        [Range(0f, 1f)] public float grassPatchThreshold = 0.42f;
+        [Range(0f, 1f)] public float grassPatchThreshold = 0.38f;
         [Tooltip("Noise scale of the patches, 1/metres.")]
         [Min(0.001f)] public float grassPatchScale = 0.11f;
-        public Vector2 grassHeight = new Vector2(0.22f, 0.42f);
+        public Vector2 grassHeight = new Vector2(0.25f, 0.5f);
         [Min(0.05f)] public float grassWidth = 0.55f;
         [Range(0f, 1f)] public float grassFlowerChance = 0.1f;
         [Tooltip("Keep this far off road edges, metres.")]
