@@ -1,0 +1,13 @@
+key,zh-Hans,en
+# Mum's weekly letter (Scripts/Events/WeeklyLetter). {0} attended {1} skipped {2} canteen meals {3} favours {4} credits gained (+n)
+phone.thread.family,家人,Family
+phone.sender.mum,妈妈,Mum
+letter.mum.text,{0},{0}
+letter.mum.week,"儿子，这周怎么样？听说你这周上了 {0} 节课、缺了 {1} 节。食堂吃了 {2} 顿，还帮同学办了 {3} 件事。学分 {4}。","Hi son, how was your week? You went to {0} classes and missed {1}. {2} canteen meals, and you helped classmates {3} times. Credits {4}."
+letter.mum.week#f,"闺女，这周怎么样？听说你这周上了 {0} 节课、缺了 {1} 节。食堂吃了 {2} 顿，还帮同学办了 {3} 件事。学分 {4}。","Hi sweetheart, how was your week? You went to {0} classes and missed {1}. {2} canteen meals, and you helped classmates {3} times. Credits {4}."
+letter.mum.worried,课可别再翘了，你爸知道了又要念叨。早点睡，别熬夜。,"Please don't skip any more classes — your dad will go on about it. And get some sleep."
+letter.mum.proud,学得不错！妈妈为你骄傲，周末也要记得出去走走。,Great work this week! I'm proud of you. Remember to get out a bit at the weekend too.
+letter.mum.ok,天冷了记得加衣服，按时吃饭。有空给家里打个电话。,It's getting cold — wear something warm and eat properly. Call home when you can.
+letter.mum.money,给你转了 ¥{0} 生活费，别乱花哈。,I've sent you ¥{0} for living costs. Don't spend it all at once!
+letter.mum.week_quiet,"儿子，这周课不多吧？食堂吃了 {0} 顿，帮同学办了 {1} 件事，学分 {2}。","Hi son, a quiet week for classes? {0} canteen meals, you helped classmates {1} times, credits {2}."
+letter.mum.week_quiet#f,"闺女，这周课不多吧？食堂吃了 {0} 顿，帮同学办了 {1} 件事，学分 {2}。","Hi sweetheart, a quiet week for classes? {0} canteen meals, you helped classmates {1} times, credits {2}."

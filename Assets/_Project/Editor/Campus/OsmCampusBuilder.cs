@@ -258,6 +258,7 @@ namespace CampusRx.Editor.Campus
                 }
             }
             WeekendEventsSetup.Build(env, systems);
+            WeeklyLetterSetup.Build(systems);
             {
                 // Sound: bells, ambience, footsteps, UI (synthesised unless AudioConfig has recorded clips).
                 var campusAudio = systems.systems.AddComponent<CampusRx.Audio.CampusAudio>();

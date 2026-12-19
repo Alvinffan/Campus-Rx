@@ -1261,6 +1261,32 @@ namespace CampusRx.Editor.Automation
             rep.DebugReset();
         }
 
+        IEnumerator RunWeeklyLetter()
+        {
+            var letter = Object.FindAnyObjectByType<CampusRx.Events.WeeklyLetter>();
+            var phoneSvc = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            Check(letter != null && phoneSvc != null, "weekly letter: service present");
+            if (letter == null || phoneSvc == null) yield break;
+            Check(letter.Letters >= 1, $"Mum wrote at least once over the past weeks ({letter.Letters})");
+            // Short of money on Sunday evening → a letter with pocket money.
+            session.ModifyStats(money: 10 - session.Stats.money, notify: false);
+            int day = session.Clock.Now.Day + 1;
+            while ((CampusRx.Core.Weekday)(day % 7) != CampusRx.Core.Weekday.Sunday) day++;
+            int before = letter.Letters, threadBefore = phoneSvc.Thread(CampusRx.Phone.PhoneThreads.Family).Count;
+            session.Clock.SetTime(new GameTime(day, 20 * 60 + 35));
+            yield return 0.4f;
+            var thread = phoneSvc.Thread(CampusRx.Phone.PhoneThreads.Family);
+            Check(letter.Letters == before + 1 && thread.Count == threadBefore + 1, "Mum writes on Sunday evening");
+            Check(session.Stats.money >= 10 + 100, $"Mum sends pocket money when you are short (¥{session.Stats.money})");
+            if (thread.Count > 0)
+            {
+                var m = thread[thread.Count - 1];
+                string text = Loc.Get(m.textKey, m.args);
+                Debug.Log("[Smoke] letter: " + text.Replace('\n', ' '));
+                Check(text.Contains("¥"), "the letter mentions the pocket money");
+            }
+        }
+
         IEnumerator RunWeekend()
         {
             var service = Object.FindAnyObjectByType<CampusRx.Events.WeekendEvents>();
@@ -2005,6 +2031,7 @@ namespace CampusRx.Editor.Automation
             yield return RunStoryAndExploration();
             yield return RunReputation();
             yield return RunWeekend();
+            yield return RunWeeklyLetter();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");

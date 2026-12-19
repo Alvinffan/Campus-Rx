@@ -39,6 +39,8 @@ namespace CampusRx.Phone
         public const string Errand = "errand";
         /// <summary>本草馆 陈馆长 (main story).</summary>
         public const string Curator = "curator";
-        public static readonly string[] All = { Dorm, Class, Counselor, Errand, Curator };
+        /// <summary>家人 (Mum's weekly letter).</summary>
+        public const string Family = "family";
+        public static readonly string[] All = { Dorm, Class, Counselor, Errand, Curator, Family };
     }
 }
