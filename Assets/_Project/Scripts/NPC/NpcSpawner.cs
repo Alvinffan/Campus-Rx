@@ -309,7 +309,13 @@ namespace CampusRx.NPC
         string PickHome(System.Random rng)
         {
             var homes = population.homeDormIds;
-            return homes != null && homes.Length > 0 ? homes[rng.Next(homes.Length)] : null;
+            if (homes == null || homes.Length == 0) return null;
+            bool hasPlayerDorm = System.Array.IndexOf(homes, population.playerDormId) >= 0;
+            if (!hasPlayerDorm || homes.Length == 1) return homes[rng.Next(homes.Length)];
+            if (rng.NextDouble() < population.playerDormShare) return population.playerDormId;
+            string pick;
+            do pick = homes[rng.Next(homes.Length)]; while (pick == population.playerDormId);
+            return pick;
         }
     }
 }

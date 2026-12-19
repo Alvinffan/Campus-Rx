@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f0bf5e8ae0064c128e558582f87526d, type: 3}
   m_Name: NpcPopulation
   m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.NPC.NpcPopulation
-  npcCount: 16
+  npcCount: 22
   randomSeed: 20260901
   routines:
   - routine: {fileID: 11400000, guid: 8f70ceb7c6cf64746abaa01037a5d078, type: 2}

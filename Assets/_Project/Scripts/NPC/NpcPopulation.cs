@@ -25,6 +25,8 @@ namespace CampusRx.NPC
         public string[] homeDormIds = { "dorm_a", "dorm_b", "dorm_c" };
         [Tooltip("The player's dorm: everyone living there is the player's gender (boys' / girls' building).")]
         public string playerDormId = "dorm_a";
+        [Tooltip("Share of students who live in the player's dorm (the rest pick another home dorm at random), so the building feels lived in.")]
+        [Range(0f, 1f)] public float playerDormShare = 0.35f;
 
         [Header("Movement")]
         [Tooltip("Walking speed is picked per NPC in this range, m/s.")]

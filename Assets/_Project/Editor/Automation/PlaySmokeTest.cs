@@ -1169,7 +1169,7 @@ namespace CampusRx.Editor.Automation
                 Check(mates.Length == 3 && girls == 3, $"girls' room: the three roommates are girls ({girls}/{mates.Length})");
                 var spawner = Object.FindAnyObjectByType<NpcSpawner>();
                 int residents = 0, sameGender = spawner != null ? spawner.CountPlayerDormResidents(PlayerGender.Female, out residents) : 0;
-                Check(residents > 0 && sameGender == residents, $"girls' building: every NPC living in the player's dorm is a girl ({sameGender}/{residents})");
+                Check(residents >= 4 && sameGender == residents, $"girls' building: every NPC living in the player's dorm is a girl ({sameGender}/{residents})");
                 var girlRig = session.Player != null ? session.Player.GetComponentInChildren<CampusRx.Characters.CharacterRig>() : null;
                 Check(girlRig != null && CampusRx.Characters.OutfitCatalog.Fits(girlRig.Catalog.Find(girlRig.Appearance.hair), PlayerGender.Female), "the player is dressed as a girl");
                 if (mates.Length > 0)
