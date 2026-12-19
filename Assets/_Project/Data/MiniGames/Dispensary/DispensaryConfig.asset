@@ -1,0 +1,184 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 156dc2fd7f3f2402fafcae5c018064ee, type: 3}
+  m_Name: DispensaryConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.MiniGames.Dispensary.DispensaryConfig
+  herbs:
+  - id: renshen
+    nameKey: dispensary.herb.renshen
+  - id: dangshen
+    nameKey: dispensary.herb.dangshen
+  - id: huangqi
+    nameKey: dispensary.herb.huangqi
+  - id: baizhu
+    nameKey: dispensary.herb.baizhu
+  - id: fuling
+    nameKey: dispensary.herb.fuling
+  - id: gancao
+    nameKey: dispensary.herb.gancao
+  - id: danggui
+    nameKey: dispensary.herb.danggui
+  - id: chuanxiong
+    nameKey: dispensary.herb.chuanxiong
+  - id: baishao
+    nameKey: dispensary.herb.baishao
+  - id: shudi
+    nameKey: dispensary.herb.shudi
+  - id: chenpi
+    nameKey: dispensary.herb.chenpi
+  - id: banxia
+    nameKey: dispensary.herb.banxia
+  - id: jiegeng
+    nameKey: dispensary.herb.jiegeng
+  - id: jinyinhua
+    nameKey: dispensary.herb.jinyinhua
+  - id: lianqiao
+    nameKey: dispensary.herb.lianqiao
+  - id: bohe
+    nameKey: dispensary.herb.bohe
+  - id: juhua
+    nameKey: dispensary.herb.juhua
+  - id: fangfeng
+    nameKey: dispensary.herb.fangfeng
+  - id: jingjie
+    nameKey: dispensary.herb.jingjie
+  - id: gouqi
+    nameKey: dispensary.herb.gouqi
+  formulas:
+  - id: sijunzi
+    nameKey: dispensary.formula.sijunzi
+    noteKey: dispensary.formula.sijunzi.note
+    items:
+    - herbId: dangshen
+      grams: 9
+    - herbId: baizhu
+      grams: 9
+    - herbId: fuling
+      grams: 9
+    - herbId: gancao
+      grams: 6
+  - id: siwu
+    nameKey: dispensary.formula.siwu
+    noteKey: dispensary.formula.siwu.note
+    items:
+    - herbId: shudi
+      grams: 12
+    - herbId: danggui
+      grams: 9
+    - herbId: baishao
+      grams: 9
+    - herbId: chuanxiong
+      grams: 6
+  - id: erchen
+    nameKey: dispensary.formula.erchen
+    noteKey: dispensary.formula.erchen.note
+    items:
+    - herbId: banxia
+      grams: 15
+    - herbId: chenpi
+      grams: 15
+    - herbId: fuling
+      grams: 9
+    - herbId: gancao
+      grams: 5
+  - id: yupingfeng
+    nameKey: dispensary.formula.yupingfeng
+    noteKey: dispensary.formula.yupingfeng.note
+    items:
+    - herbId: huangqi
+      grams: 18
+    - herbId: baizhu
+      grams: 12
+    - herbId: fangfeng
+      grams: 6
+  - id: sangju
+    nameKey: dispensary.formula.sangju
+    noteKey: dispensary.formula.sangju.note
+    items:
+    - herbId: juhua
+      grams: 9
+    - herbId: lianqiao
+      grams: 6
+    - herbId: bohe
+      grams: 3
+    - herbId: jiegeng
+      grams: 6
+    - herbId: gancao
+      grams: 3
+  - id: yinqiao
+    nameKey: dispensary.formula.yinqiao
+    noteKey: dispensary.formula.yinqiao.note
+    items:
+    - herbId: jinyinhua
+      grams: 15
+    - herbId: lianqiao
+      grams: 15
+    - herbId: jiegeng
+      grams: 6
+    - herbId: bohe
+      grams: 6
+    - herbId: jingjie
+      grams: 5
+  columns: 5
+  shuffleDrawers: 1
+  weighStartRate: 3
+  weighMaxRate: 14
+  weighAccelSeconds: 1.4
+  perfectTolerance: 0.6
+  okTolerance: 1.5
+  scaleMax: 40
+  timeLimit: 90
+  wrongDrawerPenalty: 4
+  introSeconds: 12
+  summarySeconds: 6
+  feedbackSeconds: 1.1
+  credits: 1
+  creditsMinRatio: 0.6
+  moodPerPoint: 0.6
+  moodPerfectBonus: 4
+  energyCost: 4
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 0.5
+  sortingOrder: 200
+  fontNames:
+  - PingFang SC
+  - Hiragino Sans GB
+  - Microsoft YaHei
+  - Noto Sans CJK SC
+  - Arial Unicode MS
+  - Arial
+  fontBaseSize: 32
+  titleFontSize: 40
+  slipFontSize: 32
+  drawerFontSize: 28
+  scaleFontSize: 54
+  smallFontSize: 26
+  boardSize: {x: 1640, y: 900}
+  slipSize: {x: 480, y: 640}
+  drawerSize: {x: 170, y: 108}
+  drawerSpacing: 12
+  backdropColor: {r: 0, g: 0, b: 0, a: 0.55}
+  boardColor: {r: 0.95, g: 0.92, b: 0.85, a: 0.98}
+  slipColor: {r: 1, g: 0.98, b: 0.92, a: 1}
+  cabinetColor: {r: 0.42, g: 0.25, b: 0.14, a: 1}
+  drawerColor: {r: 0.62, g: 0.4, b: 0.22, a: 1}
+  drawerLabelColor: {r: 0.98, g: 0.94, b: 0.84, a: 1}
+  handleColor: {r: 0.86, g: 0.7, b: 0.3, a: 1}
+  textColor: {r: 0.16, g: 0.14, b: 0.12, a: 1}
+  mutedColor: {r: 0.45, g: 0.42, b: 0.38, a: 1}
+  accentColor: {r: 0.55, g: 0.16, b: 0.12, a: 1}
+  selectedColor: {r: 1, g: 0.82, b: 0.35, a: 1}
+  goodColor: {r: 0.16, g: 0.58, b: 0.28, a: 1}
+  badColor: {r: 0.8, g: 0.24, b: 0.2, a: 1}
+  scaleBarColor: {r: 0.3, g: 0.3, b: 0.32, a: 1}
+  scaleFillColor: {r: 0.86, g: 0.7, b: 0.3, a: 1}
+  scaleTargetColor: {r: 0.16, g: 0.58, b: 0.28, a: 0.8}

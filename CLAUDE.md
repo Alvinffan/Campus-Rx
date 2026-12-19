@@ -93,6 +93,9 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 主线剧情「百草笺」（2026-12-19）：5 章，`QuestDefinition.mainStory`（自动接受、手机任务里排最前）+ `requiresQuestId`（前一章完成才开始），在 `Editor/Campus/QuestSetup.cs` 的 Quest_Main1–5；本草馆馆长（手机联系人 curator）请你找回散落校园的 8 页《百草笺》手稿，穿插上课、实验课、图书馆、社团舞台。任务步骤新增 Collect（收集某一套收藏品 n 件）。文字 quests.csv。
 - 自由探索收集（2026-12-19）：`Scripts/Exploration/`：手稿残页 8 张（楼后角落）、药用植物标本 10 种（路边草丛，每种带一句药学小知识）、校园风景点 6 处（走到附近自动「发现」）。`Editor/Campus/ExplorationSetup.cs` 生成位置，配置 `Data/Exploration/CollectibleConfig.asset`，手机新增「收藏」应用，集齐有奖励和成就（本草学徒 / 校园漫步者），存 SaveData.flags `collect.*`，文字 collect.csv。
 - 画面写实化第二步（2026-12-19）：`Editor/Art/RealisticLook.cs`（菜单 Campus Rx → Art → Apply Realistic Look，生成校园时自动跑），数值在 `Data/Art/RealisticLook.asset`：ACES 色调映射、曝光 / 对比 / 色温、Bloom、暗角、SSAO、阴影距离 80 m 4 级级联。墙面细节层 `Editor/Art/SurfaceDetail.cs`：URP Lit 细节贴图（ambientCG 抹灰 / 混凝土，`Art/Textures/Walls/`），哪些材质用哪种在 RealisticLook.asset 的 detailRules；生成校园时给这些材质的网格重算「米」为单位的 UV。**环境光修复**：URP 不会因为改了 trilight 颜色就更新环境光探针，之前阴影里几乎全黑；现在 `Core/World/TrilightProbe` 自己算球谐并设 `RenderSettings.ambientProbe`（DayLighting 每帧、编辑器截图前都会设）。另外 ShadowsMidtonesHighlights 的轨迹球是以 (1,1,1) 为中性的乘数，不能填 0。
+- 天空反射 + 玻璃（2026-12-19）：`Editor/Art/SkyReflection.cs` 用正午天空渐变画一张 64px 立方体贴图（`Art/Textures/T_SkyReflection.cubemap`）作场景自定义反射（菜单 Campus Rx → Art → Rebuild Sky Reflection，生成校园时自动跑），DayLighting 按天光亮度调 `RenderSettings.reflectionIntensity`（夜里玻璃变暗）。立面窗户贴图（`T_Facade_Window3` / `T_Facade_CurtainWall2`）的 alpha = 光滑度（墙哑光、玻璃高光），其他玻璃材质的光滑度在 RealisticLook.asset 的 glossRules。
+- 草丛（2026-12-19）：`Editor/Campus/GrassBuilder.cs` 在草地上按 Perlin 噪声成片撒小草丛（代码画的草叶贴图 `Art/Textures/Grass/T_GrassTuft.png`，约 10% 带小白花 / 小黄花），射线必须打到 Ground 碰撞体（楼、广场、台阶上不长），避开道路和 OSM 里非草地的区域；按 24 m 分块合并，LODGroup 在 grassCullDistance（55 m）外剔除。参数在 OsmCampusConfig「Lawn grass tufts」段。约 6.6 万丛、449 块。
+- 中药调剂实训 · 抓药（2026-12-19）：`Scripts/MiniGames/Dispensary/`，场景由 **Campus Rx → Mini Games → Build Dispensary Scene** 生成（新机器要先跑一次，再生成校园）。教学楼座位 `ClassroomSeat.courseGames`：中药学基础（tcm_basics）每节课都是抓药，其他课仍是课堂提问。玩法：处方笺上一个经典方（四君子汤 / 四物汤 / 二陈汤 / 玉屏风散 / 桑菊饮简化 / 银翘散简化，教学剂量，标注「教学模拟，非用药建议」），百子柜 20 个抽屉每节课打乱，方向键选、Enter 开；戥子：按住空格加药越来越快，Enter 倒进药纸，R 倒回；误差 ≤0.6 g 满分 2、≤1.5 g 得 1；开错抽屉扣时间。数据 `Data/MiniGames/Dispensary/DispensaryConfig.asset`（空时写默认，菜单 Reset Dispensary Formulas To Defaults），文字 dispensary.csv。
 - 小游戏场景搭建共用 `Editor/MiniGames/MiniGameSceneKit.cs`（注意：NewScene 会卸载之前加载的资源，配置要在回调里重新 Load）。
 - 用户决定（2026-12-18）：
   - 楼名全部用虚构名（风格类似「求知楼 / 文轩苑」）：明德苑 7 栋、知行苑 1 栋、弘毅苑 2 栋、致远楼、博济实验楼、本草馆、明镜湖。代码 / OsmCampusConfig 里的真实楼名只用于匹配 OSM 数据，玩家看不到；玩家可见文字只在 CSV 里改。
@@ -107,7 +110,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 1. 安装 Unity Hub + **Unity 6000.7.1f1**（加 Windows Build Support 可选）；装 Git 和 Git LFS（`git lfs install`）。
 2. `git clone <仓库地址> ~/UnityProjects/Campus-Rx`，用 Unity Hub 打开（首次导入较久）。
 3. `Reference/` 不在 Git 里（仓库公开，照片有版权）：从旧电脑拷 `Campus-Rx-Reference.zip` 解压到项目根目录。
-4. 在 Unity 里依次跑：**Campus Rx → Mini Games → Build Class Quiz Scene**，再 **Campus Rx → Stage 1 → Build Campus From OSM**（会重新生成不进 Git 的 `Scenes/Campus_Meshes.asset`）。
+4. 在 Unity 里依次跑：**Campus Rx → Mini Games → Build Class Quiz Scene**（以及 Lab / Rhythm / Shelving / Dispensary 各个 Build ... Scene），再 **Campus Rx → Stage 1 → Build Campus From OSM**（会重新生成不进 Git 的 `Scenes/Campus_Meshes.asset`）。
 5. 打开 `Scenes/Campus.unity` 点 Play。
 6. Claude Code 自动化脚本在 `Tools/claude/`：`ucompile.sh`（编译并报错）、`ubridge.sh "<命令>"`（发 EditorBridge 命令并等结果）、`uq.sh`（多个 agent 共用编辑器时排队加锁）、`offline_compile.py`（Unity 不响应时用 Unity 自带的 Roslyn 离线类型检查两个程序集，结果 `OFFLINE COMPILE: OK/FAILED`）。EditorBridge 会把 `Temp/EditorBridge/state.txt` 写成 playing/idle；播放中存在 `Temp/EditorBridge/stop` 文件时自动退出播放模式（ubridge/ucompile 会自动用它）。路径都相对仓库，换机器直接能用。
 7. 建议在 Unity Preferences → General → Script Changes While Playing 选「Recompile After Finished Playing」，避免播放时改脚本导致每帧报错刷爆日志。
@@ -118,11 +121,12 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 1. 宿舍门口的「木板」去掉了（是护墙板横穿门洞）；大厅地面透草地也修了。
 2. 开局选男 / 女生；女生有 3 个新室友（大姐 / 阿洁 / 小林），宿舍楼和楼内 NPC 跟玩家同性。之后可以在衣柜换装。
 3. 主线剧情「百草笺」5 章 + 探索收集（8 页手稿、10 种药用植物、6 个风景点），手机里有「收藏」应用。
-4. 画面：ACES 色调、SSAO、更远的阴影、墙面抹灰 / 混凝土细节；修了一个大问题——阴影一直是死黑（环境光探针没更新 + 调色参数用错）。现在阴影里能看清东西。
+4. 画面：ACES 色调、SSAO、更远的阴影、墙面抹灰 / 混凝土细节；修了一个大问题——阴影一直是死黑（环境光探针没更新 + 调色参数用错）。现在阴影里能看清东西。窗户 / 玻璃会反射天空；草地上成片长了小草丛和小野花。
+5. 新课堂小游戏「中药调剂实训 · 抓药」：中药学基础课上按处方从百子柜抓药、用戥子称克数。
 
 需要你回来决定 / 注意：
 - 超市位置：在明德苑 7 栋（宿舍）附近、往操场方向的空地上，手机地图有「超市」标注；驿站在超市左边。
-- 主线任务的地点标记：同一时间只显示一个地点标记，有支线任务在做时主线的标记会先隐藏（任务列表里仍能看到）。
+- 任务标记：支线是金色菱形，主线另有一个红色菱形（两个同时显示；同一地点时并排），都带微光，夜里也看得见。导航线仍跟支线 / 课程优先。
 - 自动 playtest 偶尔会因为 Unity 窗口失去键盘焦点而大量失败（按键没被收到），重跑就过，不是游戏 bug。
 - 修了一个会导致正式打包失败的问题：Roommate.cs 里 `#if UNITY_EDITOR` 包住了运行时方法。
 - 写实人物：还没做，人物保持 Q 版（按你的要求，回来再看要不要试）。

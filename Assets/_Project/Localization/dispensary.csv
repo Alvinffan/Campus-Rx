@@ -1,0 +1,61 @@
+key,zh-Hans,en
+# 中药调剂实训 · 抓药 mini-game (中药学基础 class). Teaching simulation only.
+minigame.dispensary.name,中药调剂实训,Herbal Dispensing Practice
+dispensary.title,中药学基础 · 调剂实训（抓药）,TCM Basics · Dispensing Practice
+dispensary.intro,"老师发下一张处方：在百子柜里找到每味药的抽屉，用戥子称准克数。\n按住空格加药（越按越快），Enter 倒进药纸，R 倒回重称。\n误差 {2:0.#} 克以内满分；开错抽屉扣 {1:0} 秒；共 {0:0} 秒。","The teacher hands out a prescription: find each herb's drawer in the cabinet and weigh it on the steelyard.\nHold Space to add (it speeds up), Enter to tip it into the paper, R to pour it back.\nWithin {2:0.#} g is perfect; a wrong drawer costs {1:0} s; {0:0} s in total."
+dispensary.time,剩余 {0} 秒,{0} s left
+dispensary.slip_head,南方药科大学 · 实训处方笺,Nanfang Pharm. Univ. · Practice Slip
+dispensary.disclaimer,（教学模拟，非用药建议）,"(Teaching simulation, not medical advice)"
+dispensary.line,{0}  {1} 克  {2},{0}  {1} g  {2}
+dispensary.line_todo,○,○
+dispensary.line_perfect,✓ {0:0.0} 克,✓ {0:0.0} g
+dispensary.line_ok,△ {0:0.0} 克,△ {0:0.0} g
+dispensary.line_bad,✗ {0:0.0} 克,✗ {0:0.0} g
+dispensary.weighing,称 {0}：{1} 克,Weigh {0}: {1} g
+dispensary.grams,{0:0.0} 克,{0:0.0} g
+dispensary.not_on_slip,处方里没有「{0}」，扣 {1:0} 秒,"「{0}」 is not on the slip, -{1:0} s"
+dispensary.already,{0} 已经称好了,{0} is already weighed
+dispensary.perfect,{0} {1:0.0} 克，分毫不差！,"{0} {1:0.0} g, spot on!"
+dispensary.ok,{0} {1:0.0} 克（应为 {2} 克），差一点,"{0} {1:0.0} g (should be {2} g), close"
+dispensary.off,{0} {1:0.0} 克（应为 {2} 克），差太多了,"{0} {1:0.0} g (should be {2} g), way off"
+dispensary.spilled,{0} 戥盘装满洒了……,{0}: the pan overflowed…
+dispensary.hint_pick,方向键选抽屉，Enter 打开 · Esc 放弃,Arrows pick a drawer · Enter to open · Esc to quit
+dispensary.hint_weigh,按住空格加药，Enter 倒进药纸，R 倒回重称,"Hold Space to add, Enter to tip in, R to pour back"
+dispensary.hint_continue,按 Enter / 空格继续,Press Enter / Space to continue
+dispensary.summary,"{0} 配好了：{1}/{2} 分\n{3}","{0} done: {1}/{2} points\n{3}"
+dispensary.grade_perfect,每一味都称得分毫不差，老师让全班看你的药包！,"Every herb spot on, the teacher shows your packet to the class!"
+dispensary.grade_good,还不错，老师帮你把差的几味调了调,"Not bad, the teacher evened out a couple of herbs"
+dispensary.grade_poor,称得有点随意……老师让你课后再练练戥子,"A bit careless… the teacher wants you to practise the steelyard"
+dispensary.result_toast,调剂实训「{0}」：{1}/{2} 分，学分 +{3},Dispensing practice 「{0}」: {1}/{2} points · credits +{3}
+dispensary.herb.renshen,人参,Ginseng
+dispensary.herb.dangshen,党参,Codonopsis
+dispensary.herb.huangqi,黄芪,Astragalus
+dispensary.herb.baizhu,白术,Atractylodes
+dispensary.herb.fuling,茯苓,Poria
+dispensary.herb.gancao,甘草,Licorice
+dispensary.herb.danggui,当归,Angelica (Danggui)
+dispensary.herb.chuanxiong,川芎,Chuanxiong
+dispensary.herb.baishao,白芍,White Peony
+dispensary.herb.shudi,熟地黄,Rehmannia (prep.)
+dispensary.herb.chenpi,陈皮,Tangerine Peel
+dispensary.herb.banxia,半夏,Pinellia
+dispensary.herb.jiegeng,桔梗,Platycodon
+dispensary.herb.jinyinhua,金银花,Honeysuckle
+dispensary.herb.lianqiao,连翘,Forsythia
+dispensary.herb.bohe,薄荷,Mint
+dispensary.herb.juhua,菊花,Chrysanthemum
+dispensary.herb.fangfeng,防风,Saposhnikovia
+dispensary.herb.jingjie,荆芥,Schizonepeta
+dispensary.herb.gouqi,枸杞子,Goji Berry
+dispensary.formula.sijunzi,四君子汤,Four Gentlemen Decoction
+dispensary.formula.sijunzi.note,补气的基础方（《太平惠民和剂局方》）,The basic qi-tonifying formula (He Ji Ju Fang)
+dispensary.formula.siwu,四物汤,Four Substances Decoction
+dispensary.formula.siwu.note,补血调血的基础方（《太平惠民和剂局方》）,The basic blood-tonifying formula (He Ji Ju Fang)
+dispensary.formula.erchen,二陈汤,Two Aged Herbs Decoction
+dispensary.formula.erchen.note,燥湿化痰的基础方（《太平惠民和剂局方》）,The basic phlegm-resolving formula (He Ji Ju Fang)
+dispensary.formula.yupingfeng,玉屏风散,Jade Windscreen Powder
+dispensary.formula.yupingfeng.note,益气固表（《医方类聚》）,Tonifies qi and secures the exterior (Yi Fang Lei Ju)
+dispensary.formula.sangju,桑菊饮（简化）,Mulberry & Chrysanthemum Drink (simplified)
+dispensary.formula.sangju.note,疏风清热的辛凉轻剂（《温病条辨》，教学简化版）,"A light cooling formula (Wen Bing Tiao Bian, simplified for class)"
+dispensary.formula.yinqiao,银翘散（简化）,Honeysuckle & Forsythia Powder (simplified)
+dispensary.formula.yinqiao.note,辛凉解表的代表方（《温病条辨》，教学简化版）,"A classic cooling formula (Wen Bing Tiao Bian, simplified for class)"

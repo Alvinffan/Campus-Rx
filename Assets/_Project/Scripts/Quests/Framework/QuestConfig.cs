@@ -10,6 +10,10 @@ namespace CampusRx.Quests
 
         [Header("Marker")]
         public Material markerMaterial;
+        [Tooltip("Second marker for the main story (主线), shown when a side quest holds the regular marker.")]
+        public Material mainMarkerMaterial;
+        [Tooltip("Sideways offset of the main-story marker when both markers are at the same place, metres.")]
+        public float mainMarkerSideOffset = 1.4f;
         [Tooltip("Marker size, metres.")]
         [Min(0.05f)] public float markerSize = 0.35f;
         [Tooltip("Height of the marker above the ground, metres.")]

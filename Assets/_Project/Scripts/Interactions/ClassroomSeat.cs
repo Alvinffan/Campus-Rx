@@ -26,6 +26,8 @@ namespace CampusRx.Interactions
         [SerializeField] MiniGameDefinition classQuiz;
         [Tooltip("Run the mini-game every class instead of by InteractionBalance.classQuizChance (lab benches: the experiment is the class).")]
         [SerializeField] bool alwaysRunMiniGame;
+        [Tooltip("Course-specific mini-games (e.g. 中药学基础 → 抓药 dispensing practice); other courses use classQuiz.")]
+        [SerializeField] CourseGame[] courseGames;
         [Tooltip("周测: on the test day this class's quiz becomes the weekly test. Optional.")]
         [SerializeField] CampusRx.Exams.WeeklyTest weeklyTest;
 
@@ -158,14 +160,44 @@ namespace CampusRx.Interactions
 
         bool IsWeeklyTest(ClassSession course, int day) => weeklyTest != null && weeklyTest.IsTest(course, day);
 
+        /// <summary>A mini-game that replaces the class quiz for one course.</summary>
+        [Serializable]
+        public sealed class CourseGame
+        {
+            public string courseId;
+            public MiniGameDefinition game;
+            [Tooltip("Run it every class (practice classes) instead of by the quiz chance.")]
+            public bool everyClass = true;
+        }
+
+        CourseGame CourseGameFor(ClassSession course)
+        {
+            if (course == null || courseGames == null) return null;
+            foreach (var g in courseGames)
+                if (g != null && g.game != null && g.courseId == course.courseId) return g;
+            return null;
+        }
+
+        /// <summary>The mini-game this class runs: the weekly test and plain classes use classQuiz.</summary>
+        MiniGameDefinition GameFor(ClassSession course, int day)
+        {
+            var cg = IsWeeklyTest(course, day) ? null : CourseGameFor(course);
+            return cg != null ? cg.game : classQuiz;
+        }
+
         bool ShouldRunQuiz(ClassSession course, int day)
         {
             var balance = Balance;
-            if (miniGames == null || !miniGames.CanRun(classQuiz))
+            var game = GameFor(course, day);
+            if (miniGames == null || !miniGames.CanRun(game))
                 return false;
             if (alwaysRunMiniGame || IsWeeklyTest(course, day))
                 return true;
-            return balance.classQuizEnabled && UnityEngine.Random.value < balance.classQuizChance;
+            if (!balance.classQuizEnabled)
+                return false; // master switch for in-class mini-games (course practice included)
+            if (game != classQuiz && CourseGameFor(course) is { everyClass: true })
+                return true;
+            return UnityEngine.Random.value < balance.classQuizChance;
         }
 
         /// <summary>
@@ -186,15 +218,16 @@ namespace CampusRx.Interactions
             var course = pendingClass;
             MiniGameResult quizResult = null;
             bool quizDone = false;
+            var game = course != null ? GameFor(course, pendingDay) : classQuiz;
             var request = course != null
-                ? new MiniGameRequest(classQuiz.id, course.courseId, course.nameKey,
+                ? new MiniGameRequest(game.id, course.courseId, course.nameKey,
                     balance.classQuizDifficulty, UnityEngine.Random.Range(int.MinValue, int.MaxValue))
                 : null;
             int testDay = pendingDay;
             bool exam = request != null && IsWeeklyTest(course, testDay);
             if (exam)
                 weeklyTest.Prepare(request);
-            if (request != null && miniGames != null && miniGames.TryRun(classQuiz, request, r =>
+            if (request != null && miniGames != null && miniGames.TryRun(game, request, r =>
                 {
                     quizResult = r;
                     quizDone = true;

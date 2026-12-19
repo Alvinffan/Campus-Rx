@@ -27,6 +27,10 @@ namespace CampusRx.Quests
         QuestSpot spot;
         string spotQuestId;
         int spotStep = -1;
+        // Main-story marker (only while the regular marker follows a side quest).
+        QuestSpot mainSpot;
+        string mainSpotQuestId;
+        int mainSpotStep = -1;
 
         /// <summary>Raised whenever any quest changes (offered, accepted, step done, completed).</summary>
         public event Action Changed;
@@ -282,11 +286,58 @@ namespace CampusRx.Quests
                 RemoveSpot();
 
             if (wantSpot && spot == null && session.Campus != null && session.Campus.TryGet(step.placeId, out var place))
-                CreateSpot(tracked, step, place);
+            {
+                spot = CreateSpot(tracked, step, place, config.markerMaterial, 0f);
+                spotQuestId = tracked.id;
+                spotStep = tracked.step;
+            }
+
+            // 主线 keeps its own marker while a side quest holds the regular one.
+            var main = MainPlaceTracked;
+            var mainStep = CurrentStep(main);
+            bool wantMain = main != null && mainStep != null && main.id != SpotQuestId;
+            if (!wantMain || main.id != mainSpotQuestId || main.step != mainSpotStep)
+                RemoveMainSpot();
+            if (wantMain && mainSpot == null && session.Campus != null && session.Campus.TryGet(mainStep.placeId, out var mainPlace))
+            {
+                bool samePlace = wantSpot && step.placeId == mainStep.placeId;
+                mainSpot = CreateSpot(main, mainStep, mainPlace, config.mainMarkerMaterial != null ? config.mainMarkerMaterial : config.markerMaterial,
+                    samePlace ? config.mainMarkerSideOffset : 0f);
+                mainSpotQuestId = main.id;
+                mainSpotStep = main.step;
+            }
 
             if (wantSpot) session.NavigationTargetId = step.placeId;
             else if (session.NavigationTargetId != null && IsQuestPlace(session.NavigationTargetId)) session.NavigationTargetId = null;
         }
+
+        /// <summary>Earliest active main-story quest whose current step is at a place.</summary>
+        QuestProgress MainPlaceTracked
+        {
+            get
+            {
+                for (int i = 0; i < progress.Count; i++)
+                {
+                    if (progress[i].status != QuestStatus.Active) continue;
+                    var def = Definition(progress[i].id);
+                    if (def == null || !def.mainStory) continue;
+                    var st = CurrentStep(progress[i]);
+                    if (st != null && st.kind == QuestStepKind.InteractAtPlace) return progress[i];
+                }
+                return null;
+            }
+        }
+
+        void RemoveMainSpot()
+        {
+            if (mainSpot != null) Destroy(mainSpot.gameObject);
+            mainSpot = null;
+            mainSpotQuestId = null;
+            mainSpotStep = -1;
+        }
+
+        /// <summary>Quest whose main-story marker is up (null = none).</summary>
+        public string MainSpotQuestId => mainSpot != null ? mainSpotQuestId : null;
 
         bool IsQuestPlace(string placeId)
         {
@@ -296,12 +347,14 @@ namespace CampusRx.Quests
             return false;
         }
 
-        void CreateSpot(QuestProgress p, QuestStep step, CampusPlace place)
+        QuestSpot CreateSpot(QuestProgress p, QuestStep step, CampusPlace place, Material material, float sideOffset)
         {
             Vector3 entrance = place.Entrance;
             Vector3 away = entrance - place.transform.position;
             away.y = 0f;
             Vector3 pos = away.sqrMagnitude > 0.01f ? entrance + away.normalized * config.markerOutset : entrance;
+            if (sideOffset != 0f && away.sqrMagnitude > 0.01f)
+                pos += Vector3.Cross(Vector3.up, away.normalized) * sideOffset;
 
             var root = new GameObject($"QuestSpot_{p.id}_{p.step}");
             root.transform.SetParent(transform, false);
@@ -314,12 +367,11 @@ namespace CampusRx.Quests
             visual.transform.localPosition = Vector3.up * config.markerHeight;
             visual.transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
             visual.transform.localScale = Vector3.one * config.markerSize;
-            if (config.markerMaterial != null) visual.GetComponent<Renderer>().sharedMaterial = config.markerMaterial;
+            if (material != null) visual.GetComponent<Renderer>().sharedMaterial = material;
 
-            spot = root.AddComponent<QuestSpot>();
-            spot.Init(this, p.id, step.promptKey, visual.transform, config.markerSpinDegreesPerSecond, config.markerBobAmplitude);
-            spotQuestId = p.id;
-            spotStep = p.step;
+            var created = root.AddComponent<QuestSpot>();
+            created.Init(this, p.id, step.promptKey, visual.transform, config.markerSpinDegreesPerSecond, config.markerBobAmplitude);
+            return created;
         }
 
         void RemoveSpot()

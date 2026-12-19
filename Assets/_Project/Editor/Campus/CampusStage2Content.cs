@@ -18,6 +18,7 @@ namespace CampusRx.Editor.Campus
         static MiniGameRunner miniGames;
         static MiniGameDefinition classQuiz;
         static MiniGameDefinition labExperiment;
+        static MiniGameDefinition dispensary;
 
         const string DataDir = GreyboxKit.Root + "/Data";
 
@@ -41,6 +42,9 @@ namespace CampusRx.Editor.Campus
             GreyboxKit.SetRef(runner, "inputActions", ctx.inputActions);
             classQuiz = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>($"{DataDir}/MiniGames/ClassQuiz/ClassQuiz.asset");
             labExperiment = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.LabSceneBuilder.DefinitionPath);
+            dispensary = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.DispensarySceneBuilder.DefinitionPath);
+            if (dispensary == null)
+                Debug.LogWarning("[Campus Rx] Dispensary.asset not found: run Campus Rx/Mini Games/Build Dispensary Scene. 中药学基础 classes will use the quiz.");
             miniGames = runner;
             if (labExperiment == null)
                 Debug.LogWarning("[Campus Rx] LabExperiment.asset not found: run Campus Rx/Mini Games/Build Lab Scene. Lab classes will use the quiz.");
@@ -140,7 +144,21 @@ namespace CampusRx.Editor.Campus
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
             else if (classQuiz != null)
+            {
                 GreyboxKit.SetRef(seat, "classQuiz", classQuiz);
+                if (dispensary != null)
+                {
+                    // 中药学基础 is the dispensing practice (抓药) every class.
+                    var so = new UnityEditor.SerializedObject(seat);
+                    var games = so.FindProperty("courseGames");
+                    games.arraySize = 1;
+                    var e = games.GetArrayElementAtIndex(0);
+                    e.FindPropertyRelative("courseId").stringValue = "tcm_basics";
+                    e.FindPropertyRelative("game").objectReferenceValue = dispensary;
+                    e.FindPropertyRelative("everyClass").boolValue = true;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
         }
 
         internal static void SetString(Object target, string field, string value)

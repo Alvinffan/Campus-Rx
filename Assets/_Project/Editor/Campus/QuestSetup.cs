@@ -28,6 +28,15 @@ namespace CampusRx.Editor.Campus
 
             var config = GreyboxKit.LoadOrCreate<QuestConfig>(ConfigPath);
             config.markerMaterial = GreyboxKit.LoadOrCreateMaterial("M_Quest_Marker", new Color(1f, 0.78f, 0.2f));
+            config.mainMarkerMaterial = GreyboxKit.LoadOrCreateMaterial("M_Quest_MarkerMain", new Color(0.86f, 0.24f, 0.18f));
+            foreach (var (m, glow) in new[] { (config.markerMaterial, new Color(0.9f, 0.6f, 0.1f)), (config.mainMarkerMaterial, new Color(0.9f, 0.18f, 0.1f)) })
+            {
+                // A soft glow so the markers read from across the campus and at night.
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", glow);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                EditorUtility.SetDirty(m);
+            }
             config.quests = new[]
             {
                 Seed("Quest_Meal", q =>

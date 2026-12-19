@@ -888,6 +888,66 @@ namespace CampusRx.Editor.Automation
             session.Clock.Paused = paused;
         }
 
+        /// <summary>中药学基础 → 抓药: the teaching seats are wired, one slip is weighed (one herb off on purpose).</summary>
+        IEnumerator RunDispensary()
+        {
+            var def = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.DispensarySceneBuilder.DefinitionPath);
+            var seat = Object.FindObjectsByType<ClassroomSeat>().FirstOrDefault(x => x.PlaceId == "teaching");
+            var games = seat != null ? new UnityEditor.SerializedObject(seat).FindProperty("courseGames") : null;
+            Check(def != null && games != null && games.arraySize > 0 &&
+                  games.GetArrayElementAtIndex(0).FindPropertyRelative("courseId").stringValue == "tcm_basics" &&
+                  games.GetArrayElementAtIndex(0).FindPropertyRelative("game").objectReferenceValue == def,
+                "teaching seats run 抓药 for 中药学基础");
+            var runner = Object.FindAnyObjectByType<MiniGameRunner>();
+            if (runner == null || def == null)
+                yield break;
+            MiniGameResult result = null;
+            bool started = runner.TryRun(def, new MiniGameRequest(def.id, "tcm_basics", "course.tcm_basics", 1, 11), r => result = r);
+            Check(started, "dispensary game starts");
+            if (!started)
+                yield break;
+            CampusRx.MiniGames.Dispensary.DispensaryController game = null;
+            for (float t = 0f; t < 5f && (game == null || !game.IsRunning); t += 0.1f)
+            {
+                game = Object.FindAnyObjectByType<CampusRx.MiniGames.Dispensary.DispensaryController>();
+                yield return 0.1f;
+            }
+            Check(game != null && game.IsRunning, "dispensary game running");
+            if (game == null)
+                yield break;
+            yield return Screenshot("dispensary_intro");
+            var items = game.Formula.items;
+            // A drawer that is not on the slip first.
+            var config = UnityEditor.AssetDatabase.LoadAssetAtPath<CampusRx.MiniGames.Dispensary.DispensaryConfig>(CampusRx.Editor.MiniGames.DispensarySceneBuilder.ConfigPath);
+            var stray = config.herbs.First(h => items.All(it => it.herbId != h.id));
+            game.DebugOpen(stray.id);
+            yield return 0.2f;
+            Check(game.IsRunning && !game.IsWeighing, $"a drawer not on the slip does not open the scale ({stray.id})");
+            yield return Screenshot("dispensary_wrong");
+            game.DebugSkipFeedback();
+            yield return 0.1f;
+            for (int i = 0; i < items.Length; i++)
+            {
+                game.DebugOpen(items[i].herbId);
+                yield return 0.15f;
+                if (i == 0) yield return Screenshot("dispensary_weigh");
+                Check(game.IsWeighing, $"opening {items[i].herbId} starts weighing");
+                game.DebugWeigh(i == items.Length - 1 ? items[i].grams + 5f : items[i].grams + 0.2f); // last one way off
+                yield return 0.1f;
+                game.DebugSkipFeedback();
+                yield return 0.1f;
+            }
+            yield return Screenshot("dispensary_summary");
+            int expected = (items.Length - 1) * 2;
+            Check(game.Points == expected, $"dispensary scores perfect weighings 2 and a wrong one 0 ({game.Points}/{game.MaxPoints}, expected {expected})");
+            int credits = session.Stats.credits;
+            game.DebugContinue();
+            for (float t = 0f; t < 5f && result == null; t += 0.1f)
+                yield return 0.1f;
+            Check(result != null && result.Completed && result.maxScore == items.Length * 2 && session.Stats.credits >= credits,
+                $"dispensary reports its result ({result?.score}/{result?.maxScore}, credits {credits} -> {session.Stats.credits})");
+        }
+
         IEnumerator RunLabGame(string course = "pharmaceutics_lab", string expectId = null, string shotPrefix = "lab")
         {
             var labDef = UnityEditor.AssetDatabase.LoadAssetAtPath<MiniGameDefinition>(CampusRx.Editor.MiniGames.LabSceneBuilder.DefinitionPath);
@@ -967,7 +1027,11 @@ namespace CampusRx.Editor.Automation
                 if (m1.step == 1) CampusRx.Quests.QuestEvents.Raise("class.attend");
                 yield return 0.1f;
                 Check(m1.step == 2, $"chapter 1 goes on to the museum tour (step {m1.step})");
+                Check(qs.SpotQuestId == "main_1" || qs.MainSpotQuestId == "main_1",
+                    $"the main story always has a marker (regular: {qs.SpotQuestId ?? "none"}, main: {qs.MainSpotQuestId ?? "none"})");
                 qs.UseSpot("main_1");
+                yield return 0.1f;
+                Check(qs.MainSpotQuestId == null, "the main-story marker goes once the step is done");
             }
             Check(m1 != null && m1.status == CampusRx.Quests.QuestStatus.Completed, $"chapter 1 completed ({m1?.status})");
 
@@ -1451,6 +1515,7 @@ namespace CampusRx.Editor.Automation
             // --- Lab experiment mini-game (lab benches run it every lab class) ---
             yield return RunLabGame();
             yield return RunLabGame("pharmacology_lab", "gavage", "gavage");
+            yield return RunDispensary();
 
             // --- Club stage: music club (rhythm game) and dubbing club ---
             yield return RunClubStage("band", "club_band");
