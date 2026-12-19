@@ -114,3 +114,5 @@ grad.mum,"儿子，毕业快乐！妈妈和你爸在家给你做了一桌菜，�
 grad.mum#f,"闺女，毕业快乐！妈妈和你爸在家给你做了一桌菜，有空回来吃饭。","Happy graduation, sweetheart! Dad and I are cooking you a feast — come home when you can."
 achievement.graduate,顺利毕业,Graduated
 achievement.graduate.desc,完成毕业论文和答辩，参加毕业典礼,"Finish your thesis and defence, and attend the ceremony"
+grad.hint_skip,Enter 跳过,Enter to skip
+grad.hint_continue,Enter 继续,Enter to continue
