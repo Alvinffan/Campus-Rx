@@ -26,6 +26,24 @@ namespace CampusRx.Core
         public static event Action LanguageChanged;
 
         public static bool IsReady => Languages.Count > 0;
+
+        /// <summary>
+        /// Text variant (e.g. "f" when the player is a girl). <c>Get(key)</c> prefers a row <c>key#variant</c> when the
+        /// tables have one, so gendered lines (roommate names, 兄弟/姐妹 ...) only need an extra CSV row.
+        /// </summary>
+        public static string Variant
+        {
+            get => variant;
+            set
+            {
+                value ??= "";
+                if (variant == value) return;
+                variant = value;
+                LanguageChanged?.Invoke();
+            }
+        }
+        static string variant = "";
+        public const char VariantSeparator = '#';
         public static string CurrentLanguage => IsReady ? Languages[current] : "";
         public static IReadOnlyList<string> AvailableLanguages => Languages;
 
@@ -36,6 +54,7 @@ namespace CampusRx.Core
             Entries.Clear();
             Languages.Clear();
             current = 0;
+            variant = "";
             LanguageChanged = null;
         }
 
@@ -63,6 +82,12 @@ namespace CampusRx.Core
         {
             if (string.IsNullOrEmpty(key))
                 return "";
+            if (variant.Length > 0 && Entries.TryGetValue(key + VariantSeparator + variant, out var variantValues))
+            {
+                string v = current < variantValues.Length ? variantValues[current] : null;
+                if (!string.IsNullOrEmpty(v))
+                    return v;
+            }
             if (Entries.TryGetValue(key, out var values))
             {
                 string text = current < values.Length ? values[current] : null;

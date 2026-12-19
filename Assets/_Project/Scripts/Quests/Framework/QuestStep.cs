@@ -19,8 +19,8 @@ namespace CampusRx.Quests
         [Tooltip("Toast after using the marker (optional).")]
         public string doneToastKey;
 
-        [Header("Event")]
-        [Tooltip("QuestEvents id, e.g. cat.pet")]
+        [Header("Event / Collect")]
+        [Tooltip("Event: QuestEvents id, e.g. cat.pet. Collect: collectible set id, e.g. pages")]
         public string eventId;
         [Min(1)] public int count = 1;
     }

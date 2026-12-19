@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 001b3885bfe8f4904966dd8e45220084, type: 3}
+  m_Name: CollectibleConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Exploration.CollectibleConfig
+  pickupRadius: 2
+  discoveryRadius: 6
+  discoveryCheckInterval: 0.4
+  bobAmplitude: 0.08
+  spinDegreesPerSecond: 60
+  sets:
+  - id: pages
+    kind: 0
+    color: {r: 1, g: 0.86, b: 0.55, a: 1}
+    moodPerFind: 1
+    moneyOnComplete: 30
+    moodOnComplete: 5
+    entries:
+    - id: p1
+    - id: p2
+    - id: p3
+    - id: p4
+    - id: p5
+    - id: p6
+    - id: p7
+    - id: p8
+  - id: herbs
+    kind: 0
+    color: {r: 0.55, g: 0.95, b: 0.55, a: 1}
+    moodPerFind: 1
+    moneyOnComplete: 30
+    moodOnComplete: 5
+    entries:
+    - id: jinyinhua
+    - id: bohe
+    - id: aicao
+    - id: pugongying
+    - id: cheqiancao
+    - id: yuxingcao
+    - id: zisu
+    - id: yimucao
+    - id: machixian
+    - id: xiakucao
+  - id: spots
+    kind: 1
+    color: {r: 0.55, g: 0.8, b: 1, a: 1}
+    moodPerFind: 1
+    moneyOnComplete: 30
+    moodOnComplete: 5
+    entries:
+    - id: lake_pergola
+    - id: library_terrace
+    - id: sports_stand
+    - id: cherry_grove
+    - id: south_gate
+    - id: museum_garden

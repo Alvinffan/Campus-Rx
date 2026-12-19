@@ -30,6 +30,16 @@ namespace CampusRx.Editor.Campus
             view.Configure(systems.session, config, hudStyle, ctx.inputActions, rig, cam);
             EditorUtility.SetDirty(view);
 
+            // New game: 选择角色 (boy / girl) screen and the saved choice.
+            var selectConfig = GreyboxKit.LoadOrCreate<CharacterSelectConfig>(GreyboxKit.Root + "/Data/UI/CharacterSelectConfig.asset");
+            var selectGo = new GameObject("Character Select");
+            var selectView = selectGo.AddComponent<CharacterSelectView>();
+            selectView.Configure(systems.session, selectConfig, hudStyle, ctx.inputActions);
+            EditorUtility.SetDirty(selectView);
+            var profile = systems.systems.GetComponent<PlayerProfile>() ?? systems.systems.AddComponent<PlayerProfile>();
+            profile.Configure(systems.session, save, rig, selectView, selectConfig, Object.FindAnyObjectByType<Unity.Cinemachine.CinemachineOrbitalFollow>());
+            EditorUtility.SetDirty(profile);
+
             foreach (var wardrobe in Object.FindObjectsByType<Wardrobe>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 GreyboxKit.SetRef(wardrobe, "view", view);
         }

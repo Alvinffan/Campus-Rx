@@ -23,6 +23,8 @@ namespace CampusRx.NPC
         public NpcRoutineWeight[] routines = new NpcRoutineWeight[0];
         [Tooltip("Home dorm place ids; each NPC gets one at random. Non-enterable dorms: the NPC vanishes at the door.")]
         public string[] homeDormIds = { "dorm_a", "dorm_b", "dorm_c" };
+        [Tooltip("The player's dorm: everyone living there is the player's gender (boys' / girls' building).")]
+        public string playerDormId = "dorm_a";
 
         [Header("Movement")]
         [Tooltip("Walking speed is picked per NPC in this range, m/s.")]

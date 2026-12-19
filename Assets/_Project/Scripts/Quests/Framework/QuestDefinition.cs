@@ -24,6 +24,12 @@ namespace CampusRx.Quests
         [Tooltip("Offered once the clock passes this time of day.")]
         public CampusRx.Core.ClockTime offerAt = new CampusRx.Core.ClockTime(9, 0);
 
+        [Header("Main story")]
+        [Tooltip("主线: accepted automatically when offered and shown first in the phone.")]
+        public bool mainStory;
+        [Tooltip("Offered only after this quest is completed (the previous chapter). Empty = no prerequisite.")]
+        public string requiresQuestId;
+
         [Header("Steps & reward")]
         public QuestStep[] steps = new QuestStep[0];
         public QuestReward reward = new QuestReward();

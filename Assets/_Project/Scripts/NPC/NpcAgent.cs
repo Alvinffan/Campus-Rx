@@ -53,6 +53,15 @@ namespace CampusRx.NPC
 
         public NpcRoutine Routine => routine;
         public string HomeDormId => homeDormId;
+
+        /// <summary>After the character is re-dressed (its renderers are rebuilt).</summary>
+        public void SetRenderers(Renderer[] visuals)
+        {
+            renderers = visuals;
+            if (IsHidden && renderers != null)
+                foreach (var r in renderers)
+                    if (r != null) r.enabled = false;
+        }
         public NpcPlan CurrentPlan => currentPlan;
         public bool IsHidden => state == State.Hidden;
         public Vector3 Target => target;

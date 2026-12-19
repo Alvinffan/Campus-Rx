@@ -1,0 +1,66 @@
+key,zh-Hans,en
+# Exploration collectibles (Scripts/Exploration). Name: collect.<set>.<id>, fact: collect.<set>.<id>.fact
+phone.app.collection,收集,Finds
+phone.collection.none,还没有收集品,No finds yet
+phone.collection.set,{0}（{1}/{2}）,{0} ({1}/{2})
+phone.collection.hint,在校园里到处走走：发光的东西可以按 E 拾取，有些风景要走到那里才算发现。,"Walk around campus: glowing things can be picked up with E, and some views only count once you get there."
+collect.set.pages,百草笺残页,Baicao Recipe pages
+collect.set.herbs,药草标本,Herb specimens
+collect.set.spots,校园秘境,Hidden views
+collect.prompt.pages,捡起残页,Pick up the page
+collect.prompt.herbs,采集标本,Collect the specimen
+collect.prompt.spots,发现,Discover
+collect.found.pages,找到了{0}！百草笺残页 {1}/{2},Found {0}! Recipe pages {1}/{2}
+collect.found.herbs,采集到药草标本：{0}（{1}/{2}）,Herb specimen: {0} ({1}/{2})
+collect.found.spots,发现校园秘境：{0}（{1}/{2}）,Hidden view: {0} ({1}/{2})
+collect.complete.pages,百草笺残页全部找齐！（+¥{0}）,All recipe pages found! (+¥{0})
+collect.complete.herbs,十种药草标本全部集齐，可以做一本标本册了！（+¥{0}）,All ten herb specimens! Enough for a herbarium. (+¥{0})
+collect.complete.spots,校园秘境全部发现！你比大多数学长学姐都熟悉校园了。（+¥{0}）,All hidden views found! You know campus better than most seniors. (+¥{0})
+collect.pages.p1,第一页,Page 1
+collect.pages.p2,第二页,Page 2
+collect.pages.p3,第三页,Page 3
+collect.pages.p4,第四页,Page 4
+collect.pages.p5,第五页,Page 5
+collect.pages.p6,第六页,Page 6
+collect.pages.p7,第七页,Page 7
+collect.pages.p8,第八页,Page 8
+collect.pages.p1.fact,「……学子晨起读书，先饮温水一盏……」,“…Before morning study, a student should drink a cup of warm water…”
+collect.pages.p2.fact,「……金银花三钱，清热，宜夏日……」,"“…Honeysuckle, three qian: clears heat, good for summer…”"
+collect.pages.p3.fact,「……薄荷后下，久煎则香散……」,"“…Add the mint last: boiled too long, its fragrance is lost…”"
+collect.pages.p4.fact,「……甘草调和诸药，不可多用……」,"“…Liquorice harmonises the others, but don't overuse it…”"
+collect.pages.p5.fact,「……陈皮理气，饭后尤宜……」,"“…Dried tangerine peel settles the stomach, best after meals…”"
+collect.pages.p6.fact,「……熬夜读书者，减茶增眠……」,"“…Those who study late: less tea, more sleep…”"
+collect.pages.p7.fact,「……配比如下：二、一、半、一……」,"“…Proportions as follows: two, one, half, one…”"
+collect.pages.p8.fact,「……药不能代替休息。愿诸君身体康健，学业有成。」,"“…No medicine replaces rest. May you all be healthy and succeed in your studies.”"
+collect.herbs.jinyinhua,金银花,Honeysuckle
+collect.herbs.jinyinhua.fact,金银花：花刚开时是白色，过两天变黄，黄白相间所以叫「金银花」。常用于清热解毒。,"Honeysuckle: flowers open white and turn yellow, hence “gold and silver flower”. Used to clear heat and toxins."
+collect.herbs.bohe,薄荷,Mint
+collect.herbs.bohe.fact,薄荷：含薄荷醇，抹在皮肤上有清凉感。中药里用来疏散风热、清利头目。,"Mint: contains menthol, which feels cool on the skin. In TCM it disperses wind-heat and clears the head."
+collect.herbs.aicao,艾草,Mugwort
+collect.herbs.aicao.fact,艾草：叶子晒干捣成艾绒可以用来艾灸；端午节门口挂艾草是很老的习俗。,Mugwort: dried leaves are made into moxa for moxibustion. Hanging it by the door at Dragon Boat Festival is an old custom.
+collect.herbs.pugongying,蒲公英,Dandelion
+collect.herbs.pugongying.fact,蒲公英：种子带白色冠毛，风一吹就飘走。中药里用来清热解毒、消肿散结。,"Dandelion: its seeds float away on white fluff. In TCM it clears heat and reduces swelling."
+collect.herbs.cheqiancao,车前草,Plantain
+collect.herbs.cheqiancao.fact,车前草：常长在路边车辙旁，因此得名；种子叫「车前子」，有利尿作用。,"Plantain: grows beside cart tracks, hence its Chinese name “before the cart”. Its seeds are a diuretic."
+collect.herbs.yuxingcao,鱼腥草,Fish mint
+collect.herbs.yuxingcao.fact,鱼腥草：揉碎后有鱼腥味；西南地区把它的根当菜吃，叫「折耳根」。,"Fish mint (Houttuynia): smells fishy when crushed. In the southwest its roots are eaten as “zhe'ergen”."
+collect.herbs.zisu,紫苏,Perilla
+collect.herbs.zisu.fact,紫苏：叶背紫色，能解表散寒；做鱼和螃蟹时常放一点去腥。,"Perilla: purple under the leaf. Used for colds, and with fish and crab to remove the fishy taste."
+collect.herbs.yimucao,益母草,Motherwort
+collect.herbs.yimucao.fact,益母草：能活血调经，自古多用于妇科，所以叫「益母」。,"Motherwort: promotes blood circulation and was long used in gynaecology, hence “benefit mother”."
+collect.herbs.machixian,马齿苋,Purslane
+collect.herbs.machixian.fact,马齿苋：叶片肥厚，形状像马的牙齿；既是中药，也是常见的野菜。,"Purslane: thick leaves shaped like a horse's teeth. Both a herb and a common wild vegetable."
+collect.herbs.xiakucao,夏枯草,Self-heal
+collect.herbs.xiakucao.fact,夏枯草：夏至过后花穗就枯了，因此得名；常用于清肝明目。,"Self-heal (Prunella): its flower spikes wither after midsummer, hence “summer-dry herb”. Used to clear the liver and brighten the eyes."
+collect.spots.lake_pergola,湖畔廊架,Lakeside pergola
+collect.spots.lake_pergola.fact,白色廊架正对着图书馆，傍晚时湖面会把整排楼都倒映出来。,"The white pergola faces the library. At dusk the lake mirrors the whole row of buildings."
+collect.spots.library_terrace,图书馆平台,Library terrace
+collect.spots.library_terrace.fact,站在大台阶顶上，镜湖和校门一眼都能看到。,"From the top of the big steps you can see both the lake and the main gate."
+collect.spots.sports_stand,田径场,Sports ground
+collect.spots.sports_stand.fact,傍晚的跑道上总有人在夜跑，看台是看日落的好地方。,"There are always evening runners on the track, and the stands are a great place for sunsets."
+collect.spots.cherry_grove,樱花林,Cherry grove
+collect.spots.cherry_grove.fact,春天这里会开满樱花，是全校拍照最多的地方。,"In spring it's full of cherry blossoms: the most photographed place on campus."
+collect.spots.south_gate,南门,South gate
+collect.spots.south_gate.fact,外卖和快递大多从这里进来，晚上门口的小吃摊最热闹。,"Most deliveries come in this way, and the snack stalls outside are busiest at night."
+collect.spots.museum_garden,本草园,Herb garden
+collect.spots.museum_garden.fact,本草馆门前种着几十种药用植物，每一株都有小牌子写着名字。,"Dozens of medicinal plants grow in front of the museum, each with a little name tag."

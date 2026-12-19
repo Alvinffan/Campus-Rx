@@ -115,3 +115,61 @@ quest.prompt.get_cake,取蛋糕,Collect the cake
 quest.prompt.sing,关灯，唱生日歌！,"Lights off, sing Happy Birthday!"
 quest.birthday.got,巧克力草莓蛋糕，还插着“18”的蜡烛……虽然他其实 19 了,"Chocolate strawberry cake with an “18” candle… even though he's actually 19"
 quest.birthday.thanks,呜呜呜你们太好了！！蛋糕我先拍照发朋友圈……对了，超市新上的小卷发特别适合你,"Waaah you guys are the best!! Taking a photo for my socials first… Oh, the new curly hairstyle at the mart would really suit you"
+# Girls' room variants (player chose 女生): Loc prefers <key>#f
+quest.birthday.title#f,阿洁的生日,Jie's Birthday
+quest.birthday.desc#f,明天是阿洁生日，宿舍偷偷凑钱订了蛋糕。去二食堂蛋糕窗口取蛋糕，带回明德苑 7 栋给她一个惊喜。,It's Jie's birthday tomorrow and the room secretly chipped in for a cake. Collect it at the Canteen 2 cake counter and bring it back to Mingde Dorm 7 as a surprise.
+quest.birthday.offer#f,（悄悄私聊）明天阿洁生日！蛋糕我在二食堂订好了，你帮忙取一下带回宿舍？别让她发现哈（手机 → 任务 接受）,(whispering) It's Jie's birthday tomorrow! I ordered a cake at Canteen 2. Can you pick it up and bring it to the dorm? Don't let her find out (Phone → Quests to accept)
+quest.birthday.got#f,巧克力草莓蛋糕，还插着“18”的蜡烛……虽然她其实 19 了,Chocolate strawberry cake with an “18” candle… even though she's actually 19
+quest.birthday.thanks#f,呜呜呜你们太好了！！蛋糕我先拍照发朋友圈……对了，超市新上的小卷发特别适合你,"Waaah you girls are the best!! Taking a photo for my socials first… Oh, the new curly hairstyle at the mart would really suit you"
+quest.meal.title#f,帮阿洁带饭,Lunch Run for Jie
+quest.meal.desc#f,阿洁打游戏走不开，拜托你去一食堂帮她带份饭。,Jie can't leave her game. Grab her lunch from Canteen 1.
+quest.meal.offer#f,姐妹！我在打排位走不开😭 帮我从一食堂带份饭呗，回来请你喝奶茶！（手机 → 任务 接受）,Sis! I'm stuck in a ranked match 😭 Grab me lunch from Canteen 1? Bubble tea's on me! (Phone → Quests to accept)
+quest.meal.step2#f,把饭带回明德苑 7 栋给阿洁,Bring the food back to Mingde Dorm 7
+quest.prompt.hand_meal#f,把饭给阿洁,Give Jie the food
+quest.meal.thanks#f,好姐妹！饭到了，奶茶钱转你了🧋,You're a legend! Food's here — bubble tea money sent 🧋
+quest.milktea.title#f,帮阿洁买奶茶,Milk Tea for Jie
+quest.milktea.desc#f,阿洁在宿舍赶报告走不开，想喝校园超市的奶茶。去超市买一杯带回明德苑 7 栋。,Jie is stuck in the dorm finishing a report and wants milk tea from the campus shop. Buy one and bring it back to Mingde Dorm 7.
+quest.prompt.hand_milktea#f,把奶茶给阿洁,Give Jie the milk tea
+# ---- 主线「百草笺」(main story; QuestDefinition.mainStory, auto-accepted) ----
+phone.quests.main_prefix,【主线】,[Main] 
+phone.thread.curator,本草馆 陈馆长,Curator Chen (Bencao Museum)
+phone.sender.curator,陈馆长,Curator Chen
+quest.main1.title,开学第一天,First Day
+quest.main1.desc,新学期开始了。先和室友打个招呼，上好第一节课，再去本草馆参加新生参观。,"The new term starts. Say hi to your roommates, go to your first class, then join the freshman tour of the Bencao Museum."
+quest.main1.offer,同学你好，欢迎来到南方药科大学！今天的安排：和室友认识一下，按课表上好第一节课，下午有空去本草馆参加新生参观。（主线，已自动接受）,"Hello and welcome to Nanfang Pharmaceutical University! Today: meet your roommates, go to your first class, then visit the Bencao Museum for the freshman tour. (Main story, accepted automatically)"
+quest.main1.step1,和室友聊聊天,Chat with a roommate
+quest.main1.step2,上第一节课,Attend your first class
+quest.main1.step3,去本草馆参加新生参观,Join the freshman tour at the Bencao Museum
+quest.prompt.main1_visit,参加新生参观,Join the tour
+quest.main1.visited,馆里有一个空着的旧展柜，标签上写着「百草笺（遗失）」……,"One old display case is empty. Its label reads: “Baicao Recipe (lost)”…"
+quest.main1.thanks,第一天感觉怎么样？本草馆的陈馆长说对你印象很好，过两天可能会找你帮忙哦。,"How was day one? Curator Chen at the Bencao Museum liked you. She may ask for your help soon."
+quest.main2.title,残缺的笺,The Torn Recipe
+quest.main2.desc,本草馆遗失的《百草笺》被撕成 8 页藏在校园里。先找到 4 页残页（发光的旧纸页，常在楼的背后和角落）。,"The museum's lost Baicao Recipe was torn into 8 pages and hidden around campus. Find 4 of them first (glowing old pages, often behind buildings and in corners)."
+quest.main2.offer,同学你好，我是本草馆的陈馆长。你参观时看到的那个空展柜，原本放着建校那年老校长手写的《百草笺》——一张给学生调养身体的方子。几十年前它被寻宝社团撕成 8 页藏在了校园里，后来再没人找齐过。能帮我找找吗？先找到 4 页就好。（主线，已自动接受）,"Hello, I'm Curator Chen of the Bencao Museum. That empty case you saw once held the Baicao Recipe, handwritten by our first president the year the school was founded — a tonic for students. Decades ago a treasure-hunt club tore it into 8 pages and hid them on campus. No one has found them all since. Could you look? Four pages would be a great start. (Main story, accepted automatically)"
+quest.main2.step1,找到 4 页百草笺残页,Find 4 pages of the Baicao Recipe
+quest.main2.thanks,四页都在！是老校长的字迹没错。可惜最关键的配比页还缺着……图书馆的校史档案里也许有线索。,"Four pages! That's the president's handwriting. But the key page with the proportions is still missing… the library's school archive may have a clue."
+quest.main3.title,图书馆的旧档案,The Old Archive
+quest.main3.desc,当年的寻宝社团在图书馆留过记录。去图书馆自习一次，顺便查阅校史档案，然后找齐全部 8 页残页。,"The old treasure-hunt club left a record at the library. Study there once, check the school archive, then find all 8 pages."
+quest.main3.offer,我想起来了！当年那个寻宝社团在图书馆留过一份活动记录。你去图书馆自习的时候顺便查查校史档案？（主线，已自动接受）,"I remember now! That treasure-hunt club left a record of the hunt at the library. Next time you study there, could you check the school archive? (Main story, accepted automatically)"
+quest.main3.step1,在图书馆自习一次,Study at the library once
+quest.main3.step2,在图书馆查阅校史档案,Check the school archive at the library
+quest.prompt.main3_archive,查阅校史档案,Check the archive
+quest.main3.archive,档案里夹着一张手绘藏宝图：「湖边、操场、樱花林、食堂背后……」剩下的残页应该都在这些地方附近。,"A hand-drawn treasure map is tucked in the file: “by the lake, the sports ground, the cherry grove, behind the canteens…” The other pages must be near those places."
+quest.main3.step3,找齐全部 8 页百草笺残页,Find all 8 pages of the Baicao Recipe
+quest.main3.thanks,全齐了！方子是：金银花、薄荷、甘草、陈皮……配比也清楚了。下次实验课上把它复原出来，校庆的时候讲给大家听吧。,"All of them! Honeysuckle, mint, liquorice, dried tangerine peel… and the proportions too. Recreate it in your next lab class, and we'll tell everyone the story at the anniversary party."
+quest.main4.title,实验复原,Lab Recreation
+quest.main4.desc,在博济实验楼上一次实验课，按《百草笺》把方子复原并做好记录（模拟教学），再把记录交给陈馆长。,"Attend a lab class at Boji Lab and recreate the recipe as a teaching exercise, then take your notes to Curator Chen."
+quest.main4.offer,方子齐了！下次实验课跟老师说一声，按《百草笺》做一次复原记录（模拟教学，不用真喝），做完拿来本草馆给我看看。（主线，已自动接受）,"The recipe is complete! At your next lab class, ask the teacher if you can write up a recreation of the Baicao Recipe (a teaching exercise, no tasting). Then bring it to the museum. (Main story, accepted automatically)"
+quest.main4.step1,在博济实验楼上一次实验课,Attend a lab class at Boji Lab
+quest.main4.step2,把复原记录交给陈馆长（本草馆）,Give the notes to Curator Chen (Bencao Museum)
+quest.prompt.main4_hand,交给陈馆长,Give to Curator Chen
+quest.main4.handed,陈馆长戴上老花镜认真地看了很久：「和老校长写的一模一样。」,"Curator Chen reads it for a long time through her glasses: “Exactly as the president wrote it.”"
+quest.main4.thanks,做得真好！校庆晚会就在这几天，到时候我们一起把百草笺的故事讲给大家听。,"Wonderful work! The anniversary party is in a few days. Let's tell everyone the story of the Baicao Recipe together."
+quest.main5.title,校庆之夜,Anniversary Night
+quest.main5.desc,校庆晚会要开始了：先在社团舞台表演一次热热场，再到图书馆广场参加校庆晚会。,"The anniversary party is coming: perform once on the club stage to warm up, then join the party on the library plaza."
+quest.main5.offer,校庆晚会定了！先去社团舞台表演一次热热场（音乐社、配音社都行），然后到图书馆广场来找我。（主线，已自动接受）,"The anniversary party is on! Warm up with a performance at the club stage (band or dubbing club), then come find me on the library plaza. (Main story, accepted automatically)"
+quest.main5.step1,在社团舞台表演一次,Perform once on the club stage
+quest.main5.step2,到图书馆广场参加校庆晚会,Join the party on the library plaza
+quest.prompt.main5_party,参加校庆晚会,Join the party
+quest.main5.party,广场上灯都亮了。陈馆长把《百草笺》挂回了本草馆的展柜：「谢谢你，让老校长的方子回家了。」,"The plaza lights up. Curator Chen hangs the Baicao Recipe back in its case: “Thank you for bringing the president's recipe home.”"
+quest.main5.thanks,百草笺回家了！本学期主线到此结束，谢谢你一路帮忙。下学期见～（自由探索还有很多东西等你发现）,"The recipe is home! That's the end of this term's story. Thank you for everything. See you next term~ (there's still lots to discover on campus)"

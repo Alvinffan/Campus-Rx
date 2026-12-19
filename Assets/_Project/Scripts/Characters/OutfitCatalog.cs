@@ -170,6 +170,10 @@ namespace CampusRx.Characters
             P("roommate_grinder", FaceStyle.Studious, StandardSkin, 1f, "hair_buzz_black", "top_shirt_blue", "bottom_trousers_slate", "shoes_brown", glasses: "glasses_round", hand: "hand_book"),
             P("roommate_foodie", FaceStyle.Happy, StandardSkin, 1.28f, "hair_short_black", "top_sweater_orange", "bottom_trousers_grey", "shoes_white", hat: "hat_cap_red", hand: "hand_rice_bowl"),
             P("roommate_slacker", FaceStyle.Sleepy, StandardSkin, 1.1f, "hair_messy_brown", "top_bigtee_grey", "bottom_shorts_blue", "shoes_slippers_cyan"),
+            // Girls' room (player chose 女生): same three personalities, own looks.
+            P("roommate_f_grinder", FaceStyle.Studious, StandardSkin, 1f, "hair_straight_black", "top_shirt_blue", "bottom_trousers_slate", "shoes_brown", glasses: "glasses_round", hand: "hand_book"),
+            P("roommate_f_foodie", FaceStyle.Happy, StandardSkin, 1.18f, "hair_bob_brown", "top_sweater_orange", "bottom_skirt_navy", "shoes_white", hat: "hat_hair_flower", hand: "hand_rice_bowl"),
+            P("roommate_f_slacker", FaceStyle.Sleepy, StandardSkin, 1.05f, "hair_long_black", "top_bigtee_grey", "bottom_shorts_blue", "shoes_slippers_cyan"),
             P("teacher_pharma", FaceStyle.Strict, ElderSkin, 1f, "hair_bun_grey", "top_cardigan_wine", "bottom_longskirt_slate", "shoes_dark", glasses: "glasses_halfmoon", hand: "hand_pointer"),
             P("teacher_lab", FaceStyle.Neutral, StandardSkin, 1f, "hair_short_black", "top_labcoat", "bottom_trousers_dark", "shoes_dark", hat: "hat_goggles", hand: "hand_clipboard"),
             P("dorm_auntie", FaceStyle.Stern, ElderSkin, 1.12f, "hair_curly_dark", "top_apron_pink", "bottom_trousers_slate", "shoes_dark", hand: "hand_keys"),
@@ -233,12 +237,40 @@ namespace CampusRx.Characters
         }
 
         /// <summary>A random student outfit (for NPCs): same body, varied hair, campus-teal top shades, accessories.</summary>
-        public CharacterAppearance Random(System.Random rng)
+        /// <summary>Items only one gender wears in the Q版 style (long hair / skirts / hair clips read as girls; buzz cut, short and messy hair as boys).</summary>
+        public static bool Fits(OutfitItem item, CampusRx.Core.PlayerGender gender)
+        {
+            if (item == null) return false;
+            switch (item.style)
+            {
+                case OutfitStyle.HairLong: case OutfitStyle.HairStraightLong: case OutfitStyle.HairBob: case OutfitStyle.HairPonytail: case OutfitStyle.HairBun:
+                case OutfitStyle.TopDress: case OutfitStyle.BottomSkirt: case OutfitStyle.BottomLongSkirt: case OutfitStyle.ShoesFlats:
+                case OutfitStyle.HatHairClip: case OutfitStyle.HatHairFlower: case OutfitStyle.HatBowTop:
+                    return gender == CampusRx.Core.PlayerGender.Female;
+                case OutfitStyle.HairShort: case OutfitStyle.HairBuzz: case OutfitStyle.HairMessy: case OutfitStyle.HairCurly:
+                    return gender == CampusRx.Core.PlayerGender.Male;
+                default:
+                    return true;
+            }
+        }
+
+        /// <summary>A random student of either gender (picked from <paramref name="rng"/>).</summary>
+        public CharacterAppearance Random(System.Random rng) =>
+            Random(rng, rng.NextDouble() < 0.5 ? CampusRx.Core.PlayerGender.Male : CampusRx.Core.PlayerGender.Female);
+
+        /// <summary>A random student whose hair and clothes read as <paramref name="gender"/>.</summary>
+        public CharacterAppearance Random(System.Random rng, CampusRx.Core.PlayerGender gender)
         {
             T Pick<T>(IList<T> list) => list[rng.Next(list.Count)];
+            List<OutfitItem> For(OutfitSlot slot)
+            {
+                var all = InSlot(slot, true, true);
+                var fit = all.FindAll(i => Fits(i, gender));
+                return fit.Count > 0 ? fit : all;
+            }
             string Maybe(OutfitSlot slot, double chance)
             {
-                var list = InSlot(slot, true, true);
+                var list = For(slot);
                 return list.Count > 0 && rng.NextDouble() < chance ? Pick(list).id : "";
             }
             var topTint = studentTopShades.Length > 0 && rng.NextDouble() < 0.7 ? Pick(studentTopShades) : Color.clear;
@@ -247,10 +279,10 @@ namespace CampusRx.Characters
                 skin = skinTones.Length > 0 ? Pick(skinTones) : OutfitItem.Hex(StandardSkin),
                 face = Pick(new[] { FaceStyle.Smile, FaceStyle.Happy, FaceStyle.Cheerful, FaceStyle.Calm, FaceStyle.Sleepy, FaceStyle.Studious }),
                 build = 0.92f + (float)rng.NextDouble() * 0.18f,
-                hair = Pick(InSlot(OutfitSlot.Hair, true, true)).id,
-                top = Pick(InSlot(OutfitSlot.Top, true, true)).id,
-                bottom = Pick(InSlot(OutfitSlot.Bottom, true, true)).id,
-                shoes = Pick(InSlot(OutfitSlot.Shoes, true, true)).id,
+                hair = Pick(For(OutfitSlot.Hair)).id,
+                top = Pick(For(OutfitSlot.Top)).id,
+                bottom = Pick(For(OutfitSlot.Bottom)).id,
+                shoes = Pick(For(OutfitSlot.Shoes)).id,
                 hat = Maybe(OutfitSlot.Hat, 0.15),
                 glasses = Maybe(OutfitSlot.Glasses, 0.25),
                 hand = Maybe(OutfitSlot.Hand, 0.25),

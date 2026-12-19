@@ -37,6 +37,9 @@ namespace CampusRx.Editor.Campus
                 A("swan_friend", "swan.feed", 5, 0, 5f),
                 A("museum_buff", "museum.visit", 8, 0, 4f),
                 A("bookworm_job", "library.job", 3, 20, 3f),
+                A("herbalist", "collect.herbs.complete", 1, 0, 5f),
+                A("explorer", "collect.spots.complete", 1, 0, 5f),
+                A("recipe_home", "quest.completed.main_5", 1, 0, 8f),
             };
             var list = new List<Achievement>(config.achievements ?? new Achievement[0]);
             foreach (var d in defaults)

@@ -158,12 +158,13 @@ namespace CampusRx.Editor.Campus
             foreach (var s in specs)
                 footprints.Add(SpecCorners(s, 0f));
             // Lakeside pergola; its footprint keeps trees and props clear.
+            Vector2? pergolaCentre = null;
             var pergolaLake = water.FirstOrDefault(w => w.name == config.swanLake).pts;
             var pergolaTarget = specs.FirstOrDefault(sp => sp.id == config.pergolaFacingBuilding);
             if (pergolaLake != null && pergolaTarget != null)
             {
                 var pergolaFootprint = WaterBuilder.BuildLakePergola(env, pergolaLake, pergolaTarget.position, config, WaterBuilder.LoadMaterials(), meshes);
-                if (pergolaFootprint != null) footprints.Add(pergolaFootprint);
+                if (pergolaFootprint != null) { footprints.Add(pergolaFootprint); pergolaCentre = PolygonUtil.Centroid(pergolaFootprint); }
             }
             // 田径场: blue track, turf pitch, grandstand; basketball courts.
             var sportsFootprints = SportsGroundBuilder.Build(env, data, config, meshes);
@@ -222,6 +223,11 @@ namespace CampusRx.Editor.Campus
             PhoneSetup.Build(gameplay, systems);
             DeliverySetup.Build(gameplay, systems);
             WardrobeSetup.Build(gameplay, systems);
+            ExplorationSetup.Build(env, systems, new ExplorationSetup.Anchors
+            {
+                specs = specs, roads = roads.Select(r => r.pts).ToList(), water = water.Select(w => w.pts).ToList(), footprints = footprints,
+                pergola = pergolaCentre, sports = sportsCentre, cherry = config.cherryCentre * config.positionScale, gate = gateRoot,
+            }, meshes);
             QuestSetup.Build(gameplay, systems);
             NavigationSetup.Build(systems);
             ShopBuilder.Wire(shopPlaced, systems, inputActions);
@@ -467,7 +473,7 @@ namespace CampusRx.Editor.Campus
             return true;
         }
 
-        static bool InsideSpec(Vector2 p, BuildingSpec s, float margin)
+        internal static bool InsideSpec(Vector2 p, BuildingSpec s, float margin)
         {
             Vector3 local = Quaternion.Euler(0f, -s.yaw, 0f) * new Vector3(p.x - s.position.x, 0f, p.y - s.position.y);
             return Mathf.Abs(local.x) <= s.size.x * 0.5f + margin && Mathf.Abs(local.z) <= s.size.y * 0.5f + margin;

@@ -143,11 +143,73 @@ namespace CampusRx.Editor.Campus
                     };
                     q.reward = new QuestReward { mood = 8, favor = 5 };
                 }),
+                // ---- 主线「百草笺」(main story, auto-accepted; each chapter waits for the previous one) ----
+                Seed("Quest_Main1", q =>
+                {
+                    q.id = "main_1"; Text(q, "main1"); q.mainStory = true;
+                    q.phoneThread = PhoneThreads.Counselor; q.senderKey = "phone.sender.counselor";
+                    q.offerDay = 0; q.offerAt = new ClockTime(7, 5);
+                    q.steps = new[]
+                    {
+                        new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.main1.step1", eventId = "roommate.chat", count = 1 },
+                        new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.main1.step2", eventId = "class.attend", count = 1 },
+                        Place("quest.main1.step3", "museum", "quest.prompt.main1_visit", "quest.main1.visited"),
+                    };
+                    q.reward = new QuestReward { credits = 1, mood = 5 };
+                }),
+                Seed("Quest_Main2", q =>
+                {
+                    q.id = "main_2"; Text(q, "main2"); q.mainStory = true; q.requiresQuestId = "main_1";
+                    q.phoneThread = PhoneThreads.Curator; q.senderKey = "phone.sender.curator";
+                    q.offerDay = 1; q.offerAt = new ClockTime(9, 0);
+                    q.steps = new[] { new QuestStep { kind = QuestStepKind.Collect, objectiveKey = "quest.main2.step1", eventId = "pages", count = 4 } };
+                    q.reward = new QuestReward { money = 20, mood = 4 };
+                }),
+                Seed("Quest_Main3", q =>
+                {
+                    q.id = "main_3"; Text(q, "main3"); q.mainStory = true; q.requiresQuestId = "main_2";
+                    q.phoneThread = PhoneThreads.Curator; q.senderKey = "phone.sender.curator";
+                    q.offerDay = 2; q.offerAt = new ClockTime(9, 0);
+                    q.steps = new[]
+                    {
+                        new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.main3.step1", eventId = "library.study", count = 1 },
+                        Place("quest.main3.step2", "library", "quest.prompt.main3_archive", "quest.main3.archive"),
+                        new QuestStep { kind = QuestStepKind.Collect, objectiveKey = "quest.main3.step3", eventId = "pages", count = 8 },
+                    };
+                    q.reward = new QuestReward { credits = 1, money = 30, mood = 5 };
+                }),
+                Seed("Quest_Main4", q =>
+                {
+                    q.id = "main_4"; Text(q, "main4"); q.mainStory = true; q.requiresQuestId = "main_3";
+                    q.phoneThread = PhoneThreads.Curator; q.senderKey = "phone.sender.curator";
+                    q.offerDay = 3; q.offerAt = new ClockTime(8, 0);
+                    q.steps = new[]
+                    {
+                        new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.main4.step1", eventId = "class.attend.lab", count = 1 },
+                        Place("quest.main4.step2", "museum", "quest.prompt.main4_hand", "quest.main4.handed"),
+                    };
+                    q.reward = new QuestReward { credits = 1, mood = 5, favor = 3 };
+                }),
+                Seed("Quest_Main5", q =>
+                {
+                    q.id = "main_5"; Text(q, "main5"); q.mainStory = true; q.requiresQuestId = "main_4";
+                    q.phoneThread = PhoneThreads.Curator; q.senderKey = "phone.sender.curator";
+                    q.offerDay = 4; q.offerAt = new ClockTime(9, 0);
+                    q.steps = new[]
+                    {
+                        new QuestStep { kind = QuestStepKind.Event, objectiveKey = "quest.main5.step1", eventId = "club.perform", count = 1 },
+                        Place("quest.main5.step2", "library", "quest.prompt.main5_party", "quest.main5.party"),
+                    };
+                    q.reward = new QuestReward { credits = 2, money = 100, mood = 15, favor = 5 };
+                }),
+
             };
             EditorUtility.SetDirty(config);
 
             var service = systems.systems.AddComponent<QuestService>();
             service.Configure(systems.session, phone, save, config);
+            var collectibles = systems.systems.GetComponent<CampusRx.Exploration.CollectibleService>();
+            if (collectibles != null) service.SetCollectibles(collectibles);
             EditorUtility.SetDirty(service);
 
             // 抓偷外卖的人: the suspect loiters near the delivery rack during the quest's photo step.

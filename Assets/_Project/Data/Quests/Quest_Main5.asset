@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f763fa6adf03a4d1aa2b74c2d3a95ba0, type: 3}
+  m_Name: Quest_Main5
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Quests.QuestDefinition
+  id: main_5
+  titleKey: quest.main5.title
+  descriptionKey: quest.main5.desc
+  phoneThread: curator
+  senderKey: phone.sender.curator
+  offerTextKey: quest.main5.offer
+  offerDay: 4
+  offerAt:
+    hour: 9
+    minute: 0
+  mainStory: 1
+  requiresQuestId: main_4
+  steps:
+  - kind: 1
+    objectiveKey: quest.main5.step1
+    placeId: 
+    promptKey: 
+    doneToastKey: 
+    eventId: club.perform
+    count: 1
+  - kind: 0
+    objectiveKey: quest.main5.step2
+    placeId: library
+    promptKey: quest.prompt.main5_party
+    doneToastKey: quest.main5.party
+    eventId: 
+    count: 1
+  reward:
+    credits: 2
+    money: 100
+    mood: 15
+    energy: 0
+    favor: 5
+  thanksTextKey: quest.main5.thanks

@@ -18,6 +18,8 @@ namespace CampusRx.Quests
         [SerializeField] PhoneService phone;
         [SerializeField] SaveService saveService;
         [SerializeField] QuestConfig config;
+        [Tooltip("Collect steps read the found counts here (optional).")]
+        [SerializeField] CampusRx.Exploration.CollectibleService collectibles;
 
         readonly List<QuestProgress> progress = new List<QuestProgress>();
         readonly Dictionary<string, QuestDefinition> defs = new Dictionary<string, QuestDefinition>();
@@ -125,6 +127,7 @@ namespace CampusRx.Quests
                 var p = progress[i];
                 if (p.status != QuestStatus.NotOffered) continue;
                 var def = defs[p.id];
+                if (!string.IsNullOrEmpty(def.requiresQuestId) && Get(def.requiresQuestId)?.status != QuestStatus.Completed) continue;
                 bool due = now.Day > def.offerDay || (now.Day == def.offerDay && now.MinuteOfDay >= def.offerAt.Minutes);
                 if (due) Offer(p, def);
             }
@@ -136,6 +139,7 @@ namespace CampusRx.Quests
             phone.Post(def.phoneThread, def.senderKey, def.offerTextKey);
             session.Toast("quest.toast.offered", Loc.Get(def.titleKey));
             Changed?.Invoke();
+            if (def.mainStory) Accept(def.id);
         }
 
         // ------------------------------------------------------------------ player actions
@@ -151,6 +155,7 @@ namespace CampusRx.Quests
             session.Toast("quest.toast.accepted", Loc.Get(defs[id].titleKey));
             SyncWorld();
             Changed?.Invoke();
+            CheckCollect(p);
             return true;
         }
 
@@ -164,8 +169,28 @@ namespace CampusRx.Quests
             Advance(p);
         }
 
+        /// <summary>Collect steps finish as soon as enough of the set has been found (also finds made before the step).</summary>
+        void CheckCollect(QuestProgress p)
+        {
+            var step = CurrentStep(p);
+            if (p == null || p.status != QuestStatus.Active || step == null || step.kind != QuestStepKind.Collect || collectibles == null) return;
+            p.count = collectibles.Count(step.eventId);
+            if (p.count >= step.count) Advance(p);
+        }
+
         void OnWorldEvent(string eventId)
         {
+            if (eventId.StartsWith("collect.", StringComparison.Ordinal))
+                for (int i = 0; i < progress.Count; i++)
+                {
+                    var p = progress[i];
+                    var step = CurrentStep(p);
+                    if (p.status != QuestStatus.Active || step == null || step.kind != QuestStepKind.Collect || eventId != "collect." + step.eventId) continue;
+                    CheckCollect(p);
+                    if (p.status == QuestStatus.Active && CurrentStep(p) == step)
+                        session.Toast("quest.toast.progress", Loc.Get(step.objectiveKey), p.count, step.count);
+                    Changed?.Invoke();
+                }
             bool changed = false;
             for (int i = 0; i < progress.Count; i++)
             {
@@ -194,6 +219,7 @@ namespace CampusRx.Quests
             session.Toast("quest.toast.next", Loc.Get(def.steps[p.step].objectiveKey));
             SyncWorld();
             Changed?.Invoke();
+            CheckCollect(p);
         }
 
         void Complete(QuestProgress p, QuestDefinition def)
@@ -205,8 +231,10 @@ namespace CampusRx.Quests
             QuestEvents.Raise("quest.completed");
             if (!string.IsNullOrEmpty(def.thanksTextKey))
                 phone.Post(def.phoneThread, def.senderKey, def.thanksTextKey);
+            QuestEvents.Raise("quest.completed." + def.id);
             SyncWorld();
             Changed?.Invoke();
+            if (session.Clock != null) OnMinute(session.Clock.Now); // the next chapter may be waiting for this one
         }
 
         /// <summary>"+3 心情 · +2 人情" style summary for toasts and the phone.</summary>
@@ -302,6 +330,9 @@ namespace CampusRx.Quests
             spotStep = -1;
         }
 
+        /// <summary>Quest whose marker is up (null = none).</summary>
+        public string SpotQuestId => spot != null ? spotQuestId : null;
+
         /// <summary>Where the current marker is (tests / automation). False when there is none.</summary>
         public bool TryGetSpotPosition(out Vector3 position)
         {
@@ -340,6 +371,8 @@ namespace CampusRx.Quests
         }
 
 #if UNITY_EDITOR
+        public void SetCollectibles(CampusRx.Exploration.CollectibleService service) => collectibles = service;
+
         public void Configure(GameSession owner, PhoneService phoneService, SaveService save, QuestConfig settings)
         {
             session = owner; phone = phoneService; saveService = save; config = settings;

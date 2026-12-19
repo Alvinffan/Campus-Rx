@@ -17,8 +17,8 @@ namespace CampusRx.Phone
     /// </summary>
     public sealed class PhoneView : MonoBehaviour
     {
-        enum App { Timetable, Messages, Map, Quests, Achievements }
-        const int AppCount = 5;
+        enum App { Timetable, Messages, Map, Quests, Achievements, Collection }
+        const int AppCount = 6;
 
         [SerializeField] GameSession session;
         [SerializeField] PhoneService phone;
@@ -31,6 +31,7 @@ namespace CampusRx.Phone
         [SerializeField] CampusRx.Quests.QuestService quests;
         [Tooltip("Optional: the 成就 app.")]
         [SerializeField] CampusRx.Achievements.AchievementService achievements;
+        [SerializeField] CampusRx.Exploration.CollectibleService collectibles;
         int questIndex;
 
         readonly string[] weekdayKeys = { "weekday.0", "weekday.1", "weekday.2", "weekday.3", "weekday.4", "weekday.5", "weekday.6" };
@@ -286,6 +287,7 @@ namespace CampusRx.Phone
             int offered = QuestCount(CampusRx.Quests.QuestStatus.Offered);
             tabTexts[3].text = offered > 0 ? Loc.Get("phone.app.quests_new", offered) : Loc.Get("phone.app.quests");
             tabTexts[4].text = Loc.Get("phone.app.achievements");
+            tabTexts[5].text = Loc.Get("phone.app.collection");
 
             mapRoot.gameObject.SetActive(app == App.Map);
             switch (app)
@@ -295,6 +297,7 @@ namespace CampusRx.Phone
                 case App.Map: titleText.text = Loc.Get("phone.app.map"); bodyText.text = ""; RefreshMapLabels(now); UpdateMarker(); break;
                 case App.Quests: titleText.text = Loc.Get("phone.app.quests"); bodyText.text = QuestsText(); break;
                 case App.Achievements: titleText.text = AchievementsTitle(); bodyText.text = AchievementsText(); break;
+                case App.Collection: titleText.text = Loc.Get("phone.app.collection"); bodyText.text = CollectionText(); break;
             }
             keysText.text = Loc.Get(app == App.Messages ? (openThread == null ? "phone.keys_list" : "phone.keys_thread")
                 : app == App.Map ? "phone.keys_map" : app == App.Quests ? "phone.keys_quests" : "phone.keys_app");
@@ -561,8 +564,9 @@ namespace CampusRx.Phone
             questRows.Clear();
             if (quests == null) return;
             foreach (var status in new[] { CampusRx.Quests.QuestStatus.Active, CampusRx.Quests.QuestStatus.Offered, CampusRx.Quests.QuestStatus.Completed })
-                foreach (var q in quests.All)
-                    if (q.status == status) questRows.Add(q);
+                foreach (bool main in new[] { true, false }) // 主线 first
+                    foreach (var q in quests.All)
+                        if (q.status == status && (quests.Definition(q.id)?.mainStory ?? false) == main) questRows.Add(q);
             questIndex = questRows.Count == 0 ? 0 : Mathf.Clamp(questIndex, 0, questRows.Count - 1);
         }
 
@@ -599,6 +603,28 @@ namespace CampusRx.Phone
             return sb.ToString();
         }
 
+        string CollectionText()
+        {
+            if (collectibles == null || collectibles.Config == null) return Loc.Get("phone.collection.none");
+            sb.Clear();
+            foreach (var set in collectibles.Config.sets)
+            {
+                if (set == null) continue;
+                sb.Append(Loc.Get("phone.collection.set", Loc.Get("collect.set." + set.id), collectibles.Count(set.id), set.entries.Length)).Append('\n');
+                int col = 0;
+                foreach (var e in set.entries)
+                {
+                    if (e == null) continue;
+                    bool has = collectibles.Has(set.id, e.id);
+                    sb.Append(col == 0 ? "   " : "   ").Append(has ? "● " + Loc.Get($"collect.{set.id}.{e.id}") : "○ ???");
+                    if (++col == 4) { sb.Append('\n'); col = 0; }
+                }
+                if (col != 0) sb.Append('\n');
+            }
+            sb.Append(Loc.Get("phone.collection.hint"));
+            return sb.ToString();
+        }
+
         string QuestsText()
         {
             CollectQuestRows();
@@ -612,14 +638,16 @@ namespace CampusRx.Phone
                 if (def == null) continue;
                 bool sel = i == questIndex;
                 string state = Loc.Get("phone.quests.status." + q.status.ToString().ToLowerInvariant());
-                sb.Append(sel ? "▶ " : "   ").Append(Loc.Get(def.titleKey)).Append("  [").Append(state).Append("]\n");
+                sb.Append(sel ? "▶ " : "   ");
+                if (def.mainStory) sb.Append(Loc.Get("phone.quests.main_prefix"));
+                sb.Append(Loc.Get(def.titleKey)).Append("  [").Append(state).Append("]\n");
                 if (!sel) continue;
                 sb.Append("   ").Append(Loc.Get(def.descriptionKey)).Append('\n');
                 var step = quests.CurrentStep(q);
                 if (q.status == CampusRx.Quests.QuestStatus.Active && step != null)
                 {
                     sb.Append("   ").Append(Loc.Get("phone.quests.objective", Loc.Get(step.objectiveKey)));
-                    if (step.kind == CampusRx.Quests.QuestStepKind.Event && step.count > 1)
+                    if (step.kind != CampusRx.Quests.QuestStepKind.InteractAtPlace && step.count > 1)
                         sb.Append(" (").Append(q.count).Append('/').Append(step.count).Append(')');
                     sb.Append('\n');
                 }
@@ -639,6 +667,8 @@ namespace CampusRx.Phone
         }
 
         public void SetQuestService(CampusRx.Quests.QuestService service) => quests = service;
+
+        public void SetCollectibles(CampusRx.Exploration.CollectibleService service) => collectibles = service;
 #endif
     }
 }

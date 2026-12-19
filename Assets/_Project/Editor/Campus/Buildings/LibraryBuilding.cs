@@ -17,7 +17,7 @@ namespace CampusRx.Editor.Campus
         const int Stone = 0, StoneLight = 1, GlassDark = 2, GlassLight = 3, Paving = 4, DarkWall = 5, Metal = 6;
 
         const float PodiumHeight = 9f;      // two storeys of 4.5 m
-        const float TerraceHeight = 4.5f;   // top of the entrance steps
+        internal const float TerraceHeight = 4.5f;   // top of the entrance steps
         const float StepRise = 0.25f;
         const float TowerRowHeight = 4f;
         const int TowerRows = 5;

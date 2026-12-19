@@ -713,6 +713,48 @@ MonoBehaviour:
       glasses: 
       hand: 
       back: 
+  - id: roommate_f_grinder
+    look:
+      skin: {r: 1, g: 0.8784314, b: 0.78039217, a: 1}
+      face: 2
+      build: 1
+      hair: hair_straight_black
+      top: top_shirt_blue
+      topTint: {r: 0, g: 0, b: 0, a: 0}
+      bottom: bottom_trousers_slate
+      shoes: shoes_brown
+      hat: 
+      glasses: glasses_round
+      hand: hand_book
+      back: 
+  - id: roommate_f_foodie
+    look:
+      skin: {r: 1, g: 0.8784314, b: 0.78039217, a: 1}
+      face: 1
+      build: 1.18
+      hair: hair_bob_brown
+      top: top_sweater_orange
+      topTint: {r: 0, g: 0, b: 0, a: 0}
+      bottom: bottom_skirt_navy
+      shoes: shoes_white
+      hat: hat_hair_flower
+      glasses: 
+      hand: hand_rice_bowl
+      back: 
+  - id: roommate_f_slacker
+    look:
+      skin: {r: 1, g: 0.8784314, b: 0.78039217, a: 1}
+      face: 3
+      build: 1.05
+      hair: hair_long_black
+      top: top_bigtee_grey
+      topTint: {r: 0, g: 0, b: 0, a: 0}
+      bottom: bottom_shorts_blue
+      shoes: shoes_slippers_cyan
+      hat: 
+      glasses: 
+      hand: 
+      back: 
   - id: teacher_pharma
     look:
       skin: {r: 0.9843137, g: 0.84705883, b: 0.74509805, a: 1}

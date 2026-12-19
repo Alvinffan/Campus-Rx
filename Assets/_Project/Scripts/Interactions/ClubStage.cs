@@ -132,6 +132,7 @@ namespace CampusRx.Interactions
                 if (result.HasSummary)
                     session.Toast(result.summaryKey, result.summaryArgs);
                 QuestEvents.Raise("club." + clubId + ".perform");
+                QuestEvents.Raise("club.perform");
             });
             if (!started)
                 Debug.LogWarning($"[Campus Rx] Club '{clubId}': the rhythm game could not start.", this);

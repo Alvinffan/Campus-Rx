@@ -25,6 +25,8 @@ namespace CampusRx.Core
         public List<SavedPhoneMessage> phoneMessages = new List<SavedPhoneMessage>();
 
         [Header("Player outfit (v3)")]
+        [Tooltip("New-game choice: \"m\" or \"f\" (empty in old saves = boy).")]
+        public string playerGender = "";
         public bool hasPlayerLook;
         public CampusRx.Characters.CharacterAppearance playerLook;
 

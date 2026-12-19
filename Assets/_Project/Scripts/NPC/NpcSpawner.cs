@@ -32,6 +32,42 @@ namespace CampusRx.NPC
         int[] nameOrder;
 
         public IReadOnlyList<NpcAgent> Spawned => spawned;
+        readonly Dictionary<NpcAgent, int> spawnIndex = new Dictionary<NpcAgent, int>();
+
+        void OnEnable() { if (session != null) session.GenderChanged += RedressPlayerDorm; }
+        void OnDisable() { if (session != null) session.GenderChanged -= RedressPlayerDorm; }
+
+        /// <summary>The player picked a gender: re-dress everyone living in the player's dorm to match.</summary>
+        void RedressPlayerDorm()
+        {
+            if (outfits == null || population == null) return;
+            foreach (var npc in spawned)
+            {
+                if (npc == null || npc.HomeDormId != population.playerDormId) continue;
+                var rig = npc.GetComponent<CampusRx.Characters.CharacterRig>();
+                if (rig == null) continue;
+                int index = spawnIndex.TryGetValue(npc, out var i) ? i : 0;
+                rig.Apply(outfits.Random(new System.Random(index * 7919 + 17), session.Gender));
+                npc.SetRenderers(new List<Renderer>(rig.Renderers).ToArray());
+            }
+        }
+
+        /// <summary>Playtest: how many residents of the player's dorm read as <paramref name="gender"/> (hair / clothes).</summary>
+        public int CountPlayerDormResidents(PlayerGender gender, out int total)
+        {
+            total = 0;
+            int match = 0;
+            if (outfits == null || population == null) return 0;
+            foreach (var npc in spawned)
+            {
+                if (npc == null || npc.HomeDormId != population.playerDormId) continue;
+                var rig = npc.GetComponent<CampusRx.Characters.CharacterRig>();
+                if (rig == null || rig.Appearance == null) continue;
+                total++;
+                if (CampusRx.Characters.OutfitCatalog.Fits(outfits.Find(rig.Appearance.hair), gender)) match++;
+            }
+            return match;
+        }
 
         void Start()
         {
@@ -122,7 +158,10 @@ namespace CampusRx.NPC
             if (outfits != null && characterMaterial != null)
             {
                 var rig = go.AddComponent<CampusRx.Characters.CharacterRig>();
-                rig.Setup(outfits, characterMaterial, outfits.Random(rng), p.castShadows);
+                // Same-gender dorms: residents of the player's building match the player, the rest are mixed.
+                var look = outfits.Random(rng);
+                if (home == p.playerDormId) look = outfits.Random(new System.Random(index * 7919 + 17), session.Gender);
+                rig.Setup(outfits, characterMaterial, look, p.castShadows);
                 rig.Build();
                 go.AddComponent<CampusRx.Characters.CharacterAnimator>();
                 visuals = new List<Renderer>(rig.Renderers).ToArray();
@@ -169,6 +208,7 @@ namespace CampusRx.NPC
             var npc = go.AddComponent<NpcAgent>();
             npc.Initialize(session, p, routine, home, rng.Next(), visuals, bodyCollider);
             spawned.Add(npc);
+            spawnIndex[npc] = index;
             AddUmbrella(go, npc);
 
             if (talkConfig != null)

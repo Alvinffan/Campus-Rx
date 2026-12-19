@@ -747,7 +747,8 @@ namespace CampusRx.Editor.Automation
                     $"quest {id}: reward paid (money {money} -> {session.Stats.money}, favor {favor} -> {session.Stats.favor})");
                 Check(string.IsNullOrEmpty(def.thanksTextKey) || phone.Thread(def.phoneThread).Any(m => m.textKey == def.thanksTextKey), $"quest {id}: thank-you message");
             }
-            Check(!quests.TryGetSpotPosition(out _), "no quest marker left once all quests are done");
+            Check(!quests.TryGetSpotPosition(out _) || (quests.Definition(quests.SpotQuestId)?.mainStory ?? false),
+                $"no side-quest marker left once all side quests are done ({quests.SpotQuestId ?? "none"})");
         }
 
         IEnumerator RunWeeklyTest()
@@ -942,6 +943,88 @@ namespace CampusRx.Editor.Automation
             Check(session.Stats.credits > credits, $"lab game gives credits ({credits} -> {session.Stats.credits})");
         }
 
+        IEnumerator RunStoryAndExploration()
+        {
+            var col = Object.FindAnyObjectByType<CampusRx.Exploration.CollectibleService>();
+            var qs = Object.FindAnyObjectByType<CampusRx.Quests.QuestService>();
+            Check(col != null && qs != null, "collectible service and quest service exist");
+            if (col == null || qs == null) yield break;
+            var pickups = Object.FindObjectsByType<CampusRx.Exploration.Collectible>(FindObjectsSortMode.None);
+            var spots = Object.FindObjectsByType<CampusRx.Exploration.DiscoverySpot>(FindObjectsSortMode.None);
+            int pages = pickups.Count(p => p.SetId == "pages"), herbs = pickups.Count(p => p.SetId == "herbs");
+            Check(pages == col.Total("pages") && herbs == col.Total("herbs") && spots.Length == col.Total("spots"),
+                $"all collectibles placed (pages {pages}/{col.Total("pages")}, herbs {herbs}/{col.Total("herbs")}, spots {spots.Length}/{col.Total("spots")})");
+            var unreachable = pickups.Where(p => !NavMesh.SamplePosition(p.transform.position, out _, 1.6f, NavMesh.AllAreas)).Select(p => p.name).ToList();
+            Check(unreachable.Count == 0, $"every pickup stands on walkable ground ({(unreachable.Count == 0 ? "ok" : string.Join(", ", unreachable))})");
+            col.DebugReset();
+
+            // Main story chapter 1 (offered on day 0): chat, class, museum tour.
+            var m1 = qs.Get("main_1");
+            Check(m1 != null && m1.status != CampusRx.Quests.QuestStatus.NotOffered, $"主线 chapter 1 is offered on the first morning ({m1?.status})");
+            if (m1 != null && m1.status == CampusRx.Quests.QuestStatus.Active)
+            {
+                if (m1.step == 0) CampusRx.Quests.QuestEvents.Raise("roommate.chat");
+                if (m1.step == 1) CampusRx.Quests.QuestEvents.Raise("class.attend");
+                yield return 0.1f;
+                Check(m1.step == 2, $"chapter 1 goes on to the museum tour (step {m1.step})");
+                qs.UseSpot("main_1");
+            }
+            Check(m1 != null && m1.status == CampusRx.Quests.QuestStatus.Completed, $"chapter 1 completed ({m1?.status})");
+
+            // A page in the world: stand next to it and press E.
+            var page = pickups.FirstOrDefault(p => p.SetId == "pages");
+            if (page != null && StandFacing(page.transform.position, 1.2f))
+            {
+                yield return 0.4f;
+                yield return Screenshot("collect_page");
+                yield return PressKey(UnityEngine.InputSystem.Key.E);
+                yield return 0.2f;
+                Check(col.Count("pages") == 1 && page.Found, $"E picks up a recipe page ({col.Count("pages")})");
+            }
+            else Check(false, "could not stand next to a recipe page");
+
+            // Chapter 2 on day 1: pages found before it count; finding 4 completes it.
+            var m2 = qs.Get("main_2");
+            session.Clock.SetTime(new GameTime(Mathf.Max(1, session.Clock.Now.Day), 9 * 60 + 5));
+            yield return 0.2f;
+            Check(m2 != null && m2.status == CampusRx.Quests.QuestStatus.Active, $"chapter 2 is offered and auto-accepted on day 1 ({m2?.status})");
+            foreach (var p in pickups.Where(p => p.SetId == "pages" && !p.Found).Take(3)) col.Collect("pages", p.EntryId);
+            yield return 0.1f;
+            Check(m2 != null && m2.status == CampusRx.Quests.QuestStatus.Completed, $"4 pages complete chapter 2 ({m2?.status}, pages {col.Count("pages")})");
+
+            // A herb and a hidden view.
+            var herb = pickups.FirstOrDefault(p => p.SetId == "herbs");
+            if (herb != null && StandFacing(herb.transform.position, 1.2f))
+            {
+                yield return 0.3f;
+                yield return Screenshot("collect_herb");
+                herb.Interact(session);
+                Check(col.Count("herbs") == 1, "a herb specimen is collected");
+            }
+            var spot = spots.FirstOrDefault();
+            if (spot != null)
+            {
+                session.TeleportPlayer(spot.transform.position + Vector3.up * 0.1f, 0f);
+                yield return 1.0f;
+                Check(col.Count("spots") >= 1, $"walking to a hidden view discovers it ({spot.EntryId})");
+            }
+            var pv = Object.FindAnyObjectByType<CampusRx.Phone.PhoneView>();
+            if (pv != null)
+            {
+                pv.ShowApp(5);
+                yield return 0.3f;
+                yield return Screenshot("phone_collection");
+                pv.ShowApp(3);
+                yield return 0.3f;
+                yield return Screenshot("phone_quests_main");
+                pv.SetOpen(false);
+                yield return 0.2f;
+            }
+            var probe = new SaveData();
+            col.SendMessage("OnSaving", probe, SendMessageOptions.DontRequireReceiver);
+            Check(probe.flags.Count(f => f.StartsWith("collect.")) == col.Count("pages") + col.Count("herbs") + col.Count("spots"), "finds are saved");
+        }
+
         IEnumerator Run()
         {
             shot = 0; // static survives between playtests (domain reload is off)
@@ -952,6 +1035,64 @@ namespace CampusRx.Editor.Automation
                 yield break;
             var save = Object.FindAnyObjectByType<SaveService>();
             save?.DeleteSave();
+
+            // --- New game: 选择角色 (boy / girl). Play the girls' room checks, then go on as a boy. ---
+            var profile = Object.FindAnyObjectByType<CampusRx.Characters.PlayerProfile>();
+            var selectView = Object.FindAnyObjectByType<CampusRx.UI.CharacterSelectView>();
+            Check(profile != null && selectView != null, "player profile and character select screen exist");
+            if (profile != null && selectView != null)
+            {
+                if (selectView.IsOpen)
+                {
+                    Check(session.InputLocked, "character select locks player input");
+                    yield return Screenshot("character_select_boy");
+                    yield return PressKey(UnityEngine.InputSystem.Key.RightArrow);
+                    Check(selectView.Selected == PlayerGender.Female, $"→ picks the girl ({selectView.Selected})");
+                    yield return 0.3f;
+                    yield return Screenshot("character_select_girl");
+                    yield return PressKey(UnityEngine.InputSystem.Key.Enter);
+                    yield return 0.2f;
+                    Check(!selectView.IsOpen && session.Gender == PlayerGender.Female && !session.InputLocked, $"Enter confirms the girl ({session.Gender})");
+                }
+                else
+                {
+                    Debug.Log("[Smoke] a save was loaded: no character select screen; switching to the girl by hand");
+                    profile.Choose(PlayerGender.Female);
+                }
+                yield return 0.3f;
+                Check(Loc.Get("phone.sender.roommate2") == Loc.Get("phone.sender.roommate2#f"), $"girls' room: roommate names use the 'f' variant ({Loc.Get("phone.sender.roommate2")})");
+                var mates = Object.FindObjectsByType<CampusRx.Interactions.Roommate>(FindObjectsSortMode.None);
+                int girls = 0;
+                foreach (var m in mates)
+                {
+                    var rig = m.GetComponentInChildren<CampusRx.Characters.CharacterRig>();
+                    if (rig != null && rig.Catalog != null && CampusRx.Characters.OutfitCatalog.Fits(rig.Catalog.Find(rig.Appearance.hair), PlayerGender.Female)) girls++;
+                }
+                Check(mates.Length == 3 && girls == 3, $"girls' room: the three roommates are girls ({girls}/{mates.Length})");
+                var spawner = Object.FindAnyObjectByType<NpcSpawner>();
+                int residents = 0, sameGender = spawner != null ? spawner.CountPlayerDormResidents(PlayerGender.Female, out residents) : 0;
+                Check(residents > 0 && sameGender == residents, $"girls' building: every NPC living in the player's dorm is a girl ({sameGender}/{residents})");
+                var girlRig = session.Player != null ? session.Player.GetComponentInChildren<CampusRx.Characters.CharacterRig>() : null;
+                Check(girlRig != null && CampusRx.Characters.OutfitCatalog.Fits(girlRig.Catalog.Find(girlRig.Appearance.hair), PlayerGender.Female), "the player is dressed as a girl");
+                if (mates.Length > 0)
+                {
+                    var r = mates[0].transform.position;
+                    var camGo = new GameObject("_RoomShotCam");
+                    var cam = camGo.AddComponent<Camera>();
+                    cam.depth = 100f; cam.fieldOfView = 70f; cam.nearClipPlane = 0.05f;
+                    camGo.transform.position = r + mates[0].transform.forward * 0.9f + mates[0].transform.right * 0.6f + Vector3.up * 1.5f;
+                    camGo.transform.LookAt(r + Vector3.up * 0.8f);
+                    yield return 0.3f;
+                    yield return Screenshot("girls_room");
+                    Object.Destroy(camGo);
+                }
+                // The rest of the playtest plays the boy (and checks the switch back).
+                profile.Choose(PlayerGender.Male);
+                yield return 0.2f;
+                sameGender = spawner != null ? spawner.CountPlayerDormResidents(PlayerGender.Male, out residents) : 0;
+                Check(session.Gender == PlayerGender.Male && Loc.Get("phone.sender.roommate2") != Loc.Get("phone.sender.roommate2#f") && sameGender == residents,
+                    $"switching back to the boy restores names and the boys' building ({sameGender}/{residents})");
+            }
 
             // --- Clock runs ---
             var t0 = session.Clock.Now;
@@ -1545,6 +1686,9 @@ namespace CampusRx.Editor.Automation
                     Object.Destroy(camGo);
                 }
             }
+
+            // --- Free exploration + main story 「百草笺」 ---
+            yield return RunStoryAndExploration();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");

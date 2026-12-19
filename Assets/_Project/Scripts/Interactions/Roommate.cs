@@ -19,6 +19,9 @@ namespace CampusRx.Interactions
         [SerializeField] Transform seat;
         [SerializeField] Transform bed;
         [SerializeField] Transform body;
+        [Tooltip("Look when the player is a boy / a girl (girls' room).")]
+        [SerializeField] CampusRx.Characters.CharacterAppearance maleLook;
+        [SerializeField] CampusRx.Characters.CharacterAppearance femaleLook;
 
         int chattedDay = -1;
         int lineIndex;
@@ -39,11 +42,17 @@ namespace CampusRx.Interactions
                 OnMinute(subscribedClock.Now);
             }
             lineIndex = Random.Range(0, 100);
+            if (session != null)
+            {
+                session.GenderChanged += OnGenderChanged;
+                if (session.Gender != PlayerGender.Male) OnGenderChanged();
+            }
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
+            if (session != null) session.GenderChanged -= OnGenderChanged;
             if (subscribedClock == null) return;
             subscribedClock.MinuteChanged -= OnMinute;
             subscribedClock.Jumped -= OnJumped;
@@ -83,6 +92,7 @@ namespace CampusRx.Interactions
                 lineIndex++;
             }
             s.Toast("roommate.say", Loc.Get(nameKey), line);
+            CampusRx.Quests.QuestEvents.Raise("roommate.chat");
             int day = s.Clock != null ? s.Clock.Now.Day : 0;
             if (day != chattedDay && balance != null && balance.roommateChatFavor > 0)
             {
@@ -92,7 +102,6 @@ namespace CampusRx.Interactions
             }
         }
 
-#if UNITY_EDITOR
         CampusRx.Characters.CharacterRig rig;
         CampusRx.Characters.FaceStyle awakeFace;
         bool faceKnown;
@@ -110,9 +119,27 @@ namespace CampusRx.Interactions
             rig.Apply(look);
         }
 
-        public void Configure(GameSession owner, InteractionBalance settings, string name, string linePrefix, Transform seatPoint, Transform bedPoint, Transform bodyTransform)
+        /// <summary>Boys' or girls' room: dress as the player's gender (name and lines switch through the Loc "f" variant).</summary>
+        void OnGenderChanged()
+        {
+            if (session == null) return;
+            var look = session.Gender == PlayerGender.Female ? femaleLook : maleLook;
+            if (look == null || string.IsNullOrEmpty(look.top)) return;
+            if (rig == null && body != null) rig = body.GetComponentInChildren<CampusRx.Characters.CharacterRig>();
+            if (rig == null) return;
+            var l = look.Clone();
+            if (asleep) l.face = CampusRx.Characters.FaceStyle.Sleepy;
+            awakeFace = look.face;
+            faceKnown = true;
+            rig.Apply(l);
+        }
+
+#if UNITY_EDITOR
+        public void Configure(GameSession owner, InteractionBalance settings, string name, string linePrefix, Transform seatPoint, Transform bedPoint, Transform bodyTransform,
+            CampusRx.Characters.CharacterAppearance boyLook = null, CampusRx.Characters.CharacterAppearance girlLook = null)
         {
             session = owner; balance = settings; nameKey = name; lineKeyPrefix = linePrefix; seat = seatPoint; bed = bedPoint; body = bodyTransform;
+            maleLook = boyLook; femaleLook = girlLook;
         }
 #endif
     }

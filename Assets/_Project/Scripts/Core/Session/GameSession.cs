@@ -140,6 +140,19 @@ namespace CampusRx.Core
             ManualNavigationPoint = null;
         }
 
+        /// <summary>The player's gender (new-game choice, saved). Female switches the text variant to "f".</summary>
+        public PlayerGender Gender { get; private set; }
+        public event Action GenderChanged;
+
+        public void SetGender(PlayerGender gender)
+        {
+            Loc.Variant = gender == PlayerGender.Female ? "f" : "";
+            if (Gender == gender)
+                return;
+            Gender = gender;
+            GenderChanged?.Invoke();
+        }
+
         /// <summary>A full-screen UI (the phone) has focus: movement, camera and interaction pause, time keeps running.</summary>
         public bool UiOpen { get; private set; }
         public event Action<bool> UiOpenChanged;

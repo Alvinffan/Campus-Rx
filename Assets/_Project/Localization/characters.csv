@@ -125,3 +125,10 @@ outfit.hand_flowers,花束,Flowers
 outfit.hand_bag,小包,Handbag
 outfit.hand_pillow,枕头,Pillow
 outfit.hand_diploma,毕业证书,Diploma
+# New game: 选择角色 (Scripts/UI/CharacterSelectView)
+select.title,选择你的角色,Choose your character
+select.boy,男生,Boy
+select.girl,女生,Girl
+select.boy.desc,住明德苑 7 栋 404（男生宿舍）\n室友：老大、阿杰、小林,Room 404 in Mingde Dorm 7 (boys' building)\nRoommates: Big Bro, Jay and Lin
+select.girl.desc,住明德苑 7 栋 404（女生宿舍）\n室友：老大、阿洁、小林,Room 404 in Mingde Dorm 7 (girls' building)\nRoommates: Big Sis, Jie and Lin
+select.keys,← → 选择  ·  Enter 确定（之后可以在宿舍衣柜换装）,← → choose  ·  Enter confirm (change clothes later at the dorm wardrobe)

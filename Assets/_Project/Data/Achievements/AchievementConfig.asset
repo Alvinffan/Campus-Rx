@@ -189,3 +189,27 @@ MonoBehaviour:
     rewardMoney: 20
     rewardMood: 3
     secret: 0
+  - id: herbalist
+    titleKey: achievement.herbalist
+    descriptionKey: achievement.herbalist.desc
+    eventId: collect.herbs.complete
+    count: 1
+    rewardMoney: 0
+    rewardMood: 5
+    secret: 0
+  - id: explorer
+    titleKey: achievement.explorer
+    descriptionKey: achievement.explorer.desc
+    eventId: collect.spots.complete
+    count: 1
+    rewardMoney: 0
+    rewardMood: 5
+    secret: 0
+  - id: recipe_home
+    titleKey: achievement.recipe_home
+    descriptionKey: achievement.recipe_home.desc
+    eventId: quest.completed.main_5
+    count: 1
+    rewardMoney: 0
+    rewardMood: 8
+    secret: 0

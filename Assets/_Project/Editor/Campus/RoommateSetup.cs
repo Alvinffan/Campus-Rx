@@ -10,11 +10,11 @@ namespace CampusRx.Editor.Campus
     internal static class RoommateSetup
     {
         // Looks from the character sheet: 卷王 / 干饭人 / 摆烂大师.
-        static readonly (string nameKey, string lines, string preset)[] Roommates =
+        static readonly (string nameKey, string lines, string preset, string girlPreset)[] Roommates =
         {
-            ("phone.sender.roommate1", "roommate.boss", "roommate_grinder"),
-            ("phone.sender.roommate2", "roommate.jay", "roommate_foodie"),
-            ("phone.sender.roommate3", "roommate.lin", "roommate_slacker"),
+            ("phone.sender.roommate1", "roommate.boss", "roommate_grinder", "roommate_f_grinder"),
+            ("phone.sender.roommate2", "roommate.jay", "roommate_foodie", "roommate_f_foodie"),
+            ("phone.sender.roommate3", "roommate.lin", "roommate_slacker", "roommate_f_slacker"),
         };
 
         public static void Build(Transform props, List<(Transform seat, Transform bed)> spots, InteractionBalance balance, GameSession session)
@@ -23,7 +23,7 @@ namespace CampusRx.Editor.Campus
             {
                 var (seat, bed) = spots[i];
                 if (seat == null || bed == null) continue;
-                var (nameKey, lines, preset) = Roommates[i];
+                var (nameKey, lines, preset, girlPreset) = Roommates[i];
                 var root = new GameObject($"Roommate_{i + 1}");
                 root.transform.SetParent(props, false);
                 root.transform.SetPositionAndRotation(seat.position, seat.rotation);
@@ -40,7 +40,7 @@ namespace CampusRx.Editor.Campus
                 rig.Setup(catalog, GreyboxKit.CharacterMaterial(), catalog.Preset(preset), true);
 
                 var roommate = root.AddComponent<Roommate>();
-                roommate.Configure(session, balance, nameKey, lines, seat, bed, body);
+                roommate.Configure(session, balance, nameKey, lines, seat, bed, body, catalog.Preset(preset), catalog.Preset(girlPreset));
                 EditorUtility.SetDirty(roommate);
             }
         }

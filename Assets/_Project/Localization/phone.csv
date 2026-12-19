@@ -59,3 +59,8 @@ rollcall.rush_toast,还有{0}分钟！冲向{1}！,{0} min left! Run to {1}!
 rollcall.made_it,赶上了！{0}点到你的时候你刚好冲进门。,Made it! You burst in just as {0} reached your name.
 rollcall.made_it_chat,牛啊，踩点王！,"Wow, just in time. Legend!"
 phone.sender.roommate3,小林,Lin
+# Girls' room variants (player chose 女生): Loc prefers <key>#f
+phone.sender.roommate1#f,老大,Big Sis
+phone.sender.roommate2#f,阿洁,Jie
+phone.msg.welcome_dorm#f,姐妹们今晚一起去二食堂？顺便谁要是翘课记得群里吱一声，点名了我们帮你看着。,"Second canteen tonight, girls? And if anyone skips class, say so here. We'll watch out for roll call."
+rollcall.reply_proxy#f,姐妹帮我答个到，回头请你喝奶茶！,"Answer for me, sis. Bubble tea's on me!"
