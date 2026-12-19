@@ -88,6 +88,11 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 周测（2026-12-18）：`Scripts/Exams/WeeklyTest`（Game Systems 上，`Editor/Campus/WeeklyTestSetup` 接到每个教学楼座位 `ClassroomSeat.weeklyTest`）。从第 2 周起，每周五《药理学》那节课的随堂提问变成周测（5 题，`MiniGameRequest.mode = "exam"` / questionCount / hints）。本周每在图书馆自习一次，前面就多一题排除一个错误选项（最多 3 题）。成绩 A/B/C 给学分 / 心情，班长在班级群报成绩；前一天 20:00 班级群提醒；没去考试扣学分 + 辅导员消息。世界事件 `exam.taken` / `exam.ace`（成就 exam_ace、exam_regular）。设置 `Data/Exams/WeeklyTestConfig.asset`，存 SaveData.flags `weeklytest.*`，文字 `Localization/exams.csv` + quiz.csv 的 `quiz.exam_*`。
 - 成就（2026-12-18）：`Scripts/Achievements/AchievementService`（Game Systems 上）按世界事件（QuestEvents）计数，达到次数解锁 → Toast + 奖励（钱 / 心情），手机新增「成就」应用（★ 已解锁 / ☆ 未解锁，秘密成就未解锁时显示 ???）。15 个成就由 `Editor/Campus/AchievementSetup` 写入 `Data/Achievements/AchievementConfig.asset`（按 id 追加，Inspector 改动保留），计数存 SaveData.flags `ach.<事件>=n`。`QuestService` 完成任务时发 `quest.completed`，骑车发 `bike.ride`。文字 `Localization/achievements.csv`。
 - 校园广播站（2026-12-18）：`Scripts/UI/CampusBroadcast`，按 `Data/Core/BroadcastConfig.asset` 的时间（7:30 / 12:10 / 18:00）放提示音 + 底部字幕：开场、下一节课（早）、食堂推荐（午）、社团舞台（晚）、未接的求助任务、随机校园新闻、结束语。玩家忙（上课 / 睡觉）时最多等 maxDelaySeconds，否则跳过。文字 `Localization/broadcast.csv`。
+- 宿舍门口修复（2026-12-19）：楼门口那块「木板」是一楼走廊前墙的护墙板横穿门洞，现在在门洞处断开（`Dorm/DormShell.cs` EntranceHalf）；大厅地面透出草地是 `DormMeshBatch` 三角形绕序反了，已修。明德苑 5 栋 / 6 栋（dorm_b / dorm_c）也能进（只有大厅 / 走廊 / 楼梯，房间太窄的楼不放家具），只有玩家宿舍楼生成 309 房间。
+- 男女角色（2026-12-19）：新游戏开局「选择你的角色」（`UI/CharacterSelectView`，← → Enter，设置 `Data/UI/CharacterSelectConfig.asset`，选择时镜头拉近转到正面），`Characters/PlayerProfile` 存档 SaveData.playerGender。女生：同一栋明德苑 7 栋变女生楼，室友换成女生预设（OutfitCatalog `roommate_f_*`），楼内住的 NPC 按玩家性别穿衣（`NpcSpawner.RedressPlayerDorm`）。文字差异用本地化变体：`Loc.Variant = "f"` 时 `Loc.Get(key)` 先找 `key#f`（例如 phone.csv 里室友名字、宿舍群消息）。
+- 主线剧情「百草笺」（2026-12-19）：5 章，`QuestDefinition.mainStory`（自动接受、手机任务里排最前）+ `requiresQuestId`（前一章完成才开始），在 `Editor/Campus/QuestSetup.cs` 的 Quest_Main1–5；本草馆馆长（手机联系人 curator）请你找回散落校园的 8 页《百草笺》手稿，穿插上课、实验课、图书馆、社团舞台。任务步骤新增 Collect（收集某一套收藏品 n 件）。文字 quests.csv。
+- 自由探索收集（2026-12-19）：`Scripts/Exploration/`：手稿残页 8 张（楼后角落）、药用植物标本 10 种（路边草丛，每种带一句药学小知识）、校园风景点 6 处（走到附近自动「发现」）。`Editor/Campus/ExplorationSetup.cs` 生成位置，配置 `Data/Exploration/CollectibleConfig.asset`，手机新增「收藏」应用，集齐有奖励和成就（本草学徒 / 校园漫步者），存 SaveData.flags `collect.*`，文字 collect.csv。
+- 画面写实化第二步（2026-12-19）：`Editor/Art/RealisticLook.cs`（菜单 Campus Rx → Art → Apply Realistic Look，生成校园时自动跑），数值在 `Data/Art/RealisticLook.asset`：ACES 色调映射、曝光 / 对比 / 色温、Bloom、暗角、SSAO、阴影距离 80 m 4 级级联。墙面细节层 `Editor/Art/SurfaceDetail.cs`：URP Lit 细节贴图（ambientCG 抹灰 / 混凝土，`Art/Textures/Walls/`），哪些材质用哪种在 RealisticLook.asset 的 detailRules；生成校园时给这些材质的网格重算「米」为单位的 UV。**环境光修复**：URP 不会因为改了 trilight 颜色就更新环境光探针，之前阴影里几乎全黑；现在 `Core/World/TrilightProbe` 自己算球谐并设 `RenderSettings.ambientProbe`（DayLighting 每帧、编辑器截图前都会设）。另外 ShadowsMidtonesHighlights 的轨迹球是以 (1,1,1) 为中性的乘数，不能填 0。
 - 小游戏场景搭建共用 `Editor/MiniGames/MiniGameSceneKit.cs`（注意：NewScene 会卸载之前加载的资源，配置要在回调里重新 Load）。
 - 用户决定（2026-12-18）：
   - 楼名全部用虚构名（风格类似「求知楼 / 文轩苑」）：明德苑 7 栋、知行苑 1 栋、弘毅苑 2 栋、致远楼、博济实验楼、本草馆、明镜湖。代码 / OsmCampusConfig 里的真实楼名只用于匹配 OSM 数据，玩家看不到；玩家可见文字只在 CSV 里改。
@@ -106,3 +111,19 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 5. 打开 `Scenes/Campus.unity` 点 Play。
 6. Claude Code 自动化脚本在 `Tools/claude/`：`ucompile.sh`（编译并报错）、`ubridge.sh "<命令>"`（发 EditorBridge 命令并等结果）、`uq.sh`（多个 agent 共用编辑器时排队加锁）、`offline_compile.py`（Unity 不响应时用 Unity 自带的 Roslyn 离线类型检查两个程序集，结果 `OFFLINE COMPILE: OK/FAILED`）。EditorBridge 会把 `Temp/EditorBridge/state.txt` 写成 playing/idle；播放中存在 `Temp/EditorBridge/stop` 文件时自动退出播放模式（ubridge/ucompile 会自动用它）。路径都相对仓库，换机器直接能用。
 7. 建议在 Unity Preferences → General → Script Changes While Playing 选「Recompile After Finished Playing」，避免播放时改脚本导致每帧报错刷爆日志。
+
+## 给用户的汇总（Claude 自动工作期间，2026-12-19 起，回来先看这里）
+
+已完成并推送（每项都跑过 Smoke Tests + 全流程 playtest）：
+1. 宿舍门口的「木板」去掉了（是护墙板横穿门洞）；大厅地面透草地也修了。
+2. 开局选男 / 女生；女生有 3 个新室友（大姐 / 阿洁 / 小林），宿舍楼和楼内 NPC 跟玩家同性。之后可以在衣柜换装。
+3. 主线剧情「百草笺」5 章 + 探索收集（8 页手稿、10 种药用植物、6 个风景点），手机里有「收藏」应用。
+4. 画面：ACES 色调、SSAO、更远的阴影、墙面抹灰 / 混凝土细节；修了一个大问题——阴影一直是死黑（环境光探针没更新 + 调色参数用错）。现在阴影里能看清东西。
+
+需要你回来决定 / 注意：
+- 超市位置：在明德苑 7 栋（宿舍）附近、往操场方向的空地上，手机地图有「超市」标注；驿站在超市左边。
+- 主线任务的地点标记：同一时间只显示一个地点标记，有支线任务在做时主线的标记会先隐藏（任务列表里仍能看到）。
+- 自动 playtest 偶尔会因为 Unity 窗口失去键盘焦点而大量失败（按键没被收到），重跑就过，不是游戏 bug。
+- 修了一个会导致正式打包失败的问题：Roommate.cs 里 `#if UNITY_EDITOR` 包住了运行时方法。
+- 写实人物：还没做，人物保持 Q 版（按你的要求，回来再看要不要试）。
+- 楼的细节（外立面、内部）按你说的等你回来再改。

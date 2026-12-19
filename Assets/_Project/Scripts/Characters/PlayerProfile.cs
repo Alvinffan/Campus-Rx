@@ -37,6 +37,22 @@ namespace CampusRx.Characters
             save.Loaded -= OnLoaded;
         }
 
+        float savedRadius, savedPitch;
+
+        void LateUpdate()
+        {
+            // Kept every frame while choosing: spawn placement can still turn the player after Start.
+            if (previewCamera) FacePlayer();
+        }
+
+        /// <summary>World-space orbit: camera = target + Euler(pitch, axis, 0) * back, so axis = player yaw + 180 looks at the face.</summary>
+        void FacePlayer()
+        {
+            if (orbit == null || session == null || session.Player == null) return;
+            orbit.HorizontalAxis.Value = Mathf.Repeat(session.Player.eulerAngles.y, 360f) - 180f;
+        }
+        bool previewCamera;
+
         IEnumerator Start()
         {
             yield return null; // SaveService loads in its own Start
@@ -44,7 +60,14 @@ namespace CampusRx.Characters
             if (selectView == null) { Chosen = true; yield break; }
             // Swing the camera round to the player's front so the preview shows the face, not the backpack.
             if (orbit != null && session.Player != null)
-                orbit.HorizontalAxis.Value = Mathf.Repeat(session.Player.eulerAngles.y, 360f) - (session.Player.eulerAngles.y > 180f ? 360f : 0f);
+            {
+                FacePlayer();
+                savedRadius = orbit.Radius;
+                savedPitch = orbit.VerticalAxis.Value;
+                orbit.Radius = config != null ? config.previewCameraDistance : savedRadius;
+                orbit.VerticalAxis.Value = config != null ? config.previewCameraPitch : savedPitch;
+                previewCamera = true;
+            }
             selectView.Open(session.Gender, Preview, Choose);
         }
 
@@ -61,6 +84,12 @@ namespace CampusRx.Characters
             Preview(g);
             session.SetGender(g);
             Chosen = true;
+            if (previewCamera && orbit != null)
+            {
+                orbit.Radius = savedRadius;
+                orbit.VerticalAxis.Value = savedPitch;
+                previewCamera = false;
+            }
         }
 
         void OnSaving(SaveData data) => data.playerGender = session != null && session.Gender == PlayerGender.Female ? "f" : "m";

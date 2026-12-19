@@ -12,14 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3ee83e5448d64ab8976a1576646a9f7, type: 3}
   m_Name: CharacterSelectConfig
   m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.UI.CharacterSelectConfig
-  cardSize: {x: 520, y: 250}
-  cardGap: 60
-  bottomMargin: 90
+  cardSize: {x: 440, y: 260}
+  cardGap: 700
+  bottomMargin: 200
+  previewCameraDistance: 4.5
+  previewCameraPitch: 6
   titleFontSize: 46
   cardTitleFontSize: 44
   cardTextFontSize: 24
   hintFontSize: 24
-  dimColor: {r: 0.05, g: 0.07, b: 0.1, a: 0.35}
+  dimColor: {r: 0.05, g: 0.07, b: 0.1, a: 0.2}
   cardColor: {r: 1, g: 0.98, b: 0.95, a: 0.92}
   selectedColor: {r: 0.53, g: 0.83, b: 0.77, a: 0.97}
   textColor: {r: 0.2, g: 0.22, b: 0.26, a: 1}

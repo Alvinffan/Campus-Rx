@@ -609,7 +609,17 @@ namespace CampusRx.Editor.Automation
         internal static void Shoot(Camera cam, Vector3 from, Vector3 lookAt, string file)
         {
             cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(lookAt - from));
+            if (!Application.isPlaying) MorningAmbient();
             Render(cam, 1280, 720, file);
+        }
+
+        /// <summary>Edit mode has no DayLighting running: give the shot the game's 10:00 ambient probe.</summary>
+        static void MorningAmbient()
+        {
+            var day = AssetDatabase.LoadAssetAtPath<CampusRx.Core.DayLightingConfig>("Assets/_Project/Data/Core/DayLightingConfig.asset");
+            if (day == null) return;
+            const float t = 10f / 24f;
+            CampusRx.Core.TrilightProbe.Apply(day.ambientSky.Evaluate(t), day.ambientEquator.Evaluate(t), day.ambientGround.Evaluate(t));
         }
 
         static Bounds WorldBounds()

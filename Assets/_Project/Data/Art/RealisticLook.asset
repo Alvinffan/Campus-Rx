@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acb82525329da49629ce32153521f2ac, type: 3}
+  m_Name: RealisticLook
+  m_EditorClassIdentifier: CampusRx.Editor::CampusRx.Editor.Art.RealisticLookSettings
+  aces: 1
+  postExposure: 0.4
+  contrast: 6
+  saturation: 6
+  temperature: 6
+  tint: 0
+  shadowTint: {r: 0, g: 0.01, b: 0.03, a: 1}
+  highlightTint: {r: 0.03, g: 0.015, b: -0.02, a: 1}
+  bloomIntensity: 0.35
+  bloomThreshold: 1
+  bloomScatter: 0.7
+  vignette: 0.2
+  aoIntensity: 0.75
+  aoRadius: 0.6
+  aoDirectLighting: 0.3
+  aoFalloff: 60
+  shadowDistance: 80

@@ -223,6 +223,7 @@ namespace CampusRx.Editor.Campus
             PhoneSetup.Build(gameplay, systems);
             DeliverySetup.Build(gameplay, systems);
             WardrobeSetup.Build(gameplay, systems);
+            CampusRx.Editor.Art.RealisticLook.Apply();
             ExplorationSetup.Build(env, systems, new ExplorationSetup.Anchors
             {
                 specs = specs, roads = roads.Select(r => r.pts).ToList(), water = water.Select(w => w.pts).ToList(), footprints = footprints,
@@ -326,6 +327,16 @@ namespace CampusRx.Editor.Campus
                 foreach (Transform b in buildingsRoot)
                         mergedCount += MeshMerger.Merge(b, meshes, refs);
                 Debug.Log($"[Campus Rx] Merged {mergedCount} static decorative renderers in buildings.");
+            }
+            {
+                // Wall grain (detail maps) needs metre UVs on the plain-colour wall meshes.
+                var detailMats = CampusRx.Editor.Art.SurfaceDetail.ApplyMaterials(CampusRx.Editor.Art.RealisticLook.Settings);
+                var cubeCache = new Dictionary<(Mesh, Vector3Int), Mesh>();
+                var done = new HashSet<Mesh>();
+                int uvCount = 0;
+                foreach (var go in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+                    uvCount += CampusRx.Editor.Art.SurfaceDetail.ApplyUVs(go.transform, detailMats, meshes, cubeCache, done);
+                Debug.Log($"[Campus Rx] Wall detail: {detailMats.Count} materials, {uvCount} meshes with metre UVs ({cubeCache.Count} cube sizes).");
             }
             // Interiors and other builders may make meshes without registering them; anything not yet an
             // asset would otherwise be written inline into Campus.unity (tens of MB), so sweep them up here.

@@ -102,9 +102,7 @@ namespace CampusRx.Core
                 sun.color = config.sunColor.Evaluate(t);
                 sun.shadows = intensity > 0.02f && GameSettings.Shadows ? LightShadows.Soft : LightShadows.None;
             }
-            RenderSettings.ambientSkyColor = Grey(config.ambientSky.Evaluate(t));
-            RenderSettings.ambientEquatorColor = Grey(config.ambientEquator.Evaluate(t));
-            RenderSettings.ambientGroundColor = Grey(config.ambientGround.Evaluate(t));
+            TrilightProbe.Apply(Grey(config.ambientSky.Evaluate(t)), Grey(config.ambientEquator.Evaluate(t)), Grey(config.ambientGround.Evaluate(t)));
             RenderSettings.fogColor = Grey(config.fogColor.Evaluate(t));
             if (skyMaterial != null)
             {

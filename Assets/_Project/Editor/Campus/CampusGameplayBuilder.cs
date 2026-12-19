@@ -113,7 +113,12 @@ namespace CampusRx.Editor.Campus
                 var lighting = RenderSettings.sun.gameObject.AddComponent<DayLighting>();
                 GreyboxKit.SetRef(lighting, "clock", result.clock);
                 GreyboxKit.SetRef(lighting, "sun", RenderSettings.sun);
-                GreyboxKit.SetRef(lighting, "config", GreyboxKit.LoadOrCreate<DayLightingConfig>(GreyboxKit.Root + "/Data/Core/DayLightingConfig.asset"));
+                var dayConfig = GreyboxKit.LoadOrCreate<DayLightingConfig>(GreyboxKit.Root + "/Data/Core/DayLightingConfig.asset");
+                GreyboxKit.SetRef(lighting, "config", dayConfig);
+                // Edit-mode ambient = the game's mid-morning trilight, so scene-view and screenshots match play mode
+                // (the scene default was dim skybox ambient, which turned every shadow black in shots).
+                const float previewT = 10f / 24f;
+                TrilightProbe.Apply(dayConfig.ambientSky.Evaluate(previewT), dayConfig.ambientEquator.Evaluate(previewT), dayConfig.ambientGround.Evaluate(previewT));
                 var lamps = ctx.campusRoot.GetComponentsInChildren<MeshRenderer>(true)
                     .Where(r => r.sharedMaterial != null && r.sharedMaterial.name == "M_Prop_LampGlow").ToArray();
                 var so = new SerializedObject(lighting);
