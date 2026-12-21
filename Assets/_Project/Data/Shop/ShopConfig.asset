@@ -175,6 +175,15 @@ MonoBehaviour:
     mood: 0
     outfitId: 
     unlockQuest: 
+  - id: drone
+    nameKey: shop.item.drone
+    noteKey: shop.note_drone
+    kind: 3
+    price: 260
+    energy: 0
+    mood: 0
+    outfitId: 
+    unlockQuest: 
   open:
     hour: 7
     minute: 0

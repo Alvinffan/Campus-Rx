@@ -1312,6 +1312,70 @@ namespace CampusRx.Editor.Automation
             rep.DebugReset();
         }
 
+        IEnumerator RunDrone()
+        {
+            var pilot = Object.FindAnyObjectByType<CampusRx.Exploration.DronePilot>();
+            var shopSvc = Object.FindAnyObjectByType<CampusRx.Shop.ShopService>();
+            var collect = Object.FindAnyObjectByType<CampusRx.Exploration.CollectibleService>();
+            var shopCfg = UnityEditor.AssetDatabase.LoadAssetAtPath<CampusRx.Shop.ShopConfig>("Assets/_Project/Data/Shop/ShopConfig.asset");
+            Check(pilot != null && shopSvc != null && collect != null && shopCfg != null, "drone: pilot, shop and collectibles present");
+            if (pilot == null || shopSvc == null || collect == null || shopCfg == null) yield break;
+            var cfg = pilot.Config;
+            session.Clock.SetTime(new GameTime(session.Clock.Now.Day + 1, 10 * 60));
+            if (!session.Campus.TryGet("library", out var lib)) yield break;
+            var outDir = lib.Entrance - lib.Inside; outDir.y = 0f; outDir = outDir.normalized;
+            session.TeleportPlayer(lib.Entrance + outDir * 10f + Vector3.up * 0.1f, Quaternion.LookRotation(-outDir).eulerAngles.y);
+            yield return 0.5f;
+            if (!shopSvc.Owns(cfg.shopItemId))
+                Check(!pilot.Launch() && !pilot.Flying, "no drone before buying one");
+            var item = System.Array.Find(shopCfg.items, i => i != null && i.id == cfg.shopItemId);
+            session.ModifyStats(money: 400);
+            var bought = shopSvc.Buy(item);
+            Check(bought == CampusRx.Shop.ShopService.BuyResult.Bought || bought == CampusRx.Shop.ShopService.BuyResult.AlreadyOwned, $"the drone is on sale at the campus shop ({bought})");
+            pilot.DebugSetBattery(1f);
+            Check(pilot.Launch() && pilot.Flying && session.UiOpen, "G launches the drone outdoors and the player stands still");
+            yield return 2.5f; // camera blend
+            yield return Screenshot("drone_launch");
+
+            // Climb high, back off from the library and aim the camera at it.
+            var target = pilot.TargetPosition("library");
+            Check(target.HasValue, "the library is a photo target");
+            if (!target.HasValue) { pilot.Land(null); yield break; }
+            for (int k = 0; k < 90; k++) pilot.Steer(Vector2.zero, Vector2.zero, 1f, 0.1f);
+            for (int k = 0; k < 40; k++) pilot.Steer(new Vector2(0f, -1f), Vector2.zero, 0.3f, 0.1f); // fly backwards (away from the library)
+            void Aim()
+            {
+                var to = target.Value - pilot.Drone.position;
+                float wantYaw = Quaternion.LookRotation(new Vector3(to.x, 0f, to.z)).eulerAngles.y;
+                float wantPitch = Mathf.Atan2(-to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+                pilot.Steer(Vector2.zero, new Vector2(Mathf.DeltaAngle(pilot.Yaw, wantYaw), pilot.Pitch - wantPitch), 0f, 0.001f);
+            }
+            Aim();
+            yield return 0.4f;
+            Aim();
+            float height = pilot.Drone.position.y - target.Value.y;
+            Check(height >= cfg.photoMinHeight && pilot.FramedTarget == "library", $"the library is framed from {height:0} m up ({pilot.FramedTarget})");
+            yield return Screenshot("drone_library");
+            int before = collect.Count(cfg.photoSetId);
+            Check(pilot.TakePhoto() && collect.Count(cfg.photoSetId) == before + 1 && collect.Has(cfg.photoSetId, "library"), "F photographs the library into the aerial set");
+            Check(!pilot.TakePhoto(), "the same landmark only counts once");
+
+            // Range limit.
+            for (int k = 0; k < 600; k++) pilot.Steer(new Vector2(0f, 1f), Vector2.zero, 0f, 0.1f);
+            var off = pilot.Drone.position - session.Player.position; off.y = 0f;
+            Check(off.magnitude <= cfg.maxRange + 0.5f, $"the drone stays within range ({off.magnitude:0} m <= {cfg.maxRange:0})");
+            yield return 0.2f;
+            yield return Screenshot("drone_high");
+
+            // Empty battery brings it back; a flat battery cannot take off.
+            pilot.DebugSetBattery(0.001f);
+            yield return 0.3f;
+            Check(!pilot.Flying && !session.UiOpen, "an empty battery lands the drone");
+            Check(!pilot.Launch(), "a flat drone has to recharge first");
+            pilot.DebugSetBattery(1f);
+            yield return 1.5f;
+        }
+
         IEnumerator RunGraduation()
         {
             var grad = Object.FindAnyObjectByType<CampusRx.Exams.GraduationService>();
@@ -2404,6 +2468,7 @@ namespace CampusRx.Editor.Automation
             yield return RunFinalExam();
             yield return RunArtGala();
             yield return RunGraduation();
+            yield return RunDrone();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");

@@ -215,6 +215,10 @@ MonoBehaviour:
     groupId: artists
     delta: 3
     maxPerDay: 0
+  - eventId: collect.aerial
+    groupId: artists
+    delta: 2
+    maxPerDay: 0
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

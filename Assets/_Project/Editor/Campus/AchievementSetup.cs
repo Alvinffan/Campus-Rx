@@ -39,6 +39,7 @@ namespace CampusRx.Editor.Campus
                 A("bookworm_job", "library.job", 3, 20, 3f),
                 A("herbalist", "collect.herbs.complete", 1, 0, 5f),
                 A("explorer", "collect.spots.complete", 1, 0, 5f),
+                A("aerial", "collect.aerial.complete", 1, 0, 5f),
                 A("recipe_home", "quest.completed.main_5", 1, 0, 8f),
                 A("popular", "rep.friendly", 3, 30, 6f),
                 A("movie_night", "weekend.movie", 1, 0, 3f),

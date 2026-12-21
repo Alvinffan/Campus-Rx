@@ -7,6 +7,7 @@ phone.collection.hint,在校园里到处走走：发光的东西可以按 E 拾�
 collect.set.pages,百草笺残页,Baicao Recipe pages
 collect.set.herbs,药草标本,Herb specimens
 collect.set.spots,校园秘境,Hidden views
+collect.set.aerial,校园航拍,Aerial photos
 collect.prompt.pages,捡起残页,Pick up the page
 collect.prompt.herbs,采集标本,Collect the specimen
 collect.prompt.spots,发现,Discover
@@ -16,6 +17,15 @@ collect.found.spots,发现校园秘境：{0}（{1}/{2}）,Hidden view: {0} ({1}/
 collect.complete.pages,百草笺残页全部找齐！（+¥{0}）,All recipe pages found! (+¥{0})
 collect.complete.herbs,十种药草标本全部集齐，可以做一本标本册了！（+¥{0}）,All ten herb specimens! Enough for a herbarium. (+¥{0})
 collect.complete.spots,校园秘境全部发现！你比大多数学长学姐都熟悉校园了。（+¥{0}）,All hidden views found! You know campus better than most seniors. (+¥{0})
+collect.found.aerial,航拍成功：{0}（{1}/{2}）,Aerial photo: {0} ({1}/{2})
+collect.complete.aerial,校园地标全部航拍完成，可以做成一本校园相册了！（+¥{0}）,"Every landmark photographed from the air: enough for a campus album! (+¥{0})"
+collect.aerial.lake,明镜湖全景,明镜湖 from above
+collect.aerial.library,图书馆,The library
+collect.aerial.sports,田径场,The sports ground
+collect.aerial.cherry,樱花林,The cherry grove
+collect.aerial.gate,南门,The south gate
+collect.aerial.teaching,致远楼教学区,致远楼 teaching block
+collect.aerial.museum,本草馆,The herbal museum
 collect.pages.p1,第一页,Page 1
 collect.pages.p2,第二页,Page 2
 collect.pages.p3,第三页,Page 3

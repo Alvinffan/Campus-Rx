@@ -1,0 +1,18 @@
+key,zh-Hans,en
+# 无人机航拍 (Scripts/Exploration/DronePilot)
+drone.need_buy,还没有无人机：校园超市有卖,No drone yet: the campus shop sells one
+drone.no_indoors,室内不能飞无人机，到外面再试,You can't fly the drone indoors: go outside first
+drone.charging,无人机电量 {0}%，正在充电，稍等一会儿,Drone battery {0}%: still charging
+drone.launched,无人机起飞！,Drone up!
+drone.landed,无人机回到手上,The drone is back in your hands
+drone.low_battery,电量不足，准备返航吧,"Battery low, time to head back"
+drone.battery_empty,电量耗尽，无人机自动返航,"Battery empty, the drone flies back by itself"
+drone.out_of_range,信号变弱了：不能再飞远了,Signal weak: it can't fly any further
+drone.no_target,取景框里没有地标,No landmark in the frame
+drone.too_low,再飞高一点（离地标至少 {0} 米）,Fly higher (at least {0} m above the landmark)
+drone.already,{0} 已经拍过了,You already have {0}
+drone.status,电量 {0}%   高度 {1} m   距离 {2} m\n航拍 {3}/{4},Battery {0}%   Height {1} m   Range {2} m\nPhotos {3}/{4}
+drone.frame_ready,取景：{0} · 按 F 拍照,Framed: {0} · F to shoot
+drone.frame_low,取景：{0} · 再飞高一点（{1} 米以上）,Framed: {0} · fly higher ({1} m or more)
+drone.frame_done,取景：{0} · 已拍过,Framed: {0} · already taken
+drone.help,WASD 飞行 · 鼠标 转向 · 空格 上升 · C 下降 · F 拍照 · G 返航,WASD fly · Mouse turn · Space up · C down · F photo · G land

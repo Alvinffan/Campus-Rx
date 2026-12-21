@@ -277,3 +277,11 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 10
     secret: 0
+  - id: aerial
+    titleKey: achievement.aerial
+    descriptionKey: achievement.aerial.desc
+    eventId: collect.aerial.complete
+    count: 1
+    rewardMoney: 0
+    rewardMood: 5
+    secret: 0

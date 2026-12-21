@@ -92,6 +92,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 - 男女角色（2026-12-19）：新游戏开局「选择你的角色」（`UI/CharacterSelectView`，← → Enter，设置 `Data/UI/CharacterSelectConfig.asset`，选择时镜头拉近转到正面），`Characters/PlayerProfile` 存档 SaveData.playerGender。女生：同一栋明德苑 7 栋变女生楼，室友换成女生预设（OutfitCatalog `roommate_f_*`），楼内住的 NPC 按玩家性别穿衣（`NpcSpawner.RedressPlayerDorm`）。文字差异用本地化变体：`Loc.Variant = "f"` 时 `Loc.Get(key)` 先找 `key#f`（例如 phone.csv 里室友名字、宿舍群消息）。
 - 主线剧情「百草笺」（2026-12-19）：5 章，`QuestDefinition.mainStory`（自动接受、手机任务里排最前）+ `requiresQuestId`（前一章完成才开始），在 `Editor/Campus/QuestSetup.cs` 的 Quest_Main1–5；本草馆馆长（手机联系人 curator）请你找回散落校园的 8 页《百草笺》手稿，穿插上课、实验课、图书馆、社团舞台。任务步骤新增 Collect（收集某一套收藏品 n 件）。文字 quests.csv。
 - 自由探索收集（2026-12-19）：`Scripts/Exploration/`：手稿残页 8 张（楼后角落）、药用植物标本 10 种（路边草丛，每种带一句药学小知识）、校园风景点 6 处（走到附近自动「发现」）。`Editor/Campus/ExplorationSetup.cs` 生成位置，配置 `Data/Exploration/CollectibleConfig.asset`，手机新增「收藏」应用，集齐有奖励和成就（本草学徒 / 校园漫步者），存 SaveData.flags `collect.*`，文字 collect.csv。
+- 无人机航拍（2026-12-21）：`Scripts/Exploration/DronePilot`（Game Systems 上）+ `Editor/Campus/DroneSetup`（在 GraduationSetup 之后跑）。校园超市卖「航拍无人机」（Gear，¥260，ShopBuilder.SeedItems 的 drone）。室外按 G（手柄十字键下）起飞，镜头切到无人机上的 CinemachineCamera（优先级 20，盖过跟随相机）：WASD 飞、鼠标转向 / 俯仰、空格上升、C 下降、F 拍照、G 返航；玩家站着不动（SetUiOpen）。电池一次约 4 分钟（真实时间），落地后 90 秒充满；离玩家最远 320 m、最高 120 m，碰到墙会停。7 个航拍目标（明镜湖、图书馆、田径场、樱花林、南门、致远楼、本草馆，位置取自探索点 / 地点）在取景框中央、无人机比它高 25 m 以上时按 F 拍下，进收藏集「校园航拍」（CollectibleKind.Photo，手机「收藏」里看），集齐奖励 + 成就「航拍摄影师」，文艺圈人缘。设置 `Data/Exploration/DroneConfig.asset`，文字 drone.csv + collect.csv。
 - 画面写实化第二步（2026-12-19）：`Editor/Art/RealisticLook.cs`（菜单 Campus Rx → Art → Apply Realistic Look，生成校园时自动跑），数值在 `Data/Art/RealisticLook.asset`：ACES 色调映射、曝光 / 对比 / 色温、Bloom、暗角、SSAO、阴影距离 80 m 4 级级联。墙面细节层 `Editor/Art/SurfaceDetail.cs`：URP Lit 细节贴图（ambientCG 抹灰 / 混凝土，`Art/Textures/Walls/`），哪些材质用哪种在 RealisticLook.asset 的 detailRules；生成校园时给这些材质的网格重算「米」为单位的 UV。**环境光修复**：URP 不会因为改了 trilight 颜色就更新环境光探针，之前阴影里几乎全黑；现在 `Core/World/TrilightProbe` 自己算球谐并设 `RenderSettings.ambientProbe`（DayLighting 每帧、编辑器截图前都会设）。另外 ShadowsMidtonesHighlights 的轨迹球是以 (1,1,1) 为中性的乘数，不能填 0。
 - 天空反射 + 玻璃（2026-12-19）：`Editor/Art/SkyReflection.cs` 用正午天空渐变画一张 64px 立方体贴图（`Art/Textures/T_SkyReflection.cubemap`）作场景自定义反射（菜单 Campus Rx → Art → Rebuild Sky Reflection，生成校园时自动跑），DayLighting 按天光亮度调 `RenderSettings.reflectionIntensity`（夜里玻璃变暗）。立面窗户贴图（`T_Facade_Window3` / `T_Facade_CurtainWall2`）的 alpha = 光滑度（墙哑光、玻璃高光），其他玻璃材质的光滑度在 RealisticLook.asset 的 glossRules。
 - 草丛（2026-12-19）：`Editor/Campus/GrassBuilder.cs` 在草地上按 Perlin 噪声成片撒小草丛（代码画的草叶贴图 `Art/Textures/Grass/T_GrassTuft.png`，约 10% 带小白花 / 小黄花），射线必须打到 Ground 碰撞体（楼、广场、台阶上不长），避开道路和 OSM 里非草地的区域；按 24 m 分块合并，LODGroup 在 grassCullDistance（55 m）外剔除。参数在 OsmCampusConfig「Lawn grass tufts」段。约 6.6 万丛、449 块。
@@ -156,6 +157,8 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
 15. 校园外不再是空地：围墙外有树林带、远处一圈高层住宅小区（夜里窗户亮灯），天边有淡淡的远山和城市天际线；垂柳更密、颜色更自然。默认视距从 600 m 提到 1000 m。
 
 16. 镜湖有真实的倒影了：岸边的楼、树会倒映在水面上（随波纹轻微晃动），早晚的阳光在水面上有一条光带。设置菜单新增「水面倒影」开关。
+
+17. 新玩法「无人机航拍」：超市买无人机，室外按 G 起飞，从空中看整个校园，把 7 个地标（明镜湖、图书馆、田径场…）拍进手机收藏，集齐有成就。设置菜单的行太多时面板会自动变高，提示文字不再盖住设置菜单。
 
 需要你回来决定 / 注意：
 - 性能：加了外围环境、视距 1000 m 和水面倒影以后，编辑器里平均帧时间约 12.3 ms（之前约 10.4 ms），还在 60 帧以内。电脑卡的话可以在设置里关「水面倒影」或把视野距离调到「近」。

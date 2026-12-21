@@ -219,6 +219,7 @@ namespace CampusRx.Editor.Campus
                 Snack("snack_sports", 5, 16f, 2f, "run"),
                 new ShopItem { id = "bike", nameKey = "shop.item.bike", kind = ShopItemKind.Bike, price = 120 },
                 new ShopItem { id = "umbrella", nameKey = "shop.item.umbrella", noteKey = "shop.note_umbrella", kind = ShopItemKind.Gear, price = 25 },
+                new ShopItem { id = "drone", nameKey = "shop.item.drone", noteKey = "shop.note_drone", kind = ShopItemKind.Gear, price = 260 },
                 new ShopItem { id = "swan_feed", nameKey = "shop.item.swan_feed", noteKey = "shop.note_swan_feed", kind = ShopItemKind.Consumable, price = 4 },
                 Outfit("outfit_cardigan", 88, "top_cardigan_wine"),
                 Outfit("outfit_longskirt", 68, "bottom_longskirt_slate"),

@@ -90,6 +90,7 @@ namespace CampusRx.Editor.Campus
             R("club.dub.join", "artists", 5),
             R("swan.watch", "artists", 1, 1),
             R("collect.spots", "artists", 2),
+            R("collect.aerial", "artists", 2),
             R("roommate.chat", "dorm", 1, 3),
             R("dorm.trash", "dorm", 2, 5),
             R("canteen.cut_caught", "dorm", -4),

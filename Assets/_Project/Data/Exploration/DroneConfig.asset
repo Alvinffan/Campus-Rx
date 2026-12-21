@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b4acaedc3d85469496d2f6009e90e19, type: 3}
+  m_Name: DroneConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Exploration.DroneConfig
+  shopItemId: drone
+  photoSetId: aerial
+  toggleBinding: <Keyboard>/g
+  toggleBindingGamepad: <Gamepad>/dpad/down
+  ascendBinding: <Keyboard>/space
+  ascendBindingGamepad: <Gamepad>/rightTrigger
+  descendBinding: <Keyboard>/c
+  descendBindingGamepad: <Gamepad>/leftTrigger
+  photoBinding: <Keyboard>/f
+  photoBindingGamepad: <Gamepad>/buttonWest
+  mouseSensitivity: 0.12
+  lookSpeedGamepad: 90
+  pitchRange: {x: -15, y: 85}
+  speed: 13
+  climbSpeed: 7
+  acceleration: 3
+  maxAltitude: 120
+  groundClearance: 1.2
+  maxRange: 320
+  collisionRadius: 0.45
+  rotorSpinDegreesPerSecond: 2400
+  tiltPerSpeed: 1.4
+  batterySeconds: 240
+  rechargeSeconds: 90
+  minBatteryToLaunch: 0.15
+  lowBatteryWarning: 0.15
+  photoMinHeight: 25
+  photoMaxDistance: 240
+  photoFrameAngle: 16

@@ -250,6 +250,7 @@ namespace CampusRx.Editor.Campus
             if (clubStage != null) ClubStageBuilder.Wire(clubStage, systems);
             ArtGalaSetup.Build(systems); // after the stage spots are wired
             GraduationSetup.Build(systems); // after FinalExamSetup, AchievementSetup, ReputationSetup
+            DroneSetup.Build(systems, inputActions); // after ExplorationSetup and ShopBuilder.Wire
             DormChoresSetup.WirePhone();
             {
                 // Phone-map label for the sports ground (centre of the track).

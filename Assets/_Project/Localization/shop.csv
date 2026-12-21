@@ -26,6 +26,8 @@ bike.need_buy,还没有自行车，去校园超市看看吧,"No bike yet: try th
 bike.no_indoors,室内不能骑车,No riding indoors
 shop.item.umbrella,折叠伞,Folding umbrella
 shop.note_umbrella,下雨时在室外自动撑开，不会淋湿,"Opens by itself outdoors in the rain, so you stay dry"
+shop.item.drone,航拍无人机,Camera drone
+shop.note_drone,室外按 G 起飞，从空中拍校园地标,"Press G outdoors to fly it, and photograph landmarks from the air"
 shop.note_gear,买一次一直能用,Yours to keep
 shop.bought_gear,买了「{0}」！,Bought “{0}”!
 shop.item.swan_feed,天鹅饲料（水禽专用）,Swan feed (waterfowl pellets)

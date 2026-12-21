@@ -8,6 +8,8 @@ namespace CampusRx.Exploration
     {
         Pickup = 0,
         Discovery = 1,
+        /// <summary>Photographed from the drone (DronePilot).</summary>
+        Photo = 2,
     }
 
     [Serializable]
@@ -63,6 +65,9 @@ namespace CampusRx.Exploration
             // 校园秘境: viewpoints found by walking there.
             new CollectibleSet("spots", CollectibleKind.Discovery, new Color(0.55f, 0.8f, 1f),
                 "lake_pergola", "library_terrace", "sports_stand", "cherry_grove", "south_gate", "museum_garden"),
+            // 航拍: landmarks photographed from the drone.
+            new CollectibleSet("aerial", CollectibleKind.Photo, new Color(0.75f, 0.9f, 1f),
+                "lake", "library", "sports", "cherry", "gate", "teaching", "museum"),
         };
 
         public CollectibleSet Find(string setId)

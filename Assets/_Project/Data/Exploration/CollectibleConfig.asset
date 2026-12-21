@@ -63,3 +63,17 @@ MonoBehaviour:
     - id: cherry_grove
     - id: south_gate
     - id: museum_garden
+  - id: aerial
+    kind: 2
+    color: {r: 0.75, g: 0.9, b: 1, a: 1}
+    moodPerFind: 1
+    moneyOnComplete: 30
+    moodOnComplete: 5
+    entries:
+    - id: lake
+    - id: library
+    - id: sports
+    - id: cherry
+    - id: gate
+    - id: teaching
+    - id: museum
