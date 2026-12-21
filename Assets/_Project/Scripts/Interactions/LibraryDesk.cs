@@ -20,6 +20,8 @@ namespace CampusRx.Interactions
         [Tooltip("Job only: runs the shelving mini-game (without it the shift is paid in full behind a blackout).")]
         [SerializeField] CampusRx.MiniGames.MiniGameRunner miniGames;
         [SerializeField] CampusRx.MiniGames.MiniGameDefinition shelvingGame;
+        [Tooltip("Study only: 期中周 seat rush (no seat → no study).")]
+        [SerializeField] CampusRx.Events.MidtermWeek midterm;
 
         int jobScore = -1, jobMax;
 
@@ -88,6 +90,7 @@ namespace CampusRx.Interactions
             if (mode == Mode.Study)
             {
                 if (session.Stats.energy < config.studyMinEnergy) { session.Toast("library.too_tired"); return; }
+                if (midterm != null && !midterm.TryTakeSeat(session)) return;
             }
             else
             {
@@ -140,6 +143,7 @@ namespace CampusRx.Interactions
 
 #if UNITY_EDITOR
         public void Configure(Mode deskMode, LibraryConfig settings, SaveService saveService) { mode = deskMode; config = settings; save = saveService; }
+        public void ConfigureMidterm(CampusRx.Events.MidtermWeek week) => midterm = week;
         public void ConfigureJobGame(CampusRx.MiniGames.MiniGameRunner runner, CampusRx.MiniGames.MiniGameDefinition game) { miniGames = runner; shelvingGame = game; }
         public static void DebugReset() { studySessions = 0; jobShifts = 0; jobDay = -1; }
 #endif

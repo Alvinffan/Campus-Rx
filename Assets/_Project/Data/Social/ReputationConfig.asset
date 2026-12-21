@@ -235,6 +235,18 @@ MonoBehaviour:
     groupId: athletes
     delta: 6
     maxPerDay: 0
+  - eventId: exam.midterm.a
+    groupId: scholars
+    delta: 6
+    maxPerDay: 0
+  - eventId: exam.midterm.a
+    groupId: staff
+    delta: 3
+    maxPerDay: 0
+  - eventId: midterm.allnighter
+    groupId: dorm
+    delta: -1
+    maxPerDay: 0
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

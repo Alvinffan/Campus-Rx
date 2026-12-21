@@ -793,7 +793,10 @@ namespace CampusRx.Editor.Automation
             }
             Check(quiz != null && quiz.Phase == CampusRx.MiniGames.ClassQuiz.QuizPhase.Intro, "weekly test opens");
             if (quiz == null) { session.Clock.Paused = paused; yield break; }
-            Check(quiz.QuestionCount == cfg.questionCount, $"weekly test has {cfg.questionCount} questions ({quiz.QuestionCount})");
+            {
+                int expect = test.IsMidterm(day) ? Object.FindAnyObjectByType<CampusRx.Events.MidtermWeek>().Config.examQuestions : cfg.questionCount;
+                Check(quiz.QuestionCount == expect, $"weekly test has {expect} questions ({quiz.QuestionCount}{(test.IsMidterm(day) ? ", 期中考试" : "")})");
+            }
             yield return Screenshot("exam_intro");
             yield return 0.5f;
             yield return PressKey(UnityEngine.InputSystem.Key.Space);
@@ -1508,6 +1511,77 @@ namespace CampusRx.Editor.Automation
             session.Clock.SetTime(new GameTime(last + 1, c.start.Minutes + 5));
             yield return 0.3f;
             Check(!training.IsOn && !spot.gameObject.activeInHierarchy, "no drill after the training week");
+        }
+
+        IEnumerator RunMidterm()
+        {
+            var mt = Object.FindAnyObjectByType<CampusRx.Events.MidtermWeek>();
+            var desk = Object.FindObjectsByType<LibraryDesk>().FirstOrDefault(d => d.DeskMode == LibraryDesk.Mode.Study);
+            var night = Resources.FindObjectsOfTypeAll<CampusRx.Events.AllNighterDesk>().FirstOrDefault(x => x.gameObject.scene.IsValid());
+            var phoneSvc = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            Check(mt != null && desk != null && night != null && phoneSvc != null, "midterm week: service, library desk, all-nighter desk present");
+            if (mt == null || desk == null || night == null || phoneSvc == null) yield break;
+            CampusRx.Phone.PhoneMessage Last(string thread)
+            {
+                var t = phoneSvc.Thread(thread);
+                return t.Count > 0 ? t[t.Count - 1] : null;
+            }
+            var c = mt.Config;
+            int monday = (mt.MidtermWeekNumber - 1) * 7;
+            mt.DebugReset();
+            session.Clock.SetTime(new GameTime(monday, c.announceAt.Minutes + 5));
+            yield return 0.3f;
+            Check(Last(CampusRx.Phone.PhoneThreads.Counselor)?.textKey == "midterm.announce", "the counselor announces 期中周");
+
+            // Late morning: the reading hall is full (forced unlucky roll), and you can't retry at once.
+            session.ModifyStats(energy: 100f);
+            mt.DebugRandom = () => 0.99f;
+            session.Clock.SetTime(new GameTime(monday + 1, c.seatsFullFrom.Minutes + 15));
+            yield return 0.2f;
+            int studied = LibraryDesk.StudySessions;
+            desk.Interact(session);
+            yield return 0.4f;
+            Check(mt.SeatsMissed == 1 && !session.IsBusy && LibraryDesk.StudySessions == studied, "期中周 late morning: no seat in the library");
+            desk.Interact(session);
+            yield return 0.2f;
+            Check(mt.SeatsMissed == 1 && !session.IsBusy, "no second look for a seat straight away");
+            // Early the next day a seat is always free, and it stays yours.
+            session.Clock.SetTime(new GameTime(monday + 2, c.seatsFreeUntil.Minutes - 15));
+            session.ModifyStats(energy: 100f); // the day-long jump drained it
+            yield return 0.2f;
+            desk.Interact(session);
+            for (float t = 0f; t < 10f && !session.IsBusy; t += 0.1f) yield return 0.1f;
+            for (float t = 0f; t < 15f && session.IsBusy; t += 0.1f) yield return 0.1f;
+            Check(mt.SeatsFound == 1 && mt.HasSeatToday && LibraryDesk.StudySessions == studied + 1, $"early in the morning you get a seat and study (found {mt.SeatsFound}, today {mt.HasSeatToday}, studied {LibraryDesk.StudySessions - studied}, at {session.Clock.Now}, energy {session.Stats.energy:0})");
+            // Outside 期中周 the library is as usual.
+            session.Clock.SetTime(new GameTime(monday + 8, c.seatsFullFrom.Minutes + 15));
+            yield return 0.2f;
+            Check(mt.TryTakeSeat(session), "after 期中周 there are seats again");
+            mt.DebugRandom = null;
+
+            // 通宵复习 at your own desk.
+            session.Clock.SetTime(new GameTime(monday + 2, 23 * 60));
+            session.ModifyStats(energy: 100f);
+            night.DebugReset();
+            yield return 0.3f;
+            Check(night.IsAvailable(session), "the all-nighter desk is offered late at night");
+            float energy = session.Stats.energy;
+            int nights = night.Nights;
+            night.Interact(session);
+            for (float t = 0f; t < 10f && !session.IsBusy; t += 0.1f) yield return 0.1f;
+            for (float t = 0f; t < 15f && session.IsBusy; t += 0.1f) yield return 0.1f;
+            var now = session.Clock.Now;
+            Check(night.Nights == nights + 1 && now.Day == monday + 3 && now.MinuteOfDay == c.allNighterEndsAt.Minutes && session.Stats.energy < energy,
+                $"an all-nighter lasts till dawn and costs energy ({now}, energy {energy:0} → {session.Stats.energy:0})");
+            Check(Last(CampusRx.Phone.PhoneThreads.Dorm)?.textKey == "midterm.allnighter_roommate", "a roommate grumbles about the lamp");
+            session.Clock.SetTime(new GameTime(monday + 3, 60));
+            yield return 0.2f;
+            night.Interact(session);
+            yield return 0.3f;
+            Check(night.Nights == nights + 1 && !session.IsBusy, "one all-nighter per night");
+            session.Clock.SetTime(new GameTime(monday + 3, 15 * 60));
+            yield return 0.2f;
+            Check(!night.IsAvailable(session), "no all-nighter in the afternoon");
         }
 
         IEnumerator RunGraduation()
@@ -2604,6 +2678,7 @@ namespace CampusRx.Editor.Automation
             yield return RunGraduation();
             yield return RunDrone();
             yield return RunMilitaryTraining();
+            yield return RunMidterm();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");

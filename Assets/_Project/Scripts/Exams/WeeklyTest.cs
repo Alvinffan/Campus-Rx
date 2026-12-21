@@ -21,6 +21,8 @@ namespace CampusRx.Exams
         [SerializeField] PhoneService phone;
         [Tooltip("Optional: 学霸圈 friendly gives extra hints.")]
         [SerializeField] CampusRx.Social.ReputationService reputation;
+        [Tooltip("Optional: the 期中周 test is the 期中考试 (more questions, credits multiplied).")]
+        [SerializeField] CampusRx.Events.MidtermWeek midterm;
 
         int prepWeek = -1, prepCount;
         int doneWeek = -1, missedCheckedWeek = -1, announcedWeek = -1;
@@ -39,12 +41,17 @@ namespace CampusRx.Exams
         /// <summary>Last grade letter (A/B/C) or empty.</summary>
         public string LastGrade => lastGrade;
 
+        public void SetMidterm(CampusRx.Events.MidtermWeek week) => midterm = week;
+
         public void Configure(GameSession session, WeeklyTestConfig config, SaveService save, PhoneService phone)
         {
             this.session = session; this.config = config; this.save = save; this.phone = phone;
         }
 
         static int Week(int day) => day / 7;
+
+        /// <summary>True if the test on <paramref name="day"/> is the 期中考试.</summary>
+        public bool IsMidterm(int day) => midterm != null && midterm.Config != null && midterm.IsMidtermWeek(day);
 
         void OnEnable()
         {
@@ -106,7 +113,7 @@ namespace CampusRx.Exams
             {
                 announcedWeek = week;
                 if (phone != null)
-                    phone.Post(PhoneThreads.Class, "phone.sender.monitor", "exam.announce", new object[] { course.nameKey != null ? Loc.Get(course.nameKey) : "", HintsNow });
+                    phone.Post(PhoneThreads.Class, "phone.sender.monitor", IsMidterm(testDay) ? "midterm.exam_announce" : "exam.announce", new object[] { course.nameKey != null ? Loc.Get(course.nameKey) : "", HintsNow });
             }
 
             // After the class ended without the test: missed.
@@ -142,6 +149,7 @@ namespace CampusRx.Exams
             if (config == null || request == null) return;
             request.mode = "exam";
             request.questionCount = config.questionCount;
+            if (session != null && session.Clock != null && IsMidterm(session.Clock.Now.Day)) request.questionCount = midterm.Config.examQuestions;
             request.difficulty = config.difficulty;
             request.hints = HintsNow + (reputation != null && reputation.Config != null && reputation.IsFriendly("scholars") ? reputation.Config.scholarsExtraHints : 0);
         }
@@ -160,13 +168,21 @@ namespace CampusRx.Exams
             else if (frac >= config.gradeB) { grade = "B"; credits = config.creditsB; mood = config.moodB; }
             else { grade = "C"; credits = config.creditsC; mood = config.moodC; }
             lastGrade = grade;
+            bool mid = IsMidterm(day);
+            if (mid) credits *= midterm.Config.creditMultiplier;
             session.ModifyStats(credits: credits, mood: mood);
+            if (mid)
+            {
+                QuestEvents.Raise("exam.midterm");
+                QuestEvents.Raise("exam.midterm." + grade.ToLowerInvariant());
+            }
             QuestEvents.Raise("exam.taken");
             if (grade == "A") QuestEvents.Raise("exam.ace");
             toastKey = grade == "A" ? "exam.result_a" : grade == "B" ? "exam.result_b" : "exam.result_c";
+            if (mid) toastKey = "midterm." + toastKey.Substring(5);
             toastArgs = new object[] { result.score, result.maxScore, credits };
             if (phone != null)
-                phone.Post(PhoneThreads.Class, "phone.sender.monitor", grade == "A" ? "exam.posted_a" : grade == "B" ? "exam.posted_b" : "exam.posted_c", new object[] { result.score, result.maxScore });
+                phone.Post(PhoneThreads.Class, "phone.sender.monitor", (mid ? "midterm." : "exam.") + (grade == "A" ? "posted_a" : grade == "B" ? "posted_b" : "posted_c"), new object[] { result.score, result.maxScore });
         }
 
         void OnSaving(SaveData data)

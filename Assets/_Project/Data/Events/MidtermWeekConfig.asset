@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 036172ed12fea42a9ae0793d20c45b37, type: 3}
+  m_Name: MidtermWeekConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Events.MidtermWeekConfig
+  weekOfSemester: 2
+  announceAt:
+    hour: 8
+    minute: 0
+  announceSenderKey: phone.sender.counselor
+  seatsFreeUntil:
+    hour: 8
+    minute: 30
+  seatsFullFrom:
+    hour: 10
+    minute: 30
+  lateSeatChance: 0.25
+  seatRetryMinutes: 30
+  moodPerHour: -0.6
+  examQuestions: 8
+  creditMultiplier: 2
+  allNighterFromHour: 22
+  allNighterUntilHour: 2
+  allNighterEndsAt:
+    hour: 6
+    minute: 30
+  allNighterMinEnergy: 30
+  allNighterEnergy: -40
+  allNighterMood: -6
+  allNighterStudySessions: 2

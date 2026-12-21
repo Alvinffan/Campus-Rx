@@ -301,3 +301,19 @@ MonoBehaviour:
     rewardMoney: 50
     rewardMood: 5
     secret: 0
+  - id: midterm_a
+    titleKey: achievement.midterm_a
+    descriptionKey: achievement.midterm_a.desc
+    eventId: exam.midterm.a
+    count: 1
+    rewardMoney: 40
+    rewardMood: 5
+    secret: 0
+  - id: all_nighter
+    titleKey: achievement.all_nighter
+    descriptionKey: achievement.all_nighter.desc
+    eventId: midterm.allnighter
+    count: 3
+    rewardMoney: 0
+    rewardMood: 2
+    secret: 1

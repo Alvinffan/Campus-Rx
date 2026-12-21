@@ -1,0 +1,25 @@
+key,zh-Hans,en
+# 期中周 (Scripts/Events/MidtermWeek, AllNighterDesk; WeeklyTest uses midterm.result_* / posted_* / exam_announce)
+midterm.announce,"同学们，这周是期中周。周五《药理学》课上是期中考试（{0} 题，学分 ×{1}），图书馆座位会很紧张，想自习的早点去。注意休息，别熬坏了身体。","This is midterm week. Friday's pharmacology class is the midterm exam ({0} questions, credits ×{1}). Library seats will be scarce — go early if you want to study. And please get some sleep."
+midterm.exam_announce,"明天早上《{0}》期中考试！图书馆复习过的题会更好做（你这周已复习 {1} 次）。祝大家好运","Midterm exam in {0} tomorrow morning! Revision in the library helps (you've revised {1} times this week). Good luck, everyone"
+midterm.result_a,期中考试 A（{0}/{1}）· 学分 +{2},Midterm exam: A ({0}/{1}) · Credits +{2}
+midterm.result_b,期中考试 B（{0}/{1}）· 学分 +{2},Midterm exam: B ({0}/{1}) · Credits +{2}
+midterm.result_c,期中考试 C（{0}/{1}）……期末前多去图书馆吧,"Midterm exam: C ({0}/{1})… more library time before the final"
+midterm.posted_a,期中成绩出来了！你 {0}/{1}，A！期末带我飞,"Midterm results are out! You got {0}/{1}, an A! Carry me through the finals"
+midterm.posted_b,期中成绩出来了，你 {0}/{1}，B，稳的,"Midterm results are out: {0}/{1}, a B. Solid"
+midterm.posted_c,期中成绩出来了，你 {0}/{1}……期末还有机会，一起去图书馆吧,"Midterm results are out: {0}/{1}… There's still the final. Let's hit the library together"
+midterm.no_seat,"阅览室座位全满了，桌上都是占座的书……期中周要 {0} 前来抢座","The reading hall is full, books on every seat… In midterm week, come before {0} to get a seat"
+midterm.no_seat_wait,"还是没空位，{0}:{1} 以后再来看看吧","Still no free seat. Try again after {0}:{1}"
+midterm.seat_early,早起抢到了靠窗的座位！今天这个位子归你了,You got a window seat by coming early! It's yours for the day
+midterm.seat_lucky,运气不错，刚好有人走了，抢到一个座位,"Lucky: someone just left, and you grabbed the seat"
+midterm.allnighter,通宵复习,Pull an all-nighter
+midterm.allnighter_again,今晚已经在复习了……再熬就要见到太阳了,You're already cramming tonight… any more and you'll see the sunrise twice
+midterm.allnighter_tired,太困了，眼睛都睁不开，还是先睡觉吧,Too sleepy to keep your eyes open. Better go to bed
+midterm.allnighter_done,通宵复习到天亮（算 {0} 次自习），头好晕……,Crammed until dawn (counts as {0} study sessions). Your head is spinning…
+midterm.allnighter_done_week,期中周通宵到天亮（算 {0} 次自习）。整栋楼的灯都亮着……,Midterm-week all-nighter until dawn (counts as {0} study sessions). The whole building's lights were on…
+midterm.allnighter_roommate,昨晚台灯开到天亮……下次我借你个护眼灯罩吧,Your desk lamp was on all night… I'll lend you a lamp shade next time
+midterm.allnighter_roommate#f,昨晚你台灯开到天亮……要不要我借你个眼罩？我的被你照醒两次,Your lamp was on all night… want to borrow an eye mask? It woke me up twice
+achievement.midterm_a,期中稳了,Midterm Ace
+achievement.midterm_a.desc,期中考试拿到 A,Get an A in a midterm exam
+achievement.all_nighter,熬夜冠军,Night Owl Scholar
+achievement.all_nighter.desc,通宵复习 3 次,Pull 3 all-nighters
