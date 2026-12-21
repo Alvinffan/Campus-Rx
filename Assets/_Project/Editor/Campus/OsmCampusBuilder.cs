@@ -264,6 +264,7 @@ namespace CampusRx.Editor.Campus
                 }
             }
             WeekendEventsSetup.Build(env, systems);
+            MilitaryTrainingSetup.Build(env, systems); // after the sports ground; needs the March scene
             WeeklyLetterSetup.Build(systems);
             {
                 // Sound: bells, ambience, footsteps, UI (synthesised unless AudioConfig has recorded clips).

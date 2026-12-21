@@ -83,6 +83,10 @@ namespace CampusRx.Characters
             new OutfitItem("top_cardigan_wine", OutfitSlot.Top, OutfitStyle.TopCardigan, "#C97B8E", "#FFF3EC", npc: false),
             new OutfitItem("top_apron_pink", OutfitSlot.Top, OutfitStyle.TopApron, "#C7C3F5", "#FFA3B5", npc: false),
             new OutfitItem("top_jacket_courier", OutfitSlot.Top, OutfitStyle.TopJacket, "#7DCB95", "#FFE27A", npc: false),
+            // 军训服 (camo): worn by the drill instructor and cadets; unlocked for the player after 军训 graduation.
+            new OutfitItem("top_camo", OutfitSlot.Top, OutfitStyle.TopJacket, "#647A4C", "#4A5C38", starter: false, npc: false),
+            new OutfitItem("bottom_camo", OutfitSlot.Bottom, OutfitStyle.BottomTrousers, "#566A42", starter: false, npc: false),
+            new OutfitItem("hat_camo", OutfitSlot.Hat, OutfitStyle.HatCap, "#647A4C", "#55693F", starter: false, npc: false),
 
             // Wardrobe sets (character sheet page "主角衣柜 · 8 套换装")
             new OutfitItem("top_labcoat_mint", OutfitSlot.Top, OutfitStyle.TopLabCoat, "#FFFFFF", "#86D4C5", npc: false, starter: true),
@@ -181,6 +185,9 @@ namespace CampusRx.Characters
             P("senpai_piano", FaceStyle.Calm, StandardSkin, 0.95f, "hair_straight_black", "top_dress_navy", "bottom_skirt_navy", "shoes_flats_navy", hand: "hand_sheet_music"),
             P("student_sample", FaceStyle.Smile, StandardSkin, 1f, "hair_long_black", "top_tee_teal", "bottom_trousers_light", "shoes_white", hat: "hat_headphones", hand: "hand_milk_tea"),
             P("delivery_thief", FaceStyle.Neutral, StandardSkin, 1f, "hair_short_black", "top_hoodie_grey", "bottom_trousers_dark", "shoes_dark", hat: "hat_cap_black", glasses: "glasses_sun"),
+            P("drill_instructor", FaceStyle.Stern, "#E8B994", 1.05f, "hair_buzz_black", "top_camo", "bottom_camo", "shoes_dark", hat: "hat_camo"),
+            P("cadet_m", FaceStyle.Neutral, StandardSkin, 1f, "hair_short_black", "top_camo", "bottom_camo", "shoes_dark", hat: "hat_camo"),
+            P("cadet_f", FaceStyle.Neutral, StandardSkin, 1f, "hair_ponytail_brown", "top_camo", "bottom_camo", "shoes_dark", hat: "hat_camo"),
             P("lab_partner", FaceStyle.Cheerful, StandardSkin, 1f, "hair_bob_brown", "top_sweater_yellow", "bottom_trousers_purple", "shoes_white", glasses: "glasses_goggles_neck", hand: "hand_flask"),
         };
 

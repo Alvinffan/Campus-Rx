@@ -194,6 +194,27 @@ MonoBehaviour:
     accent: {r: 1, g: 0.8862745, b: 0.47843137, a: 1}
     starter: 0
     npc: 0
+  - id: top_camo
+    slot: 1
+    style: 18
+    color: {r: 0.39215687, g: 0.47843137, b: 0.29803923, a: 1}
+    accent: {r: 0.2901961, g: 0.36078432, b: 0.21960784, a: 1}
+    starter: 0
+    npc: 0
+  - id: bottom_camo
+    slot: 2
+    style: 20
+    color: {r: 0.3372549, g: 0.41568628, b: 0.25882354, a: 1}
+    accent: {r: 1, g: 1, b: 1, a: 1}
+    starter: 0
+    npc: 0
+  - id: hat_camo
+    slot: 4
+    style: 50
+    color: {r: 0.39215687, g: 0.47843137, b: 0.29803923, a: 1}
+    accent: {r: 0.33333334, g: 0.4117647, b: 0.24705882, a: 1}
+    starter: 0
+    npc: 0
   - id: top_labcoat_mint
     slot: 1
     style: 13
@@ -851,6 +872,48 @@ MonoBehaviour:
       shoes: shoes_dark
       hat: hat_cap_black
       glasses: glasses_sun
+      hand: 
+      back: 
+  - id: drill_instructor
+    look:
+      skin: {r: 0.9098039, g: 0.7254902, b: 0.5803922, a: 1}
+      face: 4
+      build: 1.05
+      hair: hair_buzz_black
+      top: top_camo
+      topTint: {r: 0, g: 0, b: 0, a: 0}
+      bottom: bottom_camo
+      shoes: shoes_dark
+      hat: hat_camo
+      glasses: 
+      hand: 
+      back: 
+  - id: cadet_m
+    look:
+      skin: {r: 1, g: 0.8784314, b: 0.78039217, a: 1}
+      face: 8
+      build: 1
+      hair: hair_short_black
+      top: top_camo
+      topTint: {r: 0, g: 0, b: 0, a: 0}
+      bottom: bottom_camo
+      shoes: shoes_dark
+      hat: hat_camo
+      glasses: 
+      hand: 
+      back: 
+  - id: cadet_f
+    look:
+      skin: {r: 1, g: 0.8784314, b: 0.78039217, a: 1}
+      face: 8
+      build: 1
+      hair: hair_ponytail_brown
+      top: top_camo
+      topTint: {r: 0, g: 0, b: 0, a: 0}
+      bottom: bottom_camo
+      shoes: shoes_dark
+      hat: hat_camo
+      glasses: 
       hand: 
       back: 
   - id: lab_partner

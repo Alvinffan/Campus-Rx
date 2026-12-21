@@ -285,3 +285,19 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 5
     secret: 0
+  - id: drill_done
+    titleKey: achievement.drill_done
+    descriptionKey: achievement.drill_done.desc
+    eventId: drill.graduate
+    count: 1
+    rewardMoney: 0
+    rewardMood: 3
+    secret: 0
+  - id: drill_honor
+    titleKey: achievement.drill_honor
+    descriptionKey: achievement.drill_honor.desc
+    eventId: drill.honor
+    count: 1
+    rewardMoney: 50
+    rewardMood: 5
+    secret: 0

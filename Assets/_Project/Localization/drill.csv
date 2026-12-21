@@ -1,0 +1,64 @@
+key,zh-Hans,en
+# 军训 (Scripts/Events/MilitaryTraining, DrillSpot) + 踢正步 mini-game (Scripts/MiniGames/March)
+drill.announce,"新同学们好！从今天到{1}每天 {0} 在田径场军训，穿运动鞋，别迟到。{1}是汇报表演，辅导员和院领导都会来看。","Welcome, freshmen! Military training every day this week until {1}, {0} on the sports ground. Wear trainers and don't be late. {1} is the review parade — the faculty will be watching."
+drill.remind,"军训 {0} 田径场集合！教官说迟到的绕操场跑两圈","Drill at {0} on the sports ground! The instructor says latecomers run two laps"
+drill.remind_review,"今天 {0} 汇报表演！大家精神点，别给咱班丢人","Review parade today at {0}! Look sharp, don't let the class down"
+drill.skipped,"教官点名你不在……我帮你说你去医务室了，下次一定要来啊","The instructor called your name and you weren't there… I said you were at the clinic. Please come next time"
+drill.skipped_review,"汇报表演你没来，教官脸都黑了。辅导员说要找你谈谈","You missed the review parade. The instructor was furious, and Ms. Wang wants a word"
+drill.join,参加军训,Fall in for drill
+drill.join_review,参加汇报表演,Join the review parade
+drill.already,今天的军训已经结束了，回去好好休息,Today's drill is over: go and rest
+drill.tired,太累了，站不稳军姿……先吃点东西、休息一下,Too tired to stand at attention… eat and rest first
+drill.done,"军训结束（{0}/{1} 天），腿有点酸","Drill done ({0}/{1} days). Your legs ache a bit"
+drill.done_praised,"军训结束（{0}/{1} 天）：教官点名表扬了你的正步！","Drill done ({0}/{1} days): the instructor praised your goose step!"
+drill.review_done,"汇报表演结束：{0}！军训服可以在衣柜里穿了","Review parade over: {0}! The camo uniform is now in your wardrobe"
+drill.grade.0,优秀学员,Outstanding Cadet
+drill.grade.1,合格,Passed
+drill.grade.2,需要加练,Needs More Practice
+drill.review_message,"军训圆满结束！你的评定：{0}（出勤 {1}/{2} 天）。辛苦了，下周正式上课，加油～","Training is over! Your grade: {0} (attended {1}/{2} days). Well done — proper classes start next week!"
+place.drill,军训集合点（第一周）,Drill ground (week 1)
+minigame.march.name,军训 · 踢正步,Military Training: Goose Step
+achievement.drill_done,军训结业,Basic Training Done
+achievement.drill_done.desc,完成军训汇报表演,Finish the training week's review parade
+achievement.drill_honor,军训标兵,Model Cadet
+achievement.drill_honor.desc,在汇报表演中被评为优秀学员,Be named Outstanding Cadet at the review parade
+march.title,军训 · 踢正步,Military Training: Goose Step
+march.title_review,军训 · 汇报表演,Military Training: Review Parade
+march.intro,"教官：全体都有！听口令，踩鼓点。\n← / A 左脚   → / D 右脚   ↑ / W 敬礼（手柄 LB / RB / Y）\n脚步提示从右往左走，到黄框时按下；「立定」「礼毕」的灰色区域里不许动。\n本次共 {0} 步。","Instructor: Attention, everyone! Follow the commands, step on the drum.\n← / A left foot   → / D right foot   ↑ / W salute (pad LB / RB / Y)\nCues move right to left: press as they reach the yellow frame. Stand still in the grey HALT and AT EASE zones.\n{0} steps this time."
+march.intro_review,"汇报表演！主席台上坐着院领导，节奏更快。\n← / A 左脚   → / D 右脚   ↑ / W 敬礼（手柄 LB / RB / Y）\n经过主席台时向主席台敬礼。本次共 {0} 步。","Review parade! The faculty are on the stand and the tempo is faster.\n← / A left foot   → / D right foot   ↑ / W salute (pad LB / RB / Y)\nSalute as you pass the reviewing stand. {0} steps this time."
+march.hint_start,Enter 开始,Enter: start
+march.hint_play,← → 左右脚 · ↑ 敬礼 · 灰色区域不要动,← → feet · ↑ salute · stay still in grey zones
+march.hint_continue,Enter 继续,Enter: continue
+march.cmd.quick,齐步——走！,Quick — MARCH!
+march.cmd.goose,正步——走！,Goose step — MARCH!
+march.cmd.double,跑步——走！,Double time — MARCH!
+march.cmd.left,向左——转！,Left — TURN!
+march.cmd.right,向右——转！,Right — TURN!
+march.cmd.about,向后——转！,About — TURN!
+march.cmd.halt,立——定！,Squad — HALT!
+march.cmd.salute,敬礼！,SALUTE!
+march.cmd.salute_stand,向主席台——敬礼！,Eyes right — SALUTE!
+march.cmd.salute_end,礼毕！,At ease!
+march.note.left,左,L
+march.note.right,右,R
+march.note.turn_left,←转,← turn
+march.note.turn_right,转→,turn →
+march.note.halt1,立,Halt
+march.note.halt2,定,Stop
+march.note.salute,敬礼,Salute
+march.judge.perfect,标准！,Perfect!
+march.judge.good,还行,Good
+march.judge.miss,顺拐了！,Out of step!
+march.judge.fidget,乱动什么！,Don't move!
+march.summary,"得分 {0} / {1}\n标准 {2}　还行 {3}　踩错 {4}　乱动 {5}　最长连击 {6}\n\n{7}","Score {0} / {1}\nPerfect {2}  Good {3}  Missed {4}  Fidgets {5}  Best streak {6}\n\n{7}"
+march.verdict.good,教官：这一排正步踢得漂亮！,Instructor: Now THAT is a goose step!
+march.verdict.ok,教官：还凑合，明天接着练。,Instructor: Passable. Again tomorrow.
+march.verdict.bad,教官：同手同脚的那位，晚上加练！,Instructor: You with the same arm and leg — extra practice tonight!
+march.rest,不要动,Hold still
+march.count.1,一！,One!
+march.count.2,二！,Two!
+march.count.3,三！,Three!
+march.count.4,四！,Four!
+march.next,下一个：{0},Next: {0}
+march.score,得分 {0} / {1},Score {0} / {1}
+march.combo,连击 {0},Streak {0}

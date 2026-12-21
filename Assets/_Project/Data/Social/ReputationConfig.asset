@@ -219,6 +219,22 @@ MonoBehaviour:
     groupId: artists
     delta: 2
     maxPerDay: 0
+  - eventId: drill.attend
+    groupId: athletes
+    delta: 2
+    maxPerDay: 0
+  - eventId: drill.attend
+    groupId: staff
+    delta: 1
+    maxPerDay: 0
+  - eventId: drill.skip
+    groupId: staff
+    delta: -4
+    maxPerDay: 0
+  - eventId: drill.honor
+    groupId: athletes
+    delta: 6
+    maxPerDay: 0
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

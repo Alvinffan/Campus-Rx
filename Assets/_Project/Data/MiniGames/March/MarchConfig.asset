@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a413db69fb5f94d75a6263d668c8385f, type: 3}
+  m_Name: MarchConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.MiniGames.March.MarchConfig
+  bpm: 100
+  reviewBpm: 108
+  leadInBeats: 4
+  drillBeats: 40
+  reviewBeats: 64
+  doubleTimeFromDifficulty: 3
+  perfectWindow: 0.075
+  goodWindow: 0.15
+  missWindow: 0.22
+  fidgetPenalty: 1
+  introSeconds: 9
+  summarySeconds: 6
+  praiseRatio: 0.85
+  okRatio: 0.5
+  volume: 0.8
+  sampleRate: 44100
+  referenceResolution: {x: 1920, y: 1080}
+  matchWidthOrHeight: 0.5
+  sortingOrder: 200
+  fontNames:
+  - PingFang SC
+  - Hiragino Sans GB
+  - Microsoft YaHei
+  - Noto Sans CJK SC
+  - Arial Unicode MS
+  - Arial
+  fontBaseSize: 32
+  commandFontSize: 64
+  noteFontSize: 34
+  smallFontSize: 26
+  pixelsPerSecond: 520
+  trackHeight: 150
+  hitX: 260
+  noteSize: {x: 104, y: 104}
+  panelColor: {r: 0.06, g: 0.08, b: 0.06, a: 0.78}
+  trackColor: {r: 0.16, g: 0.2, b: 0.14, a: 0.92}
+  hitColor: {r: 1, g: 0.92, b: 0.55, a: 0.95}
+  leftColor: {r: 0.42, g: 0.72, b: 0.4, a: 1}
+  rightColor: {r: 0.32, g: 0.58, b: 0.86, a: 1}
+  saluteColor: {r: 0.92, g: 0.36, b: 0.3, a: 1}
+  restColor: {r: 1, g: 1, b: 1, a: 0.12}
+  textColor: {r: 0.96, g: 0.96, b: 0.92, a: 1}
+  commandColor: {r: 1, g: 0.86, b: 0.36, a: 1}
+  mutedColor: {r: 0.78, g: 0.8, b: 0.74, a: 1}
+  perfectColor: {r: 1, g: 0.86, b: 0.3, a: 1}
+  goodColor: {r: 0.55, g: 0.9, b: 0.55, a: 1}
+  missColor: {r: 0.95, g: 0.42, b: 0.38, a: 1}

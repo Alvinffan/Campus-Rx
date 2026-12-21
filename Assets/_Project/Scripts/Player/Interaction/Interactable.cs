@@ -31,6 +31,12 @@ namespace CampusRx.Player
         /// </summary>
         public virtual bool IsAvailable(GameSession session) => true;
 
+        /// <summary>
+        /// Multiplies this candidate's selection score (lower wins): below 1 beats other interactables at the same
+        /// distance, e.g. a quest marker over a passer-by NPC who happens to stand on it.
+        /// </summary>
+        public virtual float SelectionWeight => 1f;
+
         public abstract void Interact(GameSession session);
 
         protected virtual void OnEnable() => Registered.Add(this);

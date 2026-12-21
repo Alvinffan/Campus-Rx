@@ -17,6 +17,8 @@ namespace CampusRx.Quests
         float spin, bob, baseY;
 
         public override string PromptKey => promptKey;
+        /// <summary>Quest markers win over a passer-by NPC standing on them.</summary>
+        public override float SelectionWeight => 0.2f;
 
         public void Init(QuestService owner, string id, string prompt, Transform marker, float spinSpeed, float bobAmplitude)
         {

@@ -1376,6 +1376,140 @@ namespace CampusRx.Editor.Automation
             yield return 1.5f;
         }
 
+        IEnumerator RunMilitaryTraining()
+        {
+            var training = Object.FindAnyObjectByType<CampusRx.Events.MilitaryTraining>();
+            var spot = Resources.FindObjectsOfTypeAll<CampusRx.Events.DrillSpot>().FirstOrDefault(x => x.gameObject.scene.IsValid());
+            var phoneSvc = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var runner = Object.FindAnyObjectByType<MiniGameRunner>();
+            var achievements = Object.FindAnyObjectByType<CampusRx.Achievements.AchievementService>();
+            Check(training != null && spot != null && phoneSvc != null && runner != null, "military training: service, drill spot, phone and runner present");
+            if (training == null || spot == null || phoneSvc == null || runner == null) yield break;
+            CampusRx.Phone.PhoneMessage Last(string thread)
+            {
+                var t = phoneSvc.Thread(thread);
+                return t.Count > 0 ? t[t.Count - 1] : null;
+            }
+            var c = training.Config;
+            int d0 = c.firstDay;
+            // The playtest has long passed the first week: go back to it (the clock can move both ways).
+            training.DebugReset();
+            session.Clock.SetTime(new GameTime(d0, c.announceAt.Minutes + 5));
+            yield return 0.3f;
+            Check(Last(CampusRx.Phone.PhoneThreads.Counselor)?.textKey == "drill.announce", "the counselor announces 军训 on the first morning");
+            session.Clock.SetTime(new GameTime(d0, c.remindAt.Minutes + 2));
+            yield return 0.3f;
+            Check(Last(CampusRx.Phone.PhoneThreads.Class)?.textKey == "drill.remind", "the class monitor reminds about the drill");
+            Check(!spot.gameObject.activeInHierarchy, "the formation is not there before the drill");
+
+            session.Clock.SetTime(new GameTime(d0, c.start.Minutes + 5));
+            if (session.Stats.energy < 50f) session.ModifyStats(energy: 60f);
+            yield return 0.4f;
+            Check(training.IsOn && spot.gameObject.activeInHierarchy && spot.IsAvailable(session), "at drill time the formation stands on the sports ground");
+            var fwd = spot.transform.forward; fwd.y = 0f; fwd.Normalize();
+            session.TeleportPlayer(spot.Position + Vector3.up * 0.1f, Quaternion.LookRotation(fwd).eulerAngles.y);
+            yield return 1.2f;
+            {
+                var camGo = new GameObject("_DrillShotCam");
+                var cam = camGo.AddComponent<Camera>();
+                cam.fieldOfView = 50f;
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                var right = Vector3.Cross(Vector3.up, fwd);
+                CampusRx.Editor.Automation.SceneShots.Shoot(cam, spot.Position + fwd * 9f + right * 5f + Vector3.up * 3f,
+                    spot.Position - fwd * 1.2f + Vector3.up * 0.9f, "drill_formation.png");
+                Object.Destroy(camGo);
+            }
+
+            // A normal drill: real timing on a few steps, one wrong foot, then finish.
+            var t0 = session.Clock.Now;
+            spot.Interact(session);
+            CampusRx.MiniGames.March.MarchController game = null;
+            for (float t = 0f; t < 5f && (game == null || !game.IsRunning); t += 0.1f)
+            {
+                game = Object.FindAnyObjectByType<CampusRx.MiniGames.March.MarchController>();
+                yield return 0.1f;
+            }
+            Check(game != null && game.IsRunning && !game.IsReview && game.NoteCount >= 20, $"the march game starts ({game?.NoteCount} steps)");
+            if (game == null || !game.IsRunning) yield break;
+            yield return Screenshot("drill_intro");
+            game.DebugContinue();
+            int hits = 0;
+            for (float t = 0f; t < 12f && hits < 4; t += Time.unscaledDeltaTime)
+            {
+                if (game.DebugNextNote(out float due, out var step) && due <= 0.01f)
+                {
+                    game.DebugPress(step);
+                    hits++;
+                }
+                yield return null;
+            }
+            Check(game.Points >= 4 && game.Misses == 0, $"stepping on the beat scores ({game.Points} points from {hits} steps, {game.Misses} missed)");
+            yield return Screenshot("drill_play");
+            int missesBefore = -1, missesAfter = -2;
+            for (float t = 0f; t < 6f; t += Time.unscaledDeltaTime)
+            {
+                if (game.DebugNextNote(out float due, out var step) && due <= 0.01f && due > -0.1f && step != CampusRx.MiniGames.March.MarchController.Step.Salute)
+                {
+                    missesBefore = game.Misses;
+                    game.DebugPress(step == CampusRx.MiniGames.March.MarchController.Step.Left ? CampusRx.MiniGames.March.MarchController.Step.Right : CampusRx.MiniGames.March.MarchController.Step.Left);
+                    missesAfter = game.Misses;
+                    break;
+                }
+                yield return null;
+            }
+            Check(missesAfter == missesBefore + 1, $"the wrong foot counts as out of step ({missesBefore} → {missesAfter})");
+            game.DebugFinish(true);
+            yield return 0.2f;
+            Check(game.InSummary, "the drill ends with a summary");
+            yield return Screenshot("drill_summary");
+            game.DebugContinue();
+            for (float t = 0f; t < 8f && runner.IsRunning; t += 0.1f) yield return 0.1f;
+            yield return 0.3f;
+            Check(training.DrilledToday && training.Attended == 1 && session.Clock.Now - t0 >= c.minutes, $"the drill counts and time passes ({t0} → {session.Clock.Now})");
+            spot.Interact(session);
+            yield return 0.3f;
+            Check(!runner.IsRunning, "one drill per day");
+
+            // Skipping day 2: the class chat notices.
+            session.Clock.SetTime(new GameTime(d0 + 1, c.end.Minutes + 5));
+            yield return 0.3f;
+            Check(training.Skipped == 1 && Last(CampusRx.Phone.PhoneThreads.Class)?.textKey == "drill.skipped", "a skipped drill is noticed");
+
+            // The review parade on the last day.
+            int last = training.LastDrillDay;
+            session.Clock.SetTime(new GameTime(last, c.start.Minutes + 5));
+            if (session.Stats.energy < 50f) session.ModifyStats(energy: 60f);
+            yield return 0.4f;
+            Check(spot.IsAvailable(session) && spot.PromptKey == "drill.join_review", "the last day is the review parade");
+            int money = session.Stats.money;
+            spot.Interact(session);
+            game = null;
+            for (float t = 0f; t < 5f && (game == null || !game.IsRunning); t += 0.1f)
+            {
+                game = Object.FindAnyObjectByType<CampusRx.MiniGames.March.MarchController>();
+                yield return 0.1f;
+            }
+            Check(game != null && game.IsRunning && game.IsReview, "the review parade runs the march in review mode");
+            if (game == null || !game.IsRunning) yield break;
+            game.DebugAutoPlay = true;
+            game.DebugContinue();
+            yield return 3f;
+            Check(game.Misses == 0 && game.Points > 0, $"auto-marching scores ({game.Points})");
+            yield return Screenshot("drill_review");
+            game.DebugFinish(true);
+            yield return 0.2f;
+            game.DebugContinue();
+            for (float t = 0f; t < 8f && runner.IsRunning; t += 0.1f) yield return 0.1f;
+            yield return 0.3f;
+            Check(training.ReviewGrade == 1 && session.Stats.money >= money + c.reviewMoney[0], $"a perfect parade earns 优秀学员 (grade {training.ReviewGrade}, ¥{money} → ¥{session.Stats.money})");
+            Check(CampusRx.Characters.OutfitUnlocks.Has("top_camo") && CampusRx.Characters.OutfitUnlocks.Has("hat_camo"), "the camo uniform is unlocked in the wardrobe");
+            Check(Last(CampusRx.Phone.PhoneThreads.Counselor)?.textKey == "drill.review_message", "the counselor sends the training result");
+            Check(achievements == null || achievements.IsUnlocked("drill_honor"), "achievement 军训标兵 unlocked");
+            session.Clock.SetTime(new GameTime(last + 1, c.start.Minutes + 5));
+            yield return 0.3f;
+            Check(!training.IsOn && !spot.gameObject.activeInHierarchy, "no drill after the training week");
+        }
+
         IEnumerator RunGraduation()
         {
             var grad = Object.FindAnyObjectByType<CampusRx.Exams.GraduationService>();
@@ -2469,6 +2603,7 @@ namespace CampusRx.Editor.Automation
             yield return RunArtGala();
             yield return RunGraduation();
             yield return RunDrone();
+            yield return RunMilitaryTraining();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");

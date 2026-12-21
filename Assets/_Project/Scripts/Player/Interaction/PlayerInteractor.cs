@@ -72,7 +72,7 @@ namespace CampusRx.Player
                 if (dot < minDot || !candidate.IsAvailable(session))
                     continue;
                 // Prefer close and centred.
-                float score = distSq * (2f - dot);
+                float score = distSq * (2f - dot) * candidate.SelectionWeight;
                 if (score < bestScore)
                 {
                     bestScore = score;
