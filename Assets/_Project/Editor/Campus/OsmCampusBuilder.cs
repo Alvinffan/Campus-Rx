@@ -268,6 +268,7 @@ namespace CampusRx.Editor.Campus
             MidtermWeekSetup.Build(systems); // after LibrarySetup, WeeklyTestSetup, FinalExamSetup and the dorm
             CherrySeasonSetup.Build(env, systems, config.cherryCentre * config.positionScale, config.cherryRadius * config.positionScale); // after ExplorationSetup, FinalExamSetup and the trees
             WeeklyLetterSetup.Build(systems);
+            AlbumSetup.Build(systems); // after FinalExamSetup and the phone
             {
                 // Sound: bells, ambience, footsteps, UI (synthesised unless AudioConfig has recorded clips).
                 var campusAudio = systems.systems.AddComponent<CampusRx.Audio.CampusAudio>();

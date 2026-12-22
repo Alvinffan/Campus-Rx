@@ -1592,6 +1592,7 @@ namespace CampusRx.Editor.Automation
             {
                 case "cherry": return RunCherrySeason();
                 case "nav": return RunNavBeacon();
+                case "album": return RunAlbum();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
                 case "drone": return RunDrone();
@@ -1604,6 +1605,38 @@ namespace CampusRx.Editor.Automation
                 case "story": return RunStoryAndExploration();
                 default: return null;
             }
+        }
+
+        IEnumerator RunAlbum()
+        {
+            var album = Object.FindAnyObjectByType<CampusRx.Album.AlbumService>();
+            var phoneView = Object.FindAnyObjectByType<CampusRx.Phone.PhoneView>();
+            Check(album != null && phoneView != null, "四年相册: album service and phone present");
+            if (album == null || phoneView == null) yield break;
+            session.SetBusy(false);
+            int before = album.Photos.Count;
+            bool had = album.Has("swan");
+            CampusRx.Quests.QuestEvents.Raise("swan.feed");
+            float t = 0f;
+            while (t < 6f && album.Photos.Count == before) { t += 0.2f; yield return 0.2f; }
+            if (!had)
+            {
+                Check(album.Photos.Count == before + 1, $"feeding the swans takes an album photo ({album.Photos.Count - before})");
+                if (album.Photos.Count > before)
+                {
+                    var p = album.Photos[album.Photos.Count - 1];
+                    Check(p.id == "swan" && System.IO.File.Exists(album.PathOf(p)), "the photo is saved as a jpg");
+                }
+            }
+            int n = album.Photos.Count;
+            CampusRx.Quests.QuestEvents.Raise("swan.feed");
+            yield return 2.5f;
+            Check(album.Photos.Count == n, "a once-only moment is photographed once");
+            phoneView.ShowApp(7);
+            yield return 0.3f;
+            Check(n == 0 || phoneView.AlbumTexture != null, "the phone album shows the newest photo");
+            if (n > 0) yield return Screenshot("phone_album");
+            phoneView.SetOpen(false);
         }
 
         IEnumerator RunNavBeacon()
@@ -2825,6 +2858,7 @@ namespace CampusRx.Editor.Automation
             yield return RunMidterm();
             yield return RunCherrySeason();
             yield return RunNavBeacon();
+            yield return RunAlbum();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");

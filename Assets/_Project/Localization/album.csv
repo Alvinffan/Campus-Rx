@@ -2,3 +2,27 @@ key,zh-Hans,en
 # 四年相册 (Scripts/Album)
 album.taken,📷 存进相册：{0},📷 Saved to the album: {0}
 album.caption,第{0}学期 · 第{1}周 {2} · {3},Semester {0} · week {1} {2} · {3}
+phone.app.album,相册,Album
+phone.album.title,四年相册（{0} 张）,Four-year album ({0})
+phone.album.row,{0} / {1}　{2},{0} / {1}  {2}
+phone.album.empty,还没有照片。上课、撸猫、军训、樱花季、文艺汇演……这些时刻会自动存进相册。,"No photos yet. Your first class, cats, military training, cherry season, the gala… are saved here automatically."
+phone.album.none,相册不可用。,The album is not available.
+phone.keys_album,← → 切换   ↑ ↓ 翻看   Esc 关闭,← → switch   ↑ ↓ browse   Esc close
+album.cap.first_class,第一节课,First class
+album.cap.cat,第一次撸猫,First cat cuddle
+album.cap.swan,喂天鹅,Feeding the swans
+album.cap.drill,军训结业,Military training done
+album.cap.dark_food,黑暗料理,Mystery canteen dish
+album.cap.curfew,晚归被宿管阿姨抓到,Caught after curfew
+album.cap.market,二手市集,Flea market
+album.cap.movie,操场露天电影,Open-air movie
+album.cap.club,社团舞台,On the club stage
+album.cap.drone,第一张航拍,First aerial photo
+album.cap.midterm,期中考试,Midterm exam
+album.cap.cherry,樱花季,Cherry blossom season
+album.cap.gala,文艺汇演登台,Performing at the gala
+album.cap.gala_watch,台下看汇演,Watching the gala
+album.cap.final,期末考试,Final exam
+album.cap.story,《百草笺》集齐,"The Herbal Notes, complete"
+album.cap.thesis,论文答辩通过,Thesis defended
+album.cap.graduation,毕业典礼,Graduation day

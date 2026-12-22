@@ -17,8 +17,8 @@ namespace CampusRx.Phone
     /// </summary>
     public sealed class PhoneView : MonoBehaviour
     {
-        enum App { Timetable, Messages, Map, Quests, Achievements, Collection, Reputation }
-        const int AppCount = 7;
+        enum App { Timetable, Messages, Map, Quests, Achievements, Collection, Reputation, Album }
+        const int AppCount = 8;
 
         [SerializeField] GameSession session;
         [SerializeField] PhoneService phone;
@@ -33,6 +33,8 @@ namespace CampusRx.Phone
         [SerializeField] CampusRx.Achievements.AchievementService achievements;
         [SerializeField] CampusRx.Exploration.CollectibleService collectibles;
         [SerializeField] CampusRx.Social.ReputationService reputation;
+        [Tooltip("四年相册: the photos app (optional).")]
+        [SerializeField] CampusRx.Album.AlbumService album;
         int questIndex;
 
         readonly string[] weekdayKeys = { "weekday.0", "weekday.1", "weekday.2", "weekday.3", "weekday.4", "weekday.5", "weekday.6" };
@@ -83,6 +85,7 @@ namespace CampusRx.Phone
             if (!built) return;
             phone.Changed += Refresh;
             if (quests != null) quests.Changed += Refresh;
+            if (album != null) album.Changed += Refresh;
             Loc.LanguageChanged += Refresh;
             subscribedClock = session.Clock;
             if (subscribedClock != null)
@@ -98,6 +101,7 @@ namespace CampusRx.Phone
             if (!built) return;
             phone.Changed -= Refresh;
             if (quests != null) quests.Changed -= Refresh;
+            if (album != null) album.Changed -= Refresh;
             Loc.LanguageChanged -= Refresh;
             if (subscribedClock != null)
             {
@@ -113,6 +117,7 @@ namespace CampusRx.Phone
         void OnDestroy()
         {
             if (ownsFont && font != null) Destroy(font);
+            if (albumTexture != null) Destroy(albumTexture);
         }
 
         void OnMinute(GameTime _) { if (open) Refresh(); else RefreshHint(); }
@@ -204,6 +209,12 @@ namespace CampusRx.Phone
                 HandleQuestInput(up, down, submit);
                 return;
             }
+            if (app == App.Album)
+            {
+                int n = album != null ? album.Photos.Count : 0;
+                if (n > 0 && (up || down)) { albumIndex = (albumIndex + (down ? 1 : n - 1)) % n; Refresh(); }
+                return;
+            }
             if (app != App.Messages) return;
 
             if (openThread == null)
@@ -290,8 +301,10 @@ namespace CampusRx.Phone
             tabTexts[4].text = Loc.Get("phone.app.achievements");
             tabTexts[5].text = Loc.Get("phone.app.collection");
             tabTexts[6].text = Loc.Get("phone.app.reputation");
+            tabTexts[7].text = Loc.Get("phone.app.album");
 
             mapRoot.gameObject.SetActive(app == App.Map);
+            albumRoot.gameObject.SetActive(app == App.Album);
             switch (app)
             {
                 case App.Timetable: titleText.text = Loc.Get("phone.app.timetable"); bodyText.text = TimetableText(now); break;
@@ -301,9 +314,10 @@ namespace CampusRx.Phone
                 case App.Achievements: titleText.text = AchievementsTitle(); bodyText.text = AchievementsText(); break;
                 case App.Collection: titleText.text = Loc.Get("phone.app.collection"); bodyText.text = CollectionText(); break;
                 case App.Reputation: titleText.text = Loc.Get("phone.app.reputation"); bodyText.text = reputation != null ? reputation.PhoneText() + Loc.Get("rep.phone.hint") : Loc.Get("rep.phone.none"); break;
+                case App.Album: RefreshAlbum(); break;
             }
             keysText.text = Loc.Get(app == App.Messages ? (openThread == null ? "phone.keys_list" : "phone.keys_thread")
-                : app == App.Map ? "phone.keys_map" : app == App.Quests ? "phone.keys_quests" : "phone.keys_app");
+                : app == App.Map ? "phone.keys_map" : app == App.Quests ? "phone.keys_quests" : app == App.Album ? "phone.keys_album" : "phone.keys_app");
             if (open) hintText.text = "";
         }
 
@@ -526,6 +540,18 @@ namespace CampusRx.Phone
             var nose = UiBuild.CreateImage("Nose", playerMarker, Color.white).rectTransform;
             UiBuild.Place(nose, new Vector2(1f, 1f), Vector2.zero, Vector2.one * config.playerMarkerSize * 0.4f);
 
+            // Album: a 16:9 photo and its caption.
+            albumRoot = UiBuild.CreateRect("Album", screen);
+            float photoW = w - 32f, photoH = photoW * 9f / 16f;
+            UiBuild.Place(albumRoot, new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(photoW, photoH + 120f));
+            albumImage = UiBuild.CreateRect("Photo", albumRoot).gameObject.AddComponent<RawImage>();
+            UiBuild.Place(albumImage.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(photoW, photoH));
+            albumImage.raycastTarget = false;
+            albumCaption = UiBuild.CreateText("Caption", albumRoot, font, config.bodyFontSize, config.textColor, TextAnchor.UpperLeft, null);
+            albumCaption.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UiBuild.Place(albumCaption.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -photoH - 10f), new Vector2(photoW, 110f));
+            albumRoot.gameObject.SetActive(false);
+
             // Tabs.
             var tabs = UiBuild.CreateRect("Tabs", screen);
             UiBuild.Place(tabs, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(w, tabH));
@@ -551,6 +577,43 @@ namespace CampusRx.Phone
         }
 
         Text keysText;
+
+        // ------------------------------------------------------------------ album app
+
+        RectTransform albumRoot;
+        RawImage albumImage;
+        Text albumCaption;
+        Texture2D albumTexture;
+        int albumIndex, albumShownIndex = -1, albumShownCount = -1;
+
+        /// <summary>Newest photo first; ↑↓ browse.</summary>
+        void RefreshAlbum()
+        {
+            int n = album != null ? album.Photos.Count : 0;
+            titleText.text = Loc.Get("phone.album.title", n);
+            bodyText.text = "";
+            if (n == 0)
+            {
+                albumImage.enabled = false;
+                albumCaption.text = Loc.Get(album != null ? "phone.album.empty" : "phone.album.none");
+                return;
+            }
+            albumIndex = Mathf.Clamp(albumIndex, 0, n - 1);
+            var photo = album.Photos[n - 1 - albumIndex];
+            if (albumShownIndex != albumIndex || albumShownCount != n)
+            {
+                if (albumTexture != null) Destroy(albumTexture);
+                albumTexture = album.Load(photo);
+                albumShownIndex = albumIndex;
+                albumShownCount = n;
+            }
+            albumImage.texture = albumTexture;
+            albumImage.enabled = albumTexture != null;
+            albumCaption.text = Loc.Get("phone.album.row", albumIndex + 1, n, album.Caption(photo));
+        }
+
+        /// <summary>Test hook: the album app's current photo texture.</summary>
+        public Texture AlbumTexture => albumTexture;
 
         // ------------------------------------------------------------------ quests app
 
