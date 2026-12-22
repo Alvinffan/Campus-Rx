@@ -1,18 +1,33 @@
 # Promo cut for compose_promo.swift: one shot per line.
 # folder (under Recordings/frames) | first frame | frame count | caption (中文) | caption (English)
 # Empty captions = none. Special lines: "title" puts the game title over the next shot; "end" adds the closing card.
+# 02_… folders come from TrailerRecorder; play_… folders are cut from the 2026-12-22 play recording with
+#   swift Tools/claude/extract_clip.swift <recording.mp4> Recordings/frames/play_<name> <start s> <length s> 157 974
+#   (select 28.5 5, nav 162.5 5.5, drugsort 181 7, dispensary 584 6.5, library 243 6.5, library_in 257 4.5,
+#    canteen2 98 5, canteen1 343 6.5, deliver 355 5.5, herbs 812 5.5, parcel 474 4.5, sports 483 7).
 title
 02_gate|30|150||
-07_library|30|135|图书馆 · 明镜湖|The library by the lake
-08_lake_reflection|20|120|湖面实时倒影|Real-time lake reflections
-14_museum|20|120|本草馆|The herbal museum
-03_cherry_walk|40|135|春季樱花季|Cherry blossom season
-04_cherry_crane|30|120||
-06_swans|40|135|明镜湖的黑天鹅|Black swans on the lake
-05_cat|10|165|撸校园猫|Pet the campus cats
-09_classroom|20|135|上课 · 每门课都是小游戏|Every class is a mini-game
-11_lab|30|135|药学实验课|Pharmacy lab practicals
-10_canteen|70|110|食堂排队点菜|Queue up at the canteen
+07_library|30|120|图书馆 · 明镜湖|The library by the lake
+08_lake_reflection|20|105|湖面实时倒影|Real-time lake reflections
+14_museum|20|105|本草馆|The herbal museum
+03_cherry_walk|40|120|春季樱花季|Cherry blossom season
+04_cherry_crane|30|105||
+06_swans|40|120|明镜湖的黑天鹅|Black swans on the lake
+05_cat|10|150|撸校园猫|Pet the campus cats
+play_select|0|60|开局选择男生 / 女生|Play as a boy or a girl
+play_nav|0|165|跟着导航去上课|Follow the guide to class
+09_classroom|20|120|上课签到|Take your seat in class
+play_drugsort|0|180|每门课都是小游戏|Every class is a mini-game
+play_dispensary|0|180|中药调剂 · 抓药称重|Weigh out herbal formulas
+11_lab|30|120|药学实验课|Pharmacy lab practicals
+play_library|0|180|去图书馆自习|Study at the library
+play_library_in|0|120||
+play_canteen2|0|135|二食堂|Canteen No. 2
+play_canteen1|0|180|帮室友带饭 · 一食堂|Pick up lunch for your roommate
+play_deliver|0|150|送到室友手里|Deliver it to your roommate
+play_herbs|0|150|路上采集药用植物|Collect medicinal plants on the way
+play_parcel|0|120|校园驿站取快递|Collect parcels at the campus post
+play_sports|0|180|田径场|The sports ground
 12_drill|40|150|开学军训|Freshman military training
 20_dorm_room|0|150|上床下桌四人间|Your four-person dorm
 end

@@ -12,11 +12,17 @@ namespace CampusRx.Editor.Automation
     public static class PromoMusic
     {
         const int SampleRate = 44100;
-        const float Seconds = 56f;      // length of Recordings/promo/CampusRx_promo.mp4
+        // Length: Recordings/promo/length.txt (seconds, written next to the cut), else 56 s.
+        static float Seconds = 56f;
         const float FadeIn = 1.5f, FadeOut = 3.5f;
 
         public static void Render()
         {
+            Seconds = 56f;
+            string lengthFile = Path.GetFullPath("Recordings/promo/length.txt");
+            if (File.Exists(lengthFile) && float.TryParse(File.ReadAllText(lengthFile).Trim(), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var len) && len > 5f)
+                Seconds = len;
             var song = new RhythmSong
             {
                 id = "promo", bpm = 100f, tonic = 62, seed = 7, drums = true,
