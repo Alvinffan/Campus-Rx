@@ -1660,8 +1660,19 @@ namespace CampusRx.Editor.Automation
                 var cam = Camera.main;
                 if (cam != null)
                 {
+                    // Stand ~18 m away with a clear view of the entrance, the camera looking at it.
                     var away = session.Player.position - dorm.Entrance; away.y = 0f; away = away.normalized;
-                    session.TeleportPlayer(dorm.Entrance + away * 30f + Vector3.up * 0.2f, Quaternion.LookRotation(-away).eulerAngles.y);
+                    for (int k = 0; k < 16; k++)
+                    {
+                        var dir = Quaternion.Euler(0f, k * 22.5f, 0f) * away;
+                        var from = dorm.Entrance + dir * 18f + Vector3.up * 1.6f;
+                        if (!Physics.Linecast(from, dorm.Entrance + Vector3.up * 1.6f, ~0, QueryTriggerInteraction.Ignore)
+                            && Physics.Raycast(from, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore)) { away = dir; break; }
+                    }
+                    float yaw = Quaternion.LookRotation(-away).eulerAngles.y;
+                    session.TeleportPlayer(dorm.Entrance + away * 18f + Vector3.up * 0.2f, yaw);
+                    var orbital = Object.FindAnyObjectByType<Unity.Cinemachine.CinemachineOrbitalFollow>();
+                    if (orbital != null) orbital.HorizontalAxis.Value = Mathf.Repeat(yaw + 180f, 360f) - 180f;
                     yield return 1f;
                 }
                 yield return Screenshot("nav_beam");
