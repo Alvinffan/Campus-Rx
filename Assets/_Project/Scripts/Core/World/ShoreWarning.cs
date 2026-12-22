@@ -15,7 +15,7 @@ namespace CampusRx.Core
         [SerializeField] Vector2[] points;
         [SerializeField] int[] starts;
         [Tooltip("Distance from the water edge (m) at which the warning shows.")]
-        [SerializeField, Min(0.1f)] float warnDistance = 1.0f;
+        [SerializeField, Min(0.1f)] float warnDistance = 0.4f;
         [Tooltip("Seconds before the warning can show again.")]
         [SerializeField, Min(1f)] float cooldown = 25f;
         [Tooltip("Seconds between distance checks.")]
@@ -31,11 +31,20 @@ namespace CampusRx.Core
             if (Time.time < nextWarn) return;
             Vector3 p3 = session.Player.position;
             var p = new Vector2(p3.x, p3.z);
-            if (NearAnyEdge(p))
+            if (NearAnyEdge(p) && !OnBridge(p3))
             {
                 nextWarn = Time.time + cooldown;
                 session.Toast(WarningKey);
             }
+        }
+
+        /// <summary>Standing on a bridge deck over the water: no warning there.</summary>
+        static bool OnBridge(Vector3 p)
+        {
+            if (!Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            for (var t = hit.collider.transform; t != null; t = t.parent)
+                if (t.name.StartsWith("Bridge_")) return true;
+            return false;
         }
 
         bool NearAnyEdge(Vector2 p)

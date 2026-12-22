@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c3b992dc6333483ca90bff080412159, type: 3}
   m_Name: ClassReminderConfig
   m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.UI.ClassReminderConfig
-  reminderMinutesBefore: 0f00000005000000i
+  reminderMinutesBefore: 3c0000001e0000000f00000005000000i
   announceClassStart: 1

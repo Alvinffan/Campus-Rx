@@ -41,6 +41,7 @@ namespace CampusRx.Editor.Automation
 
         static bool playTestPending;
         static bool perfTestPending;
+        static bool trailerPending;
 
         static EditorBridge()
         {
@@ -49,10 +50,20 @@ namespace CampusRx.Editor.Automation
             {
                 if (state != PlayModeStateChange.EnteredPlayMode)
                     return;
+                if ((trailerPending || playTestPending || perfTestPending) && EditorApplication.isPaused)
+                {
+                    Debug.Log("[Campus Rx] EditorBridge: the editor was paused; unpausing for the automated run.");
+                    EditorApplication.isPaused = false;
+                }
                 if (playTestPending)
                 {
                     playTestPending = false;
                     PlaySmokeTest.Start();
+                }
+                if (trailerPending)
+                {
+                    trailerPending = false;
+                    CampusRx.Automation.TrailerRecorder.Begin(Path.GetFullPath("Recordings/frames"));
                 }
                 if (perfTestPending)
                 {
@@ -82,6 +93,7 @@ namespace CampusRx.Editor.Automation
                 try { File.Delete(StopPath); } catch (IOException) { }
                 Debug.Log("[Campus Rx] EditorBridge: stop file found, leaving play mode.");
                 EditorApplication.isPlaying = false;
+                if (playUntil > 0) playUntil = EditorApplication.timeSinceStartup; // finish the play / playtest now
                 return;
             }
             if (playUntil > 0)
@@ -178,6 +190,19 @@ namespace CampusRx.Editor.Automation
                         StartCapture();
                         playTestPending = true;
                         playUntil = EditorApplication.timeSinceStartup + testSeconds + 2.0;
+                        EditorApplication.isPlaying = true;
+                        return;
+                    case "trailer":
+                        // "trailer <max seconds> [shot,shot]": promo footage frames into Recordings/frames (TrailerRecorder).
+                        var trArgs = (arg ?? "").Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
+                        float trSeconds = trArgs.Length > 0 && float.TryParse(trArgs[0], out var trs) ? trs : 3600f;
+                        string trOnly = trArgs.Length > 1 ? trArgs[1].Trim() : null;
+                        CampusRx.Automation.TrailerRecorder.StillsOnly = trOnly != null && trOnly.StartsWith("stills");
+                        if (CampusRx.Automation.TrailerRecorder.StillsOnly) trOnly = trOnly.Length > 7 ? trOnly.Substring(7) : null; // "stills" or "stills:shot,shot"
+                        CampusRx.Automation.TrailerRecorder.Only = string.IsNullOrEmpty(trOnly) ? null : trOnly;
+                        StartCapture();
+                        trailerPending = true;
+                        playUntil = EditorApplication.timeSinceStartup + trSeconds + 2.0;
                         EditorApplication.isPlaying = true;
                         return;
                     case "perftest":

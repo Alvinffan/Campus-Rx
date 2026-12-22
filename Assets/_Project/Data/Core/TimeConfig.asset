@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0773919e439f7463d87d815fca6ef484, type: 3}
   m_Name: TimeConfig
   m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Core.TimeConfig
-  realSecondsPerGameMinute: 1
+  realSecondsPerGameMinute: 2.5
   startDay: 0
   startTime:
     hour: 7

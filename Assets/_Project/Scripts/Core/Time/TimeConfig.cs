@@ -24,7 +24,7 @@ namespace CampusRx.Core
     public sealed class TimeConfig : ScriptableObject
     {
         [Tooltip("Real seconds per in-game minute (DESIGN.md: 1 s ≈ 1 min).")]
-        [Min(0.01f)] public float realSecondsPerGameMinute = 1f;
+        [Min(0.01f)] public float realSecondsPerGameMinute = 2.5f;
         [Tooltip("New game starts on this day (0 = Monday of week 1) at this time.")]
         [Min(0)] public int startDay = 0;
         public ClockTime startTime = new ClockTime(7, 0);

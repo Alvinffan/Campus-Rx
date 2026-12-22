@@ -35,6 +35,7 @@ namespace CampusRx.UI
         public string TargetPlaceId => hasTarget ? targetPlace : null;
         public bool TargetIsManual => hasTarget && targetIsManual;
         public Vector3 TargetPosition => targetPos;
+        public bool HasTarget => hasTarget;
         public bool LineVisible => line != null && line.enabled;
         public int PointCount => count;
 

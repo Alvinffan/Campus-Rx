@@ -1,0 +1,4 @@
+key,zh-Hans,en
+# 四年相册 (Scripts/Album)
+album.taken,📷 存进相册：{0},📷 Saved to the album: {0}
+album.caption,第{0}学期 · 第{1}周 {2} · {3},Semester {0} · week {1} {2} · {3}

@@ -1591,6 +1591,7 @@ namespace CampusRx.Editor.Automation
             switch (name)
             {
                 case "cherry": return RunCherrySeason();
+                case "nav": return RunNavBeacon();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
                 case "drone": return RunDrone();
@@ -1602,6 +1603,53 @@ namespace CampusRx.Editor.Automation
                 case "reputation": return RunReputation();
                 case "story": return RunStoryAndExploration();
                 default: return null;
+            }
+        }
+
+        IEnumerator RunNavBeacon()
+        {
+            var map = Object.FindAnyObjectByType<CampusRx.UI.MapView>();
+            var beacon = Object.FindAnyObjectByType<CampusRx.UI.NavigationBeacon>();
+            Check(map != null && beacon != null, "map view and navigation beacon present");
+            if (map == null || beacon == null) yield break;
+            session.ModifyStats(energy: 100f);
+            map.SetOpen(true);
+            yield return 0.2f;
+            Check(map.Places.Count >= 8, $"the map lists the campus places ({map.Places.Count})");
+            Check(map.Select("library"), "pick the library on the map");
+            map.NavigateToSelection();
+            yield return 0.8f;
+            Check(beacon.BeamShown, "a pink beam marks the destination");
+            if (session.Campus != null && session.Campus.TryGet("library", out var dorm))
+            {
+                var d = beacon.BeamPosition - dorm.Entrance; d.y = 0f;
+                Check(d.magnitude < 3f, $"the beam stands at the library entrance ({d.magnitude:0.0} m)");
+                var cam = Camera.main;
+                if (cam != null)
+                {
+                    var away = session.Player.position - dorm.Entrance; away.y = 0f; away = away.normalized;
+                    session.TeleportPlayer(dorm.Entrance + away * 30f + Vector3.up * 0.2f, Quaternion.LookRotation(-away).eulerAngles.y);
+                    yield return 1f;
+                }
+                yield return Screenshot("nav_beam");
+            }
+            session.ManualNavigationPlaceId = null;
+            session.ManualNavigationPoint = null;
+            yield return 0.5f;
+            var guide = Object.FindAnyObjectByType<CampusRx.UI.NavigationGuide>();
+            Check(guide != null && !guide.TargetIsManual, "clearing navigation drops the map destination (the guide falls back to class / errands)");
+
+            // Inside the building of the next class, a small beam marks a free seat.
+            var schedule = session.Schedule;
+            if (schedule != null && schedule.TryGetNext(session.Clock.Now, out var next, out var startsAt)
+                && session.Campus != null && session.Campus.TryGet(next.placeId, out var classPlace))
+            {
+                session.Clock.SetTime(startsAt.AddMinutes(-10));
+                session.ModifyStats(energy: 100f);
+                session.TeleportPlayer(classPlace.Inside + Vector3.up * 0.1f, 0f);
+                yield return 1f;
+                Check(beacon.SeatBeamShown, $"inside {next.placeId} before class, a beam marks a seat");
+                if (beacon.SeatBeamShown) yield return Screenshot("nav_seat_beam");
             }
         }
 
@@ -2082,7 +2130,7 @@ namespace CampusRx.Editor.Automation
 
             // --- Clock runs ---
             var t0 = session.Clock.Now;
-            yield return 2.5f;
+            yield return 2.5f * session.Clock.Config.realSecondsPerGameMinute; // ≥ 2 game minutes at any clock speed
             Check(session.Clock.Now - t0 >= 2, $"clock advances ({t0} -> {session.Clock.Now})");
             yield return Screenshot("start");
 
@@ -2776,6 +2824,7 @@ namespace CampusRx.Editor.Automation
             yield return RunMilitaryTraining();
             yield return RunMidterm();
             yield return RunCherrySeason();
+            yield return RunNavBeacon();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");
