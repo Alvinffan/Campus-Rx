@@ -55,6 +55,10 @@ namespace CampusRx.Player
         /// <summary>Walking speed multiplier (the bike sets it; 1 = on foot).</summary>
         public float SpeedMultiplier { get; set; } = 1f;
 
+        /// <summary>Scripted walking (promo recording, cutscenes): a world-space direction to walk in at walking
+        /// speed, ignoring the player's input; null = normal control.</summary>
+        public Vector3? AutoMove { get; set; }
+
         void Start()
         {
             if (cameraTransform == null && Camera.main != null)
@@ -70,6 +74,13 @@ namespace CampusRx.Player
             bool busy = session != null && session.InputLocked;
             Vector2 input = busy ? Vector2.zero : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
             bool sprinting = !busy && sprintAction.IsPressed();
+            float? autoYaw = null;
+            if (AutoMove is Vector3 auto && new Vector2(auto.x, auto.z).sqrMagnitude > 0.0001f)
+            {
+                input = Vector2.up;
+                sprinting = false;
+                autoYaw = Mathf.Atan2(auto.x, auto.z) * Mathf.Rad2Deg;
+            }
 
             // Speed: ease toward target so starts/stops don't feel robotic.
             bool boosted = SpeedMultiplier > 1.001f; // on the bike: steady pedalling, no sprint
@@ -82,7 +93,7 @@ namespace CampusRx.Player
             Vector3 moveDir = Vector3.zero;
             if (input.sqrMagnitude > 0.0001f)
             {
-                float camYaw = cameraTransform != null ? cameraTransform.eulerAngles.y : 0f;
+                float camYaw = autoYaw ?? (cameraTransform != null ? cameraTransform.eulerAngles.y : 0f);
                 float targetYaw = Mathf.Atan2(input.x, input.y) * Mathf.Rad2Deg + camYaw;
                 float yaw = Mathf.SmoothDampAngle(transform.eulerAngles.y, targetYaw, ref turnVelocity, settings.turnSmoothTime);
                 transform.rotation = Quaternion.Euler(0f, yaw, 0f);

@@ -36,6 +36,7 @@ namespace CampusRx.Automation
             public Func<bool> setup;                         // false = skip (anchor missing)
             public Func<float, (Vector3 pos, Vector3 look)> path; // t 0..1
             public Action<int> onFrame;
+            public bool guides;                              // show the nav line / pink beam in this shot
         }
 
         public static void Begin(string folder)
@@ -57,6 +58,9 @@ namespace CampusRx.Automation
             var select = FindAnyObjectByType<CampusRx.UI.CharacterSelectView>();
             if (select != null && select.IsOpen) select.Confirm();
             yield return new WaitForSecondsRealtime(1f);
+            // Promo shots show the Chinese signs; the player's own language choice is restored in Stop().
+            previousLanguage = Loc.CurrentLanguage;
+            Loc.SetLanguage("zh-Hans");
             cam = Camera.main;
             if (session == null || cam == null) { Debug.LogError("[Trailer] no session or camera"); Stop(); yield break; }
             foreach (var b in cam.GetComponents<Behaviour>())
@@ -84,6 +88,7 @@ namespace CampusRx.Automation
                 try { ok = shot.setup == null || shot.setup(); }
                 catch (Exception e) { Debug.LogWarning($"[Trailer] {shot.name} setup failed: {e.Message}"); ok = false; }
                 if (!ok) { Debug.LogWarning($"[Trailer] skipped {shot.name}"); continue; }
+                if (shot.guides) ShowGuides(); else HideGuides();
                 string dir = StillsOnly ? Path.Combine(Path.GetDirectoryName(outDir), "stills") : Path.Combine(outDir, $"{index:00}_{shot.name}");
                 if (!StillsOnly && Directory.Exists(dir)) Directory.Delete(dir, true);
                 Directory.CreateDirectory(dir);
@@ -105,6 +110,7 @@ namespace CampusRx.Automation
                     RenderTexture.active = prev;
                     File.WriteAllBytes(Path.Combine(dir, StillsOnly ? $"{index:00}_{shot.name}.jpg" : $"f_{f:0000}.jpg"), readback.EncodeToJPG(92));
                 }
+                if (walker != null) walker.AutoMove = null;
                 Debug.Log($"[Trailer] shot {shot.name}: {frames} frames");
             }
             Debug.Log("[Trailer] DONE");
@@ -114,8 +120,11 @@ namespace CampusRx.Automation
         /// <summary>Smooth start and stop for camera moves.</summary>
         static float Ease(float t) => t * t * (3f - 2f * t);
 
+        string previousLanguage;
+
         void Stop()
         {
+            if (!string.IsNullOrEmpty(previousLanguage)) Loc.SetLanguage(previousLanguage);
             Time.captureFramerate = 0;
             if (cam != null) cam.targetTexture = null;
             Running = false;
@@ -147,12 +156,90 @@ namespace CampusRx.Automation
             if (profile.TryGet<UnityEngine.Rendering.Universal.Vignette>(out var vig)) vig.intensity.Override(Mathf.Max(vig.intensity.value, 0.22f));
         }
 
-        void HideGuides()
+        void HideGuides() => SetGuides(false);
+        void ShowGuides() => SetGuides(true);
+
+        static void SetGuides(bool on)
         {
-            foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
-                if (r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("M_Nav")) r.enabled = false;
-            var guide = FindAnyObjectByType<CampusRx.UI.NavigationGuide>();
-            if (guide != null) guide.enabled = false;
+            foreach (var r in FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("M_Nav")) r.enabled = on;
+            var guide = FindAnyObjectByType<CampusRx.UI.NavigationGuide>(FindObjectsInactive.Include);
+            if (guide != null) guide.enabled = on;
+        }
+
+        // ------------------------------------------------------------------ walking shots
+
+        CampusRx.Player.PlayerController walker;
+        Vector3 walkTarget, walkDir;
+
+        /// <summary>
+        /// The player walks from <paramref name="from"/> toward <paramref name="to"/> (stopping 1.5 m short), the camera
+        /// trailing behind and above so the destination reads over the shoulder.
+        /// </summary>
+        Shot Walk(string name, float seconds, Func<(Vector3 from, Vector3 to)?> anchors, int day, int hour, int minute, bool guides = false,
+                  float back = 5f, float height = 2.4f, float side = 1.2f)
+        {
+            return new Shot
+            {
+                name = name, seconds = seconds, guides = guides,
+                setup = () =>
+                {
+                    var a = anchors();
+                    if (a == null) return false;
+                    SetTime(day, hour, minute);
+                    walker = session.Player != null ? session.Player.GetComponent<CampusRx.Player.PlayerController>() : null;
+                    if (walker == null) return false;
+                    walkTarget = a.Value.to;
+                    walkDir = walkTarget - a.Value.from; walkDir.y = 0f; walkDir.Normalize();
+                    PlacePlayer(a.Value.from, a.Value.to);
+                    return true;
+                },
+                onFrame = f =>
+                {
+                    var d = walkTarget - session.Player.position; d.y = 0f;
+                    walker.AutoMove = d.magnitude > 1.5f ? d.normalized : (Vector3?)null;
+                },
+                path = t =>
+                {
+                    var p = session.Player.position;
+                    var right = Vector3.Cross(Vector3.up, walkDir);
+                    var pos = p - walkDir * back + right * side + Vector3.up * height;
+                    return (pos, p + walkDir * 8f + Vector3.up * 1.4f);
+                },
+            };
+        }
+
+        /// <summary>A point <paramref name="distance"/> m out from a place's door (away from the building).</summary>
+        static Vector3 OutFrom(CampusPlace place, float distance, float turn = 0f) =>
+            Approach(place.Entrance, Quaternion.Euler(0f, turn, 0f) * (place.Entrance - place.transform.position), distance);
+
+        /// <summary>
+        /// A start point about <paramref name="distance"/> m from <paramref name="target"/> with dry, level ground, a clear
+        /// walk to it and room behind for the camera; tries directions fanning out from <paramref name="preferred"/>.
+        /// </summary>
+        static Vector3 Approach(Vector3 target, Vector3 preferred, float distance)
+        {
+            preferred.y = 0f;
+            if (preferred.sqrMagnitude < 0.01f) preferred = Vector3.forward;
+            preferred.Normalize();
+            for (int k = 0; k < 24; k++)
+            {
+                float angle = (k + 1) / 2 * 15f * (k % 2 == 0 ? 1f : -1f);
+                var dir = Quaternion.Euler(0f, angle, 0f) * preferred;
+                foreach (float scale in new[] { 1f, 0.7f })
+                {
+                    var from = target + dir * distance * scale;
+                    if (!Physics.Raycast(new Vector3(from.x, target.y + 30f, from.z), Vector3.down, out var hit, 60f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Mathf.Abs(hit.point.y - target.y) > 1.2f || hit.collider.name.Contains("Water")) continue;
+                    from = hit.point;
+                    var eye = Vector3.up * 0.8f;
+                    if (Physics.Linecast(from + eye, target + eye + dir * 1.5f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    var camPos = from + dir * 5f + Vector3.up * 2.6f;
+                    if (Physics.Linecast(from + Vector3.up * 1.5f, camPos, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    return from + Vector3.up * 0.05f;
+                }
+            }
+            return Ground(target + preferred * distance) + Vector3.up * 0.05f;
         }
 
         // ------------------------------------------------------------------ anchors
@@ -528,6 +615,54 @@ namespace CampusRx.Automation
                 setup = () => { SetTime(9, 18, 5); return true; },
                 path = t => (Orbit(centre, 20f + 25f * t, 150f + 90f * t, 50f + 55f * t), centre + Vector3.up * 10f),
             });
+            // Gameplay walks (replacing the screen-recorded clips) and the lab building from afar.
+            var lab = Place("lab");
+            shots.Add(new Shot
+            {
+                name = "lab_far", seconds = 6f,
+                setup = () => { if (lab == null) return false; PlayerAway(); SetTime(5, 16, 50); return true; },
+                path = t =>
+                {
+                    var o = lab.Entrance - lab.transform.position; o.y = 0f; o = o.sqrMagnitude > 0.01f ? o.normalized : lab.transform.forward;
+                    var right = Vector3.Cross(Vector3.up, o);
+                    var pos = Ground(lab.Entrance + o * 70f + right * Mathf.Lerp(-22f, 22f, t)) + Vector3.up * 7f;
+                    return (pos, lab.transform.position + Vector3.up * 9f);
+                },
+            });
+            var teach = Place("teaching");
+            shots.Add(Walk("walk_class", 6f, () => teach == null ? null : (OutFrom(teach, 18f, 70f), teach.Entrance), 0, 7, 46, guides: true, back: 3.8f, height: 2f));
+            var lib = Place("library");
+            shots.Add(Walk("walk_library", 6f, () => lib == null ? null : (OutFrom(lib, 24f), lib.Entrance), 1, 9, 50));
+            var c1 = Place("canteen_1");
+            shots.Add(Walk("walk_canteen1", 5f, () => c1 == null ? null : (OutFrom(c1, 16f, -70f), c1.Entrance), 1, 11, 55, back: 3.8f, height: 2f));
+            var c2 = Place("canteen_2");
+            shots.Add(Walk("walk_canteen2", 5f, () => c2 == null ? null : (OutFrom(c2, 22f), c2.Entrance), 1, 17, 20, back: 6f, height: 3f));
+            var parcel = GameObject.Find("ParcelShelf_Point") ?? GameObject.Find("ParcelShelf");
+            shots.Add(Walk("walk_parcel", 5f, () =>
+            {
+                if (parcel == null) return null;
+                var p = parcel.transform;
+                var o = p.forward; o.y = 0f; o.Normalize();
+                return (Ground(p.position + o * 14f) + Vector3.up * 0.05f, p.position);
+            }, 2, 10, 30));
+            var stand = GameObject.Find("SportsGround/Stand");
+            shots.Add(Walk("walk_sports", 7f, () =>
+            {
+                if (track == null || stand == null) return null;
+                var c = track.GetComponent<Renderer>().bounds.center;
+                var s = stand.GetComponent<Renderer>().bounds.center;
+                var d = s - c; d.y = 0f;
+                return (Ground(c) + Vector3.up * 0.05f, Ground(c + d * 0.75f));
+            }, 2, 16, 40, back: 6f, height: 2.6f, side: 2f));
+            var herb = FindObjectsByType<CampusRx.Exploration.Collectible>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(c => c.SetId == "herbs").OrderBy(c => (c.transform.position - centre).sqrMagnitude).FirstOrDefault();
+            shots.Add(Walk("walk_herbs", 5f, () =>
+            {
+                if (herb == null) return null;
+                var h = herb.transform.position;
+                return (Approach(h, h - centre, 9f), h);
+            }, 3, 16, 30, back: 4f, height: 2f));
+
             return shots;
         }
     }

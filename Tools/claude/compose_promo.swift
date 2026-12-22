@@ -145,7 +145,8 @@ for t in 0..<total {
             drawCentered(text("药不要上课", 120, bold: true, alpha: a, kern: 10), y: 560)
             drawCentered(text("CAMPUS  Rx", 46, bold: false, alpha: a, color: accent, kern: 12), y: 490)
             drawCentered(text("上课 · 实验 · 社团 · 军训 · 樱花季 · 毕业", 34, bold: false, alpha: a * 0.9), y: 400)
-            drawCentered(text("敬请期待  ·  Coming soon", 30, bold: false, alpha: a * 0.75), y: 340)
+            drawCentered(text("支持中英双语  ·  Chinese & English", 30, bold: false, alpha: a * 0.85, color: accent), y: 345)
+            drawCentered(text("敬请期待  ·  Coming soon", 30, bold: false, alpha: a * 0.75), y: 290)
         }
         NSGraphicsContext.current = nil
 
