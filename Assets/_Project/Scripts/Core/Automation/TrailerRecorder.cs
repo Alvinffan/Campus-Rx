@@ -184,10 +184,18 @@ namespace CampusRx.Automation
         /// <summary>Hide the player's character for shots without it (it stays where it is).</summary>
         void PlayerAway() => ShowPlayer(false);
 
+        // Renderers the player's rig shows normally (the capsule placeholder and unused outfit slots stay hidden).
+        List<Renderer> playerVisible;
+
         void ShowPlayer(bool on)
         {
             if (session.Player == null) return;
-            foreach (var r in session.Player.GetComponentsInChildren<Renderer>(true)) r.enabled = on;
+            if (playerVisible == null)
+            {
+                playerVisible = new List<Renderer>();
+                foreach (var r in session.Player.GetComponentsInChildren<Renderer>(true)) if (r.enabled) playerVisible.Add(r);
+            }
+            foreach (var r in playerVisible) if (r != null) r.enabled = on;
         }
 
         static Vector3 Orbit(Vector3 c, float deg, float radius, float height) =>
@@ -344,8 +352,9 @@ namespace CampusRx.Automation
                 path = t =>
                 {
                     var tt = teacher.transform;
-                    var pos = tt.position + tt.forward * Mathf.Lerp(9f, 6.5f, t) + tt.right * Mathf.Lerp(3f, 1.5f, t) + Vector3.up * 1.9f;
-                    return (pos, tt.position + Vector3.up * 1.4f - tt.right * 1.2f);
+                    // High enough to clear the seated students' heads, so the front of the room reads.
+                    var pos = tt.position + tt.forward * Mathf.Lerp(9f, 6.5f, t) + tt.right * Mathf.Lerp(3f, 1.5f, t) + Vector3.up * 2.7f;
+                    return (pos, tt.position + Vector3.up * 1.2f - tt.right * 1.2f);
                 },
             });
             var staff = GameObject.Find("Canteen_Staff_1") ?? GameObject.Find("Canteen_Staff_0");
