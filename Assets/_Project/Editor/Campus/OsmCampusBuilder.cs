@@ -266,6 +266,7 @@ namespace CampusRx.Editor.Campus
             WeekendEventsSetup.Build(env, systems);
             MilitaryTrainingSetup.Build(env, systems); // after the sports ground; needs the March scene
             MidtermWeekSetup.Build(systems); // after LibrarySetup, WeeklyTestSetup, FinalExamSetup and the dorm
+            CherrySeasonSetup.Build(env, systems, config.cherryCentre * config.positionScale, config.cherryRadius * config.positionScale); // after ExplorationSetup, FinalExamSetup and the trees
             WeeklyLetterSetup.Build(systems);
             {
                 // Sound: bells, ambience, footsteps, UI (synthesised unless AudioConfig has recorded clips).

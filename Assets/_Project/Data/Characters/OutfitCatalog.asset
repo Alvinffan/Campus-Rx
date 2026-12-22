@@ -642,6 +642,13 @@ MonoBehaviour:
     accent: {r: 1, g: 0.5411765, b: 0.47843137, a: 1}
     starter: 1
     npc: 1
+  - id: hand_camera
+    slot: 6
+    style: 93
+    color: {r: 0.18039216, g: 0.19215687, b: 0.21960784, a: 1}
+    accent: {r: 0.3529412, g: 0.38039216, b: 0.4392157, a: 1}
+    starter: 0
+    npc: 0
   - id: backpack_orange
     slot: 7
     style: 80
@@ -916,6 +923,62 @@ MonoBehaviour:
       glasses: 
       hand: 
       back: 
+  - id: visitor_a
+    look:
+      skin: {r: 1, g: 0.8784314, b: 0.78039217, a: 1}
+      face: 7
+      build: 1
+      hair: hair_long_black
+      top: top_dress_pink
+      topTint: {r: 0, g: 0, b: 0, a: 0}
+      bottom: bottom_skirt_navy
+      shoes: shoes_flats_coral
+      hat: hat_hair_flower
+      glasses: 
+      hand: hand_camera
+      back: 
+  - id: visitor_b
+    look:
+      skin: {r: 1, g: 0.8784314, b: 0.78039217, a: 1}
+      face: 0
+      build: 1.05
+      hair: hair_short_black
+      top: top_street_jacket
+      topTint: {r: 0, g: 0, b: 0, a: 0}
+      bottom: bottom_trousers_beige
+      shoes: shoes_white
+      hat: hat_cap_back_coral
+      glasses: glasses_sun
+      hand: hand_camera
+      back: 
+  - id: visitor_c
+    look:
+      skin: {r: 0.9843137, g: 0.84705883, b: 0.74509805, a: 1}
+      face: 1
+      build: 1.15
+      hair: hair_bun_grey
+      top: top_cardigan_wine
+      topTint: {r: 0, g: 0, b: 0, a: 0}
+      bottom: bottom_trousers_slate
+      shoes: shoes_dark
+      hat: hat_bow_coral
+      glasses: 
+      hand: hand_bag
+      back: 
+  - id: visitor_d
+    look:
+      skin: {r: 1, g: 0.8784314, b: 0.78039217, a: 1}
+      face: 7
+      build: 0.95
+      hair: hair_bob_brown
+      top: top_sweater_yellow
+      topTint: {r: 0, g: 0, b: 0, a: 0}
+      bottom: bottom_trousers_light
+      shoes: shoes_white
+      hat: 
+      glasses: 
+      hand: hand_milk_tea
+      back: backpack_navy
   - id: lab_partner
     look:
       skin: {r: 1, g: 0.8784314, b: 0.78039217, a: 1}

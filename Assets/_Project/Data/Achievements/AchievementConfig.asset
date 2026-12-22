@@ -317,3 +317,11 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 2
     secret: 1
+  - id: cherry
+    titleKey: achievement.cherry
+    descriptionKey: achievement.cherry.desc
+    eventId: collect.cherry.complete
+    count: 1
+    rewardMoney: 0
+    rewardMood: 5
+    secret: 0

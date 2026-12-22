@@ -74,3 +74,15 @@ collect.spots.south_gate,南门,South gate
 collect.spots.south_gate.fact,外卖和快递大多从这里进来，晚上门口的小吃摊最热闹。,"Most deliveries come in this way, and the snack stalls outside are busiest at night."
 collect.spots.museum_garden,本草园,Herb garden
 collect.spots.museum_garden.fact,本草馆门前种着几十种药用植物，每一株都有小牌子写着名字。,"Dozens of medicinal plants grow in front of the museum, each with a little name tag."
+# 樱花季 photo spots (CherryPhotoSpot)
+collect.set.cherry,樱花季写真,Cherry season photos
+collect.found.cherry,咔嚓！樱花季写真：{0}（{1}/{2}）,Click! Cherry season photo: {0} ({1}/{2})
+collect.complete.cherry,四张樱花季写真都拍齐了，发了一条朋友圈，点赞爆了！（+¥{0}）,"All four cherry season photos taken: your post is drowning in likes! (+¥{0})"
+collect.cherry.avenue,樱花大道,Cherry Blossom Avenue
+collect.cherry.avenue.fact,樱花属蔷薇科，花开约一周就谢，满开到落花往往只有几天。,"Cherries are in the rose family: a tree's bloom lasts about a week, from full bloom to falling petals in just a few days."
+collect.cherry.bench,落樱长椅,Bench under the blossoms
+collect.cherry.bench.fact,樱桃和樱花是近亲，但校园里的观赏樱一般不结能吃的果子。,"Cherry blossoms are close relatives of fruiting cherries, but ornamental campus trees rarely give fruit worth eating."
+collect.cherry.frame,樱花打卡框,Cherry photo frame
+collect.cherry.frame.fact,樱花季游客多，校园一般要求预约入校，别忘了提醒来玩的朋友。,"In cherry season many campuses ask visitors to book a slot: remind friends before they come."
+collect.cherry.petals,花瓣小径,Petal path
+collect.cherry.petals.fact,樱花花瓣一般是五片，边缘常有一个小缺口。,"A cherry blossom usually has five petals, often with a small notch at the tip."

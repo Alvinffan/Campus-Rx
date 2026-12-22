@@ -160,6 +160,7 @@ namespace CampusRx.Characters
             new OutfitItem("hand_sheet_music", OutfitSlot.Hand, OutfitStyle.HandSheetMusic, "#FFFFFF", "#7B8CE0", npc: false),
             new OutfitItem("hand_flask", OutfitSlot.Hand, OutfitStyle.HandFlask, "#FFFFFF", "#9BE3D0", npc: false),
             new OutfitItem("hand_milk_tea", OutfitSlot.Hand, OutfitStyle.HandMilkTea, "#F3D9B8", "#FF8A7A"),
+            new OutfitItem("hand_camera", OutfitSlot.Hand, OutfitStyle.HandCamera, "#2E3138", "#5A6170", npc: false, starter: false),
 
             // Back
             new OutfitItem("backpack_orange", OutfitSlot.Back, OutfitStyle.BackBackpack, "#FF8A7A"),
@@ -188,6 +189,11 @@ namespace CampusRx.Characters
             P("drill_instructor", FaceStyle.Stern, "#E8B994", 1.05f, "hair_buzz_black", "top_camo", "bottom_camo", "shoes_dark", hat: "hat_camo"),
             P("cadet_m", FaceStyle.Neutral, StandardSkin, 1f, "hair_short_black", "top_camo", "bottom_camo", "shoes_dark", hat: "hat_camo"),
             P("cadet_f", FaceStyle.Neutral, StandardSkin, 1f, "hair_ponytail_brown", "top_camo", "bottom_camo", "shoes_dark", hat: "hat_camo"),
+            // 樱花季 visitors at the cherry grove.
+            P("visitor_a", FaceStyle.Cheerful, StandardSkin, 1f, "hair_long_black", "top_dress_pink", "bottom_skirt_navy", "shoes_flats_coral", hat: "hat_hair_flower", hand: "hand_camera"),
+            P("visitor_b", FaceStyle.Smile, StandardSkin, 1.05f, "hair_short_black", "top_street_jacket", "bottom_trousers_beige", "shoes_white", hat: "hat_cap_back_coral", glasses: "glasses_sun", hand: "hand_camera"),
+            P("visitor_c", FaceStyle.Happy, ElderSkin, 1.15f, "hair_bun_grey", "top_cardigan_wine", "bottom_trousers_slate", "shoes_dark", hat: "hat_bow_coral", hand: "hand_bag"),
+            P("visitor_d", FaceStyle.Cheerful, StandardSkin, 0.95f, "hair_bob_brown", "top_sweater_yellow", "bottom_trousers_light", "shoes_white", hand: "hand_milk_tea", back: "backpack_navy"),
             P("lab_partner", FaceStyle.Cheerful, StandardSkin, 1f, "hair_bob_brown", "top_sweater_yellow", "bottom_trousers_purple", "shoes_white", glasses: "glasses_goggles_neck", hand: "hand_flask"),
         };
 

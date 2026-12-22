@@ -44,6 +44,7 @@ namespace CampusRx.Editor.Campus
                 A("drill_honor", "drill.honor", 1, 50, 5f),
                 A("midterm_a", "exam.midterm.a", 1, 40, 5f),
                 A("all_nighter", "midterm.allnighter", 3, 0, 2f, secret: true),
+                A("cherry", "collect.cherry.complete", 1, 0, 5f),
                 A("recipe_home", "quest.completed.main_5", 1, 0, 8f),
                 A("popular", "rep.friendly", 3, 30, 6f),
                 A("movie_night", "weekend.movie", 1, 0, 3f),

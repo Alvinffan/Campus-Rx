@@ -247,6 +247,14 @@ MonoBehaviour:
     groupId: dorm
     delta: -1
     maxPerDay: 0
+  - eventId: cherry.photo
+    groupId: artists
+    delta: 2
+    maxPerDay: 0
+  - eventId: cherry.stroll
+    groupId: artists
+    delta: 1
+    maxPerDay: 1
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

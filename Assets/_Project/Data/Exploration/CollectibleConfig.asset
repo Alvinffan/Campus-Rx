@@ -77,3 +77,14 @@ MonoBehaviour:
     - id: gate
     - id: teaching
     - id: museum
+  - id: cherry
+    kind: 2
+    color: {r: 1, g: 0.72, b: 0.82, a: 1}
+    moodPerFind: 1
+    moneyOnComplete: 30
+    moodOnComplete: 5
+    entries:
+    - id: avenue
+    - id: bench
+    - id: frame
+    - id: petals

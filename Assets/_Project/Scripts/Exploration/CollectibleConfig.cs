@@ -68,6 +68,9 @@ namespace CampusRx.Exploration
             // 航拍: landmarks photographed from the drone.
             new CollectibleSet("aerial", CollectibleKind.Photo, new Color(0.75f, 0.9f, 1f),
                 "lake", "library", "sports", "cherry", "gate", "teaching", "museum"),
+            // 樱花季: photo spots in the cherry grove, only while it blooms (CherrySeason).
+            new CollectibleSet("cherry", CollectibleKind.Photo, new Color(1f, 0.72f, 0.82f),
+                "avenue", "bench", "frame", "petals"),
         };
 
         public CollectibleSet Find(string setId)

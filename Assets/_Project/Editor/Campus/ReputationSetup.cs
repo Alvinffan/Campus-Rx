@@ -98,6 +98,8 @@ namespace CampusRx.Editor.Campus
             R("exam.midterm.a", "scholars", 6),
             R("exam.midterm.a", "staff", 3),
             R("midterm.allnighter", "dorm", -1),
+            R("cherry.photo", "artists", 2),
+            R("cherry.stroll", "artists", 1, 1),
             R("roommate.chat", "dorm", 1, 3),
             R("dorm.trash", "dorm", 2, 5),
             R("canteen.cut_caught", "dorm", -4),

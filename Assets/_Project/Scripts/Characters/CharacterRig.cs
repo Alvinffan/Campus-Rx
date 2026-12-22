@@ -790,6 +790,10 @@ namespace CampusRx.Characters
                     b.Frustum(H(-1, 10, 10), 6.6f * s, 6.6f * s, 6 * s, item.accent, 1f, roll, 10);
                     break;
                 }
+                case OutfitStyle.HandCamera:
+                    b.RoundedBox(H(0, 4, 14), R(24, 16, 12), 3 * s, item.color, 1f, up);
+                    b.Frustum(H(0, 4, 22), 6 * s, 5 * s, 8 * s, item.accent, 1f, up * Quaternion.Euler(90, 0, 0), 12);
+                    break;
                 case OutfitStyle.HandMilkTea:
                     b.Frustum(H(0, -4, 12), 6 * s, 9 * s, 30 * s, item.color, 1f, up, 12);
                     b.Frustum(H(0, 26, 12), 10 * s, 10 * s, 3 * s, Color.white, 1f, up, 12);

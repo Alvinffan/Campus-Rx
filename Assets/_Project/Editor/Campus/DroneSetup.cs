@@ -108,7 +108,7 @@ namespace CampusRx.Editor.Campus
             Debug.Log($"[Campus Rx] Drone: {ids.Count} photo targets.");
         }
 
-        static void EnsurePhotoSet(CollectibleConfig config, string setId)
+        internal static void EnsurePhotoSet(CollectibleConfig config, string setId)
         {
             if (config == null || config.Find(setId) != null) return;
             var fresh = ScriptableObject.CreateInstance<CollectibleConfig>();

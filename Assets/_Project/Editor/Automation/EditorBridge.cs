@@ -171,7 +171,10 @@ namespace CampusRx.Editor.Automation
                         EditorApplication.isPlaying = true;
                         return; // Finish() runs after play stops
                     case "playtest":
-                        float testSeconds = float.TryParse(arg, out var ts) ? ts : 30f;
+                        // "playtest <seconds> [section,section]": optional sections run only those (PlaySmokeTest.RunOnly).
+                        var testArgs = (arg ?? "").Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
+                        float testSeconds = testArgs.Length > 0 && float.TryParse(testArgs[0], out var ts) ? ts : 30f;
+                        PlaySmokeTest.OnlySections = testArgs.Length > 1 ? testArgs[1].Split(',') : null;
                         StartCapture();
                         playTestPending = true;
                         playUntil = EditorApplication.timeSinceStartup + testSeconds + 2.0;

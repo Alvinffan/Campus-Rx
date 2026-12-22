@@ -21,7 +21,7 @@ namespace CampusRx.Characters
         // Glasses
         GlassesRound = 60, GlassesHalfMoon = 61, GlassesGogglesNeck = 62, GlassesSun = 63,
         // Hand
-        HandBook = 70, HandRiceBowl = 71, HandPointer = 72, HandClipboard = 73, HandKeys = 74, HandSheetMusic = 75, HandFlask = 76, HandMilkTea = 77, HandFlowers = 78, HandBag = 79, HandPillow = 91, HandDiploma = 92,
+        HandBook = 70, HandRiceBowl = 71, HandPointer = 72, HandClipboard = 73, HandKeys = 74, HandSheetMusic = 75, HandFlask = 76, HandMilkTea = 77, HandFlowers = 78, HandBag = 79, HandPillow = 91, HandDiploma = 92, HandCamera = 93,
         // Back
         BackBackpack = 80, BackDeliveryBox = 81,
     }

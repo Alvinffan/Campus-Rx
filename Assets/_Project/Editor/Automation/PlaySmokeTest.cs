@@ -24,6 +24,8 @@ namespace CampusRx.Editor.Automation
         int failures;
         readonly System.Collections.Generic.Stack<IEnumerator> stack = new System.Collections.Generic.Stack<IEnumerator>();
         double resumeAt;
+        /// <summary>When set (EditorBridge "playtest 300 cherry,midterm"), only these sections run after the new game starts.</summary>
+        internal static string[] OnlySections;
 
         public static void Start()
         {
@@ -1584,6 +1586,86 @@ namespace CampusRx.Editor.Automation
             Check(!night.IsAvailable(session), "no all-nighter in the afternoon");
         }
 
+        IEnumerator RunOnly(string name)
+        {
+            switch (name)
+            {
+                case "cherry": return RunCherrySeason();
+                case "midterm": return RunMidterm();
+                case "drill": return RunMilitaryTraining();
+                case "drone": return RunDrone();
+                case "graduation": return RunGraduation();
+                case "gala": return RunArtGala();
+                case "final": return RunFinalExam();
+                case "weekend": return RunWeekend();
+                case "letter": return RunWeeklyLetter();
+                case "reputation": return RunReputation();
+                case "story": return RunStoryAndExploration();
+                default: return null;
+            }
+        }
+
+        IEnumerator RunCherrySeason()
+        {
+            var cs = Object.FindAnyObjectByType<CampusRx.Events.CherrySeason>();
+            var collect = Object.FindAnyObjectByType<CampusRx.Exploration.CollectibleService>();
+            var exam = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
+            var spots = Resources.FindObjectsOfTypeAll<CampusRx.Events.CherryPhotoSpot>().Where(x => x.gameObject.scene.IsValid()).ToArray();
+            var phoneSvc = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            Check(cs != null && collect != null && exam != null && phoneSvc != null && spots.Length == 4,
+                $"樱花季: service and 4 photo spots present ({spots.Length})");
+            if (cs == null || collect == null || exam == null || phoneSvc == null || spots.Length == 0) yield break;
+            var c = cs.Config;
+            Check(cs.CrownCount > 0, $"the cherry crowns are wired ({cs.CrownCount})");
+            int first = exam.SemesterStartWeek + c.fromWeekOfSemester - 1;
+            Check(cs.IsSeasonWeek(first) == cs.IsSpringSemester && !cs.IsSeasonWeek(first + c.weeks),
+                $"bloom weeks follow the spring semester (semester {exam.Semester}, spring {cs.IsSpringSemester})");
+
+            cs.DebugReset();
+            cs.ForceSeason = false;
+            yield return 0.2f;
+            Check(!cs.BloomShown && cs.CurrentCrownMaterial != null && !cs.CurrentCrownMaterial.name.Contains("Blossom") && cs.VisitorsShown == 0,
+                $"out of season the cherries wear leaves ({cs.CurrentCrownMaterial?.name})");
+            Check(spots.All(sp => !sp.isActiveAndEnabled), "no photo spots out of season");
+
+            cs.ForceSeason = true;
+            int day = session.Clock.Now.Day + 1;
+            while ((CampusRx.Core.Weekday)(day % 7) != CampusRx.Core.Weekday.Wednesday) day++;
+            session.Clock.SetTime(new GameTime(day, c.announceAt.Minutes + 5));
+            session.ModifyStats(energy: 100f);
+            yield return 0.3f;
+            var cls = phoneSvc.Thread(CampusRx.Phone.PhoneThreads.Class);
+            Check(cls.Count > 0 && cls[cls.Count - 1].textKey == "cherry.announce", "the monitor announces the blossoms");
+            Check(cs.BloomShown && cs.CurrentCrownMaterial != null && cs.CurrentCrownMaterial.name.Contains("Blossom"),
+                $"in season the cherries bloom ({cs.CurrentCrownMaterial?.name})");
+            Check(cs.VisitorsShown == Mathf.Min(c.weekdayVisitors, 99) && spots.All(sp => sp.isActiveAndEnabled),
+                $"weekday: a few visitors, photo spots out ({cs.VisitorsShown})");
+            session.Clock.SetTime(new GameTime(day + 3, 11 * 60)); // Saturday
+            yield return 0.2f;
+            Check(cs.VisitorsShown > c.weekdayVisitors, $"weekend: a crowd of visitors ({cs.VisitorsShown})");
+
+            // Stroll under the blossoms, then a photo at each spot.
+            var frame = spots.FirstOrDefault(sp => sp.EntryId == "frame") ?? spots[0];
+            session.TeleportPlayer(frame.Position + frame.transform.forward * -2.5f + Vector3.up * 0.1f, frame.transform.eulerAngles.y);
+            yield return 0.6f;
+            Check(cs.StrollDay == session.Clock.Now.Day, "a stroll in the grove lifts the mood (once a day)");
+            yield return Screenshot("cherry_season");
+            string set = c.photoSetId;
+            foreach (var sp in spots)
+            {
+                session.TeleportPlayer(sp.Position + Vector3.up * 0.1f, sp.transform.eulerAngles.y);
+                yield return 0.3f;
+                if (!collect.Has(set, sp.EntryId)) sp.Interact(session);
+                yield return 0.1f;
+            }
+            Check(collect.Count(set) == collect.Total(set) && collect.Total(set) == 4, $"all cherry photos taken ({collect.Count(set)}/{collect.Total(set)})");
+            session.Clock.SetTime(new GameTime(day + 3, 21 * 60));
+            yield return 0.2f;
+            Check(!cs.IsPhotoLight && cs.VisitorsShown == 0, "visitors leave in the evening, too dark for photos");
+            cs.ForceSeason = null;
+            yield return 0.1f;
+        }
+
         IEnumerator RunGraduation()
         {
             var grad = Object.FindAnyObjectByType<CampusRx.Exams.GraduationService>();
@@ -1925,6 +2007,20 @@ namespace CampusRx.Editor.Automation
                 yield break;
             var save = Object.FindAnyObjectByType<SaveService>();
             save?.DeleteSave();
+            if (OnlySections != null)
+            {
+                var select = Object.FindAnyObjectByType<CampusRx.UI.CharacterSelectView>();
+                if (select != null && select.IsOpen) { yield return PressKey(UnityEngine.InputSystem.Key.Enter); yield return 0.3f; }
+                foreach (var name in OnlySections)
+                {
+                    IEnumerator section = RunOnly(name.Trim());
+                    if (section == null) { Check(false, "unknown playtest section " + name); continue; }
+                    yield return section;
+                }
+                save?.DeleteSave();
+                Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");
+                yield break;
+            }
 
             // --- New game: 选择角色 (boy / girl). Play the girls' room checks, then go on as a boy. ---
             var profile = Object.FindAnyObjectByType<CampusRx.Characters.PlayerProfile>();
@@ -2679,6 +2775,7 @@ namespace CampusRx.Editor.Automation
             yield return RunDrone();
             yield return RunMilitaryTraining();
             yield return RunMidterm();
+            yield return RunCherrySeason();
 
             save?.DeleteSave(); // leave no test save behind for the next real play session
             Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");
