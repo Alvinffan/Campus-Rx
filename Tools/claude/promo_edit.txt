@@ -1,0 +1,18 @@
+# Promo cut for compose_promo.swift: one shot per line.
+# folder (under Recordings/frames) | first frame | frame count | caption (中文) | caption (English)
+# Empty captions = none. Special lines: "title" puts the game title over the next shot; "end" adds the closing card.
+title
+02_gate|30|150||
+07_library|30|135|图书馆 · 明镜湖|The library by the lake
+08_lake_reflection|20|120|湖面实时倒影|Real-time lake reflections
+14_museum|20|120|本草馆|The herbal museum
+03_cherry_walk|40|135|春季樱花季|Cherry blossom season
+04_cherry_crane|30|120||
+06_swans|40|135|明镜湖的黑天鹅|Black swans on the lake
+05_cat|10|165|撸校园猫|Pet the campus cats
+09_classroom|20|135|上课 · 每门课都是小游戏|Every class is a mini-game
+11_lab|30|135|药学实验课|Pharmacy lab practicals
+10_canteen|70|110|食堂排队点菜|Queue up at the canteen
+12_drill|40|150|开学军训|Freshman military training
+20_dorm_room|0|150|上床下桌四人间|Your four-person dorm
+end
