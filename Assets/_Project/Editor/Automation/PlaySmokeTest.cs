@@ -8,6 +8,7 @@ using CampusRx.MiniGames.Lab;
 using CampusRx.MiniGames.Rhythm;
 using CampusRx.NPC;
 using UnityEngine;
+using UnityEditor;
 using UnityEngine.AI;
 
 namespace CampusRx.Editor.Automation
@@ -1594,6 +1595,7 @@ namespace CampusRx.Editor.Automation
                 case "nav": return RunNavBeacon();
                 case "album": return RunAlbum();
                 case "intro": return RunIntro();
+                case "keys": return RunKeys();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -1668,6 +1670,43 @@ namespace CampusRx.Editor.Automation
             if (select != null && select.IsOpen) select.Confirm();
             yield return 0.5f;
             Check(!session.UiOpen, "after choosing, the player can move");
+        }
+
+        IEnumerator RunKeys()
+        {
+            string prompt = Loc.Get("hud.prompt", "x");
+            Check(prompt.Contains("[E]"), $"key hints show the keyboard key ({prompt})");
+            InputGlyphs.SetGamepad(true);
+            string padPrompt = Loc.Get("hud.prompt", "x"), padHint = Loc.Get("phone.hint");
+            Check(padPrompt.Contains("[Y]") && !padHint.Contains("Tab"), $"with a gamepad the hints show its buttons ({padPrompt} / {padHint})");
+            InputGlyphs.SetGamepad(false);
+            var asset = Object.FindAnyObjectByType<CampusRx.Core.InputDeviceWatcher>() != null
+                ? AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>("Assets/InputSystem_Actions.inputactions") : null;
+            var interact = asset != null ? asset.FindAction("Player/Interact") : null;
+            KeyBindings.Set("interact", "<Keyboard>/f");
+            yield return 0.2f;
+            bool rebound = interact != null && interact.bindings.Any(b => b.effectivePath == "<Keyboard>/f");
+            Check(rebound && Loc.Get("hud.prompt", "x").Contains("[F]"), "rebinding 互动 to F changes the action and the hint");
+            KeyBindings.Set("jump", "<Keyboard>/f");
+            Check(KeyBindings.Path("interact") == "<Keyboard>/space" && KeyBindings.Path("jump") == "<Keyboard>/f", "a key already in use is swapped");
+            KeyBindings.ResetAll();
+            yield return 0.2f;
+            Check(KeyBindings.Path("interact") == "<Keyboard>/e" && interact != null && interact.bindings.Any(b => b.effectivePath == "<Keyboard>/e"), "恢复默认 restores E");
+
+            var settingsView = Object.FindAnyObjectByType<CampusRx.UI.SettingsView>();
+            var keysView = Object.FindAnyObjectByType<CampusRx.UI.KeyBindingsView>();
+            Check(settingsView != null && keysView != null, "settings and key-binding page present");
+            if (settingsView == null || keysView == null) yield break;
+            settingsView.SetOpen(true);
+            yield return 0.2f;
+            keysView.Open();
+            yield return 0.3f;
+            Check(keysView.IsOpen && settingsView.IsOpen, "按键设置 opens over the settings menu");
+            yield return Screenshot("keys_page");
+            keysView.Close();
+            yield return 0.2f;
+            Check(settingsView.IsOpen, "closing the key page goes back to settings");
+            settingsView.SetOpen(false);
         }
 
         IEnumerator RunIntro()

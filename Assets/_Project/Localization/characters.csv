@@ -4,7 +4,7 @@ interact.wardrobe,打开衣柜,Open wardrobe
 toast.wardrobe_changed,换好衣服啦,Outfit changed
 wardrobe.title,衣柜,Wardrobe
 wardrobe.none,（不戴）,(none)
-wardrobe.keys,↑↓/WS 选部位   ←→/AD 换下一件   Enter 确定   Esc 取消,↑↓/WS pick slot   ←→/AD next item   Enter confirm   Esc cancel
+wardrobe.keys,@updown@ 选部位   @leftright@ 换下一件   @confirm@ 确定   @back@ 取消,@updown@ pick slot   @leftright@ next item   @confirm@ confirm   @back@ cancel
 wardrobe.skin_n,肤色 {0},Skin tone {0}
 wardrobe.row.set,套装,Outfit
 wardrobe.set_custom,（自由搭配）,(mix & match)
@@ -135,4 +135,4 @@ select.boy,男生,Boy
 select.girl,女生,Girl
 select.boy.desc,住明德苑 7 栋 404（男生宿舍）\n室友：老大、阿杰、小林,Room 404 in Mingde Dorm 7 (boys' building)\nRoommates: Big Bro, Jay and Lin
 select.girl.desc,住明德苑 7 栋 404（女生宿舍）\n室友：老大、阿洁、小林,Room 404 in Mingde Dorm 7 (girls' building)\nRoommates: Big Sis, Jie and Lin
-select.keys,← → 选择  ·  Enter 确定（之后可以在宿舍衣柜换装）,← → choose  ·  Enter confirm (change clothes later at the dorm wardrobe)
+select.keys,@leftright@ 选择  ·  @confirm@ 确定（之后可以在宿舍衣柜换装）,@leftright@ choose  ·  @confirm@ confirm (change clothes later at the dorm wardrobe)

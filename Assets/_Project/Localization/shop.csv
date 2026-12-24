@@ -3,15 +3,15 @@ key,zh-Hans,en
 interact.shop,逛超市,Shop
 shop.sign,校园超市,Campus Mart
 shop.title,校园超市,Campus Mart
-shop.keys,↑↓ 选择 · Enter 购买 · Esc 离开,↑↓ choose · Enter buy · Esc leave
+shop.keys,@updown@ 选择 · @confirm@ 购买 · @back@ 离开,@updown@ choose · @confirm@ buy · @back@ leave
 shop.closed,超市已经关门了（营业时间 {0}:{1:00}–{2}:{3:00}）,The mart is closed (open {0}:{1:00}–{2}:{3:00})
 shop.ate,买了{0}，当场吃掉了（-¥{1}）,"Bought {0} and had it on the spot (-¥{1})"
 shop.bought_outfit,买到了「{0}」！去宿舍衣柜换上吧,"Bought “{0}”! Try it on at the dorm wardrobe"
-shop.bought_bike,买了一辆二手自行车！在室外按 B 上车 / 下车,"You bought a second-hand bike! Press B outdoors to get on / off"
+shop.bought_bike,买了一辆二手自行车！在室外按 @bike@ 上车 / 下车,You bought a second-hand bike! Press @bike@ outdoors to get on / off
 shop.owned,「{0}」已经买过了,You already own “{0}”
 shop.locked,完成任务「{0}」后才上架,"On sale after the quest “{0}”"
 shop.locked_note,完成「{0}」解锁,"Unlocks after “{0}”"
-shop.note_bike,室外按 B 骑车，速度约是走路的两倍,"Press B outdoors to ride, about twice walking speed"
+shop.note_bike,室外按 @bike@ 骑车，速度约是走路的两倍,"Press @bike@ outdoors to ride, about twice walking speed"
 shop.note_outfit,买下后衣柜里可以换上,Wear it from the wardrobe after buying
 shop.owned_tag,已拥有,Owned
 shop.item.snack_coffee,速溶咖啡,Instant coffee
@@ -27,7 +27,7 @@ bike.no_indoors,室内不能骑车,No riding indoors
 shop.item.umbrella,折叠伞,Folding umbrella
 shop.note_umbrella,下雨时在室外自动撑开，不会淋湿,"Opens by itself outdoors in the rain, so you stay dry"
 shop.item.drone,航拍无人机,Camera drone
-shop.note_drone,室外按 G 起飞，从空中拍校园地标,"Press G outdoors to fly it, and photograph landmarks from the air"
+shop.note_drone,室外按 @drone@ 起飞，从空中拍校园地标,"Press @drone@ outdoors to fly it, and photograph landmarks from the air"
 shop.note_gear,买一次一直能用,Yours to keep
 shop.bought_gear,买了「{0}」！,Bought “{0}”!
 shop.item.swan_feed,天鹅饲料（水禽专用）,Swan feed (waterfowl pellets)

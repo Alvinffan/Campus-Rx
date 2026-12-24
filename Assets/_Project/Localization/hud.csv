@@ -15,7 +15,7 @@ hud.stat_energy,体力 {0}/{1},Energy {0}/{1}
 hud.stat_mood,心情 {0},Mood {0}
 hud.stat_money,金钱 ¥{0},Money ¥{0}
 # Interaction prompt. {0} verb from the interactable's PromptKey
-hud.prompt,[E] {0},[E] {0}
+hud.prompt,[@interact@] {0},[@interact@] {0}
 # Class reminders (ClassReminder). {0} minutes, {1} course, {2} place
 hud.class_reminder,还有{0}分钟就是{1}了！赶紧往{2}冲～,"{1} starts in {0} min at {2}. Better hurry!"
 # {0} course, {1} place
@@ -27,8 +27,8 @@ map.title,校园地图,Campus Map
 map.current,当前导航：{0},Navigating to: {0}
 map.none,未设置,nothing
 map.point,地图上的标记点,the pin on the map
-map.selected,选中：{0}（约 {1} 米）· Enter 导航,Selected: {0} (about {1} m) · Enter to go
-map.selected_point,选中：地图上的点（约 {0} 米）· Enter 导航,Selected: a point on the map (about {0} m) · Enter to go
+map.selected,选中：{0}（约 {1} 米）· @confirm@ 导航,Selected: {0} (about {1} m) · @confirm@ to go
+map.selected_point,选中：地图上的点（约 {0} 米）· @confirm@ 导航,Selected: a point on the map (about {0} m) · @confirm@ to go
 map.hint,"WASD / 拖动 平移 · 滚轮 / Q E 缩放\n↑↓ 选地点 · 点击图标或任意位置 · 双击 / 右键 / Enter 导航\nX 取消导航 · Esc / M 关闭","WASD / drag to pan · wheel / Q E to zoom\n↑↓ pick a place · click an icon or anywhere · double-click / right-click / Enter to go\nX cancel navigation · Esc / M close"
 map.nav_set,导航到「{0}」：跟着地上的箭头走,Navigating to “{0}”: follow the arrows on the ground
 map.nav_set_point,导航到地图上的标记点：跟着地上的箭头走,Navigating to the pin: follow the arrows on the ground

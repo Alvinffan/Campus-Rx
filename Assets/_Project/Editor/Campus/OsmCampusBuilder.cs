@@ -317,6 +317,15 @@ namespace CampusRx.Editor.Campus
                     systems.systems.GetComponent<CampusRx.MiniGames.MiniGameRunner>(),
                     mainCam);
                 EditorUtility.SetDirty(settingsView);
+                // 按键设置 page + keyboard / gamepad hint switching and rebound keys.
+                var keysView = systems.systems.AddComponent<CampusRx.UI.KeyBindingsView>();
+                keysView.Configure(GreyboxKit.LoadOrCreate<CampusRx.Core.SettingsConfig>(GreyboxKit.Root + "/Data/Core/SettingsConfig.asset"),
+                    GreyboxKit.LoadOrCreate<CampusRx.UI.HudStyle>(GreyboxKit.Root + "/Data/UI/HudStyle.asset"), inputActions);
+                EditorUtility.SetDirty(keysView);
+                GreyboxKit.SetRef(settingsView, "keys", keysView);
+                var watcher = systems.systems.AddComponent<CampusRx.Core.InputDeviceWatcher>();
+                watcher.Configure(inputActions);
+                EditorUtility.SetDirty(watcher);
             }
             CampusRx.Editor.Story.StorySetup.Build(systems, inputActions); // title screen + prologue: after the settings menu and WardrobeSetup
             // Banks are invisible walls; a toast explains them when the player walks up to the water.

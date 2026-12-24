@@ -2,7 +2,7 @@ key,zh-Hans,en
 # 支线任务 (Scripts/Quests). 手机「任务」应用 + 提示
 phone.app.quests,任务,Quests
 phone.app.quests_new,任务 ({0}),Quests ({0})
-phone.keys_quests,← → 切换   ↑ ↓ 选择   回车 接受   Esc 关闭,← → switch   ↑ ↓ select   Enter accept   Esc close
+phone.keys_quests,@leftright@ 切换   @updown@ 选择   @confirm@ 接受   @back@ 关闭,@leftright@ switch   @updown@ select   @confirm@ accept   @back@ close
 phone.quests.none,暂时没有任务。留意手机消息～,No quests yet. Keep an eye on your messages.
 phone.quests.status.offered,可接,New
 phone.quests.status.active,进行中,Active

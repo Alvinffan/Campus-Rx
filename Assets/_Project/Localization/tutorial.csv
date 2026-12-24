@@ -2,8 +2,8 @@ key,zh-Hans,en
 # 新手引导 (TutorialGuide)
 tutorial.title,新手引导 {0}/{1},Tutorial {0}/{1}
 tutorial.title_done,新手引导完成,Tutorial complete
-tutorial.hint.move,用 WASD 或左摇杆走几步，鼠标转动视角,Walk a few steps with WASD or the left stick; move the mouse to look around
-tutorial.hint.phone,按 Tab 打开手机，看看课表和消息,Press Tab to open your phone and check the timetable and messages
-tutorial.hint.interact,走近发光提示的东西，按 E 互动,Walk up to something with a prompt and press E to interact
-tutorial.hint.class,看手机课表，按时去教室找座位按 E 上课,Check the timetable and get to class on time — find a seat and press E
-tutorial.hint.done,剩下的时间随你安排：社团、食堂、撸猫……按 M 打开校园地图，选个地方就能导航（粉色光柱就是目的地）,"The rest of the day is yours: clubs, the canteen, the cats… Press M for the campus map and pick a place to navigate there (the pink beam marks it)"
+tutorial.hint.move,用 @move@ 走几步，@look@ 转动视角,Walk a few steps with @move@; use @look@ to look around
+tutorial.hint.phone,按 @phone@ 打开手机，看看课表和消息,Press @phone@ to open your phone and check the timetable and messages
+tutorial.hint.interact,走近发光提示的东西，按 @interact@ 互动,Walk up to something with a prompt and press @interact@ to interact
+tutorial.hint.class,看手机课表，按时去教室找座位按 @interact@ 上课,Check the timetable and get to class on time — find a seat and press @interact@
+tutorial.hint.done,剩下的时间随你安排：社团、食堂、撸猫……按 @map@ 打开校园地图，选个地方就能导航（粉色光柱就是目的地）,"The rest of the day is yours: clubs, the canteen, the cats… Press @map@ for the campus map and pick a place to navigate there (the pink beam marks it)"

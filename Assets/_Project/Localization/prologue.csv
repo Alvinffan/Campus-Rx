@@ -12,7 +12,7 @@ prologue.memory.text,7 年前的今天 · 大一开学第一天,7 years ago toda
 prologue.rain.2,……要是能再回到那时候就好了。,…If only I could go back.
 prologue.petal.1,那年春天的风，好像吹进来了。,It felt like that spring breeze had found its way in.
 prologue.wake,大一 · 开学第一天,Freshman year · Day one
-prologue.skip,按住 Enter / A 跳过,Hold Enter / A to skip
+prologue.skip,按住 @skip@ 跳过,Hold @skip@ to skip
 title.logo,药不要上课,Campus Rx
 title.logo_sub,CAMPUS Rx,药不要上课
 title.tagline,南方药科大学 · 你的四年大学生活,Four years at Nanfang Pharmaceutical University
@@ -20,8 +20,8 @@ title.continue,继续游戏,Continue
 title.new_game,新游戏,New Game
 title.settings,设置,Settings
 title.quit,退出游戏,Quit
-title.keys,↑↓ 选择    Enter 确认,↑↓ Select    Enter Confirm
-title.keys_confirm,←→ 选择    Enter 确认    Esc 返回,←→ Select    Enter Confirm    Esc Back
+title.keys,@updown@ 选择    @confirm@ 确认,@updown@ Select    @confirm@ Confirm
+title.keys_confirm,@leftright@ 选择    @confirm@ 确认    @back@ 返回,@leftright@ Select    @confirm@ Confirm    @back@ Back
 title.build,开发中版本,Early build
 title.confirm_new,开始新游戏会删除现在的存档，确定吗？,Starting a new game deletes your current save. Are you sure?
 title.confirm_yes,删除并开始,Delete and start

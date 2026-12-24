@@ -3,7 +3,7 @@ key,zh-Hans,en
 phone.app.collection,收集,Finds
 phone.collection.none,还没有收集品,No finds yet
 phone.collection.set,{0}（{1}/{2}）,{0} ({1}/{2})
-phone.collection.hint,在校园里到处走走：发光的东西可以按 E 拾取，有些风景要走到那里才算发现。,"Walk around campus: glowing things can be picked up with E, and some views only count once you get there."
+phone.collection.hint,在校园里到处走走：发光的东西可以按 @interact@ 拾取，有些风景要走到那里才算发现。,"Walk around campus: glowing things can be picked up with @interact@, and some views only count once you get there."
 collect.set.pages,百草笺残页,Baicao Recipe pages
 collect.set.herbs,药草标本,Herb specimens
 collect.set.spots,校园秘境,Hidden views

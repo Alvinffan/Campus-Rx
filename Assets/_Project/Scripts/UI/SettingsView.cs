@@ -14,7 +14,7 @@ namespace CampusRx.UI
     /// </summary>
     public sealed class SettingsView : MonoBehaviour
     {
-        enum Row { Master, Music, Effects, Ambience, Language, Mouse, InvertY, Display, VSync, FrameCap, Shadows, Reflections, ViewDistance, Hints, NavLine, Reset, Resume, Quit }
+        enum Row { Master, Music, Effects, Ambience, Language, Mouse, InvertY, Display, VSync, FrameCap, Shadows, Reflections, ViewDistance, Hints, NavLine, Keys, Reset, Resume, Quit }
         static readonly Row[] Rows = (Row[])System.Enum.GetValues(typeof(Row));
 
         [SerializeField] GameSession session;
@@ -25,6 +25,8 @@ namespace CampusRx.UI
         [SerializeField] MiniGameRunner runner;
         [Tooltip("Camera whose far clip follows the view distance option.")]
         [SerializeField] Camera viewCamera;
+        [Tooltip("The 按键设置 page (Row.Keys).")]
+        [SerializeField] KeyBindingsView keys;
 
         InputAction navigateAction, submitAction, cancelAction;
         bool open;
@@ -79,6 +81,7 @@ namespace CampusRx.UI
         {
             if (open)
             {
+                if (keys != null && (keys.IsOpen || keys.ClosedFrame == Time.frameCount)) return; // the keys page has the input
                 HandleInput();
                 return;
             }
@@ -202,6 +205,9 @@ namespace CampusRx.UI
                 case Row.Resume:
                     SetOpen(false);
                     break;
+                case Row.Keys:
+                    if (keys != null) keys.Open();
+                    break;
                 case Row.Quit:
                     GameSettings.Save();
                     Debug.Log("[Campus Rx] Quit from the settings menu.");
@@ -276,7 +282,7 @@ namespace CampusRx.UI
         {
             "settings.row.master", "settings.row.music", "settings.row.effects", "settings.row.ambience", "settings.row.language",
             "settings.row.mouse", "settings.row.invert_y", "settings.row.display", "settings.row.vsync", "settings.row.frame_cap",
-            "settings.row.shadows", "settings.row.reflections", "settings.row.view_distance", "settings.row.hints", "settings.row.nav_line", "settings.row.reset", "settings.row.resume",
+            "settings.row.shadows", "settings.row.reflections", "settings.row.view_distance", "settings.row.hints", "settings.row.nav_line", "settings.row.keys", "settings.row.reset", "settings.row.resume",
             "settings.row.quit",
         };
 

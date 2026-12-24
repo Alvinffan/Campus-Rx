@@ -78,7 +78,14 @@ namespace CampusRx.Core
             current = index >= 0 ? index : Mathf.Max(0, Languages.IndexOf(config.defaultLanguage));
         }
 
-        public static string Get(string key)
+        /// <summary>The text for <paramref name="key"/> with @id@ key names filled in for the current device (InputGlyphs).</summary>
+        public static string Get(string key) => InputGlyphs.Apply(Raw(key));
+
+        /// <summary>Re-run every LanguageChanged listener (key hints switch between keyboard and gamepad this way).</summary>
+        public static void NotifyChanged() => LanguageChanged?.Invoke();
+
+        /// <summary>The text as written in the table (no key-name substitution).</summary>
+        public static string Raw(string key)
         {
             if (string.IsNullOrEmpty(key))
                 return "";

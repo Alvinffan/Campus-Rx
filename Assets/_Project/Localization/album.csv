@@ -7,7 +7,7 @@ phone.album.title,四年相册（{0} 张）,Four-year album ({0})
 phone.album.row,{0} / {1}　{2},{0} / {1}  {2}
 phone.album.empty,还没有照片。上课、撸猫、军训、樱花季、文艺汇演……这些时刻会自动存进相册。,"No photos yet. Your first class, cats, military training, cherry season, the gala… are saved here automatically."
 phone.album.none,相册不可用。,The album is not available.
-phone.keys_album,← → 切换   ↑ ↓ 翻看   Esc 关闭,← → switch   ↑ ↓ browse   Esc close
+phone.keys_album,@leftright@ 切换   @updown@ 翻看   @back@ 关闭,@leftright@ switch   @updown@ browse   @back@ close
 album.cap.first_class,第一节课,First class
 album.cap.cat,第一次撸猫,First cat cuddle
 album.cap.swan,喂天鹅,Feeding the swans

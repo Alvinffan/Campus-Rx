@@ -59,13 +59,24 @@ namespace CampusRx.UI
         {
             if (config == null) return;
             toggleAction = new InputAction("ToggleMap", InputActionType.Button);
-            if (!string.IsNullOrEmpty(config.toggleBinding)) toggleAction.AddBinding(config.toggleBinding);
+            toggleAction.AddBinding(KeyBindings.Path("map", config.toggleBinding));
             if (!string.IsNullOrEmpty(config.toggleBindingGamepad)) toggleAction.AddBinding(config.toggleBindingGamepad);
             zoom = config.startZoom;
         }
 
-        void OnEnable() => toggleAction?.Enable();
-        void OnDisable() => toggleAction?.Disable();
+        void OnEnable()
+        {
+            toggleAction?.Enable();
+            KeyBindings.Changed += Rebind;
+        }
+
+        void OnDisable()
+        {
+            KeyBindings.Changed -= Rebind;
+            toggleAction?.Disable();
+        }
+
+        void Rebind() => toggleAction?.ApplyBindingOverride(0, KeyBindings.Path("map", config.toggleBinding));
 
         void OnDestroy()
         {

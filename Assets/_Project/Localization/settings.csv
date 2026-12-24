@@ -1,7 +1,7 @@
 key,zh-Hans,en
 # 设置菜单 (SettingsView)
 settings.title,设置,Settings
-settings.keys,↑↓ 选择 · ←→ 调整 · Enter 确认 · Esc 返回游戏,↑↓ Select · ←→ Change · Enter Confirm · Esc Back to game
+settings.keys,@updown@ 选择 · @leftright@ 调整 · @confirm@ 确认 · @back@ 返回游戏,@updown@ Select · @leftright@ Change · @confirm@ Confirm · @back@ Back to game
 settings.row.master,主音量,Master volume
 settings.row.music,音乐,Music
 settings.row.effects,音效,Sound effects

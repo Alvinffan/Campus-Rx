@@ -1,0 +1,53 @@
+key,zh-Hans,en
+# Key names in text: write @id@ in any string (Core/Input/InputGlyphs). Rebindable ids (interact jump sprint phone map nav bike drone) show the player's key on keyboard.
+glyph.interact.pad,Y,Y
+glyph.jump.pad,A,A
+glyph.sprint.pad,L3,L3
+glyph.phone.pad,视图键,View
+glyph.map.pad,十字键↓,D-pad ↓
+glyph.nav.pad,十字键↑,D-pad ↑
+glyph.bike.pad,LB,LB
+glyph.drone.pad,十字键↓,D-pad ↓
+glyph.confirm.kb,Enter,Enter
+glyph.confirm.pad,A,A
+glyph.back.kb,Esc,Esc
+glyph.back.pad,B,B
+glyph.arrows.kb,方向键,Arrows
+glyph.arrows.pad,十字键,D-pad
+glyph.updown.kb,↑↓,↑↓
+glyph.updown.pad,十字键 ↑↓,D-pad ↑↓
+glyph.leftright.kb,←→,←→
+glyph.leftright.pad,十字键 ←→,D-pad ←→
+glyph.settings.kb,Esc,Esc
+glyph.settings.pad,菜单键,Menu
+glyph.move.kb,WASD,WASD
+glyph.move.pad,左摇杆,left stick
+glyph.look.kb,鼠标,the mouse
+glyph.look.pad,右摇杆,right stick
+glyph.skip.kb,Enter,Enter
+glyph.skip.pad,A,A
+glyph.key.space,空格,Space
+glyph.key.leftShift,左 Shift,Left Shift
+glyph.key.rightShift,右 Shift,Right Shift
+glyph.key.leftCtrl,左 Ctrl,Left Ctrl
+glyph.key.tab,Tab,Tab
+glyph.key.escape,Esc,Esc
+glyph.key.enter,Enter,Enter
+glyph.key.backquote,`,`
+# 设置 → 按键设置 (UI/KeyBindingsView)
+keys.title,按键设置,Key bindings
+keys.hint,@updown@ 选择 · @confirm@ 改键 · @back@ 返回,@updown@ Select · @confirm@ Rebind · @back@ Back
+keys.waiting,按下新的按键（Esc 取消；已被占用的键会互换）,Press the new key (Esc cancels; a key in use is swapped)
+keys.press,请按键…,Press a key…
+keys.pad,手柄 {0},Pad {0}
+keys.interact,互动,Interact
+keys.jump,跳跃,Jump
+keys.sprint,冲刺,Sprint
+keys.phone,手机,Phone
+keys.map,大地图,Map
+keys.nav,导航引导线,Guide line
+keys.bike,上下自行车,Bike on / off
+keys.drone,无人机,Drone
+keys.reset,恢复默认按键,Reset to defaults
+keys.back,返回,Back
+settings.row.keys,按键设置,Key bindings

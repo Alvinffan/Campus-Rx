@@ -66,7 +66,7 @@ namespace CampusRx.Exploration
             if (config == null) return;
             if (toggleAction == null)
             {
-                toggleAction = Make("DroneToggle", config.toggleBinding, config.toggleBindingGamepad);
+                toggleAction = Make("DroneToggle", KeyBindings.Path("drone", config.toggleBinding), config.toggleBindingGamepad);
                 ascendAction = Make("DroneUp", config.ascendBinding, config.ascendBindingGamepad);
                 descendAction = Make("DroneDown", config.descendBinding, config.descendBindingGamepad);
                 photoAction = Make("DronePhoto", config.photoBinding, config.photoBindingGamepad);
@@ -75,7 +75,10 @@ namespace CampusRx.Exploration
                 lookAction = map?.FindAction("Look");
             }
             toggleAction.Enable(); ascendAction.Enable(); descendAction.Enable(); photoAction.Enable();
+            KeyBindings.Changed += Rebind;
         }
+
+        void Rebind() => toggleAction?.ApplyBindingOverride(0, KeyBindings.Path("drone", config.toggleBinding));
 
         static InputAction Make(string name, string binding, string pad)
         {
@@ -86,6 +89,7 @@ namespace CampusRx.Exploration
 
         void OnDisable()
         {
+            KeyBindings.Changed -= Rebind;
             toggleAction?.Disable(); ascendAction?.Disable(); descendAction?.Disable(); photoAction?.Disable();
             if (flying) Land(null);
         }

@@ -2,7 +2,7 @@ key,zh-Hans,en
 # 食堂点菜 (CanteenMenuView / CanteenCounter / CanteenMenu)
 canteen.menu_title,今日{0}菜单,Today's {0} menu
 canteen.money,余额 ¥{0},Balance ¥{0}
-canteen.keys,↑↓ 选菜 · Enter 打饭 · Esc 离开,↑↓ Choose · Enter Order · Esc Leave
+canteen.keys,@updown@ 选菜 · @confirm@ 打饭 · @back@ 离开,@updown@ Choose · @confirm@ Order · @back@ Leave
 canteen.effect,体力 +{0} · 心情 +{1},Energy +{0} · Mood +{1}
 canteen.price,¥{0},¥{0}
 canteen.dark,点了「{0}」，阿姨今天创新成了「{1}」……心情变差了,"You ordered {0}, but today's ""innovation"" was {1}… Mood down"
@@ -47,7 +47,7 @@ dish.dark.strawberry_egg,草莓炒鸡蛋,Strawberry scrambled eggs
 dish.dark.sweet_tofu_pudding_chili,甜豆花加辣油,Sweet tofu pudding with chili oil
 dish.dark.banana_rice,香蕉盖浇饭,Banana on rice
 # 食堂排队 (CanteenQueue)
-canteen.queue_joined,排上队了，前面还有 {0} 个人（Esc 离开队伍）,"You're in line — {0} ahead of you (Esc to leave)"
+canteen.queue_joined,排上队了，前面还有 {0} 个人（@back@ 离开队伍）,You're in line — {0} ahead of you (@back@ to leave)
 canteen.queue_left,你离开了队伍,You left the line
 canteen.queue_your_turn,轮到你了！,Your turn!
 canteen.queue_caught,"后面的同学：「同学，排队啊！」大家都看着你……（人情值、心情下降）","Someone behind: “Hey, there's a line!” Everyone's staring… (favor and mood down)"

@@ -11,19 +11,19 @@ phone.sender.counselor,王老师,Ms. Wang
 phone.msg.welcome_class,欢迎大家来到南方药科大学！课表已经发在群文件了，记得按时上课，有些老师会点名哦～,"Welcome to Southern Pharmaceutical University! The timetable is in the group files. Go to class: some teachers take roll call~"
 phone.msg.welcome_dorm,兄弟们今晚一起去二食堂？顺便谁要是翘课记得群里吱一声，点名了我们帮你看着。,"Second canteen tonight, guys? And if anyone skips class, say so here. We'll watch out for roll call."
 # {0} thread name, {1} sender
-phone.toast_new,手机：{0} · {1} 发来新消息（Tab 查看）,"Phone: new message from {1} in {0} (Tab)"
+phone.toast_new,手机：{0} · {1} 发来新消息（@phone@ 查看）,Phone: new message from {1} in {0} (@phone@)
 # {0} hour {1} minute {2} energy
 phone.status,{0:D2}:{1:D2}    南药校园网 5G    电量 {2}%,{0:D2}:{1:D2}    SPU Campus 5G    Battery {2}%
 phone.app.timetable,课表,Timetable
 phone.app.messages,消息,Messages
 phone.app.messages_unread,消息•{0},Msgs•{0}
 phone.app.map,地图,Map
-phone.keys_map,← → 切换   ↑ ↓ 缩放   Enter 大地图   Esc 关闭,← → switch   ↑ ↓ zoom   Enter big map   Esc close
-phone.keys_app,← → 切换   Esc 关闭,← → switch   Esc close
-phone.keys_list,← → 切换   ↑ ↓ 选择   回车 打开   Esc 关闭,← → switch   ↑ ↓ select   Enter open   Esc close
-phone.keys_thread,↑ ↓ 选择回复   回车 发送   Esc 返回,↑ ↓ pick reply   Enter send   Esc back
-phone.hint,[Tab] 手机 · [Esc] 设置,[Tab] Phone · [Esc] Settings
-phone.hint_unread,[Tab] 手机 · {0} 条未读 · [Esc] 设置,[Tab] Phone · {0} unread · [Esc] Settings
+phone.keys_map,@leftright@ 切换   @updown@ 缩放   @confirm@ 大地图   @back@ 关闭,@leftright@ switch   @updown@ zoom   @confirm@ big map   @back@ close
+phone.keys_app,@leftright@ 切换   @back@ 关闭,@leftright@ switch   @back@ close
+phone.keys_list,@leftright@ 切换   @updown@ 选择   @confirm@ 打开   @back@ 关闭,@leftright@ switch   @updown@ select   @confirm@ open   @back@ close
+phone.keys_thread,@updown@ 选择回复   @confirm@ 发送   @back@ 返回,@updown@ pick reply   @confirm@ send   @back@ back
+phone.hint,[@phone@] 手机 · [@settings@] 设置,[@phone@] Phone · [@settings@] Settings
+phone.hint_unread,[@phone@] 手机 · {0} 条未读 · [@settings@] 设置,[@phone@] Phone · {0} unread · [@settings@] Settings
 # Timetable. {0} weekday {1} week
 phone.tt.today,今天 {0} · 第{1}周,Today: {0} · Week {1}
 phone.tt.attended,✓ 已签到,✓ Attended

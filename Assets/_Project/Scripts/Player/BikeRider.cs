@@ -40,14 +40,18 @@ namespace CampusRx.Player
             if (config == null) return;
             if (toggleAction == null)
             {
-                toggleAction = new InputAction("ToggleBike", InputActionType.Button, config.bikeToggleBinding);
+                toggleAction = new InputAction("ToggleBike", InputActionType.Button, KeyBindings.Path("bike", config.bikeToggleBinding));
                 if (!string.IsNullOrEmpty(config.bikeToggleBindingGamepad)) toggleAction.AddBinding(config.bikeToggleBindingGamepad);
             }
             toggleAction.Enable();
+            KeyBindings.Changed += Rebind;
         }
+
+        void Rebind() => toggleAction?.ApplyBindingOverride(0, KeyBindings.Path("bike", config.bikeToggleBinding));
 
         void OnDisable()
         {
+            KeyBindings.Changed -= Rebind;
             toggleAction?.Disable();
             if (riding) SetRiding(false, null);
         }
