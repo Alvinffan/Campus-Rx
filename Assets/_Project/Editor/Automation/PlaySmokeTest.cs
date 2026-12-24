@@ -1594,6 +1594,7 @@ namespace CampusRx.Editor.Automation
                 case "nav": return RunNavBeacon();
                 case "album": return RunAlbum();
                 case "intro": return RunIntro();
+                case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
                 case "drone": return RunDrone();
@@ -1606,6 +1607,67 @@ namespace CampusRx.Editor.Automation
                 case "story": return RunStoryAndExploration();
                 default: return null;
             }
+        }
+
+        const string SaveBackupPath = "Temp/EditorBridge/save_backup.json";
+        const string SaveBackupTarget = "Temp/EditorBridge/save_backup_target.txt";
+
+        /// <summary>Copy the save back after the "newgame" section (called when the editor returns to edit mode).</summary>
+        public static void RestoreSaveBackup()
+        {
+            if (!File.Exists(SaveBackupTarget)) return;
+            string target = File.ReadAllText(SaveBackupTarget).Trim();
+            if (File.Exists(SaveBackupPath)) File.Copy(SaveBackupPath, target, true);
+            else if (File.Exists(target)) File.Delete(target); // there was no save before the test
+            File.Delete(SaveBackupTarget);
+            if (File.Exists(SaveBackupPath)) File.Delete(SaveBackupPath);
+            Debug.Log($"[Smoke] save restored after the new-game test ({target})");
+        }
+
+        /// <summary>新游戏 over a save: delete it, reload the campus, prologue, character choice; the real save is backed up and restored.</summary>
+        IEnumerator RunNewGame()
+        {
+            var save = Object.FindAnyObjectByType<CampusRx.Core.SaveService>();
+            var title = Object.FindAnyObjectByType<CampusRx.UI.TitleScreen>();
+            Check(save != null && title != null, "save service and title screen present");
+            if (save == null || title == null) yield break;
+            Directory.CreateDirectory("Temp/EditorBridge");
+            if (!File.Exists(SaveBackupTarget))
+            {
+                if (File.Exists(save.SavePath)) File.Copy(save.SavePath, SaveBackupPath, true);
+                File.WriteAllText(SaveBackupTarget, save.SavePath);
+            }
+            save.Save();
+            Check(save.HasSave, "there is a save before the new game");
+            var oldSession = session;
+            title.ConfirmNewGame();
+            float w = 0f;
+            while ((session == oldSession || session == null) && w < 30f)
+            {
+                session = Object.FindAnyObjectByType<GameSession>();
+                w += 0.2f;
+                yield return 0.2f;
+            }
+            Check(session != null && session != oldSession, "the campus scene reloaded");
+            if (session == null) yield break;
+            yield return 1f;
+            var newTitle = Object.FindAnyObjectByType<CampusRx.UI.TitleScreen>();
+            var newSave = Object.FindAnyObjectByType<CampusRx.Core.SaveService>();
+            var prologue = Object.FindAnyObjectByType<CampusRx.Story.PrologueView>();
+            Check(newTitle != null && newTitle.ProloguePlaying && prologue != null && prologue.IsPlaying, "the new game starts with the prologue");
+            Check(newSave != null && !newSave.HasSave, "the old save was deleted");
+            Check(session.Clock.Now.Day == 0, $"the clock starts on day 0 ({session.Clock.Now})");
+            yield return 2f;
+            prologue.Skip();
+            w = 0f;
+            var select = Object.FindAnyObjectByType<CampusRx.UI.CharacterSelectView>();
+            while ((select == null || !select.IsOpen) && w < 15f) { w += 0.2f; yield return 0.2f; }
+            Check(select != null && select.IsOpen, "after the prologue the character choice opens");
+            yield return 1.5f;
+            yield return Screenshot("newgame_select");
+            if (select != null && select.IsOpen) select.Confirm();
+            yield return 0.5f;
+            Check(!session.UiOpen, "after choosing, the player can move");
         }
 
         IEnumerator RunIntro()

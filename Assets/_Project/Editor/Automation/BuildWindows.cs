@@ -33,8 +33,7 @@ namespace CampusRx.Editor.Automation
             if (campus > 0) { (scenes[0], scenes[campus]) = (scenes[campus], scenes[0]); } // the game starts in the campus
 
             Directory.CreateDirectory(OutDir);
-            PlayerSettings.productName = "Campus Rx";
-            PlayerSettings.companyName = "Campus Rx";
+            // productName / companyName are left alone: they decide Application.persistentDataPath (where saves live).
             PlayerSettings.runInBackground = true;
             var options = new BuildPlayerOptions
             {

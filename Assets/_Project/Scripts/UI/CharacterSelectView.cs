@@ -122,7 +122,7 @@ namespace CampusRx.UI
             root = canvasRt.gameObject;
             var canvas = root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 95;
+            canvas.sortingOrder = 300; // over the HUD and the tutorial bar
             var scaler = root.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = style.referenceResolution;

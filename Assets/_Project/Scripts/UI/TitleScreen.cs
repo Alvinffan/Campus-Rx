@@ -26,6 +26,9 @@ namespace CampusRx.UI
         [SerializeField] PrologueView prologue;
         [Tooltip("What the title camera looks at (the library).")]
         [SerializeField] Transform pivot;
+        [Tooltip("A new game wakes up here (the player's bed in dorm 309), facing newGameWakeYaw.")]
+        [SerializeField] Transform newGameWakePoint;
+        [SerializeField] float newGameWakeYaw;
 
         /// <summary>Set by editor automation (playtest / perftest / trailer) before entering Play mode: no title, no prologue.</summary>
         public static bool AutomationSkip;
@@ -57,7 +60,7 @@ namespace CampusRx.UI
         Texture2D gradient;
 
         /// <summary>True while the title, its dialogs or the prologue hold the game (new-game setup waits for this).</summary>
-        public bool Blocking => state != State.Closed || closeFade >= 0f;
+        public bool Blocking => state != State.Closed || closeFade >= 0f || prologue != null && prologue.IsPlaying;
         public bool IsMenuOpen => state == State.Menu || state == State.Confirm || state == State.Settings;
         public bool ProloguePlaying => state == State.Prologue;
 
@@ -84,9 +87,9 @@ namespace CampusRx.UI
             if (!enabled) return;
             bool newGame = pendingNewGame;
             pendingNewGame = false;
+            if (newGame) { Lock(); BeginPrologue(); return; } // a confirmed new game always gets its prologue
             if (AutomationSkip || !config.showTitle)
                 return;
-            if (newGame) { Lock(); BeginPrologue(); return; }
             Open();
         }
 
@@ -220,6 +223,7 @@ namespace CampusRx.UI
         void FinishPrologue()
         {
             AudioListener.pause = false;
+            if (newGameWakePoint != null) session.TeleportPlayer(newGameWakePoint.position, newGameWakeYaw); // wake up in the dorm
             state = State.Closed;
             closeFade = -1f;
             root.SetActive(false);
@@ -482,6 +486,8 @@ namespace CampusRx.UI
             session = owner; save = saveService; config = settingsAsset; style = hudStyle; inputActions = actions;
             settings = settingsView; prologue = prologueView; pivot = cameraPivot;
         }
+
+        public void SetWakePoint(Transform point, float yaw) { newGameWakePoint = point; newGameWakeYaw = yaw; }
 #endif
     }
 }

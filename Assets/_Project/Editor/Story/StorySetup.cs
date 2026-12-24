@@ -67,6 +67,13 @@ namespace CampusRx.Editor.Story
             var title = go.AddComponent<TitleScreen>();
             title.Configure(systems.session, systems.systems.GetComponent<CampusRx.Core.SaveService>(), titleConfig, hudStyle, inputActions,
                 Object.FindAnyObjectByType<SettingsView>(), prologue, library != null ? library.transform : null);
+            var bed = Object.FindAnyObjectByType<CampusRx.Interactions.Bed>();
+            if (bed != null)
+            {
+                var so = new SerializedObject(bed);
+                title.SetWakePoint(so.FindProperty("wakePoint").objectReferenceValue as Transform, so.FindProperty("wakeYaw").floatValue);
+            }
+            else Debug.LogWarning("[Campus Rx] StorySetup: no player bed; a new game starts outside the dorm.");
             EditorUtility.SetDirty(title);
 
             var profile = systems.systems.GetComponent<CampusRx.Characters.PlayerProfile>();

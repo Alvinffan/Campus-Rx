@@ -49,7 +49,10 @@ namespace CampusRx.Editor.Automation
             EditorApplication.playModeStateChanged += state =>
             {
                 if (state == PlayModeStateChange.EnteredEditMode)
+                {
                     CampusRx.UI.TitleScreen.AutomationSkip = false; // the next manual Play shows the title screen again
+                    PlaySmokeTest.RestoreSaveBackup();               // the "newgame" section deletes the save; put it back
+                }
                 if (state != PlayModeStateChange.EnteredPlayMode)
                     return;
                 if ((trailerPending || playTestPending || perfTestPending) && EditorApplication.isPaused)
