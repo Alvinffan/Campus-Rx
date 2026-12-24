@@ -274,6 +274,114 @@ namespace CampusRx.Audio
 
         public static AudioClip Toast(int sr) => TwoTone("Synth_Toast", Midi(79), 0f, 0.07f, sr);
 
+        // ------------------------------------------------------------------ prologue (开场动画)
+
+        /// <summary>Phone alarm: three groups of four quick beeps.</summary>
+        public static AudioClip Alarm(int sr)
+        {
+            float beep = 0.07f, gap = 0.06f, group = 4 * (beep + gap) + 0.35f;
+            var d = new float[Mathf.CeilToInt((3 * group + 0.3f) * sr)];
+            float f = Midi(93);
+            for (int g = 0; g < 3; g++)
+                for (int k = 0; k < 4; k++)
+                {
+                    int s0 = Mathf.RoundToInt((g * group + k * (beep + gap)) * sr), n = Mathf.RoundToInt(beep * sr);
+                    for (int i = 0; i < n && s0 + i < d.Length; i++)
+                    {
+                        float t = i / (float)sr, env = Mathf.Min(1f, t * 400f) * Mathf.Min(1f, (beep - t) * 400f);
+                        d[s0 + i] += env * (Mathf.Sign(Mathf.Sin(2f * Mathf.PI * f * t)) * 0.35f + Mathf.Sin(2f * Mathf.PI * f * t) * 0.65f);
+                    }
+                }
+            return Make("Synth_Alarm", d, sr);
+        }
+
+        /// <summary>Seamless 4 s subway ride: low rumble with a slow swell and rail-joint clacks.</summary>
+        public static AudioClip TrainLoop(int sr)
+        {
+            float len = 4f;
+            int n = Mathf.CeilToInt(len * sr);
+            var d = new float[n];
+            var rng = new System.Random(4242);
+            float lp = 0f, lp2 = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)sr;
+                float w = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (w - lp) * 0.02f;
+                lp2 += (lp - lp2) * 0.05f;
+                float swell = 0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * t / len);
+                d[i] = (lp2 * 6f + lp * 1.2f) * swell + 0.05f * Mathf.Sin(2f * Mathf.PI * 55f * t);
+            }
+            float[] clacks = { 0.3f, 0.45f, 2.3f, 2.45f };
+            foreach (float c in clacks)
+            {
+                int s0 = Mathf.RoundToInt(c * sr);
+                for (int i = 0; i < sr / 8 && s0 + i < n; i++)
+                {
+                    float t = i / (float)sr;
+                    d[s0 + i] += 0.5f * Mathf.Exp(-t * 40f) * (Mathf.Sin(2f * Mathf.PI * 120f * t) + 0.4f * (float)(rng.NextDouble() * 2.0 - 1.0));
+                }
+            }
+            return Make("Synth_Train", d, sr);
+        }
+
+        /// <summary>Seamless 3 s of keyboard typing: short plastic clicks in irregular bursts.</summary>
+        public static AudioClip TypingLoop(int sr)
+        {
+            int n = 3 * sr;
+            var d = new float[n];
+            var rng = new System.Random(99);
+            float t0 = 0.05f;
+            while (t0 < 2.9f)
+            {
+                int s0 = Mathf.RoundToInt(t0 * sr);
+                float f = 1800f + (float)rng.NextDouble() * 1500f, amp = 0.4f + (float)rng.NextDouble() * 0.6f;
+                bool space = rng.NextDouble() < 0.12;
+                for (int i = 0; i < sr / 30 && s0 + i < n; i++)
+                {
+                    float t = i / (float)sr;
+                    float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                    d[s0 + i] += amp * Mathf.Exp(-t * (space ? 120f : 260f)) * (noise * 0.6f + Mathf.Sin(2f * Mathf.PI * (space ? 400f : f) * t) * 0.4f);
+                }
+                t0 += rng.NextDouble() < 0.15 ? 0.25f + (float)rng.NextDouble() * 0.3f : 0.07f + (float)rng.NextDouble() * 0.08f;
+            }
+            return Make("Synth_Typing", d, sr);
+        }
+
+        /// <summary>One wall-clock tick.</summary>
+        public static AudioClip ClockTick(int sr)
+        {
+            var d = new float[sr / 10];
+            var rng = new System.Random(5);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)sr;
+                d[i] = Mathf.Exp(-t * 300f) * ((float)(rng.NextDouble() * 2.0 - 1.0) * 0.5f + Mathf.Sin(2f * Mathf.PI * 3200f * t) * 0.5f);
+            }
+            return Make("Synth_Tick", d, sr);
+        }
+
+        /// <summary>A soft, slowly rolled major-ninth chord (warm electric-piano tone): the moment the petal appears.</summary>
+        public static AudioClip WarmChord(int sr)
+        {
+            int[] notes = { 50, 57, 62, 66, 69, 76 }; // D2 A2 D3 F#3 A3 E4
+            float len = 7f;
+            var d = new float[Mathf.CeilToInt(len * sr)];
+            for (int k = 0; k < notes.Length; k++)
+            {
+                float f = Midi(notes[k]);
+                int s0 = Mathf.RoundToInt(k * 0.22f * sr);
+                for (int i = s0; i < d.Length; i++)
+                {
+                    float t = (i - s0) / (float)sr;
+                    float env = Mathf.Min(1f, t * 30f) * Mathf.Exp(-t * 0.55f);
+                    float v = Mathf.Sin(2f * Mathf.PI * f * t + 0.6f * Mathf.Sin(2f * Mathf.PI * f * 2f * t) * Mathf.Exp(-t * 2f));
+                    d[i] += env * v * (k == 0 ? 0.7f : 0.5f);
+                }
+            }
+            return Make("Synth_WarmChord", d, sr);
+        }
+
         static AudioClip TwoTone(string name, float f1, float f2, float noteLen, int sr)
         {
             float len = (f2 > 0f ? 2f : 1f) * noteLen + 0.25f;

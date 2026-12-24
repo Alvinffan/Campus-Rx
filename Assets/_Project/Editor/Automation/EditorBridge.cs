@@ -48,6 +48,8 @@ namespace CampusRx.Editor.Automation
             EditorApplication.update += Tick;
             EditorApplication.playModeStateChanged += state =>
             {
+                if (state == PlayModeStateChange.EnteredEditMode)
+                    CampusRx.UI.TitleScreen.AutomationSkip = false; // the next manual Play shows the title screen again
                 if (state != PlayModeStateChange.EnteredPlayMode)
                     return;
                 if ((trailerPending || playTestPending || perfTestPending) && EditorApplication.isPaused)
@@ -180,6 +182,7 @@ namespace CampusRx.Editor.Automation
                         float seconds = float.TryParse(arg, out var s) ? s : 10f;
                         StartCapture();
                         playUntil = EditorApplication.timeSinceStartup + seconds + 2.0; // + time to enter play mode
+                        CampusRx.UI.TitleScreen.AutomationSkip = true; // automated runs go straight into the game
                         EditorApplication.isPlaying = true;
                         return; // Finish() runs after play stops
                     case "playtest":
@@ -190,6 +193,7 @@ namespace CampusRx.Editor.Automation
                         StartCapture();
                         playTestPending = true;
                         playUntil = EditorApplication.timeSinceStartup + testSeconds + 2.0;
+                        CampusRx.UI.TitleScreen.AutomationSkip = true; // automated runs go straight into the game
                         EditorApplication.isPlaying = true;
                         return;
                     case "trailer":
@@ -203,6 +207,7 @@ namespace CampusRx.Editor.Automation
                         StartCapture();
                         trailerPending = true;
                         playUntil = EditorApplication.timeSinceStartup + trSeconds + 2.0;
+                        CampusRx.UI.TitleScreen.AutomationSkip = true; // automated runs go straight into the game
                         EditorApplication.isPlaying = true;
                         return;
                     case "perftest":
@@ -210,6 +215,7 @@ namespace CampusRx.Editor.Automation
                         StartCapture();
                         perfTestPending = true;
                         playUntil = EditorApplication.timeSinceStartup + perfSeconds + 2.0;
+                        CampusRx.UI.TitleScreen.AutomationSkip = true; // automated runs go straight into the game
                         EditorApplication.isPlaying = true;
                         return;
                     case "call":

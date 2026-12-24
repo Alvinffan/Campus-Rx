@@ -318,6 +318,7 @@ namespace CampusRx.Editor.Campus
                     mainCam);
                 EditorUtility.SetDirty(settingsView);
             }
+            CampusRx.Editor.Story.StorySetup.Build(systems, inputActions); // title screen + prologue: after the settings menu and WardrobeSetup
             // Banks are invisible walls; a toast explains them when the player walks up to the water.
             var shore = env.Find("Water").gameObject.AddComponent<CampusRx.Core.ShoreWarning>();
             GreyboxKit.SetRef(shore, "session", systems.session);

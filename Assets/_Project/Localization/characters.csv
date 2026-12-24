@@ -130,7 +130,7 @@ outfit.hand_bag,小包,Handbag
 outfit.hand_pillow,枕头,Pillow
 outfit.hand_diploma,毕业证书,Diploma
 # New game: 选择角色 (Scripts/UI/CharacterSelectView)
-select.title,选择你的角色,Choose your character
+select.title,大一的我，是什么样子？,Who was I as a freshman?
 select.boy,男生,Boy
 select.girl,女生,Girl
 select.boy.desc,住明德苑 7 栋 404（男生宿舍）\n室友：老大、阿杰、小林,Room 404 in Mingde Dorm 7 (boys' building)\nRoommates: Big Bro, Jay and Lin

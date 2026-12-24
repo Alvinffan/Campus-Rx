@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31745c1721d854db5a4aec3f0e75cb8c, type: 3}
+  m_Name: PrologueConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Story.PrologueConfig
+  cityFar: {fileID: 2800000, guid: 5b41c61699d4b4fb392d729476c95017, type: 3}
+  cityMid: {fileID: 2800000, guid: 2c7711d3ffaa243a8aa7e10ba521c0ce, type: 3}
+  cityFront: {fileID: 2800000, guid: fa18b5becf94447c98acb2524a5a1922, type: 3}
+  walkerA: {fileID: 2800000, guid: 97c20214378d24011ba6b889f03a2932, type: 3}
+  walkerB: {fileID: 2800000, guid: 18c783b3ca44242c9b489223fca90729, type: 3}
+  heroA: {fileID: 2800000, guid: 6a985b5f324254700bd61a64e298efc0, type: 3}
+  heroB: {fileID: 2800000, guid: 150e687580fa5486690b721bd724098f, type: 3}
+  subwayCar: {fileID: 2800000, guid: 878021ce59e4044fa81181f877b25d6f, type: 3}
+  riderHold: {fileID: 2800000, guid: ceca2bf7c58514530b653c5063a86e81, type: 3}
+  riderHold2: {fileID: 2800000, guid: 873299fa9890547d5a344f27aa519b7e, type: 3}
+  riderPhone: {fileID: 2800000, guid: 03b8af358a6b948d3b26ca1b44f38f7c, type: 3}
+  officeBack: {fileID: 2800000, guid: b97bd0ff36b3b477680a6b8b4cb9cf0b, type: 3}
+  officeFront: {fileID: 2800000, guid: 4328a9375698b470abde33e52001b4ef, type: 3}
+  clockFace: {fileID: 2800000, guid: 8ba09bf8a1ea144d9967c7f5cfc565fd, type: 3}
+  rainBack: {fileID: 2800000, guid: 7f7fc1b50646c4178a2e45d3fffe30d6, type: 3}
+  rainFront: {fileID: 2800000, guid: 842e5f4026c12479ab701da9b5f4757c, type: 3}
+  softDot: {fileID: 2800000, guid: 3262b96a610df4518a0c51162f1b0a9f, type: 3}
+  petal: {fileID: 2800000, guid: ce4e9af2f92d54468995aa3fc739ac37, type: 3}
+  rounded: {fileID: 9146820930390495848, guid: 85d2b69c76e274df1957ccb272ab48ca, type: 3}
+  officeMonitors:
+  - {x: 846, y: 590, z: 420, w: 250}
+  - {x: 40, y: 505, z: 60.5, w: 38.5}
+  - {x: 166.5, y: 505, z: 60.5, w: 38.5}
+  - {x: 293, y: 505, z: 60.5, w: 38.5}
+  - {x: 419.5, y: 505, z: 60.5, w: 38.5}
+  - {x: 546, y: 505, z: 60.5, w: 38.5}
+  - {x: 672.5, y: 505, z: 60.5, w: 38.5}
+  - {x: 799, y: 505, z: 60.5, w: 38.5}
+  - {x: 925.5, y: 505, z: 60.5, w: 38.5}
+  - {x: 1052, y: 505, z: 60.5, w: 38.5}
+  - {x: 1178.5, y: 505, z: 60.5, w: 38.5}
+  - {x: 1305, y: 505, z: 60.5, w: 38.5}
+  - {x: 1431.5, y: 505, z: 60.5, w: 38.5}
+  - {x: 1558, y: 505, z: 60.5, w: 38.5}
+  - {x: 1684.5, y: 505, z: 60.5, w: 38.5}
+  - {x: 1811, y: 505, z: 60.5, w: 38.5}
+  - {x: 1937.5, y: 505, z: 60.5, w: 38.5}
+  - {x: 2064, y: 505, z: 60.5, w: 38.5}
+  - {x: 100, y: 575, z: 82.5, w: 52.5}
+  - {x: 272.5, y: 575, z: 82.5, w: 52.5}
+  - {x: 445, y: 575, z: 82.5, w: 52.5}
+  - {x: 617.5, y: 575, z: 82.5, w: 52.5}
+  - {x: 790, y: 575, z: 82.5, w: 52.5}
+  - {x: 962.5, y: 575, z: 82.5, w: 52.5}
+  - {x: 1135, y: 575, z: 82.5, w: 52.5}
+  - {x: 1307.5, y: 575, z: 82.5, w: 52.5}
+  - {x: 1480, y: 575, z: 82.5, w: 52.5}
+  - {x: 1652.5, y: 575, z: 82.5, w: 52.5}
+  - {x: 1825, y: 575, z: 82.5, w: 52.5}
+  - {x: 1997.5, y: 575, z: 82.5, w: 52.5}
+  - {x: 160, y: 660, z: 110, w: 70}
+  - {x: 390, y: 660, z: 110, w: 70}
+  - {x: 620, y: 660, z: 110, w: 70}
+  - {x: 850, y: 660, z: 110, w: 70}
+  - {x: 1310, y: 660, z: 110, w: 70}
+  - {x: 1540, y: 660, z: 110, w: 70}
+  - {x: 1770, y: 660, z: 110, w: 70}
+  - {x: 2000, y: 660, z: 110, w: 70}
+  officeClock: {x: 1782, y: 100}
+  phoneSpot: {x: 1430, y: 1035}
+  layerSize: {x: 2112, y: 1188}
+  citySeconds: 9
+  subwaySeconds: 9
+  officeSeconds: 11
+  rainSeconds: 12
+  petalSeconds: 8
+  panelFade: 0.8
+  skipHoldSeconds: 1.2
+  wakeFadeSeconds: 2.5
+  letterbox: {r: 0, g: 0, b: 0, a: 1}
+  captionColor: {r: 0.86, g: 0.88, b: 0.9, a: 1}
+  petalColor: {r: 1, g: 0.72, b: 0.8, a: 1}
+  screenGlow: {r: 0.62, g: 0.78, b: 0.86, a: 0.85}
+  letterboxHeight: 0.12
+  captionFontSize: 38
+  hintFontSize: 22
+  volume: 0.7

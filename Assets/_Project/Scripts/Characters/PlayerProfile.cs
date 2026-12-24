@@ -18,6 +18,8 @@ namespace CampusRx.Characters
         [SerializeField] CharacterSelectConfig config;
         [Tooltip("Third-person camera orbit: swung round to the player's front while choosing.")]
         [SerializeField] Unity.Cinemachine.CinemachineOrbitalFollow orbit;
+        [Tooltip("New game: the 选择角色 screen waits until the title screen and the prologue are done.")]
+        [SerializeField] TitleScreen title;
 
         bool loaded;
 
@@ -56,6 +58,7 @@ namespace CampusRx.Characters
         IEnumerator Start()
         {
             yield return null; // SaveService loads in its own Start
+            while (title != null && title.Blocking) yield return null;
             if (loaded || session == null) yield break;
             if (selectView == null) { Chosen = true; yield break; }
             // Swing the camera round to the player's front so the preview shows the face, not the backpack.

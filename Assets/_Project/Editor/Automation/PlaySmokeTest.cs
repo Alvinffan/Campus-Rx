@@ -1593,6 +1593,7 @@ namespace CampusRx.Editor.Automation
                 case "cherry": return RunCherrySeason();
                 case "nav": return RunNavBeacon();
                 case "album": return RunAlbum();
+                case "intro": return RunIntro();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
                 case "drone": return RunDrone();
@@ -1605,6 +1606,47 @@ namespace CampusRx.Editor.Automation
                 case "story": return RunStoryAndExploration();
                 default: return null;
             }
+        }
+
+        IEnumerator RunIntro()
+        {
+            var title = Object.FindAnyObjectByType<CampusRx.UI.TitleScreen>();
+            var prologue = Object.FindAnyObjectByType<CampusRx.Story.PrologueView>();
+            Check(title != null && prologue != null, "title screen and prologue present");
+            if (title == null || prologue == null) yield break;
+            bool clockPaused = session.Clock.Paused;
+            title.Open();
+            yield return 1.6f;
+            Check(title.IsMenuOpen && session.UiOpen && session.Clock.Paused, "the title screen holds the game (input locked, clock paused)");
+            yield return Screenshot("title");
+            title.Continue();
+            yield return 1.2f;
+            Check(!title.Blocking && !session.UiOpen && session.Clock.Paused == clockPaused, "继续游戏 hands the game back");
+
+            title.PlayPrologue();
+            float[] look = { 0f, 5f, 4f, 7.5f, 6.0f, 4.6f };
+            for (int k = 1; k <= 5; k++)
+            {
+                float t = 0f;
+                while ((prologue.Panel < k || prologue.Panel == k && prologue.PanelTime < look[k]) && t < 40f) { t += 0.05f; yield return 0.05f; }
+                Check(prologue.Panel == k, $"prologue panel {k} plays");
+                yield return Screenshot("prologue_" + k);
+            }
+            float w = 0f;
+            while (title.Blocking && w < 20f) { w += 0.2f; yield return 0.2f; }
+            Check(!title.Blocking && !session.UiOpen, "the prologue hands over to the campus at the white fade");
+            yield return 0.8f;
+            yield return Screenshot("prologue_wake");
+            w = 0f;
+            while (prologue.IsPlaying && w < 10f) { w += 0.2f; yield return 0.2f; }
+            Check(!prologue.IsPlaying, "the prologue cleans up after the wake fade");
+
+            title.PlayPrologue();
+            yield return 3f;
+            prologue.Skip();
+            w = 0f;
+            while (prologue.IsPlaying && w < 10f) { w += 0.2f; yield return 0.2f; }
+            Check(!prologue.IsPlaying && !session.UiOpen && session.Clock.Paused == clockPaused, "skipping ends the prologue and gives the game back");
         }
 
         IEnumerator RunAlbum()
