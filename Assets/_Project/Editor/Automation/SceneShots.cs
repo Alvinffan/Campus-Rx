@@ -104,6 +104,7 @@ namespace CampusRx.Editor.Automation
             {
                 var cam = go.AddComponent<Camera>();
                 cam.fieldOfView = 70f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 100f;
+                PreviewKit.InitSigns();
                 var room = wake.parent;
                 Vector3 f = room.forward, r = room.right, p = wake.position;
                 Shoot(cam, p + Vector3.up * 1.7f - f * 1.5f, p + f * 4f + Vector3.up * 1.1f, "dorm_door_ahead.png");
@@ -119,7 +120,77 @@ namespace CampusRx.Editor.Automation
                     q.y = p.y;
                     Shoot(cam, q + f * 2.0f + r * 3.5f + Vector3.up * 1.6f, q + Vector3.up * 0.9f - r * 1.0f, "dorm_door_corridor.png");
                     Shoot(cam, q + f * 1.6f - r * 4.0f + Vector3.up * 2.0f, q + Vector3.up * 0.6f + r * 3f, "dorm_door_corridor2.png");
+                    Shoot(cam, q + f * 0.5f + Vector3.up * 1.6f, q + f * 2.6f + Vector3.up * 2.6f + r * 0.35f, "dorm_door_exit_sign.png");
                 }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.DormStairs → dorm_stairs_*.png (player dorm, ground floor to the first landing).</summary>
+        public static void DormStairs()
+        {
+            Transform wake = null;
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if (t.name == "WakePoint") { wake = t; break; }
+            Transform stairs = null;
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if (t.name == "Dorm_Stairs" && (stairs == null || wake == null || (t.position - wake.position).sqrMagnitude < (stairs.position - wake.position).sqrMagnitude)) stairs = t;
+            if (stairs == null) { Debug.LogWarning("[Campus Rx] No Dorm_Stairs."); return; }
+            var p0 = stairs.Find("StairPath_0").position;
+            var p1 = stairs.Find("StairPath_1").position;
+            var p2 = stairs.Find("StairPath_2").position;
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                cam.fieldOfView = 75f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 100f;
+                Vector3 f = stairs.forward, r = stairs.right;
+                Shoot(cam, p0 + f * 2.5f + Vector3.up * 1.6f, p1 + Vector3.up * 0.5f, "dorm_stairs_from_corridor.png");
+                Shoot(cam, p0 + f * 1.0f - r * 3.0f + Vector3.up * 1.4f, (p1 + p2) * 0.5f, "dorm_stairs_side.png");
+                Shoot(cam, p1 + Vector3.up * 1.6f, p0 + Vector3.up * 0.3f, "dorm_stairs_landing_down.png");
+                Shoot(cam, p2 + Vector3.up * 1.6f + f * 0.5f, p1 + Vector3.up * 0.2f, "dorm_stairs_first_floor_down.png");
+                var p3 = stairs.Find("StairPath_3").position;
+                // third-person views while climbing: camera ~3 m behind and 2 m above the player
+                Vector3 midA = Vector3.Lerp(p0, p1, 0.6f), midB = Vector3.Lerp(p2, p3, 0.5f);
+                Shoot(cam, midA + f * 3f + Vector3.up * 2.2f, midA - f * 1.5f + Vector3.up * 0.8f, "dorm_stairs_climb_a.png");
+                Shoot(cam, p2 - f * 0.5f + Vector3.up * 2.2f, p3 + Vector3.up * 0.8f, "dorm_stairs_turn.png");
+                // Probe: what is under a few pixels of that view (temporary mesh colliders on the shell meshes).
+                var shell = stairs.parent;
+                var temp = new System.Collections.Generic.List<MeshCollider>();
+                foreach (var mf in shell.GetComponentsInChildren<MeshFilter>())
+                    if (mf.GetComponent<Collider>() == null && mf.sharedMesh != null && mf.sharedMesh.vertexCount > 0)
+                        try { var mc = mf.gameObject.AddComponent<MeshCollider>(); if (mc != null) { mc.sharedMesh = mf.sharedMesh; temp.Add(mc); } }
+                        catch (System.Exception e) { Debug.LogWarning("[Campus Rx] probe collider: " + e.Message); }
+                Physics.SyncTransforms();
+                try {
+                foreach (var px in new[] { new Vector2(650f, 470f), new Vector2(650f, 490f), new Vector2(560f, 460f), new Vector2(700f, 480f) })
+                {
+                    var ray = cam.ScreenPointToRay(new Vector3(px.x / 1280f * cam.pixelWidth, (720f - px.y) / 720f * cam.pixelHeight, 0f));
+                    var hits = Physics.RaycastAll(ray, 50f).Where(h => h.collider.TryGetComponent<MeshRenderer>(out var m) && m.enabled && h.collider is MeshCollider).OrderBy(h => h.distance).ToArray();
+                    if (hits.Length > 0)
+                    {
+                        var hit = hits[0];
+                        var lp = shell.InverseTransformPoint(hit.point);
+                        string mat = "?";
+                        var mr = hit.collider.GetComponent<MeshRenderer>();
+                        var mesh = (hit.collider as MeshCollider)?.sharedMesh;
+                        if (mr != null && mesh != null && hit.triangleIndex >= 0)
+                            for (int sm = 0, tri = 0; sm < mesh.subMeshCount; sm++)
+                            {
+                                int n = mesh.GetSubMesh(sm).indexCount / 3;
+                                if (hit.triangleIndex < tri + n) { mat = mr.sharedMaterials[Mathf.Min(sm, mr.sharedMaterials.Length - 1)].name; break; }
+                                tri += n;
+                            }
+                        Debug.Log($"[Campus Rx] Probe px {px}: {hit.collider.name} mat {mat} local {lp.x:0.00},{lp.y:0.00},{lp.z:0.00} normal {shell.InverseTransformDirection(hit.normal)}");
+                    }
+                }
+                } catch (System.Exception e) { Debug.LogWarning("[Campus Rx] probe: " + e); }
+                foreach (var mc in temp) if (mc != null) Object.DestroyImmediate(mc);
+                Debug.Log($"[Campus Rx] Probe cam local {shell.InverseTransformPoint(cam.transform.position)}");
+                Shoot(cam, midB - f * 3f + Vector3.up * 2.2f, p3 + Vector3.up * 0.8f, "dorm_stairs_climb_b.png");
+                Shoot(cam, p3 + f * 2f + Vector3.up * 2.0f, p3 + Vector3.up * 0.5f + r * 3f, "dorm_stairs_arrive.png");
+                // like the player's screenshot: from the ground-floor flight looking up at the flight overhead
+                Shoot(cam, Vector3.Lerp(p0, p1, 0.8f) + Vector3.up * 1.4f + f * 0.6f, p2 + Vector3.up * 3.2f - f * 1.0f, "dorm_stairs_overhead.png");
             }
             finally { Object.DestroyImmediate(go); }
         }

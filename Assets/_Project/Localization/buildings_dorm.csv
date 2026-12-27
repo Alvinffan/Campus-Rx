@@ -2,3 +2,5 @@ key,zh-Hans,en
 # Dorm building (Editor/Campus/Buildings/Dorm/DormShell). {0} = room number
 dorm.door_plate,{0},{0}
 dorm.building_name,明德苑 7 号楼,Mingde Hall 7
+dorm.exit_hint,出门右转 · 下楼 →,Exit: stairs to the right →
+dorm.exit_sign,安全出口 →,EXIT →

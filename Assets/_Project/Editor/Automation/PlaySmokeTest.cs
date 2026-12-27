@@ -1671,6 +1671,14 @@ namespace CampusRx.Editor.Automation
             if (select != null && select.IsOpen) select.Confirm();
             yield return 0.5f;
             Check(!session.UiOpen, "after choosing, the player can move");
+            yield return 1.5f;
+            var cam = Camera.main;
+            if (cam != null && session.Player != null)
+            {
+                float behind = Vector3.Dot(session.Player.forward, (session.Player.position - cam.transform.position).normalized);
+                Check(behind > 0.5f, $"the camera swings back behind the player (dot {behind:0.00})");
+            }
+            yield return Screenshot("newgame_wake_view");
         }
 
         IEnumerator RunFamily()

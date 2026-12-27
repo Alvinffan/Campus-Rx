@@ -91,6 +91,8 @@ namespace CampusRx.Characters
             {
                 orbit.Radius = savedRadius;
                 orbit.VerticalAxis.Value = savedPitch;
+                // Swing back behind the player, who wakes facing the room door (it used to stay in front of the face).
+                if (session.Player != null) orbit.HorizontalAxis.Value = Mathf.DeltaAngle(0f, session.Player.eulerAngles.y);
                 previewCamera = false;
             }
         }

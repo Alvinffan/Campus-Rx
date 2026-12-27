@@ -19,7 +19,7 @@ namespace CampusRx.Editor.Campus
         sealed class M
         {
             public Material ext, trim, slate, winGlass, wall, ceiling, grid, lightPanel, corrFloor, roomFloor, wainscot, seam,
-                door, glass, curtain, railing, bathTile, porcelain, roof;
+                door, glass, curtain, railing, bathTile, porcelain, roof, riser;
             public Material[] cloth;
         }
 
@@ -44,6 +44,7 @@ namespace CampusRx.Editor.Campus
                 curtain = GreyboxKit.LoadOrCreateMaterial("M_Dorm_Curtain", new Color(0.55f, 0.72f, 0.62f)),
                 railing = GreyboxKit.LoadOrCreateMaterial("M_Dorm_BedWhite", new Color(0.95f, 0.95f, 0.94f)),
                 bathTile = GreyboxKit.LoadOrCreateMaterial("M_Dorm_BathTile", new Color(0.90f, 0.93f, 0.95f)),
+                riser = GreyboxKit.LoadOrCreateMaterial("M_Dorm_StairRiser", new Color(0.58f, 0.58f, 0.56f)),
                 porcelain = GreyboxKit.LoadOrCreateMaterial("M_Dorm_Porcelain", new Color(0.98f, 0.98f, 0.98f)),
                 roof = ctx.roof,
                 cloth = new Material[6],
@@ -399,6 +400,18 @@ namespace CampusRx.Editor.Campus
             float plateX = open ? dcx - hdw - 0.35f : dcx;
             b.Range(m.trim, plateX - 0.17f, plateX + 0.17f, y + 1.62f, y + 1.8f, plateZ - 0.01f, plateZ + 0.01f);
             Sign(shell, $"Plate_{L.RoomNumber(lv, i)}", DoorPlateKey, L.RoomNumber(lv, i).ToString(), new Vector3(plateX, y + 1.71f, plateZ + 0.015f), 0.11f, new Color(0.2f, 0.25f, 0.3f));
+            if (open)
+            {
+                // Green exit signs: inside next to the door (出门右转 · 下楼) and on the corridor wall opposite the door
+                // (安全出口 →). The stairs are always to the right when you walk out (+X end of the corridor).
+                var green = GreyboxKit.LoadOrCreateMaterial("M_Dorm_ExitSign", new Color(0.10f, 0.58f, 0.32f));
+                float sx = dcx - hdw - 0.65f, sz = L.zRoomFront - 0.03f;
+                b.Range(green, sx - 0.5f, sx + 0.5f, y + 1.86f, y + 2.14f, sz, sz + 0.03f);
+                Sign(shell, $"ExitHint_{L.RoomNumber(lv, i)}", "dorm.exit_hint", null, new Vector3(sx, y + 2.0f, sz - 0.005f), 0.1f, Color.white, 0f);
+                float cz = L.zFront - 0.05f;
+                b.Range(green, dcx - 0.4f, dcx + 0.4f, y + 2.62f, y + 2.86f, cz, cz + 0.03f);
+                Sign(shell, $"ExitSign_{L.RoomNumber(lv, i)}", "dorm.exit_sign", null, new Vector3(dcx, y + 2.74f, cz - 0.005f), 0.09f, Color.white, 0f);
+            }
         }
 
         // ------------------------------------------------------------------ corridor, lobby
@@ -541,10 +554,32 @@ namespace CampusRx.Editor.Campus
                     float topB = y + hdh + (s + 1) * L.rise;
                     float zb0 = L.zLandingFront + s * DormLayout.Tread, zb1 = zb0 + DormLayout.Tread;
                     b.Range(m.corrFloor, b0, b1, solid ? y : topB - L.rise - 0.25f, topB, zb0, zb1);
-                    // Slate nosing strips.
-                    b.Range(m.slate, a0, a1, top - 0.01f, top + 0.005f, za, za + 0.04f);
-                    b.Range(m.slate, b0, b1, topB - 0.01f, topB + 0.005f, zb1 - 0.04f, zb1);
+                    // Darker risers so each step reads (all-white steps looked like one flat floor from above), slate nosing strips.
+                    b.Range(m.riser, a0, a1, top - L.rise, top - 0.01f, zbb, zbb + 0.01f);
+                    b.Range(m.riser, b0, b1, topB - L.rise, topB - 0.01f, zb0 - 0.01f, zb0);
+                    b.Range(m.slate, a0, a1, top - 0.01f, top + 0.005f, zbb - 0.04f, zbb + 0.01f);
+                    b.Range(m.slate, b0, b1, topB - 0.01f, topB + 0.005f, zb0 - 0.01f, zb0 + 0.04f);
                 }
+                if (!solid)
+                {
+                    // Sloped concrete soffit under both flights: without it the steps were separate blocks and their
+                    // stepped undersides looked like a slab floating over the stairwell.
+                    float run = (DormLayout.StepsPerFlight - 1) * DormLayout.Tread, climb = (DormLayout.StepsPerFlight - 1) * L.rise;
+                    float th = L.rise + 0.12f, slen = Mathf.Sqrt(run * run + climb * climb);
+                    var dirA = new Vector3(0f, climb, -run).normalized;
+                    var rotA = Quaternion.LookRotation(dirA, Vector3.up);
+                    var topA = new Vector3(L.LaneA, y - 0.25f + climb * 0.5f, L.zStair - run * 0.5f);
+                    b.OrientedBox(m.wall, topA - (rotA * Vector3.up) * (th * 0.5f), new Vector3(L.laneW, th, slen), rotA);
+                    var dirB = new Vector3(0f, climb, run).normalized;
+                    var rotB2 = Quaternion.LookRotation(dirB, Vector3.up);
+                    var topB2 = new Vector3(L.LaneB, y + hdh - 0.25f + climb * 0.5f, L.zLandingFront + run * 0.5f);
+                    b.OrientedBox(m.wall, topB2 - (rotB2 * Vector3.up) * (th * 0.5f), new Vector3(L.laneW, th, slen), rotB2);
+                }
+                // Last riser of each flight: the slab edge at the landing (lane A) and the floor above (lane B).
+                b.Range(m.riser, a0, a1, y + hdh - L.rise, y + hdh - 0.01f, L.zLandingFront, L.zLandingFront + 0.01f);
+                b.Range(m.slate, a0, a1, y + hdh - 0.01f, y + hdh + 0.005f, L.zLandingFront - 0.04f, L.zLandingFront + 0.01f);
+                b.Range(m.riser, b0, b1, y + L.h - L.rise, y + L.h - 0.01f, L.zStair - 0.01f, L.zStair);
+                b.Range(m.slate, b0, b1, y + L.h - 0.01f, y + L.h + 0.005f, L.zStair - 0.01f, L.zStair + 0.04f);
                 // Landing.
                 b.Range(m.corrFloor, a0, b1, solid ? y : y + hdh - 0.25f, y + hdh, L.zLandingBack, L.zLandingFront, true);
                 // Invisible ramps along the step nosings (CharacterController: slope < 45, no step snagging).
@@ -634,12 +669,13 @@ namespace CampusRx.Editor.Campus
         }
 
         /// <summary>Localized 3D lettering facing +Z (the corridor / street).</summary>
-        static void Sign(Transform parent, string name, string key, string arg, Vector3 local, float letterHeight, Color color)
+        /// <summary>World text; <paramref name="yaw"/> 180 (default) reads from +Z (the corridor), 0 reads from -Z.</summary>
+        static void Sign(Transform parent, string name, string key, string arg, Vector3 local, float letterHeight, Color color, float yaw = 180f)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = local;
-            go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); // TextMesh reads towards -Z of its transform
+            go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f); // TextMesh reads towards -Z of its transform
             go.AddComponent<TextMesh>();
             var ws = go.AddComponent<CampusRx.UI.WorldSign>();
             var so = new SerializedObject(ws);
