@@ -396,7 +396,31 @@ namespace CampusRx.Phone
             }
 
             var thread = phone.Thread(openThread);
+            // Newest messages at the bottom: drop the oldest until the rest and the reply options fit the screen.
+            var pending = PendingQuestion(openThread);
+            string tail = "";
+            if (pending != null)
+            {
+                sb.AppendLine(Loc.Get("phone.reply_prompt"));
+                for (int r = 0; r < pending.replies.Length; r++)
+                    sb.Append(r == replyIndex ? "▶ " : "   ").AppendLine(Loc.Get(pending.replies[r].labelKey, pending.replies[r].args ?? System.Array.Empty<object>()));
+                tail = sb.ToString();
+                sb.Clear();
+            }
             int from = Mathf.Max(0, thread.Count - config.messagesShown);
+            string body = ThreadBody(thread, from) + tail;
+            while (from < thread.Count - 1 && !Fits(body))
+            {
+                from++;
+                body = ThreadBody(thread, from) + tail;
+            }
+            if (thread.Count == 0) return Loc.Get("phone.empty");
+            return body;
+        }
+
+        string ThreadBody(System.Collections.Generic.IReadOnlyList<PhoneMessage> thread, int from)
+        {
+            sb.Clear();
             for (int i = from; i < thread.Count; i++)
             {
                 var msg = thread[i];
@@ -405,16 +429,21 @@ namespace CampusRx.Phone
                 if (msg.chosen == int.MaxValue) sb.AppendLine(Loc.Get("phone.expired"));
                 sb.AppendLine();
             }
-            var pending = PendingQuestion(openThread);
-            if (pending != null)
-            {
-                sb.AppendLine(Loc.Get("phone.reply_prompt"));
-                for (int r = 0; r < pending.replies.Length; r++)
-                    sb.Append(r == replyIndex ? "▶ " : "   ").AppendLine(Loc.Get(pending.replies[r].labelKey, pending.replies[r].args ?? System.Array.Empty<object>()));
-            }
-            if (thread.Count == 0) sb.Append(Loc.Get("phone.empty"));
             return sb.ToString();
         }
+
+        TextGenerator measure;
+
+        bool Fits(string text)
+        {
+            var rect = bodyText.rectTransform.rect;
+            if (rect.height <= 0f) return true;
+            measure ??= new TextGenerator();
+            var settings = bodyText.GetGenerationSettings(new Vector2(rect.width, 0f));
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            return measure.GetPreferredHeight(text, settings) / bodyText.pixelsPerUnit <= rect.height;
+        }
+
 
         static string Clip(string s, int max) => s.Length <= max ? s : s.Substring(0, max) + "…";
 

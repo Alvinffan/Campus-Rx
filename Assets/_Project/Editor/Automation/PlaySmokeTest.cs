@@ -1787,8 +1787,25 @@ namespace CampusRx.Editor.Automation
             var power = Last(CampusRx.Phone.PhoneThreads.Dorm);
             Check(power != null && power.AwaitingReply && fees.PowerOwed, $"the roommate asks for the electricity share ({(power != null ? Loc.Get(power.textKey, power.args) : "none")})");
             float mood = session.Stats.mood;
+            // Night, standing in 309 by your own desk, looking into the room.
+            var myDesk = Resources.FindObjectsOfTypeAll<CampusRx.Events.AllNighterDesk>().FirstOrDefault(x => x.gameObject.scene.IsValid());
+            var roomLights = myDesk != null ? CampusRx.Editor.Campus.FeeSetup.RoomLights(myDesk.transform) : new Light[0];
+            if (myDesk != null && roomLights.Length > 0)
+            {
+                session.Clock.SetTime(new GameTime(session.Clock.Now.Day, 21 * 60 + 30));
+                var mid = roomLights.Aggregate(Vector3.zero, (a, l) => a + l.transform.position) / roomLights.Length;
+                var look = mid - myDesk.transform.position; look.y = 0f;
+                // stand a step back from the far light, facing along the room
+                var far = roomLights.OrderByDescending(l => Vector3.Distance(l.transform.position, myDesk.transform.position)).First().transform.position;
+                var stand = new Vector3(far.x, myDesk.transform.position.y, far.z);
+                var dir = (mid - stand); dir.y = 0f; if (dir.sqrMagnitude < 0.01f) dir = look;
+                session.TeleportPlayer(stand, Quaternion.LookRotation(dir.normalized).eulerAngles.y);
+                yield return 1.2f;
+                yield return Screenshot("fees_room_lit");
+            }
             fees.CutPower();
-            yield return 0.3f;
+            yield return 0.5f;
+            if (myDesk != null && roomLights.Length > 0) yield return Screenshot("fees_room_dark");
             int dark = Object.FindObjectsByType<Light>(FindObjectsInactive.Include).Count(l => l.name == "Room_Light" && !l.enabled);
             Check(fees.PowerCut && dark >= 2 && session.Stats.mood < mood, $"ignored too long, the room goes dark ({dark} lights off, mood {mood:0} → {session.Stats.mood:0})");
             if (pvFees != null) { pvFees.SetOpen(true); pvFees.OpenThread(CampusRx.Phone.PhoneThreads.Dorm); yield return 0.5f; yield return Screenshot("fees_dorm_phone"); pvFees.SetOpen(false); yield return 0.3f; }

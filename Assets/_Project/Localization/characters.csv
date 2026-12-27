@@ -133,6 +133,6 @@ outfit.hand_diploma,毕业证书,Diploma
 select.title,大一的我，是什么样子？,Who was I as a freshman?
 select.boy,男生,Boy
 select.girl,女生,Girl
-select.boy.desc,住明德苑 7 栋 404（男生宿舍）\n室友：老大、阿杰、小林,Room 404 in Mingde Dorm 7 (boys' building)\nRoommates: Big Bro, Jay and Lin
-select.girl.desc,住明德苑 7 栋 404（女生宿舍）\n室友：老大、阿洁、小林,Room 404 in Mingde Dorm 7 (girls' building)\nRoommates: Big Sis, Jie and Lin
+select.boy.desc,住明德苑 7 栋 309（男生宿舍）\n室友：老大、阿杰、小林,Room 309 in Mingde Dorm 7 (boys' building)\nRoommates: Big Bro, Jay and Lin
+select.girl.desc,住明德苑 7 栋 309（女生宿舍）\n室友：老大、阿洁、小林,Room 309 in Mingde Dorm 7 (girls' building)\nRoommates: Big Sis, Jie and Lin
 select.keys,@leftright@ 选择  ·  @confirm@ 确定（之后可以在宿舍衣柜换装）,@leftright@ choose  ·  @confirm@ confirm (change clothes later at the dorm wardrobe)
