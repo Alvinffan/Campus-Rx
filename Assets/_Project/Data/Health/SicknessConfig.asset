@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d13837df14f849408fea1af8f5b1f70, type: 3}
+  m_Name: SicknessConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Health.SicknessConfig
+  illnesses:
+  - id: cold
+    nameKey: health.illness.cold
+    energyPerHour: -1.5
+    moodPerHour: -0.8
+    noSprint: 1
+    worsensTo: fever
+    worsenAfterDays: 2
+    selfHealDays: 0
+    doctorKey: health.doctor.cold
+    bill:
+    - nameKey: health.item.exam
+      price: 15
+    - nameKey: health.item.ganmaoling
+      price: 28.6
+    - nameKey: health.item.lianhua
+      price: 32.8
+    - nameKey: health.item.vitc
+      price: 9.9
+  - id: fever
+    nameKey: health.illness.fever
+    energyPerHour: -3
+    moodPerHour: -1.5
+    noSprint: 1
+    worsensTo: 
+    worsenAfterDays: 2
+    selfHealDays: 0
+    doctorKey: health.doctor.fever
+    bill:
+    - nameKey: health.item.exam
+      price: 15
+    - nameKey: health.item.blood
+      price: 28
+    - nameKey: health.item.crp
+      price: 35
+    - nameKey: health.item.ibuprofen
+      price: 18.5
+    - nameKey: health.item.cooling
+      price: 12.8
+    - nameKey: health.item.infusion
+      price: 68
+  - id: stomach
+    nameKey: health.illness.stomach
+    energyPerHour: -2
+    moodPerHour: -1
+    noSprint: 1
+    worsensTo: 
+    worsenAfterDays: 2
+    selfHealDays: 2
+    doctorKey: health.doctor.stomach
+    bill:
+    - nameKey: health.item.exam
+      price: 15
+    - nameKey: health.item.smecta
+      price: 16.8
+    - nameKey: health.item.ors
+      price: 8.5
+    - nameKey: health.item.probiotic
+      price: 26
+  soakedMinutes: 40
+  soakedColdChance: 0.6
+  allNighterColdChance: 0.35
+  lowEnergy: 15
+  lowEnergyMinutes: 180
+  lowEnergyColdChance: 0.4
+  dailyFluChance: 0.015
+  darkFoodStomachChance: 0.5
+  immuneDays: 3
+  graceDays: 2
+  open:
+    hour: 8
+    minute: 0
+  close:
+    hour: 17
+    minute: 30
+  registrationFee: 10
+  emergencyFee: 25
+  visitMinutes: 50
+  insuranceRate: 0.9
+  subsidyRate: 0.55
+  moodAfterVisit: 4

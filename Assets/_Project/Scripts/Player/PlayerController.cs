@@ -54,6 +54,8 @@ namespace CampusRx.Player
 
         /// <summary>Walking speed multiplier (the bike sets it; 1 = on foot).</summary>
         public float SpeedMultiplier { get; set; } = 1f;
+        /// <summary>No sprinting (set while ill, see CampusRx.Health.SicknessService).</summary>
+        public bool SprintBlocked { get; set; }
 
         /// <summary>Scripted walking (promo recording, cutscenes): a world-space direction to walk in at walking
         /// speed, ignoring the player's input; null = normal control.</summary>
@@ -73,7 +75,7 @@ namespace CampusRx.Player
             float dt = Time.deltaTime;
             bool busy = session != null && session.InputLocked;
             Vector2 input = busy ? Vector2.zero : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
-            bool sprinting = !busy && sprintAction.IsPressed();
+            bool sprinting = !busy && !SprintBlocked && sprintAction.IsPressed();
             float? autoYaw = null;
             if (AutoMove is Vector3 auto && new Vector2(auto.x, auto.z).sqrMagnitude > 0.0001f)
             {

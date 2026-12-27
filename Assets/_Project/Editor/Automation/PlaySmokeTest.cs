@@ -1597,6 +1597,7 @@ namespace CampusRx.Editor.Automation
                 case "intro": return RunIntro();
                 case "keys": return RunKeys();
                 case "family": return RunFamily();
+                case "clinic": return RunClinic();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -1679,6 +1680,45 @@ namespace CampusRx.Editor.Automation
                 Check(behind > 0.5f, $"the camera swings back behind the player (dot {behind:0.00})");
             }
             yield return Screenshot("newgame_wake_view");
+        }
+
+        IEnumerator RunClinic()
+        {
+            var sick = Object.FindAnyObjectByType<CampusRx.Health.SicknessService>();
+            var desk = Object.FindAnyObjectByType<CampusRx.Health.ClinicDesk>();
+            var view = Object.FindAnyObjectByType<CampusRx.Health.ClinicBillView>();
+            var session = Object.FindAnyObjectByType<CampusRx.Core.GameSession>();
+            Check(sick != null && desk != null && view != null && session != null, "sickness service, clinic desk and bill view present");
+            if (sick == null || desk == null || view == null || session == null) yield break;
+            yield return 1f;
+            sick.Catch("cold", "health.cause.rain");
+            yield return 0.3f;
+            var pc = session.Player.GetComponent<CampusRx.Player.PlayerController>();
+            Check(sick.IsIll && pc != null && pc.SprintBlocked, "catching a cold blocks sprinting");
+            Check(CampusRx.Health.SicknessService.CurrentNameKey == "health.illness.cold", "the HUD knows you have a cold");
+            // walk up to the registration window
+            var point = desk.transform.Find("Point");
+            session.TeleportPlayer(point.position + desk.transform.forward * 1.2f, desk.transform.eulerAngles.y + 180f);
+            yield return 1.5f;
+            yield return Screenshot("clinic_entrance");
+            int money = session.Stats.money;
+            desk.Interact(session);
+            float t = 0f;
+            while (!view.IsOpen && t < 15f) { t += 0.2f; yield return 0.2f; }
+            Check(view.IsOpen, "after the visit the clinic bill opens");
+            yield return 0.5f;
+            yield return Screenshot("clinic_bill");
+            var bill = desk.LastBill;
+            Check(bill != null && bill.total > 50f && bill.personal < 15 && bill.personal >= 1, $"bill: total {bill?.total:0.00}, insurance {bill?.insurance:0.00}, subsidy {bill?.subsidy:0.00}, you pay {bill?.personal}");
+            Check(bill != null && Mathf.Abs(bill.total - bill.insurance - bill.subsidy - bill.personal) < 0.011f, "the receipt adds up");
+            Check(bill != null && session.Stats.money == money - bill.personal, $"only the personal share is charged (money {money} → {session.Stats.money})");
+            Check(!sick.IsIll && !pc.SprintBlocked, "the doctor cures you and you can sprint again");
+            view.Close();
+            yield return 0.3f;
+            Check(!view.IsOpen && !session.UiOpen, "the bill closes");
+            desk.Interact(session);
+            yield return 0.3f;
+            Check(!view.IsOpen, "when you are well the nurse sends you away");
         }
 
         IEnumerator RunFamily()

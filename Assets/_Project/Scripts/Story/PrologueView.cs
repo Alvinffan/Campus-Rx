@@ -296,7 +296,7 @@ namespace CampusRx.Story
             var notify = SoundSynth.Notify(SampleRate);
             clips.Add(notify);
             bool rang = false;
-            PlayLoop(SoundSynth.RainLoop(SampleRate), 0.6f);
+            PlayLoop(SoundSynth.RainLoop(SampleRate), 0.3f);
             float dur = config.rainSeconds, cardAt = 4.2f, cardEnd = 9.2f;
             yield return Hold(dur, t =>
             {

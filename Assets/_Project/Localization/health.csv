@@ -1,0 +1,49 @@
+key,zh-Hans,en
+# 生病 + 校医院 (Scripts/Health). Bill amounts are formatted in code.
+place.clinic,校医院,Campus Clinic
+interact.clinic,挂号看病,See a doctor
+health.sign_window,挂号 · 收费,Registration
+health.sign_hours,门诊 8:00–17:30 · 夜间急诊,Clinic 8:00–17:30 · Night emergency
+health.hud, · {0}, · {0}
+health.illness.cold,感冒,Cold
+health.illness.fever,发烧,Fever
+health.illness.stomach,肠胃炎,Upset stomach
+health.cause.rain,淋了雨,got soaked in the rain
+health.cause.tired,累垮了,ran yourself into the ground
+health.cause.flu,最近流感多,flu is going round
+health.cause.allnighter,熬了通宵,pulled an all-nighter
+health.cause.dark_food,吃了黑暗料理,that mystery canteen dish
+health.cause.worse,拖着没去看,left it untreated
+health.caught,你{0}了（{1}）。去校医院看看吧，在综合门诊楼。,You've got a {0} ({1}). See the campus clinic.
+health.worse,病情加重：{0}（{1}）。快去校医院！,It got worse: {0} ({1}). Go to the clinic!
+health.self_healed,休息了几天，病好了。,A few days' rest and you're better.
+health.healthy,护士：你看起来挺好的呀，没事就别排队啦～,Nurse: You look fine to me — no need to queue!
+health.paid,看完病了，自己只花了 ¥{0}。,All done — you only paid ¥{0} yourself.
+health.roommate.cold,你是不是感冒了？脸色不太好，去校医院看看吧，学生看病基本不花钱。,"Are you coming down with a cold? You look pale. Go to the clinic, it's practically free for students."
+health.roommate.fever,听你一直咳，好像发烧了？别硬撑，赶紧去校医院！,"You've been coughing all day, is that a fever? Don't tough it out, go to the clinic!"
+health.roommate.stomach,黑暗料理的威力……快去校医院开点药。,The mystery dish strikes again… go get some medicine at the clinic.
+health.doctor.cold,医生：普通感冒，按时吃药，多喝温水，今晚早点睡。下雨记得带伞。,"Doctor: Just a cold. Take the medicine on time, drink warm water, get an early night. And take an umbrella when it rains."
+health.doctor.fever,医生：有点发烧，药按说明吃，这两天别熬夜，也别硬撑。体温一直不退就再来。,"Doctor: A bit of a fever. Take the medicine as directed, no late nights, don't push yourself. Come back if it doesn't come down."
+health.doctor.stomach,医生：肠胃炎，这两天吃清淡点，食堂的辣菜先别碰。,"Doctor: An upset stomach. Keep to plain food for a couple of days, and stay away from the spicy dishes."
+health.bill.title,南方药科大学校医院 · 门诊收费票据,Nanfang Pharmaceutical University Clinic · Receipt
+health.bill.sub,诊断：{0}　{1} {2},Diagnosis: {0}   {1} {2}
+health.bill.registration,挂号费,Registration
+health.bill.emergency_fee,急诊挂号费,Emergency registration
+health.bill.total,合计,Total
+health.bill.insurance,学生医保统筹报销（{0}%）,Student medical insurance ({0}%)
+health.bill.subsidy,学校学生医疗补助,School medical subsidy
+health.bill.personal,个人支付,You pay
+health.bill.care,学生看病，学校兜底 —— 祝你早日康复！,"Your health comes first, and the school has your back. Get well soon!"
+health.bill.keys,@confirm@ 收好票据,@confirm@ Keep the receipt
+health.item.exam,诊查费,Consultation
+health.item.ganmaoling,感冒灵颗粒 ×2 盒,Cold relief granules ×2
+health.item.lianhua,连花清瘟胶囊 ×1 盒,Lianhua Qingwen capsules ×1
+health.item.vitc,维生素 C 片,Vitamin C tablets
+health.item.blood,血常规,Blood count
+health.item.crp,C 反应蛋白,C-reactive protein test
+health.item.ibuprofen,布洛芬缓释胶囊,Ibuprofen SR capsules
+health.item.cooling,退热贴,Fever cooling patches
+health.item.infusion,静脉输液治疗,IV fluids
+health.item.smecta,蒙脱石散,Smectite powder
+health.item.ors,口服补液盐,Oral rehydration salts
+health.item.probiotic,益生菌,Probiotics

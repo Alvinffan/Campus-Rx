@@ -231,6 +231,7 @@ namespace CampusRx.Editor.Campus
                 specs = specs, roads = roads.Select(r => r.pts).ToList(), water = water.Select(w => w.pts).ToList(), footprints = footprints,
                 pergola = pergolaCentre, sports = sportsCentre, cherry = config.cherryCentre * config.positionScale, gate = gateRoot,
             }, meshes);
+            var clinicEntrance = ClinicSetup.BuildEntrance(env, data, config); // before the grass
             {
                 var excluded = data.areas.Where(ar => System.Array.IndexOf(config.grassExcludedAreas, ar.kind) >= 0)
                     .Select(ar => OsmCampusData.Points(ar.pts).Select(p => p * config.positionScale).ToList()).ToList();
@@ -269,6 +270,7 @@ namespace CampusRx.Editor.Campus
             CherrySeasonSetup.Build(env, systems, config.cherryCentre * config.positionScale, config.cherryRadius * config.positionScale); // after ExplorationSetup, FinalExamSetup and the trees
             WeeklyLetterSetup.Build(systems);
             FamilyTransferSetup.Build(systems);
+            ClinicSetup.Build(clinicEntrance, systems, inputActions);
             AlbumSetup.Build(systems); // after FinalExamSetup and the phone
             {
                 // Sound: bells, ambience, footsteps, UI (synthesised unless AudioConfig has recorded clips).
@@ -412,7 +414,7 @@ namespace CampusRx.Editor.Campus
             return list.OrderByDescending(r => r.width).ToList();
         }
 
-        static List<Vector2> ScaledFootprint(OsmBuilding b, OsmCampusConfig config)
+        internal static List<Vector2> ScaledFootprint(OsmBuilding b, OsmCampusConfig config)
         {
             var real = OsmCampusData.Points(b.pts);
             var c = PolygonUtil.Centroid(real);

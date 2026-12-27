@@ -255,13 +255,13 @@ namespace CampusRx.Audio
             int n = Mathf.CeilToInt(0.14f * sr);
             var d = new float[n];
             float lp = 0f;
-            float k = 0.18f + 0.05f * variant;
+            float k = 0.07f + 0.02f * variant; // darker: a soft scuff rather than a click
             for (int i = 0; i < n; i++)
             {
                 float t = i / (float)sr;
                 float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
                 lp += (noise - lp) * k; // one-pole low-pass
-                d[i] = (lp * 1.4f * Mathf.Exp(-t * 45f) + 0.6f * Mathf.Sin(2f * Mathf.PI * (90f + 15f * variant) * t) * Mathf.Exp(-t * 60f)) * Mathf.Min(1f, t * 800f);
+                d[i] = (lp * 1.4f * Mathf.Exp(-t * 38f) + 0.35f * Mathf.Sin(2f * Mathf.PI * (90f + 15f * variant) * t) * Mathf.Exp(-t * 60f)) * Mathf.Min(1f, t * 220f);
             }
             return Make("Synth_Step" + variant, d, sr);
         }

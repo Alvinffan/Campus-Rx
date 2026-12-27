@@ -184,7 +184,8 @@ namespace CampusRx.UI
 
             creditsText.text = Loc.Get("hud.stat_credits", stats.credits);
             energyText.text = Loc.Get("hud.stat_energy", Mathf.RoundToInt(stats.energy), Mathf.RoundToInt(maxEnergy));
-            moodText.text = Loc.Get("hud.stat_mood", Mathf.RoundToInt(stats.mood));
+            string ill = CampusRx.Health.SicknessService.CurrentNameKey;
+            moodText.text = Loc.Get("hud.stat_mood", Mathf.RoundToInt(stats.mood)) + (ill != null ? Loc.Get("health.hud", Loc.Get(ill)) : "");
             moneyText.text = Loc.Get("hud.stat_money", stats.money);
 
             float fraction = maxEnergy > 0f ? Mathf.Clamp01(stats.energy / maxEnergy) : 0f;

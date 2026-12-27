@@ -195,6 +195,26 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.Clinic → clinic_*.png (校医院 entrance).</summary>
+        public static void Clinic()
+        {
+            var e = GameObject.Find("Clinic_Entrance");
+            if (e == null) { Debug.LogWarning("[Campus Rx] No Clinic_Entrance."); return; }
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 60f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 1500f;
+                PreviewKit.InitSigns();
+                var t = e.transform;
+                Shoot(cam, t.position + t.forward * 12f + Vector3.up * 2.2f, t.position + Vector3.up * 2.4f, "clinic_front.png");
+                Shoot(cam, t.position + t.forward * 6f + t.right * 5f + Vector3.up * 1.7f, t.position + Vector3.up * 2f, "clinic_angle.png");
+                Shoot(cam, t.position + t.forward * 35f + Vector3.up * 6f, t.position + Vector3.up * 5f, "clinic_far.png");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.SwanSlipways → swan_slipway_N.png.</summary>
         public static void SwanSlipways()
         {
