@@ -188,6 +188,47 @@ namespace CampusRx.Audio
             return Make("Synth_Rain", outp, sr);
         }
 
+        /// <summary>Seamless 8 s early-morning street: distant traffic rumble, two cars passing, faint footsteps; tail cross-faded into the head.</summary>
+        public static AudioClip CityLoop(int sr)
+        {
+            float len = 8f, fade = 0.6f;
+            int n = Mathf.CeilToInt(len * sr), f = Mathf.CeilToInt(fade * sr);
+            var d = new float[n + f];
+            var rng = new System.Random(1717);
+            float lp = 0f, lp2 = 0f, bp = 0f, bpl = 0f;
+            float[] cars = { 1.6f, 5.4f };
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)sr;
+                float w = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (w - lp) * 0.01f;            // far traffic: very low rumble
+                lp2 += (lp - lp2) * 0.04f;
+                bpl += (w - bpl) * 0.12f;          // tyre hiss band for passing cars
+                bp += (bpl - bp) * 0.35f;
+                float pass = 0f;
+                foreach (float c in cars) { float x = (t - c) / 1.1f; pass += Mathf.Exp(-x * x * 2.2f); }
+                d[i] = lp2 * 9f * (0.85f + 0.15f * Mathf.Sin(t * 0.9f)) + (bpl - bp) * 0.55f * pass + 0.02f * Mathf.Sin(2f * Mathf.PI * 62f * t) * pass;
+            }
+            for (int k = 0; k < 14; k++)           // scattered footsteps on pavement
+            {
+                int at = Mathf.RoundToInt((0.3f + k * 0.52f + (float)rng.NextDouble() * 0.08f) * sr);
+                float amp = 0.07f + (float)rng.NextDouble() * 0.04f;
+                float l = 0f;
+                for (int j = 0; j < sr / 25 && at + j < d.Length; j++)
+                {
+                    l += ((float)(rng.NextDouble() * 2.0 - 1.0) - l) * 0.3f;
+                    d[at + j] += amp * l * Mathf.Exp(-j / (sr * 0.008f));
+                }
+            }
+            var outp = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                outp[i] = d[i];
+                if (i < f) { float a = i / (float)f; outp[i] = d[i] * a + d[n + i] * (1f - a); }
+            }
+            return Make("Synth_City", outp, sr);
+        }
+
         public static AudioClip BroadcastJingle(int sr)
         {
             int[] notes = { 72, 76, 79, 84 };
@@ -328,11 +369,11 @@ namespace CampusRx.Audio
         /// <summary>Seamless 3 s of keyboard typing: short plastic clicks in irregular bursts.</summary>
         public static AudioClip TypingLoop(int sr)
         {
-            int n = 3 * sr;
+            int n = 8 * sr;
             var d = new float[n];
             var rng = new System.Random(99);
             float t0 = 0.05f;
-            while (t0 < 2.9f)
+            while (t0 < 7.6f)
             {
                 int s0 = Mathf.RoundToInt(t0 * sr);
                 float f = 1800f + (float)rng.NextDouble() * 1500f, amp = 0.4f + (float)rng.NextDouble() * 0.6f;
@@ -343,7 +384,8 @@ namespace CampusRx.Audio
                     float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
                     d[s0 + i] += amp * Mathf.Exp(-t * (space ? 120f : 260f)) * (noise * 0.6f + Mathf.Sin(2f * Mathf.PI * (space ? 400f : f) * t) * 0.4f);
                 }
-                t0 += rng.NextDouble() < 0.15 ? 0.25f + (float)rng.NextDouble() * 0.3f : 0.07f + (float)rng.NextDouble() * 0.08f;
+                // short, tired bursts of a few keys with long pauses in between
+                t0 += rng.NextDouble() < 0.3 ? 0.9f + (float)rng.NextDouble() * 1.1f : 0.16f + (float)rng.NextDouble() * 0.14f;
             }
             return Make("Synth_Typing", d, sr);
         }

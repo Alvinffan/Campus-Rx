@@ -384,7 +384,11 @@ namespace CampusRx.Editor.Campus
             b.Range(m.winGlass, dcx - hdw, dcx + hdw, y + DormLayout.DoorHeight + 0.07f, y + 2.68f, fz0, fz0 + 0.02f);
             b.Range(m.slate, dcx - hdw, dcx + hdw, y + 2.68f, y + 2.75f, L.zRoomFront - 0.01f, fz1);
             if (open)
-                b.Range(m.door, dcx + hdw - 0.05f, dcx + hdw, y, y + DormLayout.DoorHeight - 0.02f, L.zRoomFront - DormLayout.DoorWidth, L.zRoomFront);
+            {
+                float lx1 = Mathf.Min(dcx + hdw + DormLayout.DoorWidth - 0.04f, rx1 - 0.06f);
+                b.Range(m.door, dcx + hdw + 0.02f, lx1, y, y + DormLayout.DoorHeight - 0.02f, L.zRoomFront - 0.07f, L.zRoomFront - 0.02f, true);
+                b.Range(m.slate, lx1 - 0.16f, lx1 - 0.1f, y + 0.95f, y + 1.05f, L.zRoomFront - 0.11f, L.zRoomFront - 0.07f); // handle
+            }
             else
             {
                 b.Range(m.door, dcx - hdw, dcx + hdw, y, y + DormLayout.DoorHeight - 0.02f, L.zRoomFront + 0.02f, L.zRoomFront + 0.07f, true);

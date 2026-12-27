@@ -89,3 +89,9 @@ MonoBehaviour:
   captionFontSize: 38
   hintFontSize: 22
   volume: 0.7
+  music: {fileID: 8300000, guid: dc31f63bf82ab44fb946c578caad8cd5, type: 3}
+  musicVolume: 0.6
+  musicBarSeconds: 3.5344827
+  narration: []
+  narrationVolume: 1
+  musicDuck: 0.45

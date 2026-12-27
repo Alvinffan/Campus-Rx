@@ -31,7 +31,8 @@ namespace CampusRx.Story
         Font font;
         bool ownsFont, skipRequested;
         float skipHeld;
-        AudioSource loop, shot;
+        AudioSource loop, shot, music, voice;
+        float musicLevel, musicFadeFrom = -1f, musicFadeTime, musicFadeLen;
         readonly List<AudioClip> clips = new List<AudioClip>();
         Action onDone;
 
@@ -81,7 +82,7 @@ namespace CampusRx.Story
             Panel = 0;
             PlayOnce(SoundSynth.Alarm(SampleRate), 0.55f);
             yield return Hold(2.4f, t => SetCaption(null, 0f));
-            if (!skipRequested) { Panel = 1; yield return City(); }
+            if (!skipRequested) { Panel = 1; StartMusic(); PlayLoop(SoundSynth.CityLoop(SampleRate), 0.4f); yield return City(); }
             if (!skipRequested) { Panel = 2; yield return Subway(); }
             if (!skipRequested) { Panel = 3; yield return Office(); }
             if (!skipRequested) { Panel = 4; yield return Rain(); }
@@ -91,6 +92,7 @@ namespace CampusRx.Story
             Panel = 6;
             ClearPanel();
             loop.Stop();
+            FadeMusic(skipRequested ? 1.2f : 2.5f);
             backdrop.enabled = false; // the campus shows through as the white fades
             fade.color = Color.white;
             caption.color = Color.clear;
@@ -226,7 +228,7 @@ namespace CampusRx.Story
             var screenLight = Sprite(config.softDot, zoom, new Vector2(1500f, 900f), new Vector2(0f, -60f), new Vector2(0.5f, 0.5f));
             screenLight.color = new Color(config.screenGlow.r, config.screenGlow.g, config.screenGlow.b, 0.10f);
             screenLight.transform.SetSiblingIndex(front.transform.GetSiblingIndex());
-            PlayLoop(SoundSynth.TypingLoop(SampleRate), 0.35f);
+            PlayLoop(SoundSynth.TypingLoop(SampleRate), 0.22f);
             var tick = SoundSynth.ClockTick(SampleRate);
             clips.Add(tick);
             float dur = config.officeSeconds, nextTick = 0.3f;
@@ -243,7 +245,7 @@ namespace CampusRx.Story
                     float a = g.off > 900f ? 0.85f + 0.05f * Mathf.Sin(t * 7f) : 1f - Mathf.Clamp01((t - g.off) / 0.25f);
                     g.img.color = new Color(config.screenGlow.r, config.screenGlow.g, config.screenGlow.b, config.screenGlow.a * a);
                 }
-                if (t >= nextTick) { shot.PlayOneShot(tick, Volume(0.25f)); nextTick += 0.5f; }
+                if (t >= nextTick) { shot.PlayOneShot(tick, Volume(0.16f)); nextTick += 1f; }
                 Captions(t, ("prologue.office.1", 0.6f, 4.8f), ("prologue.office.2", 5.6f, dur - 0.5f));
             });
             FadeLoop();
@@ -336,6 +338,7 @@ namespace CampusRx.Story
                     60f + (float)rng.NextDouble() * 200f, 3.2f + (float)rng.NextDouble() * 2.2f));
             }
             loop.Stop();
+            FadeMusic(3.5f);
             var chord = SoundSynth.WarmChord(SampleRate);
             clips.Add(chord);
             var birds = new[] { SoundSynth.Bird(1, SampleRate), SoundSynth.Bird(4, SampleRate) };
@@ -412,7 +415,7 @@ namespace CampusRx.Story
 
         void SetCaption(string key, float alpha)
         {
-            if (key != captionKey) { captionKey = key; caption.text = key != null ? Loc.Get(key) : ""; }
+            if (key != captionKey) { captionKey = key; caption.text = key != null ? Loc.Get(key) : ""; if (key != null) Narrate(key); }
             var c = config.captionColor;
             caption.color = new Color(c.r, c.g, c.b, c.a * alpha);
         }
@@ -432,6 +435,56 @@ namespace CampusRx.Story
         }
 
         void FadeLoop() => loop.Stop();
+
+        void StartMusic()
+        {
+            if (config.music == null || music == null) return;
+            music.clip = config.music;
+            musicLevel = config.musicVolume;
+            musicFadeFrom = -1f;
+            music.volume = MusicVolume(musicLevel);
+            music.Play();
+        }
+
+        void FadeMusic(float seconds)
+        {
+            if (music == null || !music.isPlaying || musicFadeFrom >= 0f) return;
+            musicFadeFrom = musicLevel;
+            musicFadeTime = 0f;
+            musicFadeLen = seconds;
+        }
+
+        void Narrate(string key)
+        {
+            if (voice == null || config.narration == null) return;
+            bool en = Loc.CurrentLanguage.StartsWith("en");
+            foreach (var line in config.narration)
+                if (line.captionKey == key)
+                {
+                    var clip = en && line.en != null ? line.en : line.zh;
+                    if (clip == null) return;
+                    voice.Stop();
+                    voice.clip = clip;
+                    voice.volume = config.narrationVolume * GameSettings.MasterVolume;
+                    voice.Play();
+                    return;
+                }
+        }
+
+        float MusicVolume(float v) => v * GameSettings.MasterVolume * GameSettings.MusicVolume;
+
+        void LateUpdate()
+        {
+            if (music == null || !music.isPlaying) return;
+            if (musicFadeFrom >= 0f)
+            {
+                musicFadeTime += Time.unscaledDeltaTime;
+                musicLevel = musicFadeFrom * (1f - Mathf.Clamp01(musicFadeTime / musicFadeLen));
+                if (musicFadeTime >= musicFadeLen) { music.Stop(); return; }
+            }
+            float duck = voice != null && voice.isPlaying ? config.musicDuck : 1f;
+            music.volume = Mathf.MoveTowards(music.volume, MusicVolume(musicLevel * duck), Time.unscaledDeltaTime * 0.8f);
+        }
 
         RawImage Layer(Texture2D tex, RectTransform parent)
         {
@@ -539,6 +592,10 @@ namespace CampusRx.Story
             loop.loop = true; loop.playOnAwake = false; loop.spatialBlend = 0f; loop.ignoreListenerPause = true;
             shot = canvasGo.AddComponent<AudioSource>();
             shot.playOnAwake = false; shot.spatialBlend = 0f; shot.ignoreListenerPause = true;
+            music = canvasGo.AddComponent<AudioSource>();
+            music.loop = false; music.playOnAwake = false; music.spatialBlend = 0f; music.ignoreListenerPause = true;
+            voice = canvasGo.AddComponent<AudioSource>();
+            voice.loop = false; voice.playOnAwake = false; voice.spatialBlend = 0f; voice.ignoreListenerPause = true;
         }
 
         void Cleanup()

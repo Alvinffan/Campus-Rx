@@ -92,6 +92,27 @@ namespace CampusRx.Editor.Automation
             }
         }
 
+        /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.DormDoor → dorm_door_*.png (player room, looking at the door).</summary>
+        public static void DormDoor()
+        {
+            Transform wake = null;
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if (t.name == "WakePoint") { wake = t; break; }
+            if (wake == null) { Debug.LogWarning("[Campus Rx] No WakePoint."); return; }
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                cam.fieldOfView = 70f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 100f;
+                var room = wake.parent;
+                Vector3 f = room.forward, r = room.right, p = wake.position;
+                Shoot(cam, p + Vector3.up * 1.7f - f * 1.5f, p + f * 4f + Vector3.up * 1.1f, "dorm_door_ahead.png");
+                Shoot(cam, p + Vector3.up * 1.7f - f * 1.0f - r * 0.6f, p + f * 3.5f + r * 1.0f + Vector3.up * 1.0f, "dorm_door_right.png");
+                Shoot(cam, p + Vector3.up * 2.4f - f * 2.5f, p + f * 3f + Vector3.up * 0.8f, "dorm_door_follow.png");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.SwanSlipways → swan_slipway_N.png.</summary>
         public static void SwanSlipways()
         {

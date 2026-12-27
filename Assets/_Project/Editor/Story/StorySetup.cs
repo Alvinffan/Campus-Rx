@@ -18,6 +18,14 @@ namespace CampusRx.Editor.Story
         const string TitleConfigPath = GreyboxKit.Root + "/Data/UI/TitleConfig.asset";
 
         [MenuItem("Campus Rx/Story/Paint Prologue Art")]
+        [MenuItem("Campus Rx/Story/Render Prologue Music")]
+        static void MusicMenu()
+        {
+            var config = GreyboxKit.LoadOrCreate<PrologueConfig>(PrologueConfigPath);
+            PrologueMusic.Render(config);
+            AssetDatabase.SaveAssets();
+        }
+
         static void PaintMenu()
         {
             var config = FillConfig(force: true);
@@ -46,6 +54,9 @@ namespace CampusRx.Editor.Story
             config.softDot = T("soft_dot");
             config.petal = AssetDatabase.LoadAssetAtPath<Texture2D>(GreyboxKit.Root + "/Art/Textures/T_CherryPetal.png");
             config.rounded = AssetDatabase.LoadAssetAtPath<Sprite>($"{PrologueArt.Dir}/rounded.png");
+            config.music = AssetDatabase.LoadAssetAtPath<AudioClip>(PrologueMusic.Path);
+            if (force || config.music == null || Mathf.Abs(config.musicBarSeconds - config.MusicBarSeconds) > 0.01f)
+                PrologueMusic.Render(config);
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
             return config;

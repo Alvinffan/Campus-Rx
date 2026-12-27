@@ -45,5 +45,26 @@ namespace CampusRx.Story
 
         [Header("Sound")]
         [Range(0f, 1f)] public float volume = 0.7f;
+        [Tooltip("Background music (piano + strings), rendered by Campus Rx → Story → Render Prologue Music from the panel timings.")]
+        public AudioClip music;
+        [Range(0f, 1f)] public float musicVolume = 0.6f;
+        [Tooltip("Bar length the music was rendered with; re-rendered when the panel timings change.")]
+        public float musicBarSeconds;
+        [Tooltip("Optional voice-over: a recording per caption key, played when that caption appears (zh / en by language).")]
+        public NarrationLine[] narration = new NarrationLine[0];
+        [Range(0f, 1f)] public float narrationVolume = 1f;
+        [Tooltip("Music level while a narration line plays.")]
+        [Range(0f, 1f)] public float musicDuck = 0.45f;
+
+        /// <summary>Bar length that makes the 12-bar score end its last chord as the petal panel begins.</summary>
+        public float MusicBarSeconds => (citySeconds + subwaySeconds + officeSeconds + rainSeconds) / 11.6f;
+    }
+
+    [System.Serializable]
+    public struct NarrationLine
+    {
+        public string captionKey;
+        public AudioClip zh;
+        public AudioClip en;
     }
 }
