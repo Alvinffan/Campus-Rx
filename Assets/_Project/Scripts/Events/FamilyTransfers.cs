@@ -121,7 +121,7 @@ namespace CampusRx.Events
             pending.Remove(p);
             phone.Expire(p.msg);
             phone.Post(PhoneThreads.Family, config.senderKey, "family.auto_credit", new object[] { p.amount });
-            session.ModifyStats(money: p.amount, notify: false);
+            session.ModifyStats(money: p.amount);
         }
 
         /// <summary>Transfers restored from a save have lost their reply buttons: Mum reminds you, with a fresh 收款.</summary>

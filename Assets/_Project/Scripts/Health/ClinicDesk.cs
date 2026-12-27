@@ -71,7 +71,7 @@ namespace CampusRx.Health
 
             JumpClockWithoutDrain(session, now.AddMinutes(config.visitMinutes));
             sickness.Cure();
-            session.ModifyStats(money: -bill.personal, mood: config.moodAfterVisit, notify: false);
+            session.ModifyStats(money: -bill.personal, mood: config.moodAfterVisit);
             QuestEvents.Raise("clinic.visit");
             LastBill = bill;
             pending = bill;

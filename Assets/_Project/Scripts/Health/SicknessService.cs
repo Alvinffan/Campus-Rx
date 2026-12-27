@@ -101,7 +101,7 @@ namespace CampusRx.Health
             if (++minutes >= 60)
             {
                 minutes = 0;
-                if (!session.IsBusy) session.ModifyStats(energy: drainEnergy, mood: drainMood, notify: false);
+                if (!session.IsBusy) session.ModifyStats(energy: drainEnergy, mood: drainMood);
                 drainEnergy = 0f; drainMood = 0f;
             }
             if (!string.IsNullOrEmpty(ill.worsensTo) && t.Day - sinceDay >= ill.worsenAfterDays && config.Find(ill.worsensTo) != null)
