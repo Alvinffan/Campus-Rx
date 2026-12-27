@@ -150,7 +150,7 @@ namespace CampusRx.Phone
                 return;
             msg.chosen = index;
             var reply = msg.replies[index];
-            Post(msg.threadId, "phone.sender.me", reply.labelKey);
+            Post(msg.threadId, "phone.sender.me", reply.labelKey, reply.args != null && reply.args.Length > 0 ? reply.args : null);
             reply.onChosen?.Invoke();
         }
 

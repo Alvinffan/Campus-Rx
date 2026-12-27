@@ -255,6 +255,22 @@ MonoBehaviour:
     groupId: artists
     delta: 1
     maxPerDay: 1
+  - eventId: fee.material.paid
+    groupId: staff
+    delta: 1
+    maxPerDay: 0
+  - eventId: fee.material.late
+    groupId: staff
+    delta: -2
+    maxPerDay: 0
+  - eventId: fee.power.paid
+    groupId: dorm
+    delta: 2
+    maxPerDay: 0
+  - eventId: fee.power.cut
+    groupId: dorm
+    delta: -4
+    maxPerDay: 0
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

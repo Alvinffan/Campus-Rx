@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c120ba18f7b99484db4826b5a778337c, type: 3}
+  m_Name: FeeConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Events.FeeConfig
+  materialSemesterDay: 2
+  materialAt:
+    hour: 12
+    minute: 30
+  materialAmount: 45
+  materialRemindEveryDays: 2
+  materialDeferDays: 3
+  counselorAfterReminders: 2
+  waiveBelowMoney: 60
+  firstElectricityDay: 3
+  electricityEveryDays: 10
+  electricityAt:
+    hour: 21
+    minute: 0
+  electricityShare: 20
+  kwhLeft: {x: 4, y: 12}
+  cutAfterDays: 2
+  moodPerDayCut: -3
+  coveredRemindDays: 3
+  electricityVariants: 3

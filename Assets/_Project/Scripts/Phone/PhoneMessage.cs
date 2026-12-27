@@ -22,11 +22,14 @@ namespace CampusRx.Phone
     {
         public string labelKey;
         public Action onChosen;
+        /// <summary>Optional format arguments for the label (e.g. an amount).</summary>
+        public object[] args;
 
-        public PhoneReply(string labelKey, Action onChosen)
+        public PhoneReply(string labelKey, Action onChosen, params object[] args)
         {
             this.labelKey = labelKey;
             this.onChosen = onChosen;
+            this.args = args;
         }
     }
 

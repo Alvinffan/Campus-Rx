@@ -271,6 +271,7 @@ namespace CampusRx.Editor.Campus
             WeeklyLetterSetup.Build(systems);
             FamilyTransferSetup.Build(systems);
             ClinicSetup.Build(clinicEntrance, systems, inputActions);
+            FeeSetup.Build(systems); // after MidtermWeekSetup (the player desk) and FinalExamSetup
             AlbumSetup.Build(systems); // after FinalExamSetup and the phone
             {
                 // Sound: bells, ambience, footsteps, UI (synthesised unless AudioConfig has recorded clips).

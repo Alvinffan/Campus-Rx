@@ -1,0 +1,28 @@
+key,zh-Hans,en
+# 交材料费 / 宿舍电费 (FeeCollections)
+fees.paid,已转账 ¥{0},Paid ¥{0}
+fees.material.ask,"@所有人 本学期《药剂学实验》《药理学实验》的材料费每人 ¥{0}（试剂、耗材、实验服清洗），大家接龙转我一下，周五前交齐哈～","@everyone This semester's lab materials fee (pharmaceutics + pharmacology labs: reagents, consumables, lab-coat laundry) is ¥{0} each. Transfer it to me and add your name to the list — by Friday please~"
+fees.material.remind,材料费还差几个人没交哦，看到的同学转我一下，¥{0}～,"A few people still haven't paid the materials fee — if you see this, please send me ¥{0}~"
+fees.material.pay,【转账 ¥{0}】接龙 +1,[Transfer ¥{0}] Added my name +1
+fees.material.defer,这两天手头紧，晚点给你,Money's a bit tight — can I pay in a few days?
+fees.material.deferred,没事没事，不着急，有了再转我就行。,"No worries, no rush — send it when you can."
+fees.material.short,咦，好像没转过来，余额不够？没事，过几天再说～,"Hm, it didn't go through — not enough balance? It's fine, we'll sort it out in a few days~"
+fees.material.thanks,收到，已登记！,"Got it, you're on the list!"
+fees.material.counselor,"同学，听班长说你这学期的实验材料费（¥{0}）还没交。是不是生活上遇到什么困难了？有困难一定跟老师说，学院有临时困难补助。","Hi, the monitor tells me you haven't paid this semester's lab materials fee (¥{0}) yet. Are things tough at the moment? If so, please tell me — the school has a hardship fund."
+fees.material.pay_now,【转账 ¥{0}】刚才忘了，马上交！,[Transfer ¥{0}] Sorry I forgot — paying now!
+fees.material.hardship,老师，最近确实有点困难……,"To be honest, things are a bit tight right now…"
+fees.material.waived,"老师了解了。这学期的材料费学院帮你减免了，已经跟班长说过。别有压力，好好吃饭、好好学习，有事随时找我。","I understand. The school will waive your materials fee this semester — I've told the monitor. Don't worry about it: eat properly, study well, and come to me any time."
+fees.material.not_waived,老师看了一下，你饭卡余额还挺充足的嘛～还是抽空跟班长交一下哈。,"I had a look and your meal card balance seems fine~ Please settle it with the monitor when you get a moment."
+fees.power.ask.1,"宿舍电费只剩 {0} 度了！每人 ¥{1}，转我一下，我统一去充～","The room's electricity is down to {0} kWh! ¥{1} each — send it to me and I'll top it up~"
+fees.power.ask.2,"又该充电费了，还剩 {0} 度，空调再开两晚就没了。老规矩每人 ¥{1}。","Time to top up the electricity again — {0} kWh left, two more nights of air-con at most. ¥{1} each as usual."
+fees.power.ask.3,"电表又红了（{0} 度）！谁在宿舍开了一下午空调…… 每人 ¥{1}，转我哈。","The meter's in the red again ({0} kWh)! Who ran the air-con all afternoon… ¥{1} each, send it over."
+fees.power.pay,【转账 ¥{0}】充上！,[Transfer ¥{0}] Top it up!
+fees.power.later,明天再转,I'll send it tomorrow
+fees.power.later_ok,行，明天记得哈，别到时候断电了。,"OK, don't forget tomorrow or we'll lose power."
+fees.power.remind,电费还差你的 ¥{0} 哦，今晚不充明天可能就断电了。,"Still need your ¥{0} for the electricity — if we don't top up tonight we might lose power tomorrow."
+fees.power.cut,"完了，断电了！灯也没了空调也没了，黑灯瞎火的…… 你的 ¥{0} 快转我，我去充！","That's it, the power's out! No lights, no air-con, pitch dark… Send me your ¥{0} quick so I can top it up!"
+fees.power.still_dark,"宿舍还是黑的，昨晚热得睡不着。¥{0}，就差你了。","The room's still dark — couldn't sleep last night it was so hot. ¥{0}, you're the only one left."
+fees.power.later_dark,……行吧，那今晚继续摸黑。,…Fine. Another night in the dark then.
+fees.power.covered,"没钱了？没事，我先帮你垫上了，有钱了再给我。","Out of money? Don't worry, I've covered you for now — pay me back when you can."
+fees.power.thanks,收到，已经充上了！,"Got it, all topped up!"
+fees.power.thanks_restored,收到！充上了，来电了！！,Got it! Topped up — the power's back!!

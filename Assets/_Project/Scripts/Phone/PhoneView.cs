@@ -410,7 +410,7 @@ namespace CampusRx.Phone
             {
                 sb.AppendLine(Loc.Get("phone.reply_prompt"));
                 for (int r = 0; r < pending.replies.Length; r++)
-                    sb.Append(r == replyIndex ? "▶ " : "   ").AppendLine(Loc.Get(pending.replies[r].labelKey));
+                    sb.Append(r == replyIndex ? "▶ " : "   ").AppendLine(Loc.Get(pending.replies[r].labelKey, pending.replies[r].args ?? System.Array.Empty<object>()));
             }
             if (thread.Count == 0) sb.Append(Loc.Get("phone.empty"));
             return sb.ToString();

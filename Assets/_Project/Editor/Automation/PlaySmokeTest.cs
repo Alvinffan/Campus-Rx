@@ -1598,6 +1598,7 @@ namespace CampusRx.Editor.Automation
                 case "keys": return RunKeys();
                 case "family": return RunFamily();
                 case "clinic": return RunClinic();
+                case "fees": return RunFees();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -1746,6 +1747,65 @@ namespace CampusRx.Editor.Automation
             phone.Reply(treat, 0);
             yield return 0.2f;
             Check(session.Stats.money == money + 220, "收款 adds the treat");
+        }
+
+        IEnumerator RunFees()
+        {
+            var fees = Object.FindAnyObjectByType<CampusRx.Events.FeeCollections>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var session = Object.FindAnyObjectByType<CampusRx.Core.GameSession>();
+            Check(fees != null && phone != null && session != null, "fee collections present");
+            if (fees == null || phone == null || session == null) yield break;
+            yield return 1f;
+            session.ModifyStats(money: 300);
+            int money = session.Stats.money;
+            CampusRx.Phone.PhoneMessage Last(string t) { var l = phone.Thread(t); return l.Count > 0 ? l[l.Count - 1] : null; }
+
+            // materials: ask → defer → pay
+            fees.AskMaterial();
+            yield return 0.3f;
+            var ask = Last(CampusRx.Phone.PhoneThreads.Class);
+            Check(ask != null && ask.AwaitingReply && fees.MaterialOwed, $"the monitor collects the materials fee ({(ask != null ? Loc.Get(ask.textKey, ask.args) : "none")})");
+            string payLabel = ask != null ? Loc.Get(ask.replies[0].labelKey, ask.replies[0].args) : "";
+            Check(payLabel.Contains("45"), $"the pay reply shows the amount ({payLabel})");
+            phone.Reply(ask, 1);
+            yield return 0.3f;
+            Check(fees.MaterialOwed && session.Stats.money == money, "「手头紧」 defers without paying");
+            fees.AskMaterial();
+            yield return 0.3f;
+            var pvFees = Object.FindAnyObjectByType<CampusRx.Phone.PhoneView>();
+            if (pvFees != null) { pvFees.SetOpen(true); pvFees.OpenThread(CampusRx.Phone.PhoneThreads.Class); yield return 0.5f; yield return Screenshot("fees_class_phone"); pvFees.SetOpen(false); yield return 0.3f; }
+            phone.Reply(Last(CampusRx.Phone.PhoneThreads.Class), 0);
+            yield return 0.3f;
+            Check(!fees.MaterialOwed && session.Stats.money == money - 45, $"paying the monitor charges ¥45 (money {money} → {session.Stats.money})");
+            money = session.Stats.money;
+
+            // electricity: ask → ignore → power cut → pay restores
+            var lights = Object.FindObjectsByType<Light>(FindObjectsInactive.Include).Where(l => l.name == "Room_Light" && l.enabled).ToArray();
+            fees.AskPower();
+            yield return 0.3f;
+            var power = Last(CampusRx.Phone.PhoneThreads.Dorm);
+            Check(power != null && power.AwaitingReply && fees.PowerOwed, $"the roommate asks for the electricity share ({(power != null ? Loc.Get(power.textKey, power.args) : "none")})");
+            float mood = session.Stats.mood;
+            fees.CutPower();
+            yield return 0.3f;
+            int dark = Object.FindObjectsByType<Light>(FindObjectsInactive.Include).Count(l => l.name == "Room_Light" && !l.enabled);
+            Check(fees.PowerCut && dark >= 2 && session.Stats.mood < mood, $"ignored too long, the room goes dark ({dark} lights off, mood {mood:0} → {session.Stats.mood:0})");
+            if (pvFees != null) { pvFees.SetOpen(true); pvFees.OpenThread(CampusRx.Phone.PhoneThreads.Dorm); yield return 0.5f; yield return Screenshot("fees_dorm_phone"); pvFees.SetOpen(false); yield return 0.3f; }
+            phone.Reply(Last(CampusRx.Phone.PhoneThreads.Dorm), 0);
+            yield return 0.3f;
+            int stillDark = Object.FindObjectsByType<Light>(FindObjectsInactive.Include).Count(l => l.name == "Room_Light" && !l.enabled);
+            Check(!fees.PowerOwed && !fees.PowerCut && stillDark == 0 && session.Stats.money == money - 20, $"paying ¥20 brings the power back (money {money} → {session.Stats.money})");
+
+            // short of money: the roommate covers you
+            session.ModifyStats(money: -session.Stats.money);
+            fees.AskPower();
+            yield return 0.3f;
+            phone.Reply(Last(CampusRx.Phone.PhoneThreads.Dorm), 0);
+            yield return 0.3f;
+            var covered = Last(CampusRx.Phone.PhoneThreads.Dorm);
+            Check(fees.PowerOwed && !fees.PowerCut && covered != null && covered.textKey == "fees.power.covered", "with no money the roommate covers you");
+            session.ModifyStats(money: 200);
         }
 
         IEnumerator RunKeys()
