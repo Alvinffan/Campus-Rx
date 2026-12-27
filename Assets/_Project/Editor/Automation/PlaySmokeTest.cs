@@ -1596,6 +1596,7 @@ namespace CampusRx.Editor.Automation
                 case "album": return RunAlbum();
                 case "intro": return RunIntro();
                 case "keys": return RunKeys();
+                case "family": return RunFamily();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -1670,6 +1671,33 @@ namespace CampusRx.Editor.Automation
             if (select != null && select.IsOpen) select.Confirm();
             yield return 0.5f;
             Check(!session.UiOpen, "after choosing, the player can move");
+        }
+
+        IEnumerator RunFamily()
+        {
+            var fam = Object.FindAnyObjectByType<CampusRx.Events.FamilyTransfers>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var session = Object.FindAnyObjectByType<CampusRx.Core.GameSession>();
+            Check(fam != null && phone != null && session != null, "family transfers present");
+            if (fam == null || phone == null || session == null) yield break;
+            yield return 1f;
+            int before = fam.PendingCount, money = session.Stats.money;
+            fam.SendAllowance(session.Clock.Now.Day);
+            yield return 0.3f;
+            var thread = phone.Thread(CampusRx.Phone.PhoneThreads.Family);
+            var msg = thread.Count > 0 ? thread[thread.Count - 1] : null;
+            Check(msg != null && msg.AwaitingReply && fam.PendingCount == before + 1, $"Mum's allowance arrives as a transfer waiting for 收款 ({(msg != null ? Loc.Get(msg.textKey, msg.args) : "none")})");
+            Check(session.Stats.money == money, "the money is not added before accepting");
+            phone.Reply(msg, 0);
+            yield return 0.3f;
+            Check(session.Stats.money == money + 200 && fam.PendingCount == before, $"收款 adds the allowance (money {money} → {session.Stats.money})");
+            fam.SendTreat(session.Clock.Now.Day);
+            yield return 0.3f;
+            var treat = thread[thread.Count - 1];
+            Check(treat.AwaitingReply && Loc.Get(treat.textKey, treat.args).Contains("20"), $"payday treat message ({Loc.Get(treat.textKey, treat.args)})");
+            phone.Reply(treat, 0);
+            yield return 0.2f;
+            Check(session.Stats.money == money + 220, "收款 adds the treat");
         }
 
         IEnumerator RunKeys()

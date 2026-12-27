@@ -11,3 +11,16 @@ letter.mum.ok,天冷了记得加衣服，按时吃饭。有空给家里打个电
 letter.mum.money,给你转了 ¥{0} 生活费，别乱花哈。,I've sent you ¥{0} for living costs. Don't spend it all at once!
 letter.mum.week_quiet,"儿子，这周课不多吧？食堂吃了 {0} 顿，帮同学办了 {1} 件事，学分 {2}。","Hi son, a quiet week for classes? {0} canteen meals, you helped classmates {1} times, credits {2}."
 letter.mum.week_quiet#f,"闺女，这周课不多吧？食堂吃了 {0} 顿，帮同学办了 {1} 件事，学分 {2}。","Hi sweetheart, a quiet week for classes? {0} canteen meals, you helped classmates {1} times, credits {2}."
+# Family transfers (Scripts/Events/FamilyTransfers): {0} = amount
+family.allowance.1,【转账 ¥{0}】这个月的生活费转你了。记得按时吃饭，别老吃泡面。,[Transfer ¥{0}] Here's this month's allowance. Eat proper meals — not just instant noodles.
+family.allowance.2,【转账 ¥{0}】生活费到了，查收一下。天凉了多穿点，别感冒了。,[Transfer ¥{0}] Your allowance is here. It's getting cold — wear more and don't catch a cold.
+family.allowance.3,【转账 ¥{0}】这个月的生活费。钱不够就跟妈说，别不好意思。早饭一定要吃。,[Transfer ¥{0}] This month's allowance. If it's not enough just tell me. And always eat breakfast.
+family.allowance.4,【转账 ¥{0}】生活费给你转过去了。别熬夜，周末有空给家里打个电话。,[Transfer ¥{0}] Allowance sent. Don't stay up late — and give us a call at the weekend.
+family.treat.1,【转账 ¥{0}】今天妈妈发工资啦，给你转 {0}，去买杯奶茶～,[Transfer ¥{0}] Payday for Mum today! Here's {0} — go get yourself a bubble tea~
+family.treat.2,【转账 ¥{0}】你爸今天发奖金了，让我给你转 {0}，买点好吃的。,[Transfer ¥{0}] Dad got his bonus today and told me to send you {0}. Buy something nice to eat.
+family.treat.3,【转账 ¥{0}】单位发了过节费，分你 {0}，买杯奶茶犒劳一下自己。,[Transfer ¥{0}] Work paid a holiday bonus — here's {0}. Treat yourself to a bubble tea.
+family.reminder,【转账 ¥{0}】转账还没收呢，记得点一下哦。,[Transfer ¥{0}] You haven't accepted the transfer yet — tap it when you can.
+family.auto_credit,转账一直没收，妈妈直接给你打到饭卡上了：¥{0}。,You never accepted the transfer so I put ¥{0} straight on your meal card.
+family.accept,【已收款】谢谢妈！,[Accepted] Thanks Mum!
+family.accept_treat,【已收款】妈你也给自己买一杯！,[Accepted] Get one for yourself too!
+family.received,收到妈妈的转账 ¥{0},Received ¥{0} from Mum

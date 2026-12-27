@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1613a529cdafc467f82fa2217b4ee489, type: 3}
+  m_Name: FamilyTransferConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Events.FamilyTransferConfig
+  senderKey: phone.sender.mum
+  firstAllowanceDay: 0
+  allowanceEveryDays: 14
+  allowanceAt:
+    hour: 19
+    minute: 30
+  allowanceAmount: 200
+  allowanceVariants: 4
+  treatChancePerDay: 0.08
+  treatAt:
+    hour: 12
+    minute: 20
+  treatAmount: 20
+  treatsPerSemester: 2
+  semesterDays: 28
+  treatMinGapDays: 5
+  treatVariants: 3
+  moodOnAccept: 3
+  refundAfterDays: 3
