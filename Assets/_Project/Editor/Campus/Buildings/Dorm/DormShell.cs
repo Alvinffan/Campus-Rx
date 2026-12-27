@@ -412,7 +412,23 @@ namespace CampusRx.Editor.Campus
             {
                 if (lv == 0 && z0 < zc + 0.1f) continue; // ground floor: open lobby, no room wall
                 // Ground floor front wall: the wainscot stops at the entrance (it used to run across the doorway).
-                var spans = lv == 0
+                (float, float)[] spans;
+                if (z0 < zc + 0.1f)
+                {
+                    // Room-side wall: stop at every door (frame included) and at the stair hall opening, which it
+                    // used to run straight across (a see-through, walk-through board in front of each door).
+                    var list = new List<(float, float)>();
+                    float xa = L.x0, hdw = DormLayout.DoorWidth * 0.5f + 0.09f;
+                    for (int i = 0; i < DormLayout.RoomsPerFloor; i++)
+                    {
+                        float dcx = L.RoomCx(i);
+                        list.Add((xa, dcx - hdw));
+                        xa = dcx + hdw;
+                    }
+                    list.Add((xa, L.stairX0 - DormLayout.Partition));
+                    spans = list.ToArray();
+                }
+                else spans = lv == 0
                     ? new[] { (L.x0, -EntranceHalf), (EntranceHalf, L.x1) }
                     : new[] { (L.x0, L.x1) };
                 foreach (var (xa, xb) in spans)

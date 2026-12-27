@@ -109,6 +109,17 @@ namespace CampusRx.Editor.Automation
                 Shoot(cam, p + Vector3.up * 1.7f - f * 1.5f, p + f * 4f + Vector3.up * 1.1f, "dorm_door_ahead.png");
                 Shoot(cam, p + Vector3.up * 1.7f - f * 1.0f - r * 0.6f, p + f * 3.5f + r * 1.0f + Vector3.up * 1.0f, "dorm_door_right.png");
                 Shoot(cam, p + Vector3.up * 2.4f - f * 2.5f, p + f * 3f + Vector3.up * 0.8f, "dorm_door_follow.png");
+                // From the corridor: the nearest door plate marks the player's door.
+                Transform plate = null;
+                foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                    if (t.name.StartsWith("Plate_") && (plate == null || (t.position - p).sqrMagnitude < (plate.position - p).sqrMagnitude)) plate = t;
+                if (plate != null)
+                {
+                    Vector3 q = plate.position;
+                    q.y = p.y;
+                    Shoot(cam, q + f * 2.0f + r * 3.5f + Vector3.up * 1.6f, q + Vector3.up * 0.9f - r * 1.0f, "dorm_door_corridor.png");
+                    Shoot(cam, q + f * 1.6f - r * 4.0f + Vector3.up * 2.0f, q + Vector3.up * 0.6f + r * 3f, "dorm_door_corridor2.png");
+                }
             }
             finally { Object.DestroyImmediate(go); }
         }
