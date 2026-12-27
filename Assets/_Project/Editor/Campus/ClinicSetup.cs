@@ -49,6 +49,12 @@ namespace CampusRx.Editor.Campus
             service.Configure(systems.session, sick, host.GetComponent<CampusRx.Core.SaveService>(),
                 Object.FindAnyObjectByType<CampusRx.Weather.WeatherService>(), Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>());
             EditorUtility.SetDirty(service);
+            var leave = host.GetComponent<SickLeave>() ?? host.AddComponent<SickLeave>();
+            leave.Configure(systems.session, Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>(), host.GetComponent<CampusRx.Core.SaveService>());
+            EditorUtility.SetDirty(leave);
+            foreach (var target in new Object[] { Object.FindAnyObjectByType<CampusRx.Interactions.RollCallService>(),
+                Object.FindAnyObjectByType<CampusRx.Exams.WeeklyTest>(), Object.FindAnyObjectByType<CampusRx.Events.MilitaryTraining>() })
+                if (target != null) { GreyboxKit.SetRef(target, "sickLeave", leave); EditorUtility.SetDirty(target); }
             var view = host.GetComponent<ClinicBillView>() ?? host.AddComponent<ClinicBillView>();
             view.Configure(systems.session, hud, inputActions);
             EditorUtility.SetDirty(view);
@@ -61,6 +67,7 @@ namespace CampusRx.Editor.Campus
             point.localPosition = new Vector3(1.55f, 0f, 1.1f);
             GreyboxKit.SetRef(desk, "interactionPoint", point);
             desk.ConfigureClinic(service, sick, view);
+            GreyboxKit.SetRef(desk, "sickLeave", leave);
             EditorUtility.SetDirty(desk);
             MapPlaces.Add(systems, "clinic", root);
         }
@@ -121,7 +128,13 @@ namespace CampusRx.Editor.Campus
 
         static void Seed(SicknessConfig c)
         {
-            if (c.illnesses != null && c.illnesses.Length > 0) return;
+            if (c.illnesses != null && c.illnesses.Length > 0)
+            {
+                // 病假条 (added later): a fever gets two days unless already changed in the Inspector.
+                foreach (var ill in c.illnesses)
+                    if (ill != null && ill.id == "fever" && ill.sickLeaveDays == 1) { ill.sickLeaveDays = 2; EditorUtility.SetDirty(c); }
+                return;
+            }
             ClinicBillItem I(string k, float p) => new ClinicBillItem("health.item." + k, p);
             c.illnesses = new[]
             {
@@ -134,7 +147,7 @@ namespace CampusRx.Editor.Campus
                 new Illness
                 {
                     id = "fever", nameKey = "health.illness.fever", energyPerHour = -3f, moodPerHour = -1.5f, noSprint = true,
-                    doctorKey = "health.doctor.fever",
+                    doctorKey = "health.doctor.fever", sickLeaveDays = 2,
                     bill = new[] { I("exam", 15f), I("blood", 28f), I("crp", 35f), I("ibuprofen", 18.5f), I("cooling", 12.8f), I("infusion", 68f) },
                 },
                 new Illness

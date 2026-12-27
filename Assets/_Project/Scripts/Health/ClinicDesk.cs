@@ -16,6 +16,8 @@ namespace CampusRx.Health
         public GameTime time;
         public float total, insurance, subsidy;
         public int personal;
+        /// <summary>病假条: days of leave written (0 = none) and the first / last day it covers.</summary>
+        public int leaveDays, leaveFrom, leaveTo;
     }
 
     /// <summary>
@@ -28,6 +30,7 @@ namespace CampusRx.Health
         [SerializeField] SicknessService sickness;
         [SerializeField] SicknessConfig config;
         [SerializeField] ClinicBillView billView;
+        [SerializeField] SickLeave sickLeave;
 
         ClinicBill pending;
 
@@ -69,10 +72,14 @@ namespace CampusRx.Health
             bill.personal = Mathf.Max(1, Mathf.RoundToInt(rest * (1f - config.subsidyRate)));
             bill.subsidy = Round2(Mathf.Max(0f, rest - bill.personal));
 
+            bill.leaveDays = ill.sickLeaveDays;
+            bill.leaveFrom = now.Day;
+            bill.leaveTo = now.Day + Mathf.Max(0, ill.sickLeaveDays - 1);
             JumpClockWithoutDrain(session, now.AddMinutes(config.visitMinutes));
             sickness.Cure();
             session.ModifyStats(money: -bill.personal, mood: config.moodAfterVisit);
             QuestEvents.Raise("clinic.visit");
+            if (sickLeave != null && bill.leaveDays > 0) sickLeave.Issue(bill.illnessKey, bill.leaveFrom, bill.leaveTo);
             LastBill = bill;
             pending = bill;
         }

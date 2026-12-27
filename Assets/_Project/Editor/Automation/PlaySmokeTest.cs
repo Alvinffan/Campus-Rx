@@ -1717,6 +1717,39 @@ namespace CampusRx.Editor.Automation
             view.Close();
             yield return 0.3f;
             Check(!view.IsOpen && !session.UiOpen, "the bill closes");
+
+            // 病假条: the note arrives in the counselor chat → forward → approved leave excuses a roll call.
+            var leave = Object.FindAnyObjectByType<CampusRx.Health.SickLeave>();
+            var phoneSvc = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var rollCall = Object.FindAnyObjectByType<RollCallService>();
+            Check(leave != null && phoneSvc != null && rollCall != null, "sick leave, phone and roll call present");
+            if (leave != null && phoneSvc != null && rollCall != null && bill != null)
+            {
+                var ct = phoneSvc.Thread(CampusRx.Phone.PhoneThreads.Counselor);
+                CampusRx.Phone.PhoneMessage noteMsg = null;
+                for (int i = ct.Count - 1; i >= 0 && noteMsg == null; i--) if (ct[i].textKey == "leave.note") noteMsg = ct[i];
+                Check(bill.leaveDays >= 1 && noteMsg != null && noteMsg.textKey == "leave.note" && noteMsg.AwaitingReply && leave.NoteWaiting,
+                    $"the doctor's sick note ({bill.leaveDays} day) arrives in the counselor chat");
+                Check(!leave.Covers(session.Clock.Now.Day), "the leave is not approved before forwarding");
+                var pvLeave = Object.FindAnyObjectByType<CampusRx.Phone.PhoneView>();
+                if (pvLeave != null) { pvLeave.OpenThread(CampusRx.Phone.PhoneThreads.Counselor); yield return 0.5f; yield return Screenshot("leave_note_phone"); }
+                phoneSvc.Reply(noteMsg, 0);
+                yield return 0.3f;
+                if (pvLeave != null) { pvLeave.OpenThread(CampusRx.Phone.PhoneThreads.Counselor); yield return 0.5f; yield return Screenshot("leave_approved_phone"); pvLeave.SetOpen(false); yield return 0.3f; }
+                Check(leave.Approved && leave.Covers(session.Clock.Now.Day), "forwarding gets the leave approved");
+                session.Clock.SetTime(new GameTime(session.Clock.Now.Day, 8 * 60 + 15));
+                yield return 0.2f;
+                int credits = session.Stats.credits, used = leave.UsedCount;
+                if (session.Schedule.TryGetCurrent(session.Clock.Now, out var cls) && !rollCall.HasActiveRollCall)
+                {
+                    rollCall.Trigger(cls, session.Clock.Now);
+                    yield return 0.2f;
+                    var dt = phoneSvc.Thread(CampusRx.Phone.PhoneThreads.Dorm);
+                    Check(!rollCall.HasActiveRollCall && leave.UsedCount == used + 1 && dt[dt.Count - 1].textKey == "leave.rollcall" && session.Stats.credits == credits,
+                        $"on sick leave a roll call costs nothing ({Loc.Get(dt[dt.Count - 1].textKey, dt[dt.Count - 1].args)})");
+                }
+                else Check(false, "a class is on at 8:15 for the roll-call check");
+            }
             desk.Interact(session);
             yield return 0.3f;
             Check(!view.IsOpen, "when you are well the nurse sends you away");

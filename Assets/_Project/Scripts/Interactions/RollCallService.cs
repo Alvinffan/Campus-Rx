@@ -21,6 +21,8 @@ namespace CampusRx.Interactions
         [SerializeField] RollCallConfig config;
         [Tooltip("Optional: 老师们 friendly lowers the proxy caught chance, 宿舍楼 friendly halves the favour cost.")]
         [SerializeField] CampusRx.Social.ReputationService reputation;
+        [Tooltip("Optional: approved sick leave (病假条) excuses the roll call.")]
+        [SerializeField] CampusRx.Health.SickLeave sickLeave;
 
         readonly Dictionary<string, int> planned = new Dictionary<string, int>(); // courseId -> minute of day, -1 = none
         int plannedDay = -1;
@@ -88,6 +90,12 @@ namespace CampusRx.Interactions
             if (PlayerAt(s))
             {
                 session.Toast("rollcall.present", className);
+                return;
+            }
+            if (sickLeave != null && sickLeave.Covers(now.Day))
+            {
+                sickLeave.MarkUsed();
+                phone.Post(PhoneThreads.Dorm, config.roommateSenderKey, "leave.rollcall", new object[] { className });
                 return;
             }
             active = s;

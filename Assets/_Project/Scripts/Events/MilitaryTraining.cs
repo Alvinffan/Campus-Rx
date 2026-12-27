@@ -22,6 +22,8 @@ namespace CampusRx.Events
         [SerializeField] MilitaryTrainingConfig config;
         [SerializeField] PhoneService phone;
         [SerializeField] SaveService save;
+        [Tooltip("Optional: approved sick leave (病假条) excuses a missed drill.")]
+        [SerializeField] CampusRx.Health.SickLeave sickLeave;
         [Tooltip("Shown only while a drill is on (instructor and formation).")]
         [SerializeField] GameObject props;
 
@@ -105,6 +107,12 @@ namespace CampusRx.Events
             if ((attendedMask & bit) == 0 && (skippedMask & bit) == 0 && now.MinuteOfDay >= config.end.Minutes)
             {
                 skippedMask |= bit;
+                if (sickLeave != null && sickLeave.Covers(now.Day))
+                {
+                    sickLeave.MarkUsed();
+                    phone.Post(PhoneThreads.Class, config.remindSenderKey, "leave.drill");
+                    return;
+                }
                 session.ModifyStats(mood: config.skipMood, notify: false);
                 phone.Post(PhoneThreads.Class, config.remindSenderKey, IsReviewDay(now.Day) ? "drill.skipped_review" : "drill.skipped");
                 QuestEvents.Raise("drill.skip");

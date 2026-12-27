@@ -22,6 +22,7 @@ MonoBehaviour:
     worsenAfterDays: 2
     selfHealDays: 0
     doctorKey: health.doctor.cold
+    sickLeaveDays: 1
     bill:
     - nameKey: health.item.exam
       price: 15
@@ -40,6 +41,7 @@ MonoBehaviour:
     worsenAfterDays: 2
     selfHealDays: 0
     doctorKey: health.doctor.fever
+    sickLeaveDays: 2
     bill:
     - nameKey: health.item.exam
       price: 15
@@ -62,6 +64,7 @@ MonoBehaviour:
     worsenAfterDays: 2
     selfHealDays: 2
     doctorKey: health.doctor.stomach
+    sickLeaveDays: 1
     bill:
     - nameKey: health.item.exam
       price: 15

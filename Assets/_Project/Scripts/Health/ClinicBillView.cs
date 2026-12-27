@@ -29,7 +29,7 @@ namespace CampusRx.Health
         int openedFrame;
         GameObject root;
         RectTransform panel;
-        Text title, sub, totalName, totalValue, insName, insValue, subName, subValue, payName, payValue, doctor, care, hint;
+        Text title, sub, totalName, totalValue, insName, insValue, subName, subValue, payName, payValue, doctor, care, hint, leave;
         readonly List<Text> names = new List<Text>(), prices = new List<Text>();
         Image rule1, rule2;
         ClinicBill bill;
@@ -111,6 +111,14 @@ namespace CampusRx.Health
             Place(payName, y - 8f); Place(payValue, y - 8f); y -= Row + 30f;
             doctor.text = string.IsNullOrEmpty(bill.doctorKey) ? "" : Loc.Get(bill.doctorKey);
             Place(doctor, y - 10f); y -= 70f;
+            if (bill.leaveDays > 0)
+            {
+                string Wd(int d) => Loc.Get("weekday." + (int)new GameTime(d, 0).Weekday);
+                string range = bill.leaveFrom == bill.leaveTo ? Wd(bill.leaveFrom) : Loc.Get("leave.range", Wd(bill.leaveFrom), Wd(bill.leaveTo));
+                leave.text = Loc.Get("leave.bill", bill.leaveDays, range);
+            }
+            else leave.text = Loc.Get("leave.bill_none");
+            Place(leave, y + 4f); y -= 62f;
             care.text = Loc.Get("health.bill.care");
             Place(care, y); y -= 50f;
             hint.text = Loc.Get("health.bill.keys");
@@ -179,6 +187,8 @@ namespace CampusRx.Health
             payValue = Label("PayValue", 40, Red, TextAnchor.MiddleRight, 0f, inner);
             doctor = Label("Doctor", 20, Ink, TextAnchor.MiddleLeft, 0f, inner);
             doctor.rectTransform.sizeDelta = new Vector2(inner, 60f);
+            leave = Label("Leave", 20, Red, TextAnchor.MiddleLeft, 0f, inner);
+            leave.rectTransform.sizeDelta = new Vector2(inner, 56f);
             care = Label("Care", 20, Green, TextAnchor.MiddleCenter, 0f, inner);
             hint = Label("Hint", 18, Muted, TextAnchor.MiddleCenter, 0f, inner);
         }

@@ -30,6 +30,8 @@ namespace CampusRx.Health
         [Min(0)] public int selfHealDays = 0;
         [Tooltip("The doctor's advice: health.doctor.<id>.")]
         public string doctorKey;
+        [Tooltip("病假条: days of sick leave the doctor writes (from the visit day; 0 = none).")]
+        [Min(0)] public int sickLeaveDays = 1;
         public ClinicBillItem[] bill = new ClinicBillItem[0];
     }
 

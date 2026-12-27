@@ -23,6 +23,8 @@ namespace CampusRx.Exams
         [SerializeField] CampusRx.Social.ReputationService reputation;
         [Tooltip("Optional: the 期中周 test is the 期中考试 (more questions, credits multiplied).")]
         [SerializeField] CampusRx.Events.MidtermWeek midterm;
+        [Tooltip("Optional: approved sick leave (病假条) excuses a missed test.")]
+        [SerializeField] CampusRx.Health.SickLeave sickLeave;
 
         int prepWeek = -1, prepCount;
         int doneWeek = -1, missedCheckedWeek = -1, announcedWeek = -1;
@@ -121,6 +123,13 @@ namespace CampusRx.Exams
             {
                 missedCheckedWeek = week;
                 if (save != null && save.Attendance.Has(testDay, course.courseId)) return; // attended (quiz didn't run)
+                if (sickLeave != null && sickLeave.Covers(testDay))
+                {
+                    sickLeave.MarkUsed();
+                    lastGrade = "-";
+                    if (phone != null) phone.Post(PhoneThreads.Counselor, "phone.sender.counselor", "leave.exam", new object[] { Loc.Get(course.nameKey) });
+                    return;
+                }
                 session.ModifyStats(credits: config.missedCredits);
                 session.Toast("exam.missed", Loc.Get(course.nameKey), config.missedCredits);
                 lastGrade = "-";
