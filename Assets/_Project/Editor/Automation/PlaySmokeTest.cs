@@ -1605,6 +1605,7 @@ namespace CampusRx.Editor.Automation
                 case "recruit": return RunClubRecruit();
                 case "career": return RunCareer();
                 case "topics": return RunTopics();
+                case "sunrun": return RunSunRun();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -1995,6 +1996,75 @@ namespace CampusRx.Editor.Automation
                 yield return 0.6f;
                 yield return Screenshot("npc_topic");
             }
+        }
+
+        IEnumerator RunSunRun()
+        {
+            var run = Object.FindAnyObjectByType<CampusRx.Events.SunRun>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var player = Object.FindAnyObjectByType<CampusRx.Player.PlayerController>();
+            Check(run != null && phone != null && player != null, "sunrun: tracker present");
+            if (run == null || phone == null || player == null) yield break;
+            var exam = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
+            int day = exam != null ? (exam.SemesterStartWeek - 1) * 7 + (int)run.Config.announceDay : (int)run.Config.announceDay;
+            session.Clock.SetTime(new GameTime(day, run.Config.announceAt.Minutes + 5));
+            yield return 0.4f;
+            Check(phone.Thread(CampusRx.Phone.PhoneThreads.Class).Any(m => m.textKey == "sunrun.announce"), "sunrun: the monitor announces the requirement");
+
+            // Find a straight, open stretch of outdoor ground (NavMesh and colliders both clear).
+            Vector3 origin = session.Player.position, dir = Vector3.forward;
+            bool found = false;
+            foreach (var place in session.Campus.Places)
+            {
+                if (place == null || found) continue;
+                var o = place.Entrance + (place.Entrance - place.transform.position).normalized * 6f;
+                if (!NavMesh.SamplePosition(o, out var nh, 3f, NavMesh.AllAreas)) continue;
+                for (int k = 0; k < 8 && !found; k++)
+                {
+                    var d = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward;
+                    if (NavMesh.Raycast(nh.position, nh.position + d * 25f, out _, NavMesh.AllAreas)) continue;
+                    if (Physics.SphereCast(nh.position + Vector3.up * 0.6f, 0.4f, d, out _, 25f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (place.ContainsPoint(nh.position, 0.5f)) continue;
+                    origin = nh.position; dir = d; found = true;
+                }
+            }
+            Check(found, $"sunrun: found open ground to run on ({origin})");
+            IEnumerator Run(float seconds)
+            {
+                session.TeleportPlayer(origin + Vector3.up * 0.05f, Quaternion.LookRotation(dir).eulerAngles.y);
+                yield return 0.5f;
+                player.AutoMove = dir;
+                player.AutoSprint = true;
+                for (float t = 0f; t < seconds; t += 0.25f)
+                {
+                    yield return 0.25f;
+                }
+                player.AutoSprint = false;
+                player.AutoMove = null;
+                yield return 0.3f;
+            }
+
+            session.Clock.SetTime(new GameTime(day, run.Config.eveningFrom.Minutes + 20));
+            float before = run.Km;
+            yield return Run(3f);
+            Check(run.Km > before + 0.005f, $"sunrun: running outdoors in the evening counts ({before:0.000} -> {run.Km:0.000} km)");
+            session.Clock.SetTime(new GameTime(day, 13 * 60));
+            before = run.Km;
+            yield return Run(2f);
+            Check(Mathf.Abs(run.Km - before) < 0.0001f, "sunrun: running at noon doesn't count");
+
+            run.DebugAdd(run.Config.targetKm);
+            Check(run.Km >= run.Config.targetKm, "sunrun: reaching the target");
+            CampusRx.Quests.QuestEvents.Raise("exam.final.b"); // the report card settles it
+            yield return 0.3f;
+            Check(phone.Thread(CampusRx.Phone.PhoneThreads.Class).Any(m => m.textKey == "sunrun.pass"), "sunrun: the report card counts a full semester as passed");
+            Check(run.Km < 0.01f, "sunrun: the distance resets for the new semester");
+            session.ModifyStats(credits: 5, notify: false);
+            int credits = session.Stats.credits;
+            CampusRx.Quests.QuestEvents.Raise("exam.final.c");
+            yield return 0.3f;
+            Check(phone.Thread(CampusRx.Phone.PhoneThreads.Counselor).Any(m => m.textKey == "sunrun.fail") && session.Stats.credits < credits,
+                $"sunrun: an empty semester costs credits ({credits:0} -> {session.Stats.credits:0})");
         }
 
         IEnumerator RunClinic()

@@ -1,0 +1,10 @@
+key,zh-Hans,en
+# 阳光长跑 (Events/SunRun)
+sunrun.announce,体育部通知：本学期「阳光长跑」要求跑满{0}公里，用手机乐跑打卡，早上{1}–{2}、傍晚{3}–{4}跑步才算，走路和骑车不算哦！没跑够会影响体育成绩～,"PE department notice: this semester's ""Sunshine Run"" requirement is {0} km, logged with the running app. Only runs between {1}–{2} in the morning or {3}–{4} in the evening count, and walking or cycling doesn't! Falling short affects your PE grade~"
+sunrun.remind,提醒一下：阳光长跑你才跑了{0}公里（要求{1}公里），学期快过半了，抓紧！,"Reminder: you've only logged {0} km of the Sunshine Run ({1} km required). The semester's half over, so get going!"
+sunrun.toast,乐跑打卡 {0} / {1} 公里,Run logged: {0} / {1} km
+sunrun.done,阳光长跑达标！本学期{0}公里跑完了,Sunshine Run complete! {0} km done this semester
+sunrun.pass,体育部：你本学期阳光长跑{0}公里，达标，体育成绩加分！,"PE department: you ran {0} km this semester. Requirement met, PE grade bonus!"
+sunrun.fail,你这学期阳光长跑只跑了{0}公里，没达到{1}公里的要求，体育成绩扣了{2}学分。下学期早上或者傍晚多去跑跑吧。,"You only ran {0} km this semester, short of the {1} km requirement, so your PE grade cost {2} credit(s). Try running more in the mornings or evenings next semester."
+achievement.sunrunner,阳光少年,Sunshine Runner
+achievement.sunrunner.desc,一个学期跑满阳光长跑,Meet the Sunshine Run requirement in a semester

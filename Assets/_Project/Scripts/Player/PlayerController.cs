@@ -61,6 +61,9 @@ namespace CampusRx.Player
         /// speed, ignoring the player's input; null = normal control.</summary>
         public Vector3? AutoMove { get; set; }
 
+        /// <summary>With <see cref="AutoMove"/>: sprint instead of walk (automation).</summary>
+        public bool AutoSprint { get; set; }
+
         void Start()
         {
             if (cameraTransform == null && Camera.main != null)
@@ -80,7 +83,7 @@ namespace CampusRx.Player
             if (AutoMove is Vector3 auto && new Vector2(auto.x, auto.z).sqrMagnitude > 0.0001f)
             {
                 input = Vector2.up;
-                sprinting = false;
+                sprinting = AutoSprint && !SprintBlocked;
                 autoYaw = Mathf.Atan2(auto.x, auto.z) * Mathf.Rad2Deg;
             }
 

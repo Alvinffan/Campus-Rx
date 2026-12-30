@@ -335,6 +335,18 @@ MonoBehaviour:
     groupId: staff
     delta: 2
     maxPerDay: 0
+  - eventId: sunrun.km
+    groupId: athletes
+    delta: 1
+    maxPerDay: 2
+  - eventId: sunrun.pass
+    groupId: athletes
+    delta: 4
+    maxPerDay: 0
+  - eventId: sunrun.fail
+    groupId: athletes
+    delta: -2
+    maxPerDay: 0
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

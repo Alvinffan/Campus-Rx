@@ -61,6 +61,7 @@ namespace CampusRx.Editor.Campus
                 A("home_for_new_year", "break.winter", 1, 0, 5f),
                 A("grad_school", "career.admit", 1, 100, 10f),
                 A("dream_job", "career.offer_good", 1, 100, 8f),
+                A("sunrunner", "sunrun.pass", 1, 0, 5f),
             };
             var list = new List<Achievement>(config.achievements ?? new Achievement[0]);
             foreach (var d in defaults)
