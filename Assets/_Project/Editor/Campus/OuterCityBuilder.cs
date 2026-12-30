@@ -25,7 +25,7 @@ namespace CampusRx.Editor.Campus
         const float MetroHeight = 9f, RailHeight = 14f, MetroWidth = 7.5f, RailWidth = 10f, PierStep = 16f;
 
         public static List<(Vector2 a, Vector2 b, float half)> Build(Transform env, OsmCampusData data, GameSession session, float scale,
-            float footprintScale, List<List<Vector2>> water, List<Mesh> meshes)
+            float footprintScale, List<List<Vector2>> water, List<Mesh> meshes, MapPainter.Sketch map = null)
         {
             var keepClear = new List<(Vector2 a, Vector2 b, float half)>();
             if (data.outerRoads == null && data.rails == null) return keepClear;
@@ -59,22 +59,43 @@ namespace CampusRx.Editor.Campus
                     else Dashes(yl, a, b, 0.1f, y + 0.012f);
                     if (rank >= 5) { Dashes(wl, a, b, 0.1f, y + 0.012f, w * 0.25f); Dashes(wl, a, b, 0.1f, y + 0.012f, -w * 0.25f); }
                 }
+                map?.outerRoads.Add((pts, w, rank >= 4));
                 streets++;
             }
             Add(root, "Streets", road, asphalt, meshes, false);
             Add(root, "StreetBridges", bridge, GreyboxKit.LoadOrCreateMaterial("M_Viaduct", new Color(0.74f, 0.74f, 0.72f)), meshes, true);
-            int blocks = Buildings(root, data, scale, footprintScale, keepClear, meshes);
+            int blocks = Buildings(root, data, scale, footprintScale, keepClear, meshes, map);
             Add(root, "Lines_White", wl, white, meshes, false);
             Add(root, "Lines_Yellow", yl, yellow, meshes, false);
 
             // --- Viaducts ---
             var concrete = GreyboxKit.LoadOrCreateMaterial("M_Viaduct", new Color(0.74f, 0.74f, 0.72f));
             var deck = new MeshBuilder();
+            var ballast = new MeshBuilder(); var steel = new MeshBuilder();
             var rails = data.rails ?? new OsmRail[0];
+            // Named metro runs (line 1, the turn-back line) are the viaduct; unnamed metro runs away from them are the
+            // depot yard tracks next to the station, laid on the ground.
+            var named = rails.Where(r => r.kind == "subway" && !string.IsNullOrEmpty(r.name)).Select(r => OsmCampusData.Points(r.pts).Select(p => p * scale).ToList()).ToList();
+            bool NearNamed(List<Vector2> pts) => pts.All(p => named.Any(n => Enumerable.Range(1, n.Count - 1).Any(i => PolygonUtil.DistanceToSegment(p, n[i - 1], n[i]) < 6f)));
+            int yardRuns = 0;
             foreach (var r in rails)
             {
                 var pts = OsmCampusData.Points(r.pts).Select(p => p * scale).ToList();
                 bool metro = r.kind == "subway";
+                if (metro && string.IsNullOrEmpty(r.name) && !NearNamed(pts))
+                {
+                    for (int i = 1; i < pts.Count; i++)
+                    {
+                        Strip(ballast, pts[i - 1], pts[i], 1.6f, 0.05f, 0.8f);
+                        Strip(steel, pts[i - 1], pts[i], 0.05f, 0.12f, 0.8f, 0.72f);
+                        Strip(steel, pts[i - 1], pts[i], 0.05f, 0.12f, 0.8f, -0.72f);
+                        keepClear.Add((pts[i - 1], pts[i], 4f));
+                    }
+                    map?.rails.Add((pts, false));
+                    yardRuns++;
+                    continue;
+                }
+                map?.rails.Add((pts, metro));
                 float h = metro ? MetroHeight : RailHeight, w = metro ? MetroWidth : RailWidth;
                 float carry = 0f;
                 for (int i = 1; i < pts.Count; i++)
@@ -100,23 +121,29 @@ namespace CampusRx.Editor.Campus
                 }
             }
             Add(root, "Viaducts", deck, concrete, meshes, true);
+            Add(root, "YardBallast", ballast, GreyboxKit.LoadOrCreateMaterial("M_Rail_Ballast", new Color(0.46f, 0.43f, 0.40f)), meshes, false);
+            Add(root, "YardRails", steel, GreyboxKit.LoadOrCreateMaterial("M_Rail_Steel", new Color(0.55f, 0.55f, 0.57f)), meshes, false);
 
             // --- Metro station by the campus (the nearest one) + the train ---
             var near = (data.stations ?? new OsmStation[0]).Select(st => (st, p: new Vector2(st.x, st.y) * scale))
                 .OrderBy(x => x.p.sqrMagnitude).FirstOrDefault();
             if (near.st != null)
             {
-                var metroRuns = rails.Where(r => r.kind == "subway").Select(r => OsmCampusData.Points(r.pts).Select(p => p * scale).ToList()).ToList();
-                var line = LineThrough(metroRuns, near.p, out float stopAt);
+                var line = LineThrough(named, near.p, out float stopAt);
                 if (line != null)
                 {
                     Sample(line, stopAt, out var stPos, out var stDir);
                     Station(root, new Vector3(stPos.x, 0f, stPos.y), Quaternion.LookRotation(new Vector3(stDir.x, 0f, stDir.y)), keepClear);
+                    if (map != null)
+                    {
+                        Vector2 f = stDir * 28f, sd = new Vector2(-stDir.y, stDir.x) * 9f;
+                        map.station = new List<Vector2> { stPos - f - sd, stPos + f - sd, stPos + f + sd, stPos - f + sd };
+                    }
                     Train(root, session, line, stopAt);
                     Debug.Log($"[Campus Rx] Metro: line {line.Count} points, train stops {stopAt:0} m along it, station {Vector2.Distance(stPos, near.p):0.0} m from the OSM node.");
                 }
             }
-            Debug.Log($"[Campus Rx] Outer city: {streets} streets ({bridges} bridge pieces), {blocks} buildings, {rails.Length} viaduct runs, station {(near.st != null ? near.st.name : "none")}.");
+            Debug.Log($"[Campus Rx] Outer city: {streets} streets ({bridges} bridge pieces), {blocks} buildings, {rails.Length - yardRuns} viaduct runs, {yardRuns} yard tracks, station {(near.st != null ? near.st.name : "none")}.");
             return keepClear;
         }
 
@@ -152,7 +179,7 @@ namespace CampusRx.Editor.Campus
         /// campus (centre × positionScale, shape × footprintScale), walls with the window texture, flat roofs.
         /// Levels from OSM, else apartments 11, schools 5, others 4.
         /// </summary>
-        static int Buildings(Transform root, OsmCampusData data, float scale, float footprintScale, List<(Vector2 a, Vector2 b, float half)> keepClear, List<Mesh> meshes)
+        static int Buildings(Transform root, OsmCampusData data, float scale, float footprintScale, List<(Vector2 a, Vector2 b, float half)> keepClear, List<Mesh> meshes, MapPainter.Sketch map)
         {
             if (data.outerBuildings == null) return 0;
             var window = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/T_Facade_Window3.png");
@@ -182,6 +209,7 @@ namespace CampusRx.Editor.Campus
                         new Vector2(0f, 0f), new Vector2(len / 3.4f, 0f), new Vector2(len / 3.4f, floors), new Vector2(0f, floors));
                 }
                 roofs.AddFlatPolygon(poly, h);
+                map?.outerBuildings.Add(poly);
                 for (int e = 0; e < poly.Count; e++) keepClear.Add((poly[e], poly[(e + 1) % poly.Count], 4f));
                 count++;
             }

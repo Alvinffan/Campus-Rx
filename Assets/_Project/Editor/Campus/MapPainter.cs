@@ -20,6 +20,11 @@ namespace CampusRx.Editor.Campus
             public readonly List<List<Vector2>> buildings = new List<List<Vector2>>();
             public readonly List<List<Vector2>> places = new List<List<Vector2>>();
             public List<Vector2> track;
+            // Outside the wall (OuterCityBuilder): streets (major = yellow), neighbour blocks, the metro / rail viaducts, the station.
+            public readonly List<(List<Vector2> pts, float width, bool major)> outerRoads = new List<(List<Vector2>, float, bool)>();
+            public readonly List<List<Vector2>> outerBuildings = new List<List<Vector2>>();
+            public readonly List<(List<Vector2> pts, bool metro)> rails = new List<(List<Vector2>, bool)>();
+            public List<Vector2> station;
         }
 
         /// <summary>Set by the OSM campus builder, consumed (and cleared) by PhoneSetup.</summary>
@@ -31,7 +36,9 @@ namespace CampusRx.Editor.Campus
             Pitch = C("#A9D59F"), PitchLine = C("#F4FAF0"), Parking = C("#E2E3E2"),
             WaterFill = C("#A7CBEA"), WaterEdge = C("#86B2DA"), RoadEdge = C("#C3CCD6"), Road = C("#FFFFFF"),
             Building = C("#E3E7EE"), BuildingEdge = C("#AEB8C6"), Place = C("#F5E2BE"), PlaceEdge = C("#CFA86E"),
-            Track = C("#7FA6DA"), TrackInner = C("#A9D59F"), Wall = C("#B9BFB5");
+            Track = C("#7FA6DA"), TrackInner = C("#A9D59F"), Wall = C("#B9BFB5"),
+            OuterBuilding = C("#DDDAD2"), OuterBuildingEdge = C("#C2BEB4"), MajorRoad = C("#FBE3A0"), MajorRoadEdge = C("#E2C77E"),
+            Metro = C("#1E9BDB"), Rail = C("#9AA1AA"), StationFill = C("#1E9BDB");
 
         public static Texture2D Paint(Sketch s, Vector2 min, Vector2 max, int resolution)
         {
@@ -41,6 +48,9 @@ namespace CampusRx.Editor.Campus
             var painter = new Raster(px, n, min, max);
 
             painter.Clear(Outside);
+            foreach (var b in s.outerBuildings) { painter.Fill(b, OuterBuilding); painter.Stroke(b, 0.5f, OuterBuildingEdge, closed: true); }
+            foreach (var (pts, width, major) in s.outerRoads) painter.Stroke(pts, width + 1.4f, major ? MajorRoadEdge : RoadEdge, closed: false);
+            foreach (var (pts, width, major) in s.outerRoads) painter.Stroke(pts, width, major ? MajorRoad : Road, closed: false);
             if (s.boundary != null) { painter.Fill(s.boundary, Campus); painter.Stroke(s.boundary, 1.2f, Wall, closed: true); }
             foreach (var (kind, pts) in s.areas)
             {
@@ -67,6 +77,8 @@ namespace CampusRx.Editor.Campus
             foreach (var (pts, width) in s.roads) painter.Stroke(pts, width, Road, closed: false);
             foreach (var b in s.buildings) { painter.Fill(b, Building); painter.Stroke(b, 0.5f, BuildingEdge, closed: true); }
             foreach (var b in s.places) { painter.Fill(b, Place); painter.Stroke(b, 0.7f, PlaceEdge, closed: true); }
+            foreach (var (pts, metro) in s.rails) painter.Stroke(pts, metro ? 2.6f : 2.2f, metro ? Metro : Rail, closed: false);
+            if (s.station != null) { painter.Fill(s.station, StationFill); painter.Stroke(s.station, 0.8f, Road, closed: true); }
 
             // Box-filter down to the output size.
             var outPx = new Color32[resolution * resolution];
