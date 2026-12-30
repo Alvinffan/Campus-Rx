@@ -30,6 +30,6 @@ MonoBehaviour:
   messagesShown: 7
   keepPerThread: 40
   mapTexture: {fileID: 2800000, guid: c3dbdf3ac05624d6c880bc4d923c8109, type: 3}
-  mapWorldMin: {x: -354.9692, y: -354.9692}
-  mapWorldMax: {x: 354.9692, y: 354.9692}
+  mapWorldMin: {x: -420.1416, y: -354.9692}
+  mapWorldMax: {x: 365.91956, y: 431.09195}
   playerMarkerSize: 18

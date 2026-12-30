@@ -90,6 +90,23 @@ namespace CampusRx.Editor.Campus
             var boundary = PolygonUtil.Clean(OsmCampusData.Points(data.boundary).Select(p => p * ps).ToList());
             var roads = LoadRoads(data, config);
             var water = data.water.Select(w => (w.name, pts: PolygonUtil.Clean(OsmCampusData.Points(w.pts).Select(p => p * ps).ToList()))).ToList();
+            // OSM sometimes maps the same pond twice: keep the first of two overlapping copies.
+            for (int i = water.Count - 1; i > 0; i--)
+                for (int j = 0; j < i; j++)
+                    if (water[i].pts.Count > 2 && PolygonUtil.Contains(water[j].pts, PolygonUtil.Centroid(water[i].pts))
+                        && Mathf.Abs(PolygonUtil.Area(water[i].pts) / Mathf.Max(0.01f, PolygonUtil.Area(water[j].pts)) - 1f) < 0.3f)
+                    { water.RemoveAt(i); break; }
+            if (config.rivers && data.rivers != null)
+                foreach (var r in data.rivers)
+                {
+                    var strip = RiverStrip(OsmCampusData.Points(r.pts).Select(p => p * ps).ToList(), config.riverWidth * 0.5f, boundary, config.riverWallGap);
+                    if (strip != null) water.Add((r.name, strip));
+                }
+            // Campus ground rectangle: the boundary plus a margin, grown to take in the rivers outside the wall.
+            var groundMin = new Vector2(boundary.Min(p => p.x), boundary.Min(p => p.y)) - Vector2.one * 30f;
+            var groundMax = new Vector2(boundary.Max(p => p.x), boundary.Max(p => p.y)) + Vector2.one * 30f;
+            foreach (var w in water)
+                foreach (var p in w.pts) { groundMin = Vector2.Min(groundMin, p); groundMax = Vector2.Max(groundMax, p); }
             // The phone map is painted from the same data (MapPainter, consumed by PhoneSetup).
             var mapSketch = new MapPainter.Sketch { boundary = boundary };
             foreach (var w in water) mapSketch.water.Add(w.pts);
@@ -121,7 +138,7 @@ namespace CampusRx.Editor.Campus
             EditorUtility.SetDirty(layout);
 
             // --- Ground, areas, water, roads ---
-            BuildGround(env, boundary, water, config, mats, meshes);
+            BuildGround(env, groundMin, groundMax, water, config, mats, meshes);
             BuildAreas(env, data, config, water, mats, meshes);
             var crossing = FindWaterCrossings(roads, water);
             var spans = FindBridgeSpans(roads, water, crossing);
@@ -207,8 +224,7 @@ namespace CampusRx.Editor.Campus
             var gateRoot = BuildGates(env, data, boundary, roads, mats, ps);
             gameplay.gateRoot = gateRoot;
             BuildBoundary(env, boundary, config, data.gates.Select(g => new Vector2(g.x, g.y) * ps).ToList());
-            SurroundingsBuilder.Build(env, new Vector2(boundary.Min(p => p.x), boundary.Min(p => p.y)) - Vector2.one * 30f,
-                new Vector2(boundary.Max(p => p.x), boundary.Max(p => p.y)) + Vector2.one * 30f, meshes);
+            SurroundingsBuilder.Build(env, groundMin, groundMax, meshes);
             var propDoors = specs.Select(sp => new StreetPropsBuilder.Door
             {
                 position = sp.position + new Vector2(Mathf.Sin(sp.yaw * Mathf.Deg2Rad), Mathf.Cos(sp.yaw * Mathf.Deg2Rad)) * (sp.size.y * 0.5f),
@@ -633,11 +649,63 @@ namespace CampusRx.Editor.Campus
 
         // ---------------------------------------------------------------- geometry
 
-        static void BuildGround(Transform env, List<Vector2> boundary, List<(string name, List<Vector2> pts)> water,
+        /// <summary>
+        /// A river centre line → a water strip polygon of half-width <paramref name="half"/>: the line is resampled every 4 m,
+        /// pushed out so the bank stays <paramref name="gap"/> m outside the campus boundary, smoothed, then offset both ways.
+        /// </summary>
+        static List<Vector2> RiverStrip(List<Vector2> line, float half, List<Vector2> boundary, float gap)
+        {
+            if (line.Count < 2) return null;
+            var pts = new List<Vector2> { line[0] };
+            for (int i = 1; i < line.Count; i++)
+            {
+                float len = Vector2.Distance(line[i - 1], line[i]);
+                int n = Mathf.Max(1, Mathf.CeilToInt(len / 4f));
+                for (int k = 1; k <= n; k++) pts.Add(Vector2.Lerp(line[i - 1], line[i], k / (float)n));
+            }
+            float need = half + gap;
+            for (int iter = 0; iter < 3; iter++)
+            {
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    var p = pts[i];
+                    // nearest point on the boundary
+                    Vector2 best = p; float bd = float.MaxValue;
+                    for (int e = 0; e < boundary.Count; e++)
+                    {
+                        Vector2 a = boundary[e], b = boundary[(e + 1) % boundary.Count], ab = b - a;
+                        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude));
+                        var q = a + ab * t;
+                        float d = (p - q).sqrMagnitude;
+                        if (d < bd) { bd = d; best = q; }
+                    }
+                    bool inside = PolygonUtil.Contains(boundary, p);
+                    float dist = Mathf.Sqrt(bd);
+                    if (!inside && dist >= need) continue;
+                    var outward = (p - best).sqrMagnitude > 1e-6f ? (p - best).normalized : Vector2.zero;
+                    if (inside) outward = -outward;
+                    if (outward == Vector2.zero) continue;
+                    pts[i] = best + outward * need;
+                }
+                // smooth (keep the ends)
+                for (int i = 1; i < pts.Count - 1; i++) pts[i] = Vector2.Lerp(pts[i], (pts[i - 1] + pts[i + 1]) * 0.5f, 0.5f);
+            }
+            var left = new List<Vector2>(); var right = new List<Vector2>();
+            for (int i = 0; i < pts.Count; i++)
+            {
+                var dir = (pts[Mathf.Min(i + 1, pts.Count - 1)] - pts[Mathf.Max(i - 1, 0)]).normalized;
+                var n = new Vector2(-dir.y, dir.x);
+                left.Add(pts[i] + n * half);
+                right.Add(pts[i] - n * half);
+            }
+            right.Reverse();
+            left.AddRange(right);
+            return PolygonUtil.Clean(left);
+        }
+
+        static void BuildGround(Transform env, Vector2 min, Vector2 max, List<(string name, List<Vector2> pts)> water,
             OsmCampusConfig config, Mats mats, List<Mesh> meshes)
         {
-            var min = new Vector2(boundary.Min(p => p.x), boundary.Min(p => p.y)) - Vector2.one * 30f;
-            var max = new Vector2(boundary.Max(p => p.x), boundary.Max(p => p.y)) + Vector2.one * 30f;
             // Mesh with UVs in metres and holes where the water is (the water sits below the land).
             var mesh = WaterBuilder.GroundWithHoles(min, max, water.Select(w => w.pts).ToList(), config.groundMinCell);
             AddMeshObject(env, "Ground", mesh, mats.grey.ground, meshes, collider: true);
@@ -658,6 +726,9 @@ namespace CampusRx.Editor.Campus
                     var poly = PolygonUtil.Clean(OsmCampusData.Points(a.pts).Select(p => p * config.positionScale).ToList());
                     // Areas overlapping a lake would cover the lowered water: skip those.
                     if (water.Any(w => PolygonUtil.Contains(w.pts, PolygonUtil.Centroid(poly)) || poly.Count(p => PolygonUtil.Contains(w.pts, p)) > poly.Count / 3)) continue;
+                    // Ponds lying inside the area (botanic garden, woods): cut them out, or the area covers the water.
+                    var holes = water.Where(w => w.pts.All(p => PolygonUtil.Contains(poly, p))).Select(w => w.pts).ToList();
+                    if (holes.Count > 0) poly = PolygonUtil.WithHoles(poly, holes);
                     builder.AddFlatPolygon(poly, style.height);
                 }
                 AddMeshObject(root, $"Area_{group.Key}", builder.ToMesh($"Area_{group.Key}"), mats.areas[group.Key], meshes, collider: false);

@@ -77,7 +77,7 @@ namespace CampusRx.Editor.Campus
                     if (Cross(b - a, c - b) <= 1e-6f) continue; // reflex
                     bool empty = true;
                     foreach (int o in idx)
-                        if (o != i0 && o != i1 && o != i2 && InTriangle(p[o], a, b, c)) { empty = false; break; }
+                        if (o != i0 && o != i1 && o != i2 && p[o] != a && p[o] != b && p[o] != c && InTriangle(p[o], a, b, c)) { empty = false; break; }
                     if (!empty) continue;
                     tris.Add(i0); tris.Add(i1); tris.Add(i2);
                     idx.RemoveAt(k);
@@ -92,6 +92,49 @@ namespace CampusRx.Editor.Campus
         }
 
         static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+
+        public static float Area(IList<Vector2> p) => Mathf.Abs(SignedArea(p));
+
+        static bool SegmentsCross(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
+        {
+            float d1 = Cross(b - a, c - a), d2 = Cross(b - a, d - a), d3 = Cross(d - c, a - c), d4 = Cross(d - c, b - c);
+            return ((d1 > 0f && d2 < 0f) || (d1 < 0f && d2 > 0f)) && ((d3 > 0f && d4 < 0f) || (d3 < 0f && d4 > 0f));
+        }
+
+        /// <summary>
+        /// A CCW <paramref name="outer"/> polygon with holes cut in it, as one "keyhole" polygon for <see cref="Triangulate"/>:
+        /// each hole (made CW) is joined to the outline by a zero-width bridge between the nearest mutually visible vertices.
+        /// </summary>
+        public static List<Vector2> WithHoles(List<Vector2> outer, IEnumerable<List<Vector2>> holes)
+        {
+            var poly = new List<Vector2>(outer);
+            foreach (var src in holes)
+            {
+                if (src == null || src.Count < 3) continue;
+                var h = new List<Vector2>(src);
+                if (SignedArea(h) > 0f) h.Reverse();
+                int bi = -1, bj = -1; float best = float.MaxValue;
+                for (int i = 0; i < poly.Count; i++)
+                    for (int j = 0; j < h.Count; j++)
+                    {
+                        float d = (poly[i] - h[j]).sqrMagnitude;
+                        if (d >= best) continue;
+                        Vector2 a = poly[i], b = h[j];
+                        bool blocked = false;
+                        for (int e = 0; e < poly.Count && !blocked; e++) blocked = SegmentsCross(a, b, poly[e], poly[(e + 1) % poly.Count]);
+                        for (int e = 0; e < h.Count && !blocked; e++) blocked = SegmentsCross(a, b, h[e], h[(e + 1) % h.Count]);
+                        if (blocked) continue;
+                        best = d; bi = i; bj = j;
+                    }
+                if (bi < 0) continue;
+                var merged = new List<Vector2>(poly.Count + h.Count + 2);
+                for (int i = 0; i <= bi; i++) merged.Add(poly[i]);
+                for (int k = 0; k <= h.Count; k++) merged.Add(h[(bj + k) % h.Count]);
+                for (int i = bi; i < poly.Count; i++) merged.Add(poly[i]);
+                poly = merged;
+            }
+            return poly;
+        }
 
         static bool InTriangle(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
         {

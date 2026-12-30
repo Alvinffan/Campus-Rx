@@ -20,32 +20,23 @@ namespace CampusRx.Events
         [Tooltip("Who posts in the dorm chat when everyone is back.")]
         public string returnSenderKey = "phone.sender.roommate1";
 
+        [Tooltip("Kept short on purpose (fun first): 3 winter cards, 2 summer cards. Unused card texts (arrive, reunion, leave, summer_go, summer_back) stay in homebreak.csv and can be added back here.")]
         public HomeBreakCard[] winter =
         {
             new HomeBreakCard("ticket", 1,
                 new HomeBreakOption("night", -120, 0, 2f, -15f),
                 new HomeBreakOption("stand", -50, 0, -3f, -25f),
                 new HomeBreakOption("carpool", -80, 0, 1f, -10f)),
-            new HomeBreakCard("arrive", 3,
-                new HomeBreakOption("eat", 0, 0, 5f, 30f)),
             new HomeBreakCard("relatives", 3,
                 new HomeBreakOption("honest", 0, 0, -1f, 0f) { goodGrades = "A", goodMoney = 100, goodMood = 5f },
                 new HomeBreakOption("pharmacist", 0, 0, -1f, -5f),
                 new HomeBreakOption("lecture", 0, 0, 3f, 0f)),
             new HomeBreakCard("hongbao", 1,
                 new HomeBreakOption("collect", 300, 700, 4f, -5f) { keepHalf = true, goodGrades = "AB", goodMoney = 100 }),
-            new HomeBreakCard("reunion", 1,
-                new HomeBreakOption("party", -60, 0, 5f, -10f),
-                new HomeBreakOption("sleep", 0, 0, 2f, 30f),
-                new HomeBreakOption("tutor", 80, 0, -2f, -10f)),
-            new HomeBreakCard("leave", 2,
-                new HomeBreakOption("go", 0, 0, 3f, 0f)),
         };
 
         public HomeBreakCard[] summer =
         {
-            new HomeBreakCard("summer_go", 1,
-                new HomeBreakOption("go", -100, 0, 2f, -10f)),
             new HomeBreakCard("summer_plan", 1,
                 new HomeBreakOption("pharmacy", 400, 0, -2f, -20f),
                 new HomeBreakOption("rest", 0, 0, 8f, 40f),
@@ -53,8 +44,6 @@ namespace CampusRx.Events
             new HomeBreakCard("medbox", 1,
                 new HomeBreakOption("sort", 0, 0, 3f, 0f),
                 new HomeBreakOption("ignore", 0, 0, 0f, 10f)),
-            new HomeBreakCard("summer_back", 2,
-                new HomeBreakOption("go", 0, 0, 4f, 0f)),
         };
 
         [Header("大三暑假 (CareerPath)")]

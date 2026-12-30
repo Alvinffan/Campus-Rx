@@ -867,6 +867,31 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>解溪河 outside the west wall: three views from inside the campus towards the river → river_&lt;n&gt;.png.</summary>
+        public static void River()
+        {
+            var banks = GameObject.Find("Banks_解溪河");
+            if (banks == null || banks.transform.childCount == 0) { Debug.LogWarning("[Campus Rx] No Banks_解溪河."); return; }
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 55f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
+                int n = banks.transform.childCount;
+                for (int i = 1; i <= 3; i++)
+                {
+                    var p = banks.transform.GetChild(n * i / 8).position; p.y = 0f; // bank walls have no renderer
+                    var inward = new Vector3(-p.x, 0f, -p.z).normalized;
+                    Shoot(cam, p + inward * 26f + Vector3.up * 12f, p, $"river_{i}.png");
+                }
+                var mid = banks.transform.GetChild(n / 4);
+                var c = mid.position; c.y = 0f;
+                Shoot(cam, c + Vector3.up * 90f + new Vector3(-c.x, 0f, -c.z).normalized * 1f, c, "river_top.png");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>楼下表白 props switched on → confession_front / high.png.</summary>
         public static void Confession()
         {

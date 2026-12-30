@@ -75,6 +75,13 @@ namespace CampusRx.Editor.Campus
         [Header("Water (below the land) and stone arch bridges")]
         [Tooltip("Water surface height (land is 0).")]
         public float waterLevel = -0.5f;
+
+        [Header("Rivers outside the wall (CampusOsm.json rivers: 解溪河 / 前进河)")]
+        public bool rivers = true;
+        [Tooltip("Width of the river strip in game metres.")]
+        [Min(1f)] public float riverWidth = 8f;
+        [Tooltip("Minimum gap between the river bank and the campus boundary wall (m).")]
+        [Min(0f)] public float riverWallGap = 2.5f;
         [Min(0.2f)] public float waterDepth = 1.2f;
         [Tooltip("Granite coping along the shore (covers the ground mesh steps).")]
         [Min(0.1f)] public float bankCopingWidth = 0.5f;

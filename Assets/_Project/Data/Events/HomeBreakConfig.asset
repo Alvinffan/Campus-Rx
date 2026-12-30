@@ -30,6 +30,7 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
+      points: 0
     - id: stand
       money: -50
       moneyMax: 0
@@ -39,6 +40,7 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
+      points: 0
     - id: carpool
       money: -80
       moneyMax: 0
@@ -48,18 +50,7 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
-  - id: arrive
-    variants: 3
-    options:
-    - id: eat
-      money: 0
-      moneyMax: 0
-      mood: 5
-      energy: 30
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
+      points: 0
   - id: relatives
     variants: 3
     options:
@@ -72,6 +63,7 @@ MonoBehaviour:
       goodGrades: A
       goodMoney: 100
       goodMood: 5
+      points: 0
     - id: pharmacist
       money: 0
       moneyMax: 0
@@ -81,6 +73,7 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
+      points: 0
     - id: lecture
       money: 0
       moneyMax: 0
@@ -90,6 +83,7 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
+      points: 0
   - id: hongbao
     variants: 1
     options:
@@ -102,61 +96,8 @@ MonoBehaviour:
       goodGrades: AB
       goodMoney: 100
       goodMood: 0
-  - id: reunion
-    variants: 1
-    options:
-    - id: party
-      money: -60
-      moneyMax: 0
-      mood: 5
-      energy: -10
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-    - id: sleep
-      money: 0
-      moneyMax: 0
-      mood: 2
-      energy: 30
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-    - id: tutor
-      money: 80
-      moneyMax: 0
-      mood: -2
-      energy: -10
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-  - id: leave
-    variants: 2
-    options:
-    - id: go
-      money: 0
-      moneyMax: 0
-      mood: 3
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
+      points: 0
   summer:
-  - id: summer_go
-    variants: 1
-    options:
-    - id: go
-      money: -100
-      moneyMax: 0
-      mood: 2
-      energy: -10
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
   - id: summer_plan
     variants: 1
     options:
@@ -169,6 +110,7 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
+      points: 0
     - id: rest
       money: 0
       moneyMax: 0
@@ -178,6 +120,7 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
+      points: 0
     - id: trip
       money: -300
       moneyMax: 0
@@ -187,6 +130,7 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
+      points: 0
   - id: medbox
     variants: 1
     options:
@@ -199,6 +143,7 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
+      points: 0
     - id: ignore
       money: 0
       moneyMax: 0
@@ -208,15 +153,42 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
-  - id: summer_back
-    variants: 2
+      points: 0
+  internCard:
+    id: summer_intern
+    variants: 1
     options:
-    - id: go
+    - id: work
+      money: 800
+      moneyMax: 0
+      mood: -1
+      energy: -25
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+      points: 0
+  revisionCard:
+    id: summer_revise
+    variants: 1
+    options:
+    - id: library
       money: 0
       moneyMax: 0
-      mood: 4
+      mood: -3
+      energy: -20
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+      points: 8
+    - id: half
+      money: 0
+      moneyMax: 0
+      mood: 2
       energy: 0
       keepHalf: 0
       goodGrades: 
       goodMoney: 0
       goodMood: 0
+      points: 4

@@ -116,6 +116,30 @@ named = [w for w in out['water'] if w['name']]
 def unflat(f): return list(zip(f[0::2], f[1::2]))
 out['water'] = [w for w in out['water'] if w['name'] or not any(inside(*centroid(unflat(w['pts'])), unflat(n['pts'])) for n in named)]
 
+# Rivers outside the wall (waterway lines, e.g. 解溪河 / 前进河 along the west wall): centre lines joined end to end,
+# kept while within RIVER_REACH metres of the campus bounding box. The builder turns them into water strips.
+RIVER_REACH = 260
+bx0, bx1 = min(p[0] for p in boundary) - RIVER_REACH, max(p[0] for p in boundary) + RIVER_REACH
+by0, by1 = min(p[1] for p in boundary) - RIVER_REACH, max(p[1] for p in boundary) + RIVER_REACH
+for rname in ['解溪河']:
+    parts = [refs(w) for wid, w in sorted(ways.items()) if tags(w).get('name') == rname and 'waterway' in tags(w)]
+    chain = parts.pop(0) if parts else []
+    while parts:  # join pieces that share an end node
+        for i, q in enumerate(parts):
+            if q[0] == chain[-1]: chain += q[1:]
+            elif q[-1] == chain[0]: chain = q[:-1] + chain
+            elif q[-1] == chain[-1]: chain += q[::-1][1:]
+            elif q[0] == chain[0]: chain = q[::-1][:-1] + chain
+            else: continue
+            parts.pop(i); break
+        else: break
+    run = []
+    for r in chain:
+        x, y = xy(nodes[r])
+        if bx0 <= x <= bx1 and by0 <= y <= by1: run.append((x, y))
+        elif run: break
+    if len(run) > 1: out.setdefault('rivers', []).append({'name': rname, 'width': 20, 'pts': flat(run)})
+
 # Buildings missing from OSM, placed from Reference/完整地图.jpg (affine fit of 7 labelled buildings, ~15 m error).
 SYNTHETIC = [  # name, centre x, y, width (east), depth (north), levels
     ('药学院实验楼', -268.0, 452.0, 78.0, 52.0, 6),
@@ -132,4 +156,5 @@ json.dump(out, open(DST, 'w', encoding='utf-8'), ensure_ascii=False, separators=
 print(f"{DST}: {len(out['buildings'])} buildings, {len(out['roads'])} roads "
       f"({sum(r['bridge'] for r in out['roads'])} bridges), {len(out['water'])} water, {len(out['areas'])} areas, "
       f"{len(out['gates'])} gates")
+for r in out.get('rivers', []): print('  river', r['name'], len(r['pts']) // 2, r['pts'][:2], r['pts'][-2:])
 for w in out['water']: print('  water', w['name'] or '-', len(w['pts']) // 2, [round(v) for v in centroid(unflat(w['pts']))])
