@@ -110,9 +110,43 @@ namespace CampusRx.Editor.Campus
 
         static int Collect(Mesh mesh, int sub, Matrix4x4 toWorld, Vector2 scale, Vector2 offset, Vector2 GlassMin, Vector2 GlassMax, List<Vector3> outVerts, List<int> outTris)
         {
+            int added = 0;
+            Enumerate(mesh, sub, toWorld, scale, offset, GlassMin, GlassMax, (corners, n) =>
+            {
+                var centre = (corners[0] + corners[2]) * 0.5f;
+                if (Hash01(centre) >= LitChance) return;
+                int b = outVerts.Count;
+                for (int c = 0; c < 4; c++) outVerts.Add(corners[c] + n * Offset);
+                bool flip = Vector3.Dot(Vector3.Cross(corners[1] - corners[0], corners[2] - corners[0]), n) < 0f;
+                if (!flip) { outTris.Add(b); outTris.Add(b + 1); outTris.Add(b + 2); outTris.Add(b); outTris.Add(b + 2); outTris.Add(b + 3); }
+                else { outTris.Add(b); outTris.Add(b + 2); outTris.Add(b + 1); outTris.Add(b); outTris.Add(b + 3); outTris.Add(b + 2); }
+                added++;
+            });
+            return added;
+        }
+
+        /// <summary>
+        /// Every window of a renderer's window-textured submeshes: glass corners in world space (texture order:
+        /// bottom-left, bottom-right, top-right, top-left) and the outward wall normal. Used by FacadeClutterBuilder too.
+        /// </summary>
+        internal static void ForEachWindow(MeshRenderer mr, System.Action<Vector3[], Vector3> onWindow)
+        {
+            var mf = mr.GetComponent<MeshFilter>();
+            if (mf == null || mf.sharedMesh == null) return;
+            var mats = mr.sharedMaterials;
+            for (int s = 0; s < mf.sharedMesh.subMeshCount && s < mats.Length; s++)
+            {
+                var m = mats[s];
+                if (m == null || m.mainTexture == null || !GlassByTexture.TryGetValue(m.mainTexture.name, out var glass)) continue;
+                Enumerate(mf.sharedMesh, s, mr.transform.localToWorldMatrix, m.mainTextureScale, m.mainTextureOffset, glass.min, glass.max, onWindow);
+            }
+        }
+
+        static void Enumerate(Mesh mesh, int sub, Matrix4x4 toWorld, Vector2 scale, Vector2 offset, Vector2 GlassMin, Vector2 GlassMax, System.Action<Vector3[], Vector3> onWindow)
+        {
             var v = mesh.vertices;
             var uv = mesh.uv;
-            if (uv == null || uv.Length != v.Length) return 0;
+            if (uv == null || uv.Length != v.Length) return;
             var idx = mesh.GetTriangles(sub);
             // Group wall triangles by plane.
             var groups = new Dictionary<(int, int, int, int), List<Tri>>();
@@ -133,9 +167,7 @@ namespace CampusRx.Editor.Campus
                 if (!groups.TryGetValue(key, out var list)) groups[key] = list = new List<Tri>();
                 list.Add(t);
             }
-            int added = 0;
             var seen = new HashSet<(int, int)>();
-            var corners = new Vector3[4];
             foreach (var group in groups.Values)
             {
                 seen.Clear();
@@ -149,25 +181,15 @@ namespace CampusRx.Editor.Campus
                         for (int cx = x0; cx <= x1; cx++)
                         {
                             if (!seen.Add((cx, cy))) continue;
-                            var q0 = new Vector2(cx + GlassMin.x, cy + GlassMin.y);
-                            var q1 = new Vector2(cx + GlassMax.x, cy + GlassMin.y);
-                            var q2 = new Vector2(cx + GlassMax.x, cy + GlassMax.y);
-                            var q3 = new Vector2(cx + GlassMin.x, cy + GlassMax.y);
-                            if (!ToWorld(group, q0, out corners[0]) || !ToWorld(group, q1, out corners[1]) ||
-                                !ToWorld(group, q2, out corners[2]) || !ToWorld(group, q3, out corners[3])) continue;
-                            var centre = (corners[0] + corners[2]) * 0.5f;
-                            if (Hash01(centre) >= LitChance) continue;
-                            var n = t.n;
-                            int b = outVerts.Count;
-                            for (int c = 0; c < 4; c++) outVerts.Add(corners[c] + n * Offset);
-                            bool flip = Vector3.Dot(Vector3.Cross(corners[1] - corners[0], corners[2] - corners[0]), n) < 0f;
-                            if (!flip) { outTris.Add(b); outTris.Add(b + 1); outTris.Add(b + 2); outTris.Add(b); outTris.Add(b + 2); outTris.Add(b + 3); }
-                            else { outTris.Add(b); outTris.Add(b + 2); outTris.Add(b + 1); outTris.Add(b); outTris.Add(b + 3); outTris.Add(b + 2); }
-                            added++;
+                            var corners = new Vector3[4];
+                            if (!ToWorld(group, new Vector2(cx + GlassMin.x, cy + GlassMin.y), out corners[0]) ||
+                                !ToWorld(group, new Vector2(cx + GlassMax.x, cy + GlassMin.y), out corners[1]) ||
+                                !ToWorld(group, new Vector2(cx + GlassMax.x, cy + GlassMax.y), out corners[2]) ||
+                                !ToWorld(group, new Vector2(cx + GlassMin.x, cy + GlassMax.y), out corners[3])) continue;
+                            onWindow(corners, t.n);
                         }
                 }
             }
-            return added;
         }
 
         /// <summary>Texture-space point → world, through whichever triangle of the plane contains it.</summary>
@@ -190,7 +212,7 @@ namespace CampusRx.Editor.Campus
             return false;
         }
 
-        static float Hash01(Vector3 p)
+        internal static float Hash01(Vector3 p)
         {
             unchecked
             {

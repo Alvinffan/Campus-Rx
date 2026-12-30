@@ -817,6 +817,33 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>Close-ups of the dorm facade clutter (AC units, laundry, solar heaters) → clutter_*.png.</summary>
+        public static void Clutter()
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 55f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
+                var other = GameObject.Find("Other_Buildings");
+                var player = GameObject.FindWithTag("Player");
+                if (other == null || player == null) return;
+                var dorms = other.GetComponentsInChildren<MeshRenderer>().Where(r => r.sharedMaterials.Length > 0 && r.sharedMaterials[0] != null && r.sharedMaterials[0].name == "M_Facade_Dorm")
+                    .OrderBy(r => (r.bounds.center - player.transform.position).sqrMagnitude).Take(3).ToArray();
+                int i = 0;
+                foreach (var r in dorms)
+                {
+                    var b = r.bounds;
+                    Vector3 south = new Vector3(b.center.x, 0f, b.min.z);
+                    Shoot(cam, south + new Vector3(6f, 7f, -16f), south + Vector3.up * 9f, $"clutter_{i}_facade.png");
+                    Shoot(cam, new Vector3(b.center.x - 6f, b.max.y + 9f, b.min.z - 8f), new Vector3(b.center.x, b.max.y, b.center.z), $"clutter_{i}_roof.png");
+                    i++;
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         internal static void Shoot(Camera cam, Vector3 from, Vector3 lookAt, string file)
         {
             cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(lookAt - from));
