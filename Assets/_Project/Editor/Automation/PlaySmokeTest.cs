@@ -1603,6 +1603,7 @@ namespace CampusRx.Editor.Automation
                 case "sports": return RunSportsMeet();
                 case "homebreak": return RunHomeBreak();
                 case "recruit": return RunClubRecruit();
+                case "career": return RunCareer();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -1897,6 +1898,73 @@ namespace CampusRx.Editor.Automation
             while (fair.ActivityRunning && w < 10f) { w += 0.25f; yield return 0.25f; }
             Check(!session.IsBusy && session.Stats.mood > mood && session.Clock.Now.MinuteOfDay >= fair.Config.activityAt.Minutes + fair.Config.activityMinutes,
                 $"the activity takes the evening and lifts the mood ({mood:0} → {session.Stats.mood:0}, {session.Clock.Now})");
+        }
+
+        IEnumerator RunCareer()
+        {
+            var career = Object.FindAnyObjectByType<CampusRx.Exams.CareerPath>();
+            var home = Object.FindAnyObjectByType<CampusRx.Events.HomeBreak>();
+            var exam = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            Check(career != null && home != null && exam != null && phone != null && career.View != null, "career path, home break, final exam and phone present");
+            if (career == null || home == null || exam == null || phone == null || career.View == null) yield break;
+            int sem0 = exam.Semester;
+            // 大三上: the counselor asks on a Monday.
+            home.DebugSkipTo(7);
+            exam.DebugSetSemester(5);
+            session.Clock.SetTime(new GameTime(7, 9 * 60 + 40));
+            yield return 0.4f;
+            var co = phone.Thread(CampusRx.Phone.PhoneThreads.Counselor);
+            CampusRx.Phone.PhoneMessage ask = null;
+            for (int i = co.Count - 1; i >= 0 && ask == null; i--) if (co[i].textKey == "career.ask") ask = co[i];
+            Check(ask != null && ask.AwaitingReply, "in 大三上 the counselor asks 考研 or 找工作");
+            if (ask != null) phone.Reply(ask, 0);
+            Check(career.Current == CampusRx.Exams.CareerPath.Path.Kaoyan, "replying 考研 picks the grad-school path");
+            // 大四上: 初试 on the Sunday before finals week.
+            career.DebugSetStudied(18);
+            exam.DebugSetSemester(7);
+            session.Clock.SetTime(new GameTime(20, 8 * 60 + 5));
+            yield return RunCards(career.View, () => career.IsRunning, "career_exam");
+            Check(career.ExamScore > 0, $"the entrance exam is scored ({career.ExamScore}/500, {career.Studied} sessions)");
+            exam.DebugSetSemester(8);
+            yield return 0.5f;
+            bool failed = co.Any(m => m.textKey == "career.result.fail");
+            Check(!string.IsNullOrEmpty(career.Destination) || failed, $"the result arrives in 大四下 ({career.Destination}{(failed ? "fail" : "")})");
+
+            // 找工作: internship in the summer after 大三, interview in 大四上, then an offer.
+            career.DebugReset();
+            career.DebugChoose(CampusRx.Exams.CareerPath.Path.Job);
+            exam.DebugSetSemester(7);
+            home.DebugBegin(7);
+            yield return RunCards(home.View, () => home.IsRunning, "career_intern", shotAt: 1);
+            Check(career.Interned, "the summer after 大三 is a pharma internship");
+            session.Clock.SetTime(new GameTime(9, 14 * 60 + 5));
+            yield return RunCards(career.View, () => career.IsRunning, "career_interview");
+            Check(career.InterviewScore >= 0, $"the 秋招 interview is scored ({career.InterviewScore}/100)");
+            session.Clock.SetTime(new GameTime(11, 10 * 60 + 5));
+            yield return 0.5f;
+            Check(!string.IsNullOrEmpty(career.Destination) && co.Any(m => m.textKey.StartsWith("career.offer.")), $"an offer arrives ({career.Destination})");
+            exam.DebugSetSemester(sem0);
+            home.DebugSkipTo(sem0);
+        }
+
+        IEnumerator RunCards(CampusRx.Events.HomeBreakView view, System.Func<bool> running, string shot, int shotAt = 0)
+        {
+            float w = 0f;
+            while (!running() && w < 4f) { w += 0.1f; yield return 0.1f; }
+            Check(running(), $"{shot}: the cards open");
+            int n = 0;
+            while (running() && n < 12)
+            {
+                yield return 0.4f;
+                if (n == shotAt) yield return Screenshot(shot);
+                view.DebugChoose(n % Mathf.Max(1, view.OptionCount));
+                yield return 0.4f;
+                view.DebugContinue();
+                n++;
+            }
+            yield return 0.3f;
+            Check(!running(), $"{shot}: the cards close after {n} pages");
         }
 
         IEnumerator RunClinic()

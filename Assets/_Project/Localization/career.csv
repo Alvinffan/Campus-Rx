@@ -1,0 +1,102 @@
+key,zh-Hans,en
+# 大三大四 · 考研 / 找工作 (Exams/CareerPath)
+phone.sender.hr,招聘 HR,Recruiter
+career.glyph.kaoyan,研,研
+career.glyph.job,职,职
+career.header.exam,考研初试 · {0} / {1},Grad school entrance exam · {0} / {1}
+career.header.interview,秋招面试 · {0} / {1},Job interview · {0} / {1}
+career.ask,大三了，同学们该想想以后的方向了：考研，还是毕业就工作？想好了回复我，学院会安排对应的辅导～,"You're in your third year now, so it's time to think about what comes next: grad school, or a job after graduation? Reply when you've decided and the school will arrange support~"
+career.ask_again,上次问你的方向想好了吗？考研要早点准备哦。,Have you decided on your direction yet? Grad school takes early preparation.
+career.reply_kaoyan,考研,Grad school
+career.reply_job,找工作,Find a job
+career.reply_later,再想想,Let me think
+career.chose_kaoyan,好的，考研加油！从现在开始多去图书馆自习，每次都算复习进度（大约{0}次就比较稳了）。初试在大四上学期期末周前的那个周日。,"Great, good luck! From now on every library session counts towards your revision (about {0} sessions should do it). The exam is on the Sunday before finals week in the first semester of fourth year."
+career.chose_job,好的！大三暑假学院有药企实习的名额，大四上学期秋招会有企业来面试，成绩和实习经历都很重要。,"OK! There are pharma internships in the summer after third year, and companies come to interview in the autumn of fourth year. Grades and internship experience both matter."
+career.default_job,还没决定方向的同学，学院默认帮你报名了秋招，有企业来面试会通知你～,"For anyone still undecided, the school has signed you up for autumn recruitment. I'll let you know when companies come to interview~"
+career.exam_politics.title,初试 · 政治,Exam · Politics
+career.exam_politics.text,早上八点半，考场里的翻书声停了下来。第一道大题，你在记忆里飞快地翻找背过的答案……,8:30 am. The rustle of pages stops. For the first long question you race through every answer you memorised…
+career.exam_politics.recite,默写背过的大题答案,Write out the answers you memorised
+career.exam_politics.recite.result,你写满了三页纸，手都写酸了，感觉很稳。,"Three pages, an aching hand, and a good feeling."
+career.exam_politics.feel,凭感觉写满,Fill the page on instinct
+career.exam_politics.feel.result,你用三种不同的说法把同一个观点写了三遍。,You make the same point three times in three different ways.
+career.exam_politics.early,写完选择题就提前交卷,Hand in after the multiple choice
+career.exam_politics.early.result,监考老师看你的眼神充满了惋惜。,The invigilator watches you leave with deep regret.
+career.exam_english.title,初试 · 英语,Exam · English
+career.exam_english.text,阅读理解的第一篇文章讲的是……一种新药的临床试验。你笑了。,The first reading passage is about… a clinical trial of a new drug. You smile.
+career.exam_english.template,作文套用万能模板,Use the all-purpose essay template
+career.exam_english.template.result,「It is self-evident that...」：阅卷老师今天已经看了三百遍。,"""It is self-evident that…"" The marker has read that 300 times today."
+career.exam_english.own,认真写自己的观点,Write your own argument
+career.exam_english.own.result,你用上了药学英语课的词，「pharmacokinetics」拼对了。,"You use words from Pharmaceutical English class, and you spell ""pharmacokinetics"" right."
+career.exam_english.words,写到一半发现很多单词不认识,Realise halfway that you don't know many words
+career.exam_english.words.result,你把不认识的单词都猜成了「药」。,"You guess every word you don't know means ""medicine""."
+career.exam_major.title,初试 · 药学综合,Exam · Pharmacy
+career.exam_major.text,专业课试卷发下来，第一题是药物代谢动力学，第二题是……,"The pharmacy paper arrives. Question one is pharmacokinetics, question two is…"
+career.exam_major.seen,「是原题！」,"""I've done this one!"""
+career.exam_major.seen.result,和图书馆自习时做过的题一模一样，你差点笑出声。,It's exactly the question you practised in the library. You almost laugh out loud.
+career.exam_major.minigame,「这题好像在课堂小游戏里见过」,"""This looks like that class game…"""
+career.exam_major.minigame.result,你想起了药理课上往筐里扔药卡的样子，答对了。,"You remember sorting drug cards into baskets in pharmacology class, and get it right."
+career.exam_major.mixed,把药理学写成了药剂学,Answer pharmaceutics instead of pharmacology
+career.exam_major.mixed.result,写完才发现题目问的是另一门课。,Only afterwards do you notice the question was about the other subject.
+career.iv_intro.title,秋招面试 · 自我介绍,Interview · About you
+career.iv_intro.text,会议室里坐着三位面试官。中间那位推了推眼镜：「先简单介绍一下自己吧。」,"Three interviewers sit across the table. The one in the middle adjusts her glasses: ""Tell us a little about yourself."""
+career.iv_intro.project,讲实验课上做的薄层色谱,Talk about your TLC lab work
+career.iv_intro.project.result,面试官在本子上写了点什么，点了点头。,She writes something down and nods.
+career.iv_intro.club,讲社团经历,Talk about your clubs
+career.iv_intro.club.result,「哦？那你的沟通能力应该不错。」,"""Oh? Then your communication skills must be good."""
+career.iv_intro.canteen,讲二食堂哪个窗口最好吃,Talk about the best counter in Canteen 2
+career.iv_intro.canteen.result,面试官笑了，但笑完低头看了一眼你的简历。,"They laugh, then glance down at your CV."
+career.iv_question.title,秋招面试 · 专业问题,Interview · Technical question
+career.iv_question.text,「你知道 GMP 是什么吗？在药品生产里为什么重要？」,"""Do you know what GMP is? Why does it matter in drug manufacturing?"""
+career.iv_question.gmp,「药品生产质量管理规范，保证每一批药都安全一致」,"""Good Manufacturing Practice: making every batch safe and consistent"""
+career.iv_question.gmp.result,「很好，基础很扎实。」,"""Very good. Solid fundamentals."""
+career.iv_question.honest,「记不太清了，但知道和质量管理有关」,"""I don't remember exactly, but it's about quality"""
+career.iv_question.honest.result,「诚实也是一种品质。」面试官笑了笑。,"""Honesty is a quality too."" The interviewer smiles."
+career.iv_question.guess,「是一种……新药吗？」,"""Is it… a new drug?"""
+career.iv_question.guess.result,会议室安静了三秒。,The room goes silent for three seconds.
+career.iv_salary.title,秋招面试 · 最后一个问题,Interview · One last question
+career.iv_salary.text,「你对薪资有什么期望？」,"""What are your salary expectations?"""
+career.iv_salary.ask,「想先了解一下岗位的培养计划」,"""I'd like to hear about the training plan first"""
+career.iv_salary.ask.result,「不错，看得比较长远。」,"""Good, you're thinking long-term."""
+career.iv_salary.any,「我更看重能学到东西」,"""I care most about learning"""
+career.iv_salary.any.result,面试官在你的名字旁边打了个勾。,The interviewer puts a tick next to your name.
+career.iv_salary.double,「希望是行业平均的两倍」,"""Twice the industry average"""
+career.iv_salary.double.result,「……我们会综合考虑的。」,"""…We'll take everything into account."""
+career.exam_done,考研初试结束了，回宿舍好好睡一觉吧,The entrance exam is over. Go back and get some sleep
+career.exam_dorm,考完了？！今晚火锅我请！不许对答案！,"Done?! Hotpot tonight, my treat! No checking answers!"
+career.result.admit,初试成绩出来了：{0}分，超过了本校复试线（{1}），复试也通过了！你被本校药学院拟录取为硕士研究生，恭喜！,"Your exam results are in: {0}, above our line ({1}), and you passed the interview too! The School of Pharmacy here has offered you a master's place. Congratulations!"
+career.result.adjust,初试{0}分，离本校线（{1}）差一点，但调剂成功了：西部一所医科大学的药学院录取了你，也是很好的平台！,"You scored {0}, just under our line ({1}), but you were placed elsewhere: a medical university's pharmacy school in the west has accepted you. A great place to study!"
+career.result.fail,初试{0}分，没有过线（{1}）。别灰心，你可以二战，也可以参加春招找工作，想好告诉我。,"You scored {0}, below the line ({1}). Don't lose heart: you can try again next year or join spring recruitment. Let me know what you decide."
+career.reply_retry,二战！,Try again next year!
+career.reply_spring,参加春招,Join spring recruitment
+career.mum.admit,儿子考上研究生了！！！妈妈已经在家族群里发了三个红包,My son got into grad school!!! I've already sent three red envelopes in the family group
+career.mum.admit#f,闺女考上研究生了！！！妈妈已经在家族群里发了三个红包,My daughter got into grad school!!! I've already sent three red envelopes in the family group
+career.mum.adjust,考上就好！在哪里读书都一样，妈妈为你骄傲,"Getting in is what matters! It doesn't matter where you study, I'm proud of you"
+career.mum.offer,找到工作啦？太好了！上班以后也要按时吃饭啊,You found a job? Wonderful! Remember to eat properly once you're working
+career.toast.admit,上岸了！初试{0}分,You got in! Exam score {0}
+career.toast.adjust,调剂成功 · 初试{0}分,Placed through adjustment · Exam score {0}
+career.toast.offer,收到 offer：{0},Job offer: {0}
+career.interview_done,面试结束，回去等消息吧,Interview done. Now you wait to hear back
+career.offer.good,恭喜！你已通过宁和制药 2027 届校园招聘，岗位：研发中心 · 制剂研发助理。请于三天内回复确认～,Congratulations! Ninghe Pharma's graduate scheme has accepted you as a Formulation R&D Assistant. Please confirm within three days~
+career.offer.ok,你好，百草堂大药房连锁欢迎你加入！岗位：执业药师储备（门店），入职后公司支持考取执业药师证。,"Hello, Baicaotang Pharmacy welcomes you! Role: trainee pharmacist (stores). We'll support you through the pharmacist licence exam."
+career.offer.basic,你好，康和医药销售有限公司录用你为医药代表，入职后先培训一个月。,"Hello, Kanghe Medical Sales would like to hire you as a medical representative, starting with one month of training."
+career.dest.admit,本校药学院 · 硕士研究生,"Master's student, School of Pharmacy (here)"
+career.dest.adjust,西部某医科大学药学院 · 硕士研究生,Master's student at a medical university in the west
+career.dest.retry,二战考研,Retaking the grad school exam
+career.dest.good,宁和制药 · 制剂研发助理,Ninghe Pharma · Formulation R&D Assistant
+career.dest.ok,百草堂大药房 · 执业药师储备,Baicaotang Pharmacy · Trainee Pharmacist
+career.dest.basic,康和医药 · 医药代表,Kanghe Medical · Medical Representative
+grad.roll.career,毕业去向\n{0},After graduation\n{0}
+home.summer_intern.title,大三暑假 · 药企实习,Third-year summer · Pharma internship
+home.summer_intern.text,学院推荐你去宁和制药实习两个月。早上七点的班车，洁净服、口罩、发帽，洁净区里连说话都要小声。,"The school places you at Ninghe Pharma for two months: the 7 am shuttle bus, cleanroom suit, mask and hair cap, and even talking is quiet in the clean area."
+home.summer_intern.work,去实习（实习工资 ¥800）,Do the internship (¥800 stipend)
+home.summer_intern.work.result,你学会了穿三层洁净服、看批生产记录，还被带教师傅夸「手很稳」。拿到了实习证明和¥{0}。,"You learned to suit up for the cleanroom and read batch records, and your mentor praised your ""steady hands"". You leave with a certificate and ¥{0}."
+home.summer_revise.title,大三暑假 · 留校复习,Third-year summer · Revising on campus
+home.summer_revise.text,考研的同学暑假都没回家。图书馆的考研专座一早就被书占满了，空调很冷，桌上全是咖啡。,"Nobody taking the grad exam goes home this summer. The library's revision seats fill with books by dawn, the air con is freezing, and every desk is covered in coffee."
+home.summer_revise.library,每天泡在图书馆,Live in the library
+home.summer_revise.library.result,你刷完了一整本专业课真题，咖啡喝出了耐药性。,You work through a whole book of past papers and develop a tolerance to coffee.
+home.summer_revise.half,上午复习，下午回宿舍午睡,"Revise in the morning, nap in the afternoon"
+home.summer_revise.half.result,进度一般，但精神很好。,"Progress is so-so, but you feel great."
+achievement.grad_school,上岸,Got In
+achievement.grad_school.desc,考研被本校录取,Get into grad school at your own university
+achievement.dream_job,心仪的 offer,Dream Offer
+achievement.dream_job.desc,秋招拿到研发岗 offer,Land an R&D job offer

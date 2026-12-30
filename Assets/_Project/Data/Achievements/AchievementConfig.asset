@@ -365,3 +365,19 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 5
     secret: 0
+  - id: grad_school
+    titleKey: achievement.grad_school
+    descriptionKey: achievement.grad_school.desc
+    eventId: career.admit
+    count: 1
+    rewardMoney: 100
+    rewardMood: 10
+    secret: 0
+  - id: dream_job
+    titleKey: achievement.dream_job
+    descriptionKey: achievement.dream_job.desc
+    eventId: career.offer_good
+    count: 1
+    rewardMoney: 100
+    rewardMood: 8
+    secret: 0

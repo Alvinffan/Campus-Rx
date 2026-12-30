@@ -56,6 +56,15 @@ namespace CampusRx.Events
             new HomeBreakCard("summer_back", 2,
                 new HomeBreakOption("go", 0, 0, 4f, 0f)),
         };
+
+        [Header("大三暑假 (CareerPath)")]
+        [Tooltip("Replaces summer_plan for 找工作 students after 大三下 (picking it counts as the internship).")]
+        public HomeBreakCard internCard = new HomeBreakCard("summer_intern", 1,
+            new HomeBreakOption("work", 800, 0, -1f, -25f));
+        [Tooltip("Replaces summer_plan for 考研 students after 大三下 (option.points = library sessions it counts as).")]
+        public HomeBreakCard revisionCard = new HomeBreakCard("summer_revise", 1,
+            new HomeBreakOption("library", 0, 0, -3f, -20f) { points = 8 },
+            new HomeBreakOption("half", 0, 0, 2f, 0f) { points = 4 });
     }
 
     [Serializable]
@@ -84,6 +93,8 @@ namespace CampusRx.Events
         public string goodGrades = "";
         public int goodMoney;
         public float goodMood;
+        [Tooltip("Score towards an outcome (考研 / 求职 cards).")]
+        public int points;
 
         public HomeBreakOption() { }
         public HomeBreakOption(string id, int money, int moneyMax, float mood, float energy)

@@ -282,6 +282,7 @@ namespace CampusRx.Editor.Campus
             WeeklyLetterSetup.Build(systems);
             FamilyTransferSetup.Build(systems);
             HomeBreakSetup.Build(systems); // 寒假 / 暑假回家: after FinalExamSetup and the dorm bed
+            CareerPathSetup.Build(systems); // 考研 / 找工作: after HomeBreakSetup and GraduationSetup
             ClinicSetup.Build(clinicEntrance, systems, inputActions);
             FeeSetup.Build(systems); // after MidtermWeekSetup (the player desk) and FinalExamSetup
             AlbumSetup.Build(systems); // after FinalExamSetup and the phone

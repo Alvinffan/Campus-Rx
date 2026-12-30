@@ -38,10 +38,15 @@ namespace CampusRx.Events
         public bool ShowingResult => root != null && showingResult;
         public int OptionCount => options != null ? options.Length : 0;
 
-        public void Open(bool winter)
+        public void Open(bool winter) =>
+            Open(winter ? winterBack : summerBack, winter ? winterText : summerText, winter ? "home.glyph.winter" : "home.glyph.summer", winter);
+
+        /// <summary>Open with any colours (考研 / 求职 cards too); <paramref name="doufang"/> draws the 福 diamond.</summary>
+        public void Open(Color backColor, Color fontColor, string glyphKey, bool doufang)
         {
             Close();
-            textColor = winter ? winterText : summerText;
+            bool winter = doufang;
+            textColor = fontColor;
             font = UiFont.Create(fontNames, fontSize, out ownsFont);
             var canvasRect = UiBuild.CreateRect("HomeBreakCanvas", transform);
             root = canvasRect.gameObject;
@@ -52,12 +57,12 @@ namespace CampusRx.Events
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
-            UiBuild.Stretch(UiBuild.CreateImage("Back", canvasRect, winter ? winterBack : summerBack).rectTransform);
+            UiBuild.Stretch(UiBuild.CreateImage("Back", canvasRect, backColor).rectTransform);
 
             // A thin inner frame.
             var frame = UiBuild.CreateImage("Frame", canvasRect, new Color(textColor.r, textColor.g, textColor.b, 0.35f));
             UiBuild.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1800f, 960f));
-            var inner = UiBuild.CreateImage("Inner", canvasRect, winter ? winterBack : summerBack);
+            var inner = UiBuild.CreateImage("Inner", canvasRect, backColor);
             UiBuild.Place(inner.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1792f, 952f));
 
             var glyphPos = new Vector2(-420f, 0f);
@@ -84,7 +89,7 @@ namespace CampusRx.Events
             glyph = MakeText("Glyph", winter ? 300 : 520, winter ? textColor : new Color(textColor.r, textColor.g, textColor.b, 0.08f), TextAnchor.MiddleCenter);
             UiBuild.Place(glyph.rectTransform, new Vector2(1f, 0.5f), glyphPos, new Vector2(700f, 700f));
             glyph.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            glyph.text = Loc.Get(winter ? "home.glyph.winter" : "home.glyph.summer");
+            glyph.text = Loc.Get(glyphKey);
 
             header = MakeText("Header", Mathf.RoundToInt(fontSize * 0.75f), new Color(textColor.r, textColor.g, textColor.b, 0.7f), TextAnchor.UpperLeft);
             UiBuild.Place(header.rectTransform, new Vector2(0f, 1f), new Vector2(200f, -110f), new Vector2(1200f, 40f));

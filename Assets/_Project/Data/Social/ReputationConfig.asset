@@ -319,6 +319,22 @@ MonoBehaviour:
     groupId: artists
     delta: 1
     maxPerDay: 2
+  - eventId: career.admit
+    groupId: scholars
+    delta: 6
+    maxPerDay: 0
+  - eventId: career.adjust
+    groupId: scholars
+    delta: 3
+    maxPerDay: 0
+  - eventId: career.offer
+    groupId: staff
+    delta: 3
+    maxPerDay: 0
+  - eventId: career.intern
+    groupId: staff
+    delta: 2
+    maxPerDay: 0
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

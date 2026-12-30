@@ -26,6 +26,8 @@ namespace CampusRx.Exams
         [SerializeField] GraduationView view;
         [SerializeField] CampusRx.Achievements.AchievementService achievements;
         [SerializeField] CampusRx.Social.ReputationService reputation;
+        [Tooltip("大三大四: 毕业去向 line on the roll.")]
+        [SerializeField] CareerPath career;
 
         ThesisTopic topic;
         int rerollsLeft, written, offeredSemester = -1, defenceDay = -1, ceremonyDay = -1;
@@ -178,6 +180,8 @@ namespace CampusRx.Exams
                 sb.Append(Loc.Get("grad.roll.thesis_more", topic.Keywords, topic.Conclusion)).Append("\n\n");
             sb.Append(Loc.Get("grad.roll.semesters", exam.Semester - 1, string.Join(" ", exam.History.ToCharArray()))).Append("\n\n");
             sb.Append(Loc.Get("grad.roll.stats", session.Stats.credits, session.Stats.money)).Append("\n\n");
+            if (career != null && !string.IsNullOrEmpty(career.Destination))
+                sb.Append(Loc.Get("grad.roll.career", Loc.Get(career.Destination))).Append("\n\n");
             if (achievements != null) sb.Append(Loc.Get("grad.roll.achievements", achievements.UnlockedCount)).Append("\n\n");
             if (reputation != null && reputation.Config != null)
             {
@@ -248,6 +252,8 @@ namespace CampusRx.Exams
         }
 
 #if UNITY_EDITOR
+        public void SetCareer(CareerPath c) => career = c;
+
         public void Configure(GameSession owner, GraduationConfig settings, PhoneService phoneService, SaveService saveService, FinalExamService examService,
             GraduationView ceremony, CampusRx.Achievements.AchievementService badges, CampusRx.Social.ReputationService rep)
         { session = owner; config = settings; phone = phoneService; save = saveService; exam = examService; view = ceremony; achievements = badges; reputation = rep; }

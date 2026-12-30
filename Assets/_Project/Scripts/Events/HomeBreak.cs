@@ -24,6 +24,8 @@ namespace CampusRx.Events
         [SerializeField] FinalExamService exam;
         [SerializeField] HomeBreakView view;
         [SerializeField] Transform returnPoint;
+        [Tooltip("大三暑假: internship / revision instead of the summer plan.")]
+        [SerializeField] CareerPath career;
         [SerializeField] float returnYaw;
 
         int doneSemester = -1, pendingSince = -1, cardIndex, moneyTotal;
@@ -75,6 +77,16 @@ namespace CampusRx.Events
             pendingSince = -1;
             winter = (newSemester - 1) % 2 == 1; // semester 1 (autumn) ends in winter
             cards = winter ? config.winter : config.summer;
+            if (!winter && career != null && cards != null)
+            {
+                HomeBreakCard swap = career.InternThisSummer(newSemester - 1) ? config.internCard
+                    : career.RevisionThisSummer(newSemester - 1) ? config.revisionCard : null;
+                if (swap != null)
+                {
+                    cards = (HomeBreakCard[])cards.Clone();
+                    for (int i = 0; i < cards.Length; i++) if (cards[i] != null && cards[i].id == "summer_plan") cards[i] = swap;
+                }
+            }
             cardIndex = 0;
             moneyTotal = 0;
             moodTotal = 0f;
@@ -120,6 +132,8 @@ namespace CampusRx.Events
             float mood = o.mood + (good ? o.goodMood : 0f);
             session.ModifyStats(money: net, mood: mood, energy: o.energy, notify: false);
             moneyTotal += net;
+            if (career != null && card.id == "summer_intern") career.MarkInterned();
+            if (career != null && card.id == "summer_revise") career.CountSummerRevision(o.points);
             moodTotal += mood;
             string resultKey = $"home.{card.id}.{o.id}.result";
             if (good && Loc.Has(resultKey + "_good")) resultKey += "_good";
@@ -180,5 +194,9 @@ namespace CampusRx.Events
 
         public void Configure(GameSession s, HomeBreakConfig c, PhoneService p, SaveService sv, FinalExamService e, HomeBreakView v, Transform back, float yaw)
         { session = s; config = c; phone = p; save = sv; exam = e; view = v; returnPoint = back; returnYaw = yaw; }
+
+        public void SetCareer(CareerPath c) => career = c;
+        /// <summary>Tests: treat breaks up to this semester as taken.</summary>
+        public void DebugSkipTo(int semester) { doneSemester = semester; pendingSince = -1; }
     }
 }
