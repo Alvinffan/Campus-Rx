@@ -30,6 +30,7 @@ namespace CampusRx.NPC
         [SerializeField] CampusRx.Events.ClubRecruit recruit;
         [SerializeField] CampusRx.Exams.FinalExamService final;
         [SerializeField] CampusRx.Health.SicknessService sickness;
+        [SerializeField] CampusRx.Exams.CetExam cet;
 
         readonly Dictionary<string, int> counts = new Dictionary<string, int>();
         readonly List<string> eligible = new List<string>(12);
@@ -65,6 +66,7 @@ namespace CampusRx.NPC
             if (sports != null && sports.ThisSemester && sports.Config != null && sports.MeetDay / 7 == week && sports.MeetDay >= now.Day) Add("sports", 3);
             if (cherry != null && cherry.IsSeasonNow) Add("cherry", 2);
             if (recruit != null && recruit.IsOn) Add("clubfair", 3);
+            if (cet != null && cet.IsExamWeek) Add("cet", 3);
             if (now.Weekday == Weekday.Saturday || now.Weekday == Weekday.Sunday) Add("weekend", 2);
             else if (now.Weekday == Weekday.Monday) Add("monday");
             else if (now.Weekday == Weekday.Friday) Add("friday");
@@ -82,5 +84,7 @@ namespace CampusRx.NPC
         public void Configure(GameSession s, CampusRx.Weather.WeatherService w, CampusRx.Events.MidtermWeek m, CampusRx.Events.CherrySeason c,
             CampusRx.Events.SportsMeet sp, CampusRx.Events.ClubRecruit r, CampusRx.Exams.FinalExamService f, CampusRx.Health.SicknessService sick)
         { session = s; weather = w; midterm = m; cherry = c; sports = sp; recruit = r; final = f; sickness = sick; }
+
+        public void SetCet(CampusRx.Exams.CetExam c) => cet = c;
     }
 }

@@ -45,3 +45,12 @@ achievement.cet4,四级过了,CET-4 Passed
 achievement.cet4.desc,英语四级考到425分以上,Score 425+ on CET-4
 achievement.cet6,六级也过了,CET-6 Passed Too
 achievement.cet6.desc,英语六级考到425分以上,Score 425+ on CET-6
+npc.topic.cet.0,"这周日考四级，我单词书才背到A开头……abandon, abandon, abandon。","CET-4 this Sunday and my word book is still on the letter A... abandon, abandon, abandon."
+npc.topic.cet.1,听说今年四级听力的耳机要提前调频，不然只能听见沙沙声。,Apparently you have to tune the CET headset in advance or all you get is static.
+npc.topic.cet.2,学长说作文用万能模板也能过，你说阅卷老师看了三百篇一样的开头会不会疯？,My senior says the all-purpose essay template is enough. Imagine marking three hundred identical openings.
+npc.topic.cet.3,六级比四级难多了，我室友考了三次，每次都差十几分。,CET-6 is so much harder than CET-4. My roommate's tried three times and missed by a dozen points each time.
+npc.topic.cet.4,考前一晚千万别熬夜，我上次听力直接睡过去了。,Don't stay up the night before. Last time I slept through the whole listening section.
+grad.roll.cet,英语\n{0},English\n{0}
+grad.cet.6,大学英语六级,Passed CET-6
+grad.cet.4,大学英语四级,Passed CET-4
+grad.cet.none,四级还没过（但你会说 Good good study）,"CET-4 not passed (but you can say ""good good study"")"

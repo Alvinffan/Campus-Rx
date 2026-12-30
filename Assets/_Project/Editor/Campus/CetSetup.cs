@@ -20,6 +20,10 @@ namespace CampusRx.Editor.Campus
             var cet = go.GetComponent<CetExam>() ?? go.AddComponent<CetExam>();
             cet.Configure(systems.session, config, Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>(), go.GetComponent<CampusRx.Core.SaveService>(), exam, view);
             EditorUtility.SetDirty(cet);
+            var grad = go.GetComponent<GraduationService>();
+            if (grad != null) { grad.SetCet(cet); EditorUtility.SetDirty(grad); }
+            var topics = Object.FindAnyObjectByType<CampusRx.NPC.NpcTopics>();
+            if (topics != null) { topics.SetCet(cet); EditorUtility.SetDirty(topics); }
         }
     }
 }

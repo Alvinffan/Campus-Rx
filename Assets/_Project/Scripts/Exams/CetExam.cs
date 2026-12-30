@@ -41,6 +41,10 @@ namespace CampusRx.Exams
         /// <summary>Tests (full playtest): no cards (they wait for Enter).</summary>
         public bool DebugSuspended { get; set; }
 
+        /// <summary>This is a week with a CET sitting the player could take (NPC small talk).</summary>
+        public bool IsExamWeek => session != null && session.Clock != null && config != null && passed < 6
+            && Sem >= config.firstSemester && Sem <= config.lastSemester && session.Clock.Now.Day / 7 == DayOf(config.examWeek, config.examDay) / 7;
+
         int Sem => exam != null ? exam.Semester : 1;
         int DayOf(int week, Weekday d) => ((exam != null ? exam.SemesterStartWeek : 1) + week - 2) * 7 + (int)d;
         int NextLevel => passed >= 4 ? 6 : 4;
