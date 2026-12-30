@@ -946,6 +946,17 @@ namespace CampusRx.Editor.Automation
                     cam.transform.SetPositionAndRotation(mid + Vector3.up * 150f, rot);
                     if (!Application.isPlaying) MorningAmbient();
                     Render(cam, 1280, 1280, "canteen_both_plan.png");
+                    cam.orthographicSize = 70f;
+                    cam.transform.position = mid + Vector3.up * 150f + Vector3.forward * 20f;
+                    Render(cam, 1280, 1280, "canteen_area_plan.png");
+                    cam.transform.position = mid + Vector3.up * 150f + Vector3.back * 55f;
+                    Render(cam, 1280, 1280, "canteen_south_plan.png");
+                    cam.orthographic = false;
+                    // Due east, so the fronts read square-on.
+                    Shoot(cam, mid + new Vector3(95f, 40f, 0f), mid + Vector3.up * 4f, "canteen_far_due_east.png");
+                    // Far oblique views from the east (both fronts and the road between).
+                    Shoot(cam, mid + new Vector3(85f, 48f, -25f), mid + Vector3.up * 4f, "canteen_far_east.png");
+                    Shoot(cam, mid + new Vector3(60f, 32f, 45f), mid + Vector3.up * 4f, "canteen_far_northeast.png");
                     cam.orthographic = false;
                 }
                 // 第一食堂's east door (side door), straight on.

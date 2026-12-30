@@ -1900,6 +1900,7 @@ namespace CampusRx.Editor.Automation
             Check(inv != null && inv.AwaitingReply, "the photo society invites you on Tuesday evening");
             if (inv != null) phone.Reply(inv, 0);
             Check(fair.DebugGoing("photo"), "replying 去 signs you up");
+            session.Stats.mood = Mathf.Min(session.Stats.mood, 60f);   // earlier sections may have filled it to the cap
             float mood = session.Stats.mood;
             session.Clock.SetTime(new GameTime(tue, fair.Config.activityAt.Minutes + 1));
             float w = 0f;
@@ -2315,8 +2316,10 @@ namespace CampusRx.Editor.Automation
             {
                 var from = lib.position + lib.forward * 4.5f;
                 session.TeleportPlayer(from, Quaternion.LookRotation(lib.position - from).eulerAngles.y);
-                yield return 3.0f;
-                Check(snow.IsFalling, "snow: flakes are falling in the morning");
+                // The fall fades in over fadeSeconds of game time; a slow editor (long frames, clamped deltaTime) needs longer.
+                float waited = 0f;
+                while (!snow.IsFalling && waited < 10f) { waited += 0.5f; yield return 0.5f; }
+                Check(snow.IsFalling, $"snow: flakes are falling in the morning (after {waited:0.0} s)");
                 yield return Screenshot("snow_snowman");
             }
             session.TeleportPlayer(spot.Position + Vector3.up * 0.1f, Quaternion.LookRotation(spot.transform.position - spot.Position).eulerAngles.y);

@@ -22,6 +22,8 @@ namespace CampusRx.Editor.Campus
         const float Gap = 0.04f;      // facade skins sit this far outside the greybox walls
         const float TowerWidth = 5.0f, TowerOut = 0.8f, FinWidth = 1.4f, FinOut = 1.2f;
         const float PergolaDepth = 3.0f, ColumnZ = 2.7f;
+        // 第二食堂 (2食堂5): a deep portico; the external stair climbs inside it, under the roof, beside the end wall.
+        const float PergolaDepth2 = 7.6f, ColumnZ2 = 7.3f;
         const float GalleryDepth = 1.8f, StairRun = 6.4f, StairWidth = 1.6f;
 
         public static void Build(ExteriorContext ctx)
@@ -44,6 +46,9 @@ namespace CampusRx.Editor.Campus
 
             // Greybox: keep colliders, hide the masses, ground-floor walls become the hall's white inner walls.
             bool enterable = root.Find("Wall_Back") != null;
+            bool first = ctx.spec.id != "canteen_2";
+            float pDepth = first ? PergolaDepth : PergolaDepth2, colZ = first ? ColumnZ : ColumnZ2;
+            float finOut = first ? FinOut : PergolaDepth2 + 0.2f;   // 第二食堂's end wall runs out to the portico's front
             foreach (var n in new[] { "Upper_Floors", "Mass", "Roof" })
                 if (root.Find(n) is Transform t && t.TryGetComponent<MeshRenderer>(out var r)) r.enabled = false;
             foreach (var n in new[] { "Wall_Back", "Wall_Left", "Wall_Right", "Wall_Front_L", "Wall_Front_R", "Door_Lintel",
@@ -78,10 +83,30 @@ namespace CampusRx.Editor.Campus
 
             // --- Stair tower (grey brick, right end, a little proud of the front) ---
             float towerTop = H + 1.8f, tz = fz + TowerOut;
+            // A side door may sit in the tower's outer face (第一食堂's north door: the tower is the north end).
+            var sideLintel = root.Find("SideDoor_Lintel");
+            bool doorOnTower = sideLintel != null && sideLintel.localPosition.x * MX > 0f;
+            float sdW = 0f, sdH = 0f, sdZ = 0f;
+            if (sideLintel != null)
+            {
+                sdW = sideLintel.localScale.z;
+                sdH = sideLintel.localPosition.y - sideLintel.localScale.y * 0.5f;
+                sdZ = sideLintel.localPosition.z;
+            }
             var tower = new Skin();
             tower.Wall(2, tz, +1, bodyR, rx + Gap, 0f, towerTop, 0f);
             tower.Wall(2, -fz - Gap, -1, bodyR, rx + Gap, 0f, towerTop, 0f);
-            tower.Wall(0, rx + Gap, +1, -fz - Gap, tz, 0f, towerTop, 0f);
+            if (doorOnTower)
+            {
+                float a = sdZ - sdW * 0.5f, b = sdZ + sdW * 0.5f;
+                tower.Wall(0, rx + Gap, +1, -fz - Gap, a, 0f, towerTop, 0f);
+                tower.Wall(0, rx + Gap, +1, b, tz, 0f, towerTop, 0f);
+                tower.Wall(0, rx + Gap, +1, a, b, sdH, towerTop, 0f);
+                // Reveal: the opening runs through the wall thickness into the hall.
+                tower.Wall(2, a, +1, rx - 0.3f, rx + Gap, 0f, sdH, 0f);
+                tower.Wall(2, b, -1, rx - 0.3f, rx + Gap, 0f, sdH, 0f);
+            }
+            else tower.Wall(0, rx + Gap, +1, -fz - Gap, tz, 0f, towerTop, 0f);
             tower.Wall(0, bodyR, -1, fz, tz, 0f, towerTop, 0f);
             tower.Wall(0, bodyR, -1, -fz - Gap, fz, H, towerTop, 0f);
             tower.Top(bodyR, rx + Gap, -fz - Gap, tz, towerTop);
@@ -95,7 +120,8 @@ namespace CampusRx.Editor.Campus
                 Block(root, "Tower_Band", new Vector3(tcx, y, (tz - fz - Gap) * 0.5f), new Vector3(TowerWidth + 0.16f, 0.22f, tz + fz + Gap + 0.16f), stone);
             Block(root, "Tower_Coping", new Vector3(tcx, towerTop + 0.1f, (tz - fz) * 0.5f), new Vector3(TowerWidth + 0.24f, 0.2f, tz + fz + 0.24f), stone);
             // Narrow stair windows on the outer side.
-            Block(root, "Tower_StairWindow", new Vector3(rx + Gap + 0.02f, H * 0.5f + 1f, fz - 2.2f), new Vector3(0.04f, H - 2f, 0.9f), dark);
+            Block(root, "Tower_StairWindow", new Vector3(rx + Gap + 0.02f, H * 0.5f + 1f, doorOnTower ? -fz + 2.2f : fz - 2.2f), new Vector3(0.04f, H - 2f, 0.9f), dark);
+            if (doorOnTower) SideDoorDressing(root, rx + Gap, +1f, sdZ, sdW, sdH, white, dark, stone);
             // Vertical name in white characters on the tower front.
             string signKey = ctx.spec.id == "canteen_2" ? Sign2Key : Sign1Key;
             Sign(root, "Name_Sign", signKey, M(new Vector3(tcx, H * 0.5f + 1.6f, tz + 0.03f)), 180f, 1.1f,
@@ -103,40 +129,33 @@ namespace CampusRx.Editor.Campus
 
             // --- White end wall on the left (fin proud of the front, full side face) ---
             float finTop = H + 0.9f;
-            Block(root, "EndWall_Front", new Vector3(lx + FinWidth * 0.5f, finTop * 0.5f, fz + FinOut * 0.5f), new Vector3(FinWidth, finTop, FinOut), white, collider: true);
-            var sideLintel = root.Find("SideDoor_Lintel");
-            if (sideLintel != null && sideLintel.localPosition.x * MX < 0f)
+            Block(root, "EndWall_Front", new Vector3(lx + FinWidth * 0.5f, finTop * 0.5f, fz + finOut * 0.5f), new Vector3(FinWidth, finTop, finOut), white, collider: true);
+            if (sideLintel != null && !doorOnTower)
             {
                 // Side door (第一食堂's east door) through the end wall: two wall parts, a lintel, frame and canopy.
-                float sdW = sideLintel.localScale.z, sdH = sideLintel.localPosition.y - sideLintel.localScale.y * 0.5f, zc = sideLintel.localPosition.z;
-                float zb = -d * 0.5f, zf2 = d * 0.5f + FinOut, a = zc - sdW * 0.5f, b = zc + sdW * 0.5f;
+                float zc = sdZ;
+                float zb = -d * 0.5f, zf2 = d * 0.5f + finOut, a = zc - sdW * 0.5f, b = zc + sdW * 0.5f;
                 Block(root, "EndWall_Side_Back", new Vector3(lx, finTop * 0.5f, (zb + a) * 0.5f), new Vector3(0.14f, finTop, a - zb), white, collider: true);
                 Block(root, "EndWall_Side_Front", new Vector3(lx, finTop * 0.5f, (b + zf2) * 0.5f), new Vector3(0.14f, finTop, zf2 - b), white, collider: true);
                 Block(root, "EndWall_Side_Lintel", new Vector3(lx, (sdH + finTop) * 0.5f, zc), new Vector3(0.14f, finTop - sdH, sdW), white, collider: true);
-                Block(root, "SideDoor_Jamb_B", new Vector3(lx - 0.1f, sdH * 0.5f, a - 0.06f), new Vector3(0.12f, sdH, 0.12f), dark);
-                Block(root, "SideDoor_Jamb_F", new Vector3(lx - 0.1f, sdH * 0.5f, b + 0.06f), new Vector3(0.12f, sdH, 0.12f), dark);
-                Block(root, "SideDoor_Head", new Vector3(lx - 0.1f, sdH + 0.06f, zc), new Vector3(0.12f, 0.12f, sdW + 0.24f), dark);
-                Block(root, "SideDoor_Canopy", new Vector3(lx - 1.0f, sdH + 0.55f, zc), new Vector3(2.0f, 0.18f, sdW + 1.6f), white);
-                Block(root, "SideDoor_Step", new Vector3(lx - 1.0f, 0.04f, zc), new Vector3(2.0f, 0.08f, sdW + 1.6f), stone);
-                Sign(root, "SideDoor_Sign", SideDoorKey, M(new Vector3(lx - 2.11f, sdH + 0.55f, zc)), (MX < 0f ? 270f : 90f), 0.32f, new Color(0.25f, 0.27f, 0.3f), sans: true);
+                SideDoorDressing(root, lx, -1f, zc, sdW, sdH, white, dark, stone);
             }
             else
-                Block(root, "EndWall_Side", new Vector3(lx, finTop * 0.5f, FinOut * 0.5f), new Vector3(0.14f, finTop, d + FinOut), white, collider: true);
+                Block(root, "EndWall_Side", new Vector3(lx, finTop * 0.5f, finOut * 0.5f), new Vector3(0.14f, finTop, d + finOut), white, collider: true);
             Block(root, "EndWall_Top", new Vector3(lx + FinWidth * 0.5f, finTop - 0.3f, 0f), new Vector3(FinWidth, 0.6f, d), white);
 
             // --- Roof slab + cantilevered louvre pergola on round columns ---
             Block(root, "Roof_Slab", new Vector3((lx + bodyR) * 0.5f, H + 0.3f, 0f), new Vector3(bodyR - lx, 0.6f, d + 0.3f), white, collider: true);
             Block(root, "Roof_Top", new Vector3((lx + bodyR) * 0.5f, H + 0.61f, -0.2f), new Vector3(bodyR - lx - 0.6f, 0.02f, d - 0.4f), ctx.roof);
-            bool first = ctx.spec.id != "canteen_2";
-            float stairR = first ? bodyL : bodyL + StairRun + 0.6f;   // canteen_2: external stair in front of the left end
-            float pz = fz + PergolaDepth * 0.5f;
+            float stairR = first ? bodyL : bodyL + StairWidth + 0.5f;   // canteen_2: the stair inside the portico, by the end wall
+            float pz = fz + pDepth * 0.5f;
             float pl = bodyL, pr = bodyR;
             if (!first)
             {
-                Block(root, "Pergola_Edge", new Vector3((pl + pr) * 0.5f, H + 0.25f, fz + PergolaDepth - 0.2f), new Vector3(pr - pl, 0.7f, 0.4f), white);
+                Block(root, "Pergola_Edge", new Vector3((pl + pr) * 0.5f, H + 0.25f, fz + pDepth - 0.2f), new Vector3(pr - pl, 0.7f, 0.4f), white);
                 Block(root, "Pergola_Back", new Vector3((pl + pr) * 0.5f, H + 0.4f, fz + 0.15f), new Vector3(pr - pl, 0.4f, 0.3f), white);
                 for (float x = pl + 0.6f; x < pr - 0.3f; x += 1.2f)
-                    Block(root, "Pergola_Louvre", new Vector3(x, H + 0.3f, pz), new Vector3(0.16f, 0.6f, PergolaDepth - 0.2f), white);
+                    Block(root, "Pergola_Louvre", new Vector3(x, H + 0.3f, pz), new Vector3(0.16f, 0.6f, pDepth - 0.2f), white);
             }
             var fascia = GreyboxKit.LoadOrCreateMaterial("M_Canteen_Fascia", new Color(0.46f, 0.48f, 0.51f));
             // Columns, evenly spaced, none in front of the door (or the vending machine beside it).
@@ -150,22 +169,22 @@ namespace CampusRx.Editor.Campus
                 if (!first)
                 {
                     // 2食堂5: slender grey square columns running up into the deep roof fascia.
-                    Block(root, "Column", new Vector3(x, (H + 1.2f) * 0.5f, fz + ColumnZ), new Vector3(0.5f, H + 1.2f, 0.5f), fascia, collider: true);
-                    Block(root, "Column_Base", new Vector3(x, 0.15f, fz + ColumnZ), new Vector3(0.75f, 0.3f, 0.75f), stone);
+                    Block(root, "Column", new Vector3(x, (H + 1.2f) * 0.5f, fz + colZ), new Vector3(0.5f, H + 1.2f, 0.5f), fascia, collider: true);
+                    Block(root, "Column_Base", new Vector3(x, 0.15f, fz + colZ), new Vector3(0.75f, 0.3f, 0.75f), stone);
                     continue;
                 }
                 var col = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 col.name = "Column";
                 col.transform.SetParent(root, false);
-                col.transform.localPosition = M(new Vector3(x, H * 0.5f, fz + ColumnZ));
+                col.transform.localPosition = M(new Vector3(x, H * 0.5f, fz + colZ));
                 col.transform.localScale = new Vector3(0.55f, H * 0.5f, 0.55f);
                 col.GetComponent<Renderer>().sharedMaterial = column;
                 col.isStatic = true;
-                Block(root, "Column_Base", new Vector3(x, 0.15f, fz + ColumnZ), new Vector3(0.8f, 0.3f, 0.8f), stone);
+                Block(root, "Column_Base", new Vector3(x, 0.15f, fz + colZ), new Vector3(0.8f, 0.3f, 0.8f), stone);
             }
             // Floor slabs reach out to the column line between floors (light ribs, as in 2食堂5).
             if (first) FirstCanteenGalleries(root, ctx, bodyL, bodyR, fz, h, H, white, dark, stone);
-            else SecondCanteenRoofAndStair(root, ctx, lx, bodyL, bodyR, fz, h, H, white, fascia, dark, stone);
+            else SecondCanteenRoofAndStair(root, ctx, lx, bodyL, bodyR, fz, h, H, pDepth, white, fascia, dark, stone);
 
             // --- Ground floor: eave over the shop front, red banners, entrance ---
             if (!first)
@@ -191,9 +210,24 @@ namespace CampusRx.Editor.Campus
             Block(root, "Door_Head", new Vector3(0f, doorH + 0.06f, zf), new Vector3(doorHalf * 2f + 0.24f, 0.12f, 0.12f), dark);
             if (!enterable)
                 Block(root, "Door_Closed", new Vector3(0f, doorH * 0.5f, fz + Gap + 0.01f), new Vector3(doorHalf * 2f, doorH, 0.02f), dark);
-            Block(root, "Entrance_Paving", new Vector3((bodyL + bodyR) * 0.5f, 0.012f, fz + ColumnZ * 0.5f + 0.3f), new Vector3(bodyR - bodyL, 0.02f, ColumnZ + 1.2f), paving);
+            Block(root, "Entrance_Paving", new Vector3((bodyL + bodyR) * 0.5f, 0.012f, fz + colZ * 0.5f + 0.3f), new Vector3(bodyR - bodyL, 0.02f, colZ + 1.2f), paving);
         }
 
+
+        /// <summary>Frame, canopy, step and a small sign outside a side door; x = the wall's outer face (pre-mirror),
+        /// outward = +1 / -1 along pre-mirror x.</summary>
+        static void SideDoorDressing(Transform root, float x, float outward, float zc, float sdW, float sdH, Material white, Material dark, Material stone)
+        {
+            float o = outward;
+            Block(root, "SideDoor_Jamb_B", new Vector3(x + o * 0.1f, sdH * 0.5f, zc - sdW * 0.5f - 0.06f), new Vector3(0.12f, sdH, 0.12f), dark);
+            Block(root, "SideDoor_Jamb_F", new Vector3(x + o * 0.1f, sdH * 0.5f, zc + sdW * 0.5f + 0.06f), new Vector3(0.12f, sdH, 0.12f), dark);
+            Block(root, "SideDoor_Head", new Vector3(x + o * 0.1f, sdH + 0.06f, zc), new Vector3(0.12f, 0.12f, sdW + 0.24f), dark);
+            Block(root, "SideDoor_Canopy", new Vector3(x + o * 1.0f, sdH + 0.55f, zc), new Vector3(2.0f, 0.18f, sdW + 1.6f), white);
+            Block(root, "SideDoor_Step", new Vector3(x + o * 1.0f, 0.04f, zc), new Vector3(2.0f, 0.08f, sdW + 1.6f), stone);
+            // Readable from outside: facing local +X is yaw 270, local -X is yaw 90.
+            Sign(root, "SideDoor_Sign", SideDoorKey, M(new Vector3(x + o * 2.11f, sdH + 0.55f, zc)), o * MX > 0f ? 270f : 90f, 0.32f,
+                new Color(0.25f, 0.27f, 0.3f), sans: true);
+        }
 
         /// <summary>第一食堂 (2食堂2): white concrete open galleries on the upper floors — slab edge, upstand,
         /// steel railing, a light strip under each slab — and a deep concrete beam grid on the roof edge.</summary>
@@ -229,11 +263,11 @@ namespace CampusRx.Editor.Campus
 
         /// <summary>第二食堂 (2食堂5): deep grey roof fascia carried by the columns, and an external stair with a
         /// teal canopy climbing along the front at the left end to the first-floor gallery.</summary>
-        static void SecondCanteenRoofAndStair(Transform root, ExteriorContext ctx, float lx, float bodyL, float bodyR, float fz, float h, float H,
+        static void SecondCanteenRoofAndStair(Transform root, ExteriorContext ctx, float lx, float bodyL, float bodyR, float fz, float h, float H, float pDepth,
             Material white, Material fascia, Material dark, Material stone)
         {
             float cx = (bodyL + bodyR) * 0.5f, len = bodyR - bodyL;
-            float edgeZ = fz + PergolaDepth + 0.2f;
+            float edgeZ = fz + pDepth + 0.2f;
             // Deep fascia: front band, sloped top skin and returns at both ends.
             Block(root, "Fascia_Front", new Vector3(cx, H + 0.9f, edgeZ), new Vector3(len + 0.4f, 1.4f, 0.35f), fascia);
             var slope = Block(root, "Fascia_Slope", new Vector3(cx, H + 1.45f, (fz + edgeZ) * 0.5f), new Vector3(len + 0.4f, 0.12f, edgeZ - fz + 0.4f), fascia);
@@ -244,29 +278,33 @@ namespace CampusRx.Editor.Campus
             for (int f = 1; f < Mathf.Max(2, Mathf.RoundToInt(H / h)); f++)
                 Block(root, "Slab_Edge", new Vector3(cx, h * f, fz + 0.5f), new Vector3(len, 0.25f, 1.0f), white);
 
-            // External stair: from the ground at the left end up to the first-floor slab, along the front.
+            // External stair inside the deep portico, against the white end wall and under the roof (2食堂5): the
+            // foot at the portico's front edge (east for 第二食堂), climbing back (west) to the first-floor slab.
             var teal = GreyboxKit.LoadOrCreateMaterial("M_Canteen_StairCanopy", new Color(0.24f, 0.58f, 0.56f));
             int steps = Mathf.Max(8, Mathf.RoundToInt(h / 0.3f));
-            float rise = h / steps, run = StairRun / steps, z = fz + 0.35f + StairWidth * 0.5f;
-            float x0 = bodyL + 0.4f;
+            float run = Mathf.Min(StairRun, pDepth - 1.4f), rise = h / steps, tread = run / steps;
+            float xs = bodyL + 0.15f + StairWidth * 0.5f;          // just inside the end wall
+            float z0 = fz + pDepth - 0.1f;                         // foot, at the portico's front edge
+            float outer = xs + StairWidth * 0.5f;                  // open side, towards the entrance
             for (int i = 0; i < steps; i++)
-                Block(root, "Stair_Step", new Vector3(x0 + run * (i + 0.5f), rise * (i + 0.5f), z), new Vector3(run, rise * (i + 1), StairWidth), stone, collider: true);
-            Block(root, "Stair_Landing", new Vector3(x0 + StairRun + 0.6f, h - 0.1f, z), new Vector3(1.2f, 0.2f, StairWidth), stone, collider: true);
-            Block(root, "Stair_LandingPost", new Vector3(x0 + StairRun + 1.1f, (h - 0.2f) * 0.5f, z + StairWidth * 0.5f - 0.15f), new Vector3(0.25f, h - 0.2f, 0.25f), white);
-            // Railing on the open side, following the slope.
-            float ang = Mathf.Atan2(h, StairRun) * Mathf.Rad2Deg, diag = Mathf.Sqrt(h * h + StairRun * StairRun);
-            var rail = Block(root, "Stair_Rail", new Vector3(x0 + StairRun * 0.5f, h * 0.5f + 1.0f, z + StairWidth * 0.5f - 0.04f), new Vector3(diag, 0.06f, 0.06f), dark);
-            rail.transform.localRotation = Quaternion.Euler(0f, 0f, ang * MX);
-            var glass = Block(root, "Stair_Balustrade", new Vector3(x0 + StairRun * 0.5f, h * 0.5f + 0.5f, z + StairWidth * 0.5f - 0.05f), new Vector3(diag, 0.9f, 0.03f), dark);
-            glass.transform.localRotation = Quaternion.Euler(0f, 0f, ang * MX);
-            // Teal canopy: a sloped roof over the flight on thin posts.
-            var roof = Block(root, "Stair_Canopy", new Vector3(x0 + StairRun * 0.5f, h * 0.5f + 2.6f, z), new Vector3(diag + 0.6f, 0.12f, StairWidth + 0.5f), teal);
-            roof.transform.localRotation = Quaternion.Euler(0f, 0f, ang * MX);
+                Block(root, "Stair_Step", new Vector3(xs, rise * (i + 0.5f), z0 - tread * (i + 0.5f)), new Vector3(StairWidth, rise * (i + 1), tread), stone, collider: true);
+            float zl = z0 - run - 0.5f;
+            Block(root, "Stair_Landing", new Vector3(xs, h - 0.1f, (zl + fz) * 0.5f + 0.25f), new Vector3(StairWidth, 0.2f, Mathf.Max(1f, zl - fz + 0.5f)), stone, collider: true);
+            // Railing on the open side, following the slope (Euler x > 0 lowers the +z end: the foot is at +z).
+            float ang = Mathf.Atan2(h, run) * Mathf.Rad2Deg, diag = Mathf.Sqrt(h * h + run * run);
+            float zm = z0 - run * 0.5f;
+            var rail = Block(root, "Stair_Rail", new Vector3(outer - 0.04f, h * 0.5f + 1.0f, zm), new Vector3(0.06f, 0.06f, diag), dark);
+            rail.transform.localRotation = Quaternion.Euler(ang, 0f, 0f);
+            var glass = Block(root, "Stair_Balustrade", new Vector3(outer - 0.05f, h * 0.5f + 0.5f, zm), new Vector3(0.03f, 0.9f, diag), dark);
+            glass.transform.localRotation = Quaternion.Euler(ang, 0f, 0f);
+            // Teal canopy over the flight (it sits under the main roof, as in the photo).
+            var roof = Block(root, "Stair_Canopy", new Vector3(xs, h * 0.5f + 2.5f, zm), new Vector3(StairWidth + 0.4f, 0.12f, diag + 0.4f), teal);
+            roof.transform.localRotation = Quaternion.Euler(ang, 0f, 0f);
             for (int i = 0; i <= 2; i++)
             {
                 float t = 0.1f + 0.4f * i;
-                float px = x0 + StairRun * t, top = h * t + 2.5f;
-                Block(root, "Stair_CanopyPost", new Vector3(px, top * 0.5f, z + StairWidth * 0.5f + 0.15f), new Vector3(0.1f, top, 0.1f), dark);
+                float pz = z0 - run * t, top = h * t + 2.4f;
+                Block(root, "Stair_CanopyPost", new Vector3(outer + 0.1f, top * 0.5f, pz), new Vector3(0.1f, top, 0.1f), dark);
             }
         }
 

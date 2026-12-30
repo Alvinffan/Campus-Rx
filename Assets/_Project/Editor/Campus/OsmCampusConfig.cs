@@ -30,10 +30,12 @@ namespace CampusRx.Editor.Campus
         public string toward;
         [Tooltip("Optional compass direction (east / west / north / south) of a second, side door.")]
         public string sideDoor;
-        [Tooltip("With a compass 'toward': turn the building so its long side is the front, squarely facing that way (the footprint turns away from the OSM outline if needed). 第二食堂's long colonnade faces east (Reference/2食堂5.jpeg).")]
+        [Tooltip("A compass 'toward' always squares the building to that direction (parallel neighbours). With this: also turn it so its long side is the front, squarely facing that way (the footprint turns away from the OSM outline if needed). 第二食堂's long colonnade faces east (Reference/2食堂5.jpeg).")]
         public bool longSideFront;
-        public PlaceFacing(string id, string toward, string sideDoor = null, bool longSideFront = false)
-        { this.id = id; this.toward = toward; this.sideDoor = sideDoor; this.longSideFront = longSideFront; }
+        [Tooltip("With a compass 'toward': the short side is the front (the building runs away from it, like both canteens running west from their east doors).")]
+        public bool shortSideFront;
+        public PlaceFacing(string id, string toward, string sideDoor = null, bool longSideFront = false, bool shortSideFront = false)
+        { this.id = id; this.toward = toward; this.sideDoor = sideDoor; this.longSideFront = longSideFront; this.shortSideFront = shortSideFront; }
     }
 
     [Serializable]
@@ -213,13 +215,19 @@ namespace CampusRx.Editor.Campus
         {
             new PlaceFacing("library", "镜湖"),
             new PlaceFacing("museum", "镜湖"),
-            // Real campus (user, 12-30): 第一食堂 has doors to the north (the gallery front in 2食堂2) and the east;
-            // 第二食堂 faces east.
-            new PlaceFacing("canteen_1", "north", "east"),
-            new PlaceFacing("canteen_2", "east", longSideFront: true),
+            // Real campus (user, 12-30): 第二食堂 north, 第一食堂 south, both long east-west with their doors at the
+            // east ends, parallel, a road between them; 第一食堂 also has a north door onto that road (through its
+            // stair tower, the north end as in 2食堂2).
+            new PlaceFacing("canteen_1", "east", "north", shortSideFront: true),
+            new PlaceFacing("canteen_2", "east", shortSideFront: true),
+            // The player's dorm keeps its door to the south when it is moved away from 第一食堂.
+            new PlaceFacing("dorm_a", "south"),
         };
+        [Tooltip("Pairs of place ids with a straight road laid in the gap between them, parallel to both (the road between the canteens).")]
+        public string[] roadBetween = { "canteen_1", "canteen_2" };
+        [Min(2f)] public float roadBetweenWidth = 6f;
         [Tooltip("Pairs of place ids joined by a paved path (from the first's side door if it has one, else its front door, to the second's front door).")]
-        public string[] linkedDoors = { "canteen_1", "canteen_2" };
+        public string[] linkedDoors = { };
         public string spawnBuildingId = "dorm_a";
         [Tooltip("校园超市: how far along from the dorm door towards the sports ground it is placed (0 = by the dorm, 1 = at the track).")]
         [Range(0f, 1f)] public float shopTowardSports = 0.45f;
@@ -229,6 +237,24 @@ namespace CampusRx.Editor.Campus
         public WestTrim[] westTrims = { new WestTrim { osmName = "文思苑5号楼", metres = 13f } };
         [System.Serializable]
         public struct WestTrim { public string osmName; public float metres; }
+        [Tooltip("OSM buildings left out of the compressed map (by name). 文轩苑1号楼 gave way so the player's dorm could move south, away from 第一食堂 (user, 12-30).")]
+        public string[] removedBuildings = { "文轩苑1号楼" };
+        [Tooltip("Move whole buildings (scaled metres, x = east, y = north) where the compressed map squeezes them together: 文枢苑2号楼 (dorm_c) stood against 第二食堂's stair tower.")]
+        public BuildingShift[] buildingShifts =
+        {
+            new BuildingShift { osmName = "文枢苑2号楼", metres = new Vector2(0f, 10f) },
+            // The canteens at 0.8 leave room for the road between them (and 第二食堂 a little further north).
+            new BuildingShift { osmName = "学生第一食堂", metres = new Vector2(0f, 4f), scale = 0.8f },
+            // The player's dorm (明德苑 7 栋) stood right against 第一食堂's south wall.
+            new BuildingShift { osmName = "文轩苑7号楼", metres = new Vector2(0f, -14f) },
+            new BuildingShift { osmName = "学生第二食堂", metres = new Vector2(0f, 3f), scale = 0.8f },
+        };
+        [System.Serializable]
+        public struct BuildingShift
+        {
+            public string osmName; public Vector2 metres;
+            [Tooltip("Scale the footprint about its centre first (0 or 1 = unchanged).")] public float scale;
+        }
         [Tooltip("Offset (scaled metres, x = east, y = north) from the middle of parcelBetweenBuildings: the real building stands outside G组团, between its edge road and the river (west of 文思苑5号楼).")]
         public Vector2 parcelTargetOffset = new Vector2(-13f, -10f);
         [Tooltip("Compass direction the booth's front faces (0 = north, 90 = east, 270 = west); negative = face the nearest road. Real: west.")]

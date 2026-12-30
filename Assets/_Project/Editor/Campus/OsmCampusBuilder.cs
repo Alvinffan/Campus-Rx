@@ -80,6 +80,12 @@ namespace CampusRx.Editor.Campus
                 return;
             }
             var data = JsonUtility.FromJson<OsmCampusData>(config.osmJson.text);
+            if (config.removedBuildings != null && config.removedBuildings.Length > 0 && data.buildings != null)
+            {
+                int before = data.buildings.Length;
+                data.buildings = data.buildings.Where(b => !config.removedBuildings.Contains(b.name)).ToArray();
+                Debug.Log($"[Campus Rx] Removed {before - data.buildings.Length} OSM building(s): {string.Join(", ", config.removedBuildings)}.");
+            }
             var mats = LoadMats();
             var meshes = new List<Mesh>();
 
@@ -129,10 +135,11 @@ namespace CampusRx.Editor.Campus
                 usedOsm.Add(osm);
                 var spec = MakeSpec(map, ScaledFootprint(osm, config), roads, FacingTarget(map.id, data, config));
                 var facing = config.placeFacing?.FirstOrDefault(x => x != null && x.id == map.id);
-                if (facing != null && facing.longSideFront && Compass(facing.toward) is Vector2 face)
+                if (facing != null && Compass(facing.toward) is Vector2 face)
                 {
-                    // Long side as the front, squarely facing the compass direction.
-                    if (spec.size.y > spec.size.x) spec.size = new Vector2(spec.size.y, spec.size.x);
+                    // Squarely facing the compass direction (so the canteens stand parallel); optionally long side first.
+                    if (facing.longSideFront && spec.size.y > spec.size.x) spec.size = new Vector2(spec.size.y, spec.size.x);
+                    if (facing.shortSideFront && spec.size.x > spec.size.y) spec.size = new Vector2(spec.size.y, spec.size.x);
                     spec.yaw = Mathf.Atan2(face.x, face.y) * Mathf.Rad2Deg;
                 }
                 var side = Compass(facing?.sideDoor);
@@ -537,6 +544,48 @@ namespace CampusRx.Editor.Campus
             }
             Debug.Log($"[Campus Rx] Door paths: {added} of {specs.Count} gameplay buildings.");
             AddLinkPaths(roads, specs, others, water, config);
+            AddRoadsBetween(roads, specs, others, water, config);
+        }
+
+        /// <summary>
+        /// A straight road in the gap between two parallel buildings (OsmCampusConfig.roadBetween: 第一食堂 and 第二食堂),
+        /// running along their fronts' direction from behind both to past both doors, trimmed where it would hit
+        /// another building or water.
+        /// </summary>
+        static void AddRoadsBetween(List<Road> roads, List<BuildingSpec> specs, List<List<Vector2>> others, List<List<Vector2>> water, OsmCampusConfig config)
+        {
+            var ids = config.roadBetween ?? new string[0];
+            for (int i = 0; i + 1 < ids.Length; i += 2)
+            {
+                var a = specs.FirstOrDefault(x => x.id == ids[i]);
+                var b = specs.FirstOrDefault(x => x.id == ids[i + 1]);
+                if (a == null || b == null) continue;
+                float yr = a.yaw * Mathf.Deg2Rad;
+                var fwd = new Vector2(Mathf.Sin(yr), Mathf.Cos(yr));
+                var side = new Vector2(Mathf.Cos(yr), -Mathf.Sin(yr));
+                var n = Vector2.Dot(b.position - a.position, side) >= 0f ? side : -side;   // from a towards b, across the fronts
+                // Half-extents across: a's width along its door wall, b's the same if parallel.
+                Vector2 edgeA = a.position + n * (a.size.x * 0.5f), edgeB = b.position - n * (b.size.x * 0.5f);
+                float gap = Vector2.Dot(edgeB - edgeA, n);
+                if (gap < 3f) { Debug.LogWarning($"[Campus Rx] Road between {a.id} and {b.id}: gap only {gap:0.0} m."); continue; }
+                float width = Mathf.Min(config.roadBetweenWidth, gap - 1f);
+                var mid = (edgeA + edgeB) * 0.5f;
+                // Along fwd: from behind the further-back building to past the further-forward door.
+                float back = Mathf.Min(Vector2.Dot(a.position - mid, fwd) - a.size.y * 0.5f, Vector2.Dot(b.position - mid, fwd) - b.size.y * 0.5f) - 4f;
+                float front = Mathf.Max(Vector2.Dot(a.position - mid, fwd) + a.size.y * 0.5f, Vector2.Dot(b.position - mid, fwd) + b.size.y * 0.5f) + 8f;
+                bool Clear(float t)
+                {
+                    var q = mid + fwd * t;
+                    return !water.Any(w => PolygonUtil.Contains(w, q)) && !others.Any(o => PolygonUtil.Contains(o, q))
+                           && !specs.Any(o => InsideSpec(q, o, 0.3f));
+                }
+                float t0 = 0f, t1 = 0f;
+                while (t0 > back && Clear(t0 - 1f)) t0 -= 1f;
+                while (t1 < front && Clear(t1 + 1f)) t1 += 1f;
+                if (t1 - t0 < 6f) { Debug.LogWarning($"[Campus Rx] Road between {a.id} and {b.id}: no clear run."); continue; }
+                roads.Add(new Road { type = "service", width = width, pts = new List<Vector2> { mid + fwd * t0, mid + fwd * t1 } });
+                Debug.Log($"[Campus Rx] Road between {a.id} and {b.id}: {t1 - t0:0} m long, {width:0.0} m wide (gap {gap:0.0} m).");
+            }
         }
 
         /// <summary>Building-local point (x along the width, z towards the front) → ground plane (x = east, y = north).</summary>
@@ -562,17 +611,16 @@ namespace CampusRx.Editor.Campus
                 var b = specs.FirstOrDefault(x => x.id == ids[i + 1]);
                 if (a == null || b == null) { Debug.LogWarning($"[Campus Rx] linkedDoors: {ids[i]} / {ids[i + 1]} not found."); continue; }
                 float yr = a.yaw * Mathf.Deg2Rad;
-                Vector2 aDoor, aDir;
+                // Start doors to try: the side door first (if any), then the front door.
+                var starts = new List<(Vector2 door, Vector2 dir)>();
                 if (a.sideDoor != 0)
+                    starts.Add((SpecPoint(a, a.sideDoor * a.size.x * 0.5f, CampusGreyboxBuilder.SideDoorZ(a.size.y)),
+                                new Vector2(Mathf.Cos(yr), -Mathf.Sin(yr)) * a.sideDoor));
+                starts.Add((SpecPoint(a, 0f, a.size.y * 0.5f), new Vector2(Mathf.Sin(yr), Mathf.Cos(yr))));
+                bool linked = false;
+                foreach (var (aDoor, aDir) in starts)
                 {
-                    aDir = new Vector2(Mathf.Cos(yr), -Mathf.Sin(yr)) * a.sideDoor;
-                    aDoor = SpecPoint(a, a.sideDoor * a.size.x * 0.5f, CampusGreyboxBuilder.SideDoorZ(a.size.y));
-                }
-                else
-                {
-                    aDir = new Vector2(Mathf.Sin(yr), Mathf.Cos(yr));
-                    aDoor = SpecPoint(a, 0f, a.size.y * 0.5f);
-                }
+                if (linked) break;
                 float yb = b.yaw * Mathf.Deg2Rad;
                 var bDir = new Vector2(Mathf.Sin(yb), Mathf.Cos(yb));
                 var bDoor = SpecPoint(b, 0f, b.size.y * 0.5f);
@@ -621,12 +669,14 @@ namespace CampusRx.Editor.Campus
                     for (int k = 1; k < r.Count && ok; k++) ok = !Blocked(r[k - 1], r[k]);
                     if (ok) { chosen = r; break; }
                 }
-                if (chosen == null) { Debug.LogWarning($"[Campus Rx] Link path {a.id} → {b.id}: every route is blocked (last: {why})."); continue; }
+                if (chosen == null) { Debug.LogWarning($"[Campus Rx] Link path {a.id} → {b.id}: every route from this door is blocked (last: {why})."); continue; }
                 var pts = new List<Vector2> { aDoor - aDir * 0.3f };
                 pts.AddRange(chosen);
                 pts.Add(bDoor - bDir * 0.3f);
                 roads.Add(new Road { type = "footway", width = config.doorPathWidth + 0.6f, pts = pts, doorPath = true });
                 Debug.Log($"[Campus Rx] Link path {a.id} → {b.id}: {pts.Count} points, {chosen.Count - 1} legs.");
+                linked = true;
+                }
             }
         }
 
@@ -642,6 +692,16 @@ namespace CampusRx.Editor.Campus
                 if (len <= trim.metres + 4f) continue;
                 float k = (len - trim.metres) / len; // squeeze towards the east end
                 fp = fp.Select(p => new Vector2(x1 - (x1 - p.x) * k, p.y)).ToList();
+            }
+            foreach (var shift in config.buildingShifts ?? new OsmCampusConfig.BuildingShift[0])
+            {
+                if (shift.osmName != b.name) continue;
+                if (shift.scale > 0f && !Mathf.Approximately(shift.scale, 1f))
+                {
+                    var pivot = PolygonUtil.Centroid(fp);
+                    fp = fp.Select(p => pivot + (p - pivot) * shift.scale).ToList();
+                }
+                if (shift.metres != Vector2.zero) fp = fp.Select(p => p + shift.metres).ToList();
             }
             return PolygonUtil.Clean(fp);
         }

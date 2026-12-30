@@ -31,8 +31,8 @@ MonoBehaviour:
   - id: dorm_a
     objectName: "\u6587\u8F69\u82D17\u53F7\u697C"
     kind: 0
-    position: {x: 30.143967, y: -103.55513}
-    yaw: 179.93524
+    position: {x: 31.568377, y: -114.358116}
+    yaw: 180
     size: {x: 30, y: 16}
     floors: 6
     enterable: 1
@@ -49,9 +49,9 @@ MonoBehaviour:
   - id: dorm_c
     objectName: "\u6587\u67A2\u82D12\u53F7\u697C"
     kind: 0
-    position: {x: 81.15151, y: -9.52426}
-    yaw: 99.130974
-    size: {x: 17.342186, y: 39.274662}
+    position: {x: 77.64894, y: -5.584984}
+    yaw: 9.130974
+    size: {x: 39.274662, y: 17.342186}
     floors: 6
     enterable: 1
     sideDoor: 0
@@ -67,18 +67,18 @@ MonoBehaviour:
   - id: canteen_1
     objectName: "\u5B66\u751F\u7B2C\u4E00\u98DF\u5802"
     kind: 2
-    position: {x: 40.9694, y: -79.2578}
-    yaw: 22.767262
-    size: {x: 47.208862, y: 23.229221}
+    position: {x: 40.6984, y: -74.5023}
+    yaw: 90
+    size: {x: 28, y: 37.76709}
     floors: 3
     enterable: 1
-    sideDoor: 1
+    sideDoor: -1
   - id: canteen_2
     objectName: "\u5B66\u751F\u7B2C\u4E8C\u98DF\u5802"
     kind: 2
-    position: {x: 63.928993, y: -39.325897}
+    position: {x: 63.954254, y: -36.342655}
     yaw: 90
-    size: {x: 39.374393, y: 27.247705}
+    size: {x: 21.798164, y: 31.49952}
     floors: 3
     enterable: 1
     sideDoor: 0
