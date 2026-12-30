@@ -860,6 +860,7 @@ namespace CampusRx.Editor.Automation
                 {
                     b.gameObject.SetActive(true);
                     Shoot(cam, b.position + b.forward * 11f + Vector3.up * 1.7f, b.position + Vector3.up * 3f, $"banner_{b.name}.png");
+                    Shoot(cam, b.position + Vector3.up * 22f + b.forward * 0.5f, b.position, $"banner_{b.name}_top.png");
                     b.gameObject.SetActive(false);
                 }
             }

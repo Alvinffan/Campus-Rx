@@ -43,8 +43,9 @@ namespace CampusRx.Editor.Campus
                     for (float d = config.distanceFromDoor; d >= 3f && spot == null; d -= 1f)
                     {
                         var c = place.Entrance + outDir * d;
-                        if (!Physics.CheckBox(c + Vector3.up * (0.3f + top) * 0.5f + Vector3.up * 0.15f, new Vector3(half + 0.3f, (top - 0.3f) * 0.5f, 0.3f), rot, ~0, QueryTriggerInteraction.Ignore))
-                            spot = c;
+                        if (!Physics.CheckBox(c + Vector3.up * (0.3f + top) * 0.5f + Vector3.up * 0.15f, new Vector3(half + 0.3f, (top - 0.3f) * 0.5f, 0.3f), rot, ~0, QueryTriggerInteraction.Ignore)
+                            && OnGround(c) && OnGround(c + rot * Vector3.right * half) && OnGround(c - rot * Vector3.right * half))
+                            spot = c; // CheckBox alone misses a box sitting inside a hollow building collider
                     }
                     if (spot == null) { Debug.LogWarning($"[Campus Rx] Banner '{e.id}' at '{id}': no clear spot in front of the door."); continue; }
                     var b = new GameObject($"Banner_{e.id}_{id}").transform;
@@ -69,6 +70,9 @@ namespace CampusRx.Editor.Campus
             EditorUtility.SetDirty(banners);
             Debug.Log($"[Campus Rx] Campus banners: {list.Count}.");
         }
+
+        static bool OnGround(Vector3 p) =>
+            Physics.Raycast(p + Vector3.up * 60f, Vector3.down, out var hit, 80f, ~0, QueryTriggerInteraction.Ignore) && hit.point.y < 0.5f;
 
         static void Part(Transform parent, string name, Vector3 pos, Vector3 size, Material mat, bool collider)
         {
