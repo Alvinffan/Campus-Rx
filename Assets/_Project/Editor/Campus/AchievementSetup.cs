@@ -69,6 +69,7 @@ namespace CampusRx.Editor.Campus
                 A("first_snow", "snow.play", 1, 0, 5f),
                 A("auntie_fav", "canteen.extra", 3, 0, 4f),
                 A("course_rush", "course.rush.good", 1, 0, 4f),
+                A("fitness_good", "fitness.good", 1, 0, 4f),
             };
             var list = new List<Achievement>(config.achievements ?? new Achievement[0]);
             foreach (var d in defaults)

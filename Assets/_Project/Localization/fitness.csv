@@ -1,0 +1,28 @@
+key,zh-Hans,en
+fit.glyph,测,Fit
+fit.header,体质健康测试 · 田径场,Fitness Test · Running Track
+fit.title,体测：男生 1000 米,Fitness Test: 1000 m
+fit.title#f,体测：女生 800 米,Fitness Test: 800 m
+fit.text,体育老师吹哨：「下一组，1000 米！」\n{0}在原地压腿，{1}已经开始说「我腿软」，{2}说跑完请喝冰红茶。\n操场两圈半，人生最长的四分钟。,"The PE teacher blows the whistle: ""Next group, 1000 m!""\n{0} is stretching, {1} already says ""my legs are jelly"", {2} promises iced tea for everyone who finishes.\nTwo and a half laps — the longest four minutes of your life."
+fit.text#f,体育老师吹哨：「下一组，800 米！」\n{0}在原地压腿，{1}已经开始说「我腿软」，{2}说跑完请喝冰红茶。\n操场两圈，人生最长的四分钟。,"The PE teacher blows the whistle: ""Next group, 800 m!""\n{0} is stretching, {1} already says ""my legs are jelly"", {2} promises iced tea for everyone who finishes.\nTwo laps — the longest four minutes of your life."
+fit.sprint,一开始就全力冲,Go all out from the gun
+fit.jog,跟室友一起匀速跑,Jog steadily with your roommates
+fit.cheat,找体育委员「帮忙」掐表,"Ask the PE rep to ""help"" with the stopwatch"
+fit.sprint.good,第一圈领跑，第二圈眼前发黑，最后 100 米听见{0}在喊你名字……\n{3}。你躺在草坪上看了十分钟的天。,"You lead the first lap, see stars on the second, hear {0} yelling your name in the last 100 m…\n{3}. You lie on the grass staring at the sky for ten minutes."
+fit.sprint.bad,前 200 米你是全场最快的人。\n后 800 米你是全场最慢的人。{3}。,"For 200 m you were the fastest person on the track.\nFor the rest, the slowest. {3}."
+fit.sprint.bad#f,前 200 米你是全场最快的人。\n后 600 米你是全场最慢的人。{3}。,"For 200 m you were the fastest person on the track.\nFor the rest, the slowest. {3}."
+fit.jog.good,三个人一起跑，{1}一路讲段子，居然不累。\n{3}。{2}兑现承诺，冰红茶管够。,"Running together, {1} cracks jokes the whole way and somehow it's easy.\n{3}. {2} keeps the promise — iced tea for everyone."
+fit.jog.bad,{1}跑到一半说「你们先走」，你们没走，陪着一起走完了。\n{3}。但友谊满分。,"Halfway through {1} says ""go on without me""; you don't, and you all walk it in together.\n{3}. Friendship: full marks."
+fit.cheat.good,体育委员按秒表的手抖了一下。\n{3}。你请他吃了一个星期的鸭血粉丝汤。,The PE rep's thumb slips on the stopwatch.\n{3}. You buy him duck-blood soup for a week.
+fit.cheat.bad,体育老师自己拿出了第二块秒表：「同学，再跑一遍。」\n跑了两遍，{3}。,"The PE teacher pulls out a second stopwatch: ""Run it again.""\nTwo runs later: {3}."
+fit.grade.good.0,3 分 38 秒，满分,3:38 — full marks
+fit.grade.good.1,3 分 55 秒，优秀,3:55 — excellent
+fit.grade.good.2,4 分 10 秒，良好,4:10 — good
+fit.grade.good.3,4 分 20 秒，刚好及格，但是是笑着跑完的,"4:20 — a pass, finished with a smile"
+fit.grade.bad.0,4 分 40 秒，不及格，下周补测,"4:40 — fail, retest next week"
+fit.grade.bad.1,4 分 33 秒，差 1 秒及格,4:33 — one second off a pass
+fit.grade.bad.2,5 分 02 秒，体育老师默默在本子上画了个圈,5:02 — the teacher quietly circles your name
+fit.grade.bad.3,4 分 50 秒，终点线后吐了一口冰红茶,4:50 — and a mouthful of iced tea after the line
+fit.remind,今天下午 3 点田径场体测！男生 1000 米，女生 800 米，穿运动鞋，别吃太饱。,"Fitness test at the track at 3 this afternoon! 1000 m (boys) / 800 m (girls). Wear trainers, don't eat too much."
+achievement.fitness_good,体测过了,Passed the Fitness Test
+achievement.fitness_good.desc,体测长跑及格,Pass the fitness-test distance run

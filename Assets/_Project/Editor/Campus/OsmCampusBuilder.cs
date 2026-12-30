@@ -312,7 +312,8 @@ namespace CampusRx.Editor.Campus
             DormNightTalkSetup.Build(systems); // 卧谈会
             DormConfessionSetup.Build(env, systems); // 楼下表白: after the banners and street props
             SnowDaySetup.Build(env, systems);
-            CourseRushSetup.Build(systems); // 抢课 // 初雪: after DormConfessionSetup (keeps clear of it), WeatherSetup, HomeBreakSetup
+            CourseRushSetup.Build(systems); // 抢课
+            FitnessTestSetup.Build(systems); // 体测 // 初雪: after DormConfessionSetup (keeps clear of it), WeatherSetup, HomeBreakSetup
             SunRunSetup.Build(systems); // 阳光长跑
             CampusBannerSetup.Build(env, systems); // 红色横幅
             AlbumSetup.Build(systems); // after FinalExamSetup and the phone
