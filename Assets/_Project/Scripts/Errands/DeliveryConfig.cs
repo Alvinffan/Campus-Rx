@@ -26,6 +26,10 @@ namespace CampusRx.Errands
             new DeliveryWindow(17, 0, 19, 30, 2),
             new DeliveryWindow(21, 0, 23, 0, 1),
         };
+        [Tooltip("No orders before this game day (day 0 is busy enough).")]
+        [Min(0)] public int firstOrderDay = 1;
+        [Tooltip("After this many orders in a row expire unpicked, at most one order a day until you pick one up.")]
+        [Min(1)] public int quietAfterIgnored = 2;
         [Tooltip("Gap between orders in a window, game minutes.")]
         [Min(1)] public int minutesBetweenOrders = 25;
         [Tooltip("Dorm place ids orders can go to.")]

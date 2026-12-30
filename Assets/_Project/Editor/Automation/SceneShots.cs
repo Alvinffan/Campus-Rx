@@ -215,6 +215,29 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.Parcel → parcel_front / angle / far.png.</summary>
+        public static void Parcel() => Front("ParcelBooth", "parcel", 8f, 1.6f);
+
+        /// <summary>Front / angled / far shots of a generated object whose local +Z faces the viewer.</summary>
+        static void Front(string objectName, string prefix, float distance, float lookHeight)
+        {
+            var e = GameObject.Find(objectName);
+            if (e == null) { Debug.LogWarning($"[Campus Rx] No {objectName}."); return; }
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 60f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 1500f;
+                PreviewKit.InitSigns();
+                var t = e.transform;
+                Shoot(cam, t.position + t.forward * distance + Vector3.up * 1.8f, t.position + Vector3.up * lookHeight, prefix + "_front.png");
+                Shoot(cam, t.position + t.forward * distance * 0.6f + t.right * distance * 0.5f + Vector3.up * 1.7f, t.position + Vector3.up * lookHeight, prefix + "_angle.png");
+                Shoot(cam, t.position + t.forward * distance * 3f + Vector3.up * 8f, t.position + Vector3.up * lookHeight, prefix + "_far.png");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.SwanSlipways → swan_slipway_N.png.</summary>
         public static void SwanSlipways()
         {

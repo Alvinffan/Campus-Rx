@@ -8,6 +8,12 @@ namespace CampusRx.Quests
     {
         public QuestDefinition[] quests = new QuestDefinition[0];
 
+        [Header("Pacing (开局节奏)")]
+        [Tooltip("At least this many game minutes between two side-quest offers (later ones wait their turn).")]
+        [Min(0)] public int sideOfferGapMinutes = 90;
+        [Tooltip("On the first day, side quests wait until the first class is attended — or until this time at the latest.")]
+        public CampusRx.Core.ClockTime firstDayHoldUntil = new CampusRx.Core.ClockTime(12, 0);
+
         [Header("Marker")]
         public Material markerMaterial;
         [Tooltip("Second marker for the main story (主线), shown when a side quest holds the regular marker.")]

@@ -202,4 +202,7 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
   25. Windows 一键打包脚本已写好（菜单 Campus Rx → Build → Windows 64-bit）。这台 Mac 需要先在 Unity Hub 给 6000.7.1f1 加装「Windows Build Support (Mono)」模块才能打包，我没有替你装。
   26. 新游戏的完整流程测通了（有存档时：确认 → 删档 → 重新加载 → 开场动画 → 选角色），醒来的位置改成宿舍里自己床边（以前在宿舍楼门外）；选角色等开场字幕淡出后才弹出，新手引导条在菜单打开时先隐藏。自动测试 `playtest 200 newgame` 会先备份你的存档，测完自动还原。
   27. 按键提示统一：所有界面的按键提示跟着你实际用的设备变——插上手柄一动摇杆 / 按键，提示就换成 Y / A / LB / 十字键；动鼠标键盘就换回来。设置菜单新增「按键设置」，可以改互动、跳、冲刺、手机、地图、导航线、自行车、无人机的键（冲突时自动互换，可一键恢复默认）。小游戏里的说明文字暂时还只写键盘键。
-
+- 2026-12-30（你出门这天，我自己按清单做的）：
+  28. 开局节奏：新加自动测试段 `playtest 900 firsthour`（新游戏 → 加速跑完第一天，把所有手机消息 / 提示 / 广播按时间写进 `Temp/EditorBridge/firsthour.txt`）。按结果改了：主线自动接受只弹一条「主线：××」；支线任务第一天要等上完第一节课（最晚中午）才来，两条支线之间至少隔 90 游戏分钟，上课 / 睡觉时不来（`QuestConfig` 的 sideOfferGapMinutes / firstDayHoldUntil）；军训通知 7:10 → 10:20；外卖跑腿第二天才开始，没接的单过期不再弹「被别人抢走了」，连续不理 2 单后每天最多 1 单（`DeliveryConfig` firstOrderDay / quietAfterIgnored）；新手引导第 3 步改成「走到室友身边按 E 打个招呼」；聊天里的 emoji（字体显示不出来）换成文字表情。
+  29. 毕业论文题目生成器（`Scripts/Exams/ThesisTopic.cs`）：10 种句式 × 7 个词库（主题 27、对象 16、角度 10、研究方法 10、提取成分 8、用途 7、结论 8），例如《宿管阿姨的眼神真的「有效」吗？——一项基于中医五行学说的反思》《晾衣架上的被子作为期末减压药的可行性分析》。毕业名单多了「关键词」和「主要结论」（「研究期间作者体重增加 4 kg，提示……具有一定的增重作用」）。全部是本地拼句，不联网、不用 AI，Steam / 手机版都能用；新词只要往 thesis.csv 加一行（thesis.subject.N 等）。预览 30 个：`call CampusRx.Editor.Automation.ThesisPreview.Run` → `Temp/EditorBridge/thesis_preview.txt`。
+  30. 校园驿站搬家：从超市旁边移到二食堂正北约 130 m（游戏内）的独立小亭子（蓝色招牌、货架、门口推车和地砖），位置参数 `OsmCampusConfig.parcelNearPlace / parcelNorthOffset`。截图 `call CampusRx.Editor.Automation.SceneShots.Parcel`。真实驿站的具体楼我查不到，如果位置不对告诉我在哪栋楼旁边。

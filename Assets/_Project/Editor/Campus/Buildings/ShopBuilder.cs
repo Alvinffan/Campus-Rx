@@ -132,16 +132,72 @@ namespace CampusRx.Editor.Campus
             placed.counter = counter.AddComponent<ShopCounter>();
             GreyboxKit.SetRef(placed.counter, "interactionPoint", point);
             placed.window = point;
-            ParcelStation(placed, hx, hz);
+        }
+
+        /// <summary>
+        /// 校园驿站 as its own small booth on free ground near <paramref name="target"/> (far north of 二食堂 on the real
+        /// campus), facing the nearest road: back and side walls, the canopy, shelves of parcels and the pickup point.
+        /// </summary>
+        public static List<Vector2> BuildParcelStation(Transform env, Placed placed, Vector2 target, List<List<Vector2>> footprints,
+            List<(List<Vector2> pts, float width)> roads, List<List<Vector2>> water, List<Vector2> boundary)
+        {
+            var size = new Vector2(5.2f, 3.6f);
+            float best = float.MaxValue;
+            Vector2 bestPos = default, bestFacing = default;
+            for (float r = 0f; r <= 90f; r += 2f)
+                for (int a = 0; a < 48; a++)
+                {
+                    float ang = a * 7.5f * Mathf.Deg2Rad;
+                    Vector2 c = target + new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * r;
+                    Vector2 facing = NearestRoadFacing(c, roads);
+                    if (r >= best || !ClubStageBuilder.IsFree(c, facing, size, 2f, footprints, roads, water, boundary)) continue;
+                    best = r; bestPos = c; bestFacing = facing;
+                }
+            if (best == float.MaxValue)
+            {
+                Debug.LogWarning("[Campus Rx] Parcel station: no free spot near the target; kept beside the shop.");
+                if (placed != null) ParcelStation(placed, placed.root, new Vector3(-Size.x * 0.5f, 0f, 0f), Quaternion.Euler(0f, -90f, 0f));
+                return null;
+            }
+            var root = new GameObject("ParcelBooth").transform;
+            root.SetParent(env);
+            root.position = new Vector3(bestPos.x, 0f, bestPos.y);
+            root.rotation = Quaternion.LookRotation(new Vector3(bestFacing.x, 0f, bestFacing.y));
+            // Booth shell behind the lean-to: back wall, two side walls, a roof; local +Z faces the road.
+            var wall = GreyboxKit.LoadOrCreateMaterial("M_Shop_Wall", new Color(0.90f, 0.89f, 0.86f));
+            var frame = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Frame", new Color(0.20f, 0.42f, 0.62f));
+            float w = 4.8f, d = 2.4f, h = 3.0f;
+            GreyboxKit.LocalBlock(root, "Booth_Back", new Vector3(0f, h * 0.5f, -d * 0.5f), new Vector3(w, h, 0.2f), wall);
+            GreyboxKit.LocalBlock(root, "Booth_L", new Vector3(-w * 0.5f, h * 0.5f, 0f), new Vector3(0.2f, h, d), wall);
+            GreyboxKit.LocalBlock(root, "Booth_R", new Vector3(w * 0.5f, h * 0.5f, 0f), new Vector3(0.2f, h, d), wall);
+            GreyboxKit.LocalBlock(root, "Booth_Roof", new Vector3(0f, h + 0.08f, 0f), new Vector3(w + 0.3f, 0.16f, d + 0.3f), wall);
+            GreyboxKit.LocalBlock(root, "Booth_Band", new Vector3(0f, h - 0.15f, -d * 0.5f + 0.12f), new Vector3(w, 0.3f, 0.04f), frame, collider: false);
+            // Paved apron in front (the grass pass runs later and skips it).
+            var paving = GreyboxKit.LoadOrCreateMaterial("M_Clinic_Path", new Color(0.62f, 0.61f, 0.58f));
+            GreyboxKit.LocalBlock(root, "Apron", new Vector3(-0.6f, 0.02f, 1.5f), new Vector3(w + 3.2f, 0.04f, d + 3f), paving);
+            // Parcel carts outside.
+            var cart = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Cart", new Color(0.35f, 0.38f, 0.40f));
+            var boxMat = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Box_0", new Color(0.78f, 0.62f, 0.42f));
+            for (int i = 0; i < 2; i++)
+            {
+                float x = -w * 0.5f - 1.0f - i * 0.1f;
+                GreyboxKit.LocalBlock(root, "Cart_" + i, new Vector3(x, 0.35f, 0.9f - i * 1.1f), new Vector3(0.8f, 0.08f, 0.9f), cart);
+                for (int k = 0; k < 3; k++)
+                    GreyboxKit.LocalBlock(root, "CartBox", new Vector3(x + (k % 2) * 0.15f - 0.08f, 0.55f + k * 0.28f, 0.9f - i * 1.1f), new Vector3(0.5f, 0.26f, 0.42f), boxMat, collider: false);
+            }
+            ParcelStation(placed, root, new Vector3(0f, 0f, -d * 0.5f + 0.1f), Quaternion.identity);
+            Physics.SyncTransforms(); // the grass pass raycasts against the apron
+            Debug.Log($"[Campus Rx] Parcel station placed at {root.position} ({best:0} m from the target).");
+            return ClubStageBuilder.Rect(bestPos, bestFacing, size, 2f, 1f);
         }
 
         /// <summary>校园驿站: an open lean-to against the left wall with parcel shelves (fits inside the 3 m clearance).</summary>
-        static void ParcelStation(Placed placed, float hx, float hz)
+        static void ParcelStation(Placed placed, Transform parent, Vector3 localPos, Quaternion localRot)
         {
             var root = new GameObject("ParcelStation").transform;
-            root.SetParent(placed.root, false);
-            root.localPosition = new Vector3(-hx, 0f, 0f);
-            root.localRotation = Quaternion.Euler(0f, -90f, 0f); // local +Z now points away from the shop's left wall
+            root.SetParent(parent, false);
+            root.localPosition = localPos;
+            root.localRotation = localRot; // local +Z points away from the wall the racks stand against
             var frame = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Frame", new Color(0.20f, 0.42f, 0.62f));
             var roof = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Roof", new Color(0.86f, 0.88f, 0.90f));
             var rack = GreyboxKit.LoadOrCreateMaterial("M_Shop_Shelf", new Color(0.70f, 0.72f, 0.74f));

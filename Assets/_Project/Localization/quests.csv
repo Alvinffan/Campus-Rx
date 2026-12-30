@@ -2,7 +2,7 @@ key,zh-Hans,en
 # 支线任务 (Scripts/Quests). 手机「任务」应用 + 提示
 phone.app.quests,任务,Quests
 phone.app.quests_new,任务 ({0}),Quests ({0})
-phone.keys_quests,@leftright@ 切换   @updown@ 选择   @confirm@ 接受   @back@ 关闭,@leftright@ switch   @updown@ select   @confirm@ accept   @back@ close
+phone.keys_quests,@leftright@ 切换   @updown@ 选择   @confirm@ 接受   @back@ 关闭,@leftright@ switch  @updown@ select  @confirm@ accept  @back@ close
 phone.quests.none,暂时没有任务。留意手机消息～,No quests yet. Keep an eye on your messages.
 phone.quests.status.offered,可接,New
 phone.quests.status.active,进行中,Active
@@ -13,6 +13,7 @@ phone.quests.reward,奖励：{0},Reward: {0}
 phone.quests.accept_hint,按回车接受,Press Enter to accept
 quest.toast.offered,新任务：{0}（手机 → 任务）,New quest: {0} (Phone → Quests)
 quest.toast.accepted,已接受：{0},Accepted: {0}
+quest.toast.main,主线：{0}（手机 → 任务）,Main story: {0} (Phone → Quests)
 quest.toast.next,下一步：{0},Next: {0}
 quest.toast.progress,{0}（{1}/{2}）,{0} ({1}/{2})
 quest.toast.completed,完成「{0}」 {1},"Finished ""{0}"" {1}"
@@ -26,13 +27,13 @@ quest.sender.photo_club,摄影社社长,Photo Club President
 # 1 帮室友带饭
 quest.meal.title,帮阿杰带饭,Lunch Run for Jay
 quest.meal.desc,阿杰打游戏走不开，拜托你去一食堂帮他带份饭。,"Jay can't leave his game. Grab him lunch from Canteen 1."
-quest.meal.offer,兄弟！我在打排位走不开😭 帮我从一食堂带份饭呗，回来请你喝奶茶！（手机 → 任务 接受）,"Bro! I'm stuck in a ranked match 😭 Grab me lunch from Canteen 1? Bubble tea's on me! (Phone → Quests to accept)"
+quest.meal.offer,兄弟！我在打排位走不开 QAQ 帮我从一食堂带份饭呗，回来请你喝奶茶！（手机 → 任务 接受）,Bro! I'm stuck in a ranked match QAQ Grab me lunch from Canteen 1? Bubble tea's on me! (Phone → Quests to accept)
 quest.meal.step1,去一食堂打包饭菜,Get takeaway at Canteen 1
 quest.meal.step2,把饭带回明德苑 7 栋给阿杰,Bring the food back to Mingde Dorm 7
 quest.prompt.buy_meal,打包饭菜,Get takeaway
 quest.prompt.hand_meal,把饭给阿杰,Give Jay the food
 quest.meal.got,打包好了，趁热送回去！,Got it — hurry back while it's hot!
-quest.meal.thanks,好兄弟！饭到了，奶茶钱转你了🧋,You're a legend! Food's here — bubble tea money sent 🧋
+quest.meal.thanks,好兄弟！饭到了，奶茶钱转你了～,You're a legend! Food's here — bubble tea money sent~
 # 2 图书馆找书
 quest.book.title,找一本《药理学》,Find the Pharmacology Book
 quest.book.desc,班长要借《药理学》复习，请你去图书馆找一本，送到致远楼。,"The class monitor needs Pharmacology to revise. Find a copy at the library and bring it to Zhiyuan Hall."
@@ -46,7 +47,7 @@ quest.book.thanks,收到啦，你是全班最靠谱的人！,"Got it — you're 
 # 3 给猫拍照
 quest.cats.title,校园猫咪写真,Campus Cat Portraits
 quest.cats.desc,摄影社在征集校园猫照片：撸猫的时候顺手拍一张，拍满 3 只。,"The photo club wants campus cat photos: snap one each time you pet a cat. Three needed."
-quest.cats.offer,摄影社征稿📷 校园猫咪写真！撸猫时顺手拍一张，集满 3 张有奖～（手机 → 任务 接受）,"Photo club call 📷 Campus cat portraits! Snap one whenever you pet a cat — three wins a prize. (Phone → Quests to accept)"
+quest.cats.offer,摄影社征稿：校园猫咪写真！撸猫时顺手拍一张，集满 3 张有奖～（手机 → 任务 接受）,Photo club call: Campus cat portraits! Snap one whenever you pet a cat — three wins a prize. (Phone → Quests to accept)
 quest.cats.step1,撸猫并拍照,Pet cats and take their photos
 quest.cats.thanks,照片太可爱了！稿费已转，下期校报封面就用你的～,"These are adorable! Fee sent — your shot might make the next campus paper cover."
 # 4 帮学姐取东西
@@ -58,12 +59,12 @@ quest.senior.step2,把试剂盒送到图书馆给学姐,Bring the kit to Senior 
 quest.prompt.get_kit,取试剂盒,Pick up the kit
 quest.prompt.give_kit,交给学姐,Give it to Senior Chen
 quest.senior.got,拿到了，小心别摔着！,"Got it — careful, it's fragile!"
-quest.senior.thanks,太感谢了！下次实验课有不懂的随时问我～请你喝咖啡☕,"Thank you so much! Ask me anything before your next lab — coffee's on me ☕"
+quest.senior.thanks,太感谢了！下次实验课有不懂的随时问我～请你喝咖啡～,Thank you so much! Ask me anything before your next lab — coffee's on me~
 # 社团招新 (club)
 quest.sender.band,音乐社社长,Band Club President
 quest.club.title,社团招新：上台试试！,Club Recruitment: Take the Stage!
 quest.club.desc,音乐社在招新：晚上去社团舞台演一首歌，让大家听听你的水平。,"The band club is recruiting: play a song on the club stage one evening and show what you've got."
-quest.club.offer,音乐社招新啦🎸 晚上 7 点后来社团舞台演一首，不管水平都欢迎！（手机 → 任务 接受）,"Band club recruiting 🎸 Come to the club stage after 7 p.m. and play one song — every level welcome! (Phone → Quests to accept)"
+quest.club.offer,音乐社招新啦！晚上 7 点后来社团舞台演一首，不管水平都欢迎！（手机 → 任务 接受）,Band club recruiting! Come to the club stage after 7 p.m. and play one song — every level welcome! (Phone → Quests to accept)
 quest.club.step1,在社团舞台完成一次音乐社演出,Perform once with the band on the club stage
 quest.club.thanks,太棒了！欢迎正式加入音乐社，下次汇演就靠你了～,"Awesome! Welcome to the band club — we're counting on you for the next show!"
 # 夜跑打卡 (run)
@@ -75,16 +76,16 @@ quest.run.step2,跑完回明德苑 7 栋,Head back to Mingde Dorm 7
 quest.prompt.run,开始夜跑,Start running
 quest.prompt.back_from_run,打卡完成,Check in
 quest.run.done,跑完 3 圈，出了一身汗！,"Three laps done, drenched in sweat!"
-quest.run.thanks,打卡成功💪 明天继续！,"Checked in 💪 Same time tomorrow!"
+quest.run.thanks,打卡成功！明天继续！,Checked in! Same time tomorrow!
 # 抓偷外卖的人 (thief)
 quest.thief.title,外卖小偷,The Takeaway Thief
 quest.thief.desc,宿舍楼下外卖架上的外卖接连失踪。去南门保安亭看监控，找到嫌疑人并悄悄拍下他，再交给保安。不要动手！,"Takeaways keep vanishing from the rack. Check the CCTV at the south-gate security booth, find the suspect, quietly photograph him and hand it to security. No confrontations!"
-quest.thief.offer,气死了！我的外卖又被人拿走了😡 这周第三次！有人能帮忙去保安亭看看监控吗？（手机 → 任务 接受）,"Unbelievable! Someone took my takeaway again 😡 Third time this week! Can anyone check the CCTV at the security booth? (Phone → Quests to accept)"
+quest.thief.offer,气死了！我的外卖又被人拿走了！！这周第三次！有人能帮忙去保安亭看看监控吗？（手机 → 任务 接受）,Unbelievable! Someone took my takeaway again!! Third time this week! Can anyone check the CCTV at the security booth? (Phone → Quests to accept)
 quest.thief.step1,去南门保安亭查看监控,Check the CCTV at the south-gate security booth
 quest.thief.step2,在外卖架附近找到嫌疑人，从背后悄悄拍下他,"Find the suspect near the delivery rack and photograph him from behind"
 quest.thief.step3,把照片交给南门保安,Give the photo to the south-gate guard
 quest.thief.clue,监控里：戴黑色鸭舌帽和墨镜、穿灰色卫衣的人拿走了外卖，常在外卖架附近转悠。,"On the CCTV: someone in a black cap, sunglasses and a grey hoodie took the food. He hangs around the rack."
-quest.thief.thanks,保安说人找到了，外卖钱也赔了！你就是宿舍的福尔摩斯🕵️,"Security found him and he paid for the food! You're the dorm's Sherlock 🕵️"
+quest.thief.thanks,保安说人找到了，外卖钱也赔了！你就是宿舍的福尔摩斯,"Security found him and he paid for the food! You're the dorm's Sherlock!"
 quest.prompt.cctv,查看监控,Check the CCTV
 quest.prompt.give_photo,把照片交给保安,Give the photo to the guard
 # 帮阿杰买奶茶
@@ -123,10 +124,10 @@ quest.birthday.got#f,巧克力草莓蛋糕，还插着“18”的蜡烛……虽
 quest.birthday.thanks#f,呜呜呜你们太好了！！蛋糕我先拍照发朋友圈……对了，超市新上的小卷发特别适合你,"Waaah you girls are the best!! Taking a photo for my socials first… Oh, the new curly hairstyle at the mart would really suit you"
 quest.meal.title#f,帮阿洁带饭,Lunch Run for Jie
 quest.meal.desc#f,阿洁打游戏走不开，拜托你去一食堂帮她带份饭。,Jie can't leave her game. Grab her lunch from Canteen 1.
-quest.meal.offer#f,姐妹！我在打排位走不开😭 帮我从一食堂带份饭呗，回来请你喝奶茶！（手机 → 任务 接受）,Sis! I'm stuck in a ranked match 😭 Grab me lunch from Canteen 1? Bubble tea's on me! (Phone → Quests to accept)
+quest.meal.offer#f,姐妹！我在打排位走不开 QAQ 帮我从一食堂带份饭呗，回来请你喝奶茶！（手机 → 任务 接受）,Sis! I'm stuck in a ranked match QAQ Grab me lunch from Canteen 1? Bubble tea's on me! (Phone → Quests to accept)
 quest.meal.step2#f,把饭带回明德苑 7 栋给阿洁,Bring the food back to Mingde Dorm 7
 quest.prompt.hand_meal#f,把饭给阿洁,Give Jie the food
-quest.meal.thanks#f,好姐妹！饭到了，奶茶钱转你了🧋,You're a legend! Food's here — bubble tea money sent 🧋
+quest.meal.thanks#f,好姐妹！饭到了，奶茶钱转你了～,You're a legend! Food's here — bubble tea money sent~
 quest.milktea.title#f,帮阿洁买奶茶,Milk Tea for Jie
 quest.milktea.desc#f,阿洁在宿舍赶报告走不开，想喝校园超市的奶茶。去超市买一杯带回明德苑 7 栋。,Jie is stuck in the dorm finishing a report and wants milk tea from the campus shop. Buy one and bring it back to Mingde Dorm 7.
 quest.prompt.hand_milktea#f,把奶茶给阿洁,Give Jie the milk tea
@@ -181,7 +182,7 @@ quest.english.offer,bioavailability 到底是啥……下次英语课你帮我�
 quest.english.step1,上一节药学英语课,Attend a pharmacy English class
 quest.english.step2,回明德苑 7 栋教室友,Go back to Mingde Dorm 7 and teach your roommate
 quest.prompt.teach_english,教室友单词,Teach the words
-quest.english.thanks,记住了！生物利用度 = bioavailability，周测稳了😎,"Got it! Bioavailability = 生物利用度. Weekly test, here I come 😎"
+quest.english.thanks,记住了！生物利用度 = bioavailability，周测稳了～,"Got it! Bioavailability = 生物利用度. Weekly test, here I come~"
 quest.movie.title,周日露天电影,Sunday Open-Air Film
 quest.movie.desc,阿杰约你周日晚上去田径场看露天电影。,Jay wants to watch the open-air film at the sports ground on Sunday evening.
 quest.movie.desc#f,阿洁约你周日晚上去田径场看露天电影。,Jie wants to watch the open-air film at the sports ground on Sunday evening.

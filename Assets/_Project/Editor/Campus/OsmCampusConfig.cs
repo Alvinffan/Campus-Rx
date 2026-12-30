@@ -187,6 +187,9 @@ namespace CampusRx.Editor.Campus
         public string spawnBuildingId = "dorm_a";
         [Tooltip("校园超市: how far along from the dorm door towards the sports ground it is placed (0 = by the dorm, 1 = at the track).")]
         [Range(0f, 1f)] public float shopTowardSports = 0.45f;
+        [Tooltip("校园驿站: a booth this many metres (scaled) north of this place's door (real campus: far north of 二食堂).")]
+        public string parcelNearPlace = "canteen_2";
+        public float parcelNorthOffset = 130f;
         [Tooltip("OSM name of the lake with the black swans.")]
         public string swanLake = "镜湖";
 

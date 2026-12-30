@@ -57,7 +57,7 @@ namespace CampusRx.Errands
         void OnJumped(GameTime from, GameTime to)
         {
             // Sleeping / class skip past an order: it goes to someone else.
-            if (Current == State.Waiting && to >= expiresAt) Cancel("delivery.expired");
+            if (Current == State.Waiting && to >= expiresAt) Expire();
             if (Current == State.Carrying && to.Day != from.Day) Cancel("delivery.spoiled");
             OnMinute(to);
         }
@@ -67,10 +67,13 @@ namespace CampusRx.Errands
             if (config == null) return;
             if (Current == State.Waiting && now >= expiresAt)
             {
-                Cancel("delivery.expired");
+                Expire();
                 return;
             }
             if (Current != State.None) return;
+            if (now.Day < config.firstOrderDay) return;
+            // Ignored a few in a row: the errand group goes quiet (one order a day) until you take one.
+            if (ignoredStreak >= config.quietAfterIgnored && lastOrderDay == now.Day) return;
 
             int w = WindowAt(now.MinuteOfDay);
             if (w < 0) return;
@@ -108,6 +111,7 @@ namespace CampusRx.Errands
             expiresAt = now.AddMinutes(config.pickupMinutes);
             Current = State.Waiting;
             ordersThisWindow++;
+            lastOrderDay = now.Day;
             nextOrderAt = now.AddMinutes(config.minutesBetweenOrders);
             limitMinutes = limit;
             phone.Post(PhoneThreads.Errand, "phone.sender.errand", "delivery.order",
@@ -122,6 +126,7 @@ namespace CampusRx.Errands
         {
             if (Current != State.Waiting) return;
             Current = State.Carrying;
+            ignoredStreak = 0;
             Deadline = session.Clock.Now.AddMinutes(limitMinutes);
             session.NavigationTargetId = TargetPlaceId;
             if (carriedBag != null) carriedBag.SetActive(true);
@@ -138,6 +143,15 @@ namespace CampusRx.Errands
             session.ModifyStats(money: earned, mood: onTime ? config.onTimeMood : config.lateMood, energy: -config.energyCost);
             session.Toast(onTime ? "delivery.done_on_time" : "delivery.done_late", earned);
             phone.Post(PhoneThreads.Errand, "phone.sender.customer", onTime ? "delivery.thanks" : "delivery.complain");
+            Finish();
+        }
+
+        int ignoredStreak, lastOrderDay = -1;
+
+        /// <summary>Nobody picked it up in time: someone else took it — quietly (no toast for an order you never touched).</summary>
+        void Expire()
+        {
+            ignoredStreak++;
             Finish();
         }
 

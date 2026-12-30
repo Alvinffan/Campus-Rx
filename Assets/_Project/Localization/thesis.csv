@@ -31,6 +31,75 @@ thesis.angle.4,的影响及中医理论解读,a reading through Chinese medicine
 thesis.angle.5,的影响：一项随机对照试验,a randomised controlled trial
 thesis.angle.6,的作用机制研究,a study of the mechanism
 thesis.angle.7,的影响及对策建议,effects and recommendations
+thesis.tpl.0,《{S}对{O}{A}》,{S} and {O}: {A}
+thesis.tpl.1,《基于{M}的{S}改善{O}作用机制研究》,How {S} improves {O}: a {M} study
+thesis.tpl.2,《{S}中{C}的提取、纯化及其对{O}的影响》,"Extraction and purification of {C} from {S}, and its effect on {O}"
+thesis.tpl.3,《{S}作为{R}的可行性分析》,{S} as {R}: a feasibility analysis
+thesis.tpl.4,《{S}与{S2}的配伍禁忌研究》,On the incompatibility of {S} and {S2}
+thesis.tpl.5,《{S}的药代动力学研究：以 {N} 名药学生为例》,The pharmacokinetics of {S}: a study of {N} pharmacy students
+thesis.tpl.6,《浅谈{S}的药用价值及开发前景》,On the medicinal value of {S} and its prospects
+thesis.tpl.7,《{S}真的「有效」吗？——一项基于{M}的反思》,Does {S} really work? A reflection using {M}
+thesis.tpl.8,《{S}、{S2}与{O}：一项三角关系的随机对照试验》,"{S}, {S2} and {O}: a randomised controlled trial of a love triangle"
+thesis.tpl.9,《从{S}看{O}：一名药学生的四年田野调查》,{O} through the lens of {S}: a pharmacy student's four years of fieldwork
+thesis.subject.12,室友的袜子,my roommate's socks
+thesis.subject.13,宿管阿姨的眼神,the dorm warden's glare
+thesis.subject.14,早八闹钟,the 8 a.m. alarm
+thesis.subject.15,食堂阿姨的手抖,the canteen lady's shaky ladle
+thesis.subject.16,期末前夜的台灯,the desk lamp the night before finals
+thesis.subject.17,实验室的离心机,the lab centrifuge
+thesis.subject.18,校园网,the campus Wi-Fi
+thesis.subject.19,辅导员的语音消息,the counselor's voice messages
+thesis.subject.20,学长的旧笔记,a senior's old notes
+thesis.subject.21,图书馆占座书包,seat-saving backpacks in the library
+thesis.subject.22,枸杞泡保温杯,goji berries in a thermos
+thesis.subject.23,军训迷彩服,drill camouflage
+thesis.subject.24,晾衣架上的被子,quilts on the drying rack
+thesis.subject.25,校医院的连花清瘟,the clinic's herbal cold capsules
+thesis.subject.26,宿舍电费,the dorm electricity bill
+thesis.object.10,发际线,the hairline
+thesis.object.11,选课成功率,course-registration luck
+thesis.object.12,外卖下单频率,how often students order takeaway
+thesis.object.13,微信步数,daily step counts
+thesis.object.14,黑眼圈,dark circles
+thesis.object.15,上课清醒程度,how awake students are in class
+thesis.angle.8,的影响：一项双盲研究,a double-blind study
+thesis.angle.9,的影响——兼论其经济学意义,with notes on its economics
+thesis.method.0,网络药理学,network pharmacology
+thesis.method.1,分子对接,molecular docking
+thesis.method.2,代谢组学,metabolomics
+thesis.method.3,问卷星,online survey
+thesis.method.4,深度学习,deep learning
+thesis.method.5,中医五行学说,five-phase theory
+thesis.method.6,统计学玄学,statistical mysticism
+thesis.method.7,宿舍夜谈,late-night dorm chat
+thesis.method.8,室友盲测,roommate blind testing
+thesis.method.9,高效液相色谱,HPLC
+thesis.part.0,挥发油,volatile oils
+thesis.part.1,多糖,polysaccharides
+thesis.part.2,生物碱,alkaloids
+thesis.part.3,咖啡因,caffeine
+thesis.part.4,黄酮,flavonoids
+thesis.part.5,怨气,pent-up grievance
+thesis.part.6,抗焦虑成分,anti-anxiety compounds
+thesis.part.7,未知白色晶体,an unknown white crystal
+thesis.role.0,安慰剂,a placebo
+thesis.role.1,提神剂,a stimulant
+thesis.role.2,新型药用辅料,a novel excipient
+thesis.role.3,助眠剂,a sleep aid
+thesis.role.4,抗抑郁食品,an antidepressant food
+thesis.role.5,期末减压药,an exam-stress reliever
+thesis.role.6,天然防腐剂,a natural preservative
+thesis.conclusion.0,{S}能显著改善{O}（p = 0.049），建议学校推广。,{S} significantly improves {O} (p = 0.049); the university should adopt it.
+thesis.conclusion.1,{S}与{O}无显著相关，但作者收获了快乐。,"No significant link between {S} and {O}, but the author had fun."
+thesis.conclusion.2,样本量不足，建议再读三年研究生继续研究。,The sample was too small; three more years of postgraduate study are recommended.
+thesis.conclusion.3,{S}对{O}的影响呈倒 U 形，适量最好。,The effect of {S} on {O} is an inverted U: moderation is best.
+thesis.conclusion.4,本研究首次证实了{S}的存在。,"This study proves, for the first time, that {S} exists."
+thesis.conclusion.5,研究期间作者体重增加 4 kg，提示{S}具有一定的增重作用。,"The author gained 4 kg during the study, suggesting {S} may cause weight gain."
+thesis.conclusion.6,结果受到室友干扰，但趋势令人鼓舞。,"The results were disturbed by roommates, but the trend is encouraging."
+thesis.conclusion.7,{S}的作用机制尚不明确，有待学弟学妹继续探索。,How {S} works remains unclear and is left to future students.
+thesis.keyword.last,毕业,graduation
+thesis.keyword.sep,；,; 
+grad.roll.thesis_more,关键词：{0}\n主要结论：{1},Keywords: {0}\nMain finding: {1}
 thesis.offer,"同学，最后一个学期了，毕业论文我来带你。我先给你拟了个题目：\n{0}\n喜欢就定下来，不喜欢可以换（还能换 {1} 次）。","You're in your final semester — I'll supervise your thesis. Here's a topic to start with:\n{0}\nKeep it if you like it, or ask for another ({1} changes left)."
 thesis.reroll_offer,"那换一个：\n{0}\n（还能换 {1} 次）","Another one, then:\n{0}\n({1} changes left)"
 thesis.keep,就这个,This one

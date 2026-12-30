@@ -1599,6 +1599,7 @@ namespace CampusRx.Editor.Automation
                 case "family": return RunFamily();
                 case "clinic": return RunClinic();
                 case "fees": return RunFees();
+                case "firsthour": return RunFirstHour();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -1681,6 +1682,55 @@ namespace CampusRx.Editor.Automation
                 Check(behind > 0.5f, $"the camera swings back behind the player (dot {behind:0.00})");
             }
             yield return Screenshot("newgame_wake_view");
+        }
+
+        /// <summary>
+        /// 开局节奏: a fresh new game, then the first game hours at speed, logging every phone message, toast, broadcast
+        /// line and tutorial step with its game time to Temp/EditorBridge/firsthour.txt (plus a screenshot every 20 min).
+        /// </summary>
+        IEnumerator RunFirstHour()
+        {
+            var ng = RunNewGame();
+            while (ng.MoveNext()) yield return ng.Current;
+            if (session == null) yield break;
+            var log = new System.Text.StringBuilder();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var tut = Object.FindAnyObjectByType<CampusRx.Tutorial.TutorialGuide>();
+            var bc = Object.FindAnyObjectByType<CampusRx.UI.CampusBroadcast>();
+            string T() => session.Clock.Now.Hour.ToString("00") + ":" + session.Clock.Now.Minute.ToString("00");
+            System.Action<CampusRx.Phone.PhoneMessage> onPost = m => log.AppendLine($"{T()} PHONE [{m.threadId}] {Loc.Get(m.senderKey)}: {Loc.Get(m.textKey, m.args).Replace("\n", " / ")}{(m.AwaitingReply ? "  (reply)" : "")}");
+            System.Action<string> onToast = t => log.AppendLine($"{T()} TOAST {t}");
+            if (phone != null) phone.Posted += onPost;
+            session.ToastRequested += onToast;
+            // What is already there at wake-up.
+            if (phone != null)
+                foreach (var th in CampusRx.Phone.PhoneThreads.All)
+                    foreach (var m in phone.Thread(th)) log.AppendLine($"(start) PHONE [{th}] {Loc.Get(m.senderKey)}: {Loc.Get(m.textKey, m.args)}");
+            log.AppendLine($"{T()} wake-up; tutorial {(tut != null ? tut.Current.ToString() : "-")}; unread {(phone != null ? phone.TotalUnread : 0)}");
+            var lastStep = tut != null ? tut.Current : default;
+            string lastLine = null;
+            session.Clock.SpeedMultiplier = 20f;
+            int endMinute = 23 * 60, shot = 0, nextShot = session.Clock.Now.MinuteOfDay;
+            float guard = 0f;
+            while (session.Clock.Now.Day == 0 && session.Clock.Now.MinuteOfDay < endMinute && guard < 400f)
+            {
+                if (tut != null && tut.Current != lastStep) { lastStep = tut.Current; log.AppendLine($"{T()} TUTORIAL → {lastStep}"); }
+                string line = bc != null ? bc.CurrentLine : null;
+                if (line != null && line != lastLine) log.AppendLine($"{T()} BROADCAST {line}");
+                lastLine = line;
+                if (session.Clock.Now.MinuteOfDay >= nextShot)
+                {
+                    nextShot += 90;
+                    yield return Screenshot("firsthour_" + (shot++).ToString("00"));
+                }
+                guard += 0.25f;
+                yield return 0.25f;
+            }
+            session.Clock.SpeedMultiplier = 1f;
+            if (phone != null) phone.Posted -= onPost;
+            session.ToastRequested -= onToast;
+            File.WriteAllText("Temp/EditorBridge/firsthour.txt", log.ToString());
+            Debug.Log("[Smoke] first hour log:\n" + log);
         }
 
         IEnumerator RunClinic()

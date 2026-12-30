@@ -20,7 +20,7 @@ namespace CampusRx.Events
         [Min(0f)] public float minEnergy = 10f;
 
         [Header("Messages")]
-        public ClockTime announceAt = new ClockTime(7, 10);
+        public ClockTime announceAt = new ClockTime(10, 20);
         public string announceSenderKey = "phone.sender.counselor";
         [Tooltip("Daily reminder in the class chat on drill days (if not drilled yet).")]
         public ClockTime remindAt = new ClockTime(16, 30);

@@ -27,7 +27,8 @@ namespace CampusRx.Exams
         [SerializeField] CampusRx.Achievements.AchievementService achievements;
         [SerializeField] CampusRx.Social.ReputationService reputation;
 
-        int subject = -1, obj = -1, angle = -1, rerollsLeft, written, offeredSemester = -1, defenceDay = -1, ceremonyDay = -1;
+        ThesisTopic topic;
+        int rerollsLeft, written, offeredSemester = -1, defenceDay = -1, ceremonyDay = -1;
         bool accepted, graduated, ceremonyRunning;
         string thesisGrade = "";
 
@@ -39,8 +40,9 @@ namespace CampusRx.Exams
         public string ThesisGrade => thesisGrade;
         public int DefenceDay => defenceDay >= 0 ? defenceDay : exam != null ? exam.ExamDayIndex : -1;
         public int CeremonyDay => ceremonyDay;
-        public string SubjectKey => subject >= 0 ? "thesis.subject." + subject : "";
-        public string TopicText => subject < 0 ? "" : Loc.Get("thesis.topic", Loc.Get(SubjectKey), Loc.Get("thesis.object." + obj), Loc.Get("thesis.angle." + angle));
+        public string SubjectKey => topic != null ? topic.SubjectKey : "";
+        public string TopicText => topic != null ? topic.Title : "";
+        public ThesisTopic Topic => topic;
 
         public bool IsDefenceOpen
         {
@@ -96,7 +98,7 @@ namespace CampusRx.Exams
             if (offeredSemester != exam.Semester && now >= new GameTime(semStartDay + (int)config.topicDay, config.topicAt.Minutes))
             {
                 offeredSemester = exam.Semester;
-                if (subject < 0) Draw();
+                if (topic == null) Draw();
                 rerollsLeft = config.rerolls;
                 OfferTopic("thesis.offer");
             }
@@ -112,9 +114,7 @@ namespace CampusRx.Exams
         void Draw()
         {
             var r = new System.Random(Random.Range(int.MinValue, int.MaxValue));
-            int s = r.Next(config.subjects), o = r.Next(config.objects), a = r.Next(config.angles);
-            if (s == subject && config.subjects > 1) s = (s + 1) % config.subjects; // a reroll always changes the subject
-            subject = s; obj = o; angle = a;
+            topic = ThesisTopic.Draw(r, topic != null ? topic.subject : -1); // a reroll always changes the subject
         }
 
         void OfferTopic(string key)
@@ -174,6 +174,8 @@ namespace CampusRx.Exams
             var sb = new System.Text.StringBuilder();
             sb.Append(Loc.Get("grad.roll.title")).Append("\n\n\n");
             sb.Append(Loc.Get("grad.roll.thesis", TopicText, Loc.Get(thesisGrade))).Append("\n\n");
+            if (topic != null)
+                sb.Append(Loc.Get("grad.roll.thesis_more", topic.Keywords, topic.Conclusion)).Append("\n\n");
             sb.Append(Loc.Get("grad.roll.semesters", exam.Semester - 1, string.Join(" ", exam.History.ToCharArray()))).Append("\n\n");
             sb.Append(Loc.Get("grad.roll.stats", session.Stats.credits, session.Stats.money)).Append("\n\n");
             if (achievements != null) sb.Append(Loc.Get("grad.roll.achievements", achievements.UnlockedCount)).Append("\n\n");
@@ -203,7 +205,7 @@ namespace CampusRx.Exams
         void OnSaving(SaveData data)
         {
             data.flags.RemoveAll(f => f.StartsWith(Prefix));
-            data.flags.Add($"{Prefix}topic={subject}:{obj}:{angle}");
+            if (topic != null) data.flags.Add($"{Prefix}topic={topic.Serialize()}");
             data.flags.Add($"{Prefix}rerolls={rerollsLeft}");
             data.flags.Add($"{Prefix}written={written}");
             data.flags.Add($"{Prefix}offered={offeredSemester}");
@@ -216,7 +218,7 @@ namespace CampusRx.Exams
 
         void OnLoaded(SaveData data)
         {
-            subject = obj = angle = -1; rerollsLeft = written = 0; offeredSemester = defenceDay = ceremonyDay = -1;
+            topic = null; rerollsLeft = written = 0; offeredSemester = defenceDay = ceremonyDay = -1;
             accepted = graduated = ceremonyRunning = false; thesisGrade = "";
             if (data.flags == null) return;
             foreach (var f in data.flags)
@@ -228,8 +230,7 @@ namespace CampusRx.Exams
                 if (key == "grade") { thesisGrade = val; continue; }
                 if (key == "topic")
                 {
-                    var p = val.Split(':');
-                    if (p.Length == 3 && int.TryParse(p[0], out var s) && int.TryParse(p[1], out var o) && int.TryParse(p[2], out var a)) { subject = s; obj = o; angle = a; }
+                    topic = ThesisTopic.Parse(val);
                     continue;
                 }
                 if (!int.TryParse(val, out int v)) continue;
@@ -252,7 +253,7 @@ namespace CampusRx.Exams
         { session = owner; config = settings; phone = phoneService; save = saveService; exam = examService; view = ceremony; achievements = badges; reputation = rep; }
         public void DebugReset()
         {
-            subject = obj = angle = -1; rerollsLeft = written = 0; offeredSemester = defenceDay = ceremonyDay = -1;
+            topic = null; rerollsLeft = written = 0; offeredSemester = defenceDay = ceremonyDay = -1;
             accepted = graduated = ceremonyRunning = false; thesisGrade = "";
         }
         public void DebugSetWritten(int n) => written = n;

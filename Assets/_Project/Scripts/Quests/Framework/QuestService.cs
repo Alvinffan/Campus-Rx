@@ -124,8 +124,11 @@ namespace CampusRx.Quests
 
         void OnJumped(GameTime from, GameTime to) => OnMinute(to);
 
+        int lastSideOffer = int.MinValue / 2; // game-minute stamp of the last side-quest offer (pacing, not saved)
+
         void OnMinute(GameTime now)
         {
+            int stamp = now.Day * 1440 + now.MinuteOfDay;
             for (int i = 0; i < progress.Count; i++)
             {
                 var p = progress[i];
@@ -133,30 +136,47 @@ namespace CampusRx.Quests
                 var def = defs[p.id];
                 if (!string.IsNullOrEmpty(def.requiresQuestId) && Get(def.requiresQuestId)?.status != QuestStatus.Completed) continue;
                 bool due = now.Day > def.offerDay || (now.Day == def.offerDay && now.MinuteOfDay >= def.offerAt.Minutes);
-                if (due) Offer(p, def);
+                if (!due) continue;
+                if (!def.mainStory)
+                {
+                    // 开局节奏: one side offer at a time, never mid-class / asleep, nothing before the first class on day one.
+                    if (session.IsBusy || HoldFirstDay(now) || (config != null && stamp - lastSideOffer < config.sideOfferGapMinutes)) continue;
+                    lastSideOffer = stamp;
+                }
+                Offer(p, def);
             }
+        }
+
+        bool HoldFirstDay(GameTime now)
+        {
+            if (now.Day != 0 || config == null || now.MinuteOfDay >= config.firstDayHoldUntil.Minutes) return false;
+            return saveService == null || saveService.Attendance.Records.Count == 0;
         }
 
         void Offer(QuestProgress p, QuestDefinition def)
         {
             p.status = QuestStatus.Offered;
             phone.Post(def.phoneThread, def.senderKey, def.offerTextKey);
-            session.Toast("quest.toast.offered", Loc.Get(def.titleKey));
+            // The main story is accepted at once: one toast instead of 新任务 + 已接受.
+            if (def.mainStory) session.Toast("quest.toast.main", Loc.Get(def.titleKey));
+            else session.Toast("quest.toast.offered", Loc.Get(def.titleKey));
             Changed?.Invoke();
-            if (def.mainStory) Accept(def.id);
+            if (def.mainStory) Accept(def.id, silent: true);
         }
 
         // ------------------------------------------------------------------ player actions
 
         /// <summary>Accept an offered quest (phone 任务 app). False if it can't be accepted now.</summary>
-        public bool Accept(string id)
+        public bool Accept(string id) => Accept(id, false);
+
+        bool Accept(string id, bool silent)
         {
             var p = Get(id);
             if (p == null || p.status != QuestStatus.Offered) return false;
             p.status = QuestStatus.Active;
             p.step = 0;
             p.count = 0;
-            session.Toast("quest.toast.accepted", Loc.Get(defs[id].titleKey));
+            if (!silent) session.Toast("quest.toast.accepted", Loc.Get(defs[id].titleKey));
             SyncWorld();
             Changed?.Invoke();
             CheckCollect(p);

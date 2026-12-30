@@ -190,6 +190,15 @@ namespace CampusRx.Editor.Campus
                         sportsCentre, config.shopTowardSports);
                     if (shopPlaced != null) footprints.Add(shopPlaced.footprint);
                 }
+                // 校园驿站: its own booth far north of 二食堂 (config.parcelNearPlace + parcelNorthOffset).
+                var parcelNear = specs.FirstOrDefault(sp => sp.id == config.parcelNearPlace);
+                if (shopPlaced != null)
+                {
+                    Vector2 target = parcelNear != null ? parcelNear.position + new Vector2(0f, config.parcelNorthOffset) : new Vector2(shopPlaced.window.position.x, shopPlaced.window.position.z);
+                    var parcelFp = ShopBuilder.BuildParcelStation(env, shopPlaced, target, footprints, roads.Select(r => (r.pts, r.width)).ToList(),
+                        water.Select(w => w.pts).ToList(), boundary);
+                    if (parcelFp != null) footprints.Add(parcelFp);
+                }
             }
 
             // --- Gates, boundary, trees ---

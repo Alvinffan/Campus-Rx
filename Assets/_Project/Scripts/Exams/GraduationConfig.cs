@@ -19,10 +19,7 @@ namespace CampusRx.Exams
         [Min(1)] public int ceremonyAfterDays = 1;
         public ClockTime ceremonyAt = new ClockTime(10, 0);
 
-        [Header("Thesis topic (随机拼题目: thesis.subject.N × thesis.object.N × thesis.angle.N)")]
-        [Min(1)] public int subjects = 12;
-        [Min(1)] public int objects = 10;
-        [Min(1)] public int angles = 8;
+        [Header("Thesis topic (ThesisTopic: templates thesis.tpl.N + word pools in thesis.csv)")]
         [Tooltip("How many times 换一个 can draw a new topic.")]
         [Min(0)] public int rerolls = 5;
 
