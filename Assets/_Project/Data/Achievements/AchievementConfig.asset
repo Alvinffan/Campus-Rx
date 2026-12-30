@@ -325,3 +325,19 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 5
     secret: 0
+  - id: sprinter
+    titleKey: achievement.sprinter
+    descriptionKey: achievement.sprinter.desc
+    eventId: sports.gold
+    count: 1
+    rewardMoney: 50
+    rewardMood: 8
+    secret: 0
+  - id: medalist
+    titleKey: achievement.medalist
+    descriptionKey: achievement.medalist.desc
+    eventId: sports.medal
+    count: 1
+    rewardMoney: 0
+    rewardMood: 5
+    secret: 0

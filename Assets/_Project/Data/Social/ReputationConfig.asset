@@ -271,6 +271,26 @@ MonoBehaviour:
     groupId: dorm
     delta: -4
     maxPerDay: 0
+  - eventId: sports.race
+    groupId: athletes
+    delta: 4
+    maxPerDay: 0
+  - eventId: sports.medal
+    groupId: athletes
+    delta: 5
+    maxPerDay: 0
+  - eventId: sports.gold
+    groupId: athletes
+    delta: 5
+    maxPerDay: 0
+  - eventId: sports.gold
+    groupId: staff
+    delta: 2
+    maxPerDay: 0
+  - eventId: sports.watch
+    groupId: athletes
+    delta: 2
+    maxPerDay: 2
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

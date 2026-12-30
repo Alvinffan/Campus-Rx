@@ -1600,6 +1600,7 @@ namespace CampusRx.Editor.Automation
                 case "clinic": return RunClinic();
                 case "fees": return RunFees();
                 case "firsthour": return RunFirstHour();
+                case "sports": return RunSportsMeet();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -1731,6 +1732,61 @@ namespace CampusRx.Editor.Automation
             session.ToastRequested -= onToast;
             File.WriteAllText("Temp/EditorBridge/firsthour.txt", log.ToString());
             Debug.Log("[Smoke] first hour log:\n" + log);
+        }
+
+        IEnumerator RunSportsMeet()
+        {
+            var meet = Object.FindAnyObjectByType<CampusRx.Events.SportsMeet>();
+            var view = Object.FindAnyObjectByType<CampusRx.Events.SprintRaceView>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var spots = Resources.FindObjectsOfTypeAll<CampusRx.Events.SportsMeetSpot>().Where(x => x.gameObject.scene.IsValid()).ToArray();
+            Check(meet != null && view != null && phone != null && spots.Length == 2, $"sports meet service, race view and 2 spots present ({spots.Length})");
+            if (meet == null || view == null || phone == null || spots.Length < 2) yield break;
+            Check(meet.ThisSemester, "the first (autumn) semester has a sports meet");
+            int day = meet.MeetDay;
+            // Monday announcement with the sign-up question.
+            session.Clock.SetTime(new GameTime(day - 5, meet.Config.announceAt.Minutes + 2));
+            yield return 0.4f;
+            var ct = phone.Thread(CampusRx.Phone.PhoneThreads.Class);
+            CampusRx.Phone.PhoneMessage ask = null;
+            for (int i = ct.Count - 1; i >= 0 && ask == null; i--) if (ct[i].textKey == "sports.announce") ask = ct[i];
+            Check(ask != null && ask.AwaitingReply, "the monitor asks who runs the 100 m");
+            if (ask != null) phone.Reply(ask, 0);
+            yield return 0.2f;
+            Check(meet.Registered, "replying 我来跑 signs you up");
+            // Meet day, check-in time.
+            session.Clock.SetTime(new GameTime(day, meet.Config.raceFrom.Minutes + 10));
+            yield return 0.5f;
+            var props = GameObject.Find("SportsMeet_Props");
+            Check(meet.IsOn && meet.RaceOpen && props != null && props.activeInHierarchy, "on meet day the ground is dressed and check-in is open");
+            var start = spots.First(x => x.PromptKey == "sports.prompt_race");
+            var point = start.transform.Find("Point");
+            session.TeleportPlayer(point.position, Quaternion.LookRotation(start.transform.position - point.position).eulerAngles.y);
+            yield return 1.5f;
+            yield return Screenshot("sports_start");
+            int money = session.Stats.money;
+            start.Interact(session);
+            yield return 0.2f;
+            Check(view.IsOpen, "checking in opens the 100 m race");
+            view.DebugAutoRun(8f);
+            yield return 6.5f;
+            yield return Screenshot("sports_race");
+            float w = 0f;
+            while (view.IsOpen && w < 40f) { w += 0.25f; yield return 0.25f; }
+            Check(!view.IsOpen && meet.RacedThisMeet && meet.LastRank >= 1 && meet.LastRank <= 8,
+                $"the race finishes: place {meet.LastRank} in {meet.LastTime:0.00} s (money {money} → {session.Stats.money})");
+            Check(meet.LastTime > 9f && meet.LastTime < 20f, "the time is believable");
+            // Cheer from the stand.
+            var stand = spots.First(x => x.PromptKey == "sports.prompt_cheer");
+            var sp = stand.transform.Find("Point");
+            session.TeleportPlayer(sp.position, Quaternion.LookRotation(stand.transform.position - sp.position).eulerAngles.y + 180f);
+            yield return 1.5f;
+            yield return Screenshot("sports_stand");
+            float mood = session.Stats.mood;
+            stand.Interact(session);
+            w = 0f;
+            while (session.IsBusy || w < 1f) { w += 0.25f; yield return 0.25f; if (w > 15f) break; }
+            Check(meet.CheeredToday && session.Stats.mood > mood, $"cheering from the stand lifts the mood ({mood:0} → {session.Stats.mood:0})");
         }
 
         IEnumerator RunClinic()

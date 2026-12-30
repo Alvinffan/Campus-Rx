@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 213e329f2c2014707b2986392c20cbfb, type: 3}
+  m_Name: SportsMeetConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Events.SportsMeetConfig
+  weekOfSemester: 3
+  day: 5
+  start:
+    hour: 8
+    minute: 30
+  end:
+    hour: 16
+    minute: 30
+  semesterParity: 1
+  announceDay: 0
+  announceAt:
+    hour: 12
+    minute: 30
+  reminderAt:
+    hour: 7
+    minute: 40
+  raceFrom:
+    hour: 9
+    minute: 0
+  raceUntil:
+    hour: 11
+    minute: 30
+  impulse: 2.5
+  sameKeyFactor: 0.25
+  decaySeconds: 0.5
+  maxSpeed: 10.5
+  tiredBelowEnergy: 40
+  rivalTimes: {x: 12.4, y: 15.6}
+  lanes: 8
+  falseStartsAllowed: 1
+  raceMinutes: 60
+  energyCost: 8
+  prizeMoney: 640000003c0000001e00000000000000i
+  prizeMood:
+  - 10
+  - 7
+  - 5
+  - 2
+  cheerMinutes: 60
+  cheerMood: 6

@@ -54,6 +54,8 @@ namespace CampusRx.Editor.Campus
                 A("graduate", "graduated", 1, 0, 10f),
                 A("semester_done", "exam.final", 1, 30, 4f),
                 A("caught_cheating", "exam.cheat_caught", 1, 0, 0f, secret: true),
+                A("sprinter", "sports.gold", 1, 50, 8f),
+                A("medalist", "sports.medal", 1, 0, 5f),
             };
             var list = new List<Achievement>(config.achievements ?? new Achievement[0]);
             foreach (var d in defaults)

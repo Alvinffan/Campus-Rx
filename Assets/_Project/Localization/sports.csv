@@ -1,0 +1,42 @@
+key,zh-Hans,en
+# 校运会 (Events/SportsMeet, SprintRaceView)
+place.sports_meet,校运会,Sports meet
+sports.arch,终点 FINISH,FINISH
+sports.announce,"@所有人 本周{0} {1} 校运会在田径场开幕！咱班男子 / 女子 100 米还差一个人，有没有勇士？跑不动的也来看台加油～","@everyone The campus sports meet opens on {0} at {1} on the sports ground! Our class still needs one runner for the 100 m — any heroes? If running's not your thing, come and cheer~"
+sports.reply_run,我来跑 100 米！,I'll run the 100 m!
+sports.reply_cheer,我去当啦啦队,I'll be on the cheer squad
+sports.registered,"太好了！已经帮你报名了。比赛当天 {0}–{1} 去起跑线检录，记得穿运动鞋！","Brilliant! You're signed up. On the day, check in at the start line between {0} and {1} — wear trainers!"
+sports.declined,好嘞，看台见！记得带上嗓子～,"OK, see you in the stand! Bring your voice~"
+sports.remind_runner,"今天校运会！{0} 开幕，100 米检录时间 {1}–{2}，在田径场起跑线，加油！","Sports meet today! Opens at {0}; 100 m check-in {1}–{2} at the start line. Go go go!"
+sports.remind,"今天校运会，{0} 开幕，有空来田径场看台给咱班加油！","Sports meet today from {0} — come to the stand and cheer for our class!"
+sports.prompt_race,检录：100 米决赛,Check in: 100 m final
+sports.prompt_cheer,看台加油,Cheer from the stand
+sports.not_registered,你没报名 100 米……去看台加油吧,You didn't sign up for the 100 m… go cheer from the stand
+sports.raced_already,你已经跑过了，去看台歇会儿吧,You've already run — have a rest in the stand
+sports.cheered_already,嗓子已经喊哑了……,Your voice is already gone…
+sports.cheered,在看台喊了 {0} 分钟加油，嗓子哑了，但很开心！,"Cheered from the stand for {0} minutes — hoarse, but happy!"
+sports.race.title,校运会 · 100 米决赛,Sports Meet · 100 m Final
+sports.race.title#f,校运会 · 女子 100 米决赛,Sports Meet · Women's 100 m Final
+sports.race.marks,各就位……,On your marks…
+sports.race.set,预备……,Set…
+sports.race.go,跑！,GO!
+sports.race.false_start,抢跑！再来一次（再抢跑就取消资格）,False start! Once more (another one and you're out)
+sports.race.hint,交替按 A / D（← / →，手柄 LB / RB）冲刺！听到「跑」再按,"Alternate A / D (← / →, LB / RB) to sprint! Wait for ""GO"""
+sports.race.you,你,You
+sports.race.result,第 {0} 名 · {1} 秒 · {2},Place {0} · {1} s · {2}
+sports.race.dq,两次抢跑，取消比赛资格……,"Two false starts — disqualified…"
+sports.race.close,Enter 领奖 / 离开,Enter: collect / leave
+sports.medal.1,金牌！,Gold!
+sports.medal.2,银牌！,Silver!
+sports.medal.3,铜牌！,Bronze!
+sports.medal.4,重在参与,It's the taking part that counts
+sports.toast_medal,100 米第 {0} 名（{1} 秒）—— {2},100 m: place {0} ({1} s) — {2}
+sports.toast_done,100 米第 {0} 名（{1} 秒），下次再接再厉！,"100 m: place {0} ({1} s). Next time!"
+sports.toast_dq,抢跑犯规，被取消资格了……,"False start — disqualified…"
+sports.result_medal,"恭喜！你 100 米跑了第 {0} 名（{1} 秒），{2} 给班级争光了！","Congratulations! Place {0} in the 100 m ({1} s) — {2} You did the class proud!"
+sports.result,"100 米第 {0} 名（{1} 秒），辛苦了！重在参与～","Place {0} in the 100 m ({1} s) — well run! It's the taking part that counts~"
+sports.result_dq,没事没事，抢跑的人多了去了，明年再来！,"Don't worry, loads of people false-start. Next year!"
+achievement.sprinter,百米飞人,Lightning Legs
+achievement.sprinter.desc,在校运会 100 米拿到金牌,Win gold in the sports-meet 100 m
+achievement.medalist,站上领奖台,On the Podium
+achievement.medalist.desc,在校运会拿到一块奖牌,Win a medal at the sports meet
