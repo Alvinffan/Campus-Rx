@@ -146,9 +146,26 @@ namespace CampusRx.Interactions
             }
             else
             {
-                session.ModifyStats(money: -dish.price, energy: dish.energy, mood: dish.mood);
                 bool justUnlocked = menu.hiddenUnlockMeals > 0 && MealsAt(canteenId) == menu.hiddenUnlockMeals && HasHidden();
-                QueueToast(justUnlocked ? "canteen.ate_unlocked" : "toast.ate", Loc.Get(dish.nameKey), dish.price);
+                float roll = Random.value;
+                int variant = Random.Range(0, Mathf.Max(1, menu.textVariants));
+                if (!justUnlocked && roll < menu.shakeChance)
+                {
+                    session.ModifyStats(money: -dish.price, energy: dish.energy, mood: dish.mood + menu.shakeMood);
+                    QueueToast("canteen.shake." + variant, Loc.Get(dish.nameKey), dish.price);
+                    CampusRx.Quests.QuestEvents.Raise("canteen.shake");
+                }
+                else if (!justUnlocked && roll < menu.shakeChance + menu.extraChance)
+                {
+                    session.ModifyStats(money: -dish.price, energy: dish.energy + menu.extraEnergy, mood: dish.mood + menu.extraMood);
+                    QueueToast("canteen.extra." + variant, Loc.Get(dish.nameKey), dish.price);
+                    CampusRx.Quests.QuestEvents.Raise("canteen.extra");
+                }
+                else
+                {
+                    session.ModifyStats(money: -dish.price, energy: dish.energy, mood: dish.mood);
+                    QueueToast(justUnlocked ? "canteen.ate_unlocked" : "toast.ate", Loc.Get(dish.nameKey), dish.price);
+                }
             }
             CampusRx.Quests.QuestEvents.Raise("canteen.eat");
         }

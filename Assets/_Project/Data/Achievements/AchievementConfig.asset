@@ -429,3 +429,11 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 5
     secret: 0
+  - id: auntie_fav
+    titleKey: achievement.auntie_fav
+    descriptionKey: achievement.auntie_fav.desc
+    eventId: canteen.extra
+    count: 3
+    rewardMoney: 0
+    rewardMood: 4
+    secret: 0

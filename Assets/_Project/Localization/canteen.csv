@@ -52,3 +52,11 @@ canteen.queue_left,你离开了队伍,You left the line
 canteen.queue_your_turn,轮到你了！,Your turn!
 canteen.queue_caught,"后面的同学：「同学，排队啊！」大家都看着你……（人情值、心情下降）","Someone behind: “Hey, there's a line!” Everyone's staring… (favor and mood down)"
 canteen.queue_cut_ok,趁阿姨没注意，你挤到了窗口前……下次还是排队吧,"The server didn't notice and you squeezed in… better queue next time"
+canteen.shake.0,吃了{0}（¥{1}）。阿姨打菜时手一抖，三块肉掉回了盆里……,Ate {0} (¥{1}). The auntie's ladle wobbled and three pieces of meat fell back into the tray…
+canteen.shake.1,吃了{0}（¥{1}）。阿姨熟练地抖了抖勺子，满满一勺变成了半勺。,Ate {0} (¥{1}). A practised shake of the ladle turned a full scoop into half.
+canteen.shake.2,吃了{0}（¥{1}）。你眼睁睁看着阿姨把勺子里的肉抖得只剩土豆。,Ate {0} (¥{1}). You watched the auntie shake the ladle until only potatoes were left.
+canteen.extra.0,吃了{0}（¥{1}）。阿姨看了你一眼：「多吃点，看你瘦的。」又多打了一勺！,"Ate {0} (¥{1}). The auntie looks at you: ""Eat more, you're too thin."" An extra scoop!"
+canteen.extra.1,吃了{0}（¥{1}）。今天阿姨的手稳如泰山，还给你多加了一勺！,"Ate {0} (¥{1}). The auntie's hand was rock-steady today, and she gave you an extra scoop!"
+canteen.extra.2,吃了{0}（¥{1}）。最后一份了，阿姨把盆底的肉全刮给了你。,Ate {0} (¥{1}). Last portion of the day: the auntie scraped all the meat from the bottom of the tray for you.
+achievement.auntie_fav,阿姨的偏爱,The Auntie's Favourite
+achievement.auntie_fav.desc,打饭时被食堂阿姨多给了3次,Get an extra scoop from the canteen auntie 3 times

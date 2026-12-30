@@ -43,6 +43,17 @@ namespace CampusRx.Interactions
         [Tooltip("Energy is multiplied by this (you still ate something).")]
         [Range(0f, 1f)] public float darkEnergyFactor = 0.6f;
 
+        [Header("阿姨手抖 / 多给一勺 (just for fun)")]
+        [Tooltip("Chance the serving auntie's hand shakes and half the meat falls back (mood change below).")]
+        [Range(0f, 1f)] public float shakeChance = 0.12f;
+        public float shakeMood = -1f;
+        [Tooltip("Chance she gives you an extra scoop.")]
+        [Range(0f, 1f)] public float extraChance = 0.06f;
+        public float extraMood = 2f;
+        public float extraEnergy = 5f;
+        [Tooltip("Text variants: canteen.shake.0.. / canteen.extra.0.. ({0} = dish).")]
+        [Min(1)] public int textVariants = 3;
+
         [Header("Menu look")]
         public Vector2 panelSize = new Vector2(720f, 700f);
         [Min(8)] public int titleFontSize = 36;
