@@ -867,6 +867,30 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>The city outside the wall: metro station with the train in, the viaduct, a high view → outer_*.png.</summary>
+        public static void OuterCity()
+        {
+            var st = GameObject.Find("MetroStation");
+            if (st == null) { Debug.LogWarning("[Campus Rx] No MetroStation."); return; }
+            var train = Object.FindAnyObjectByType<CampusRx.Core.MetroTrain>(FindObjectsInactive.Include);
+            if (train != null) train.DebugArrive();
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 55f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 2500f;
+                PreviewKit.InitSigns();
+                var p = st.transform.position;
+                var toCampus = new Vector3(-p.x, 0f, -p.z).normalized;
+                Shoot(cam, p + toCampus * 45f + Vector3.up * 6f, p + Vector3.up * 8f, "outer_station.png");
+                Shoot(cam, p + toCampus * 45f + st.transform.forward * 50f + Vector3.up * 2f, p + st.transform.forward * -20f + Vector3.up * 9f, "outer_viaduct.png");
+                Shoot(cam, toCampus * -10f + Vector3.up * 60f, p + Vector3.up * 5f, "outer_from_campus.png");
+                Shoot(cam, Vector3.up * 1100f + Vector3.back * 1f, Vector3.zero, "outer_top.png");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>解溪河 outside the west wall: three views from inside the campus towards the river → river_&lt;n&gt;.png.</summary>
         public static void River()
         {

@@ -21,6 +21,9 @@ namespace CampusRx.Editor.Campus
         public OsmArea[] areas;
         public OsmGate[] gates;
         public OsmRiver[] rivers;
+        public OsmRoad[] outerRoads;
+        public OsmRail[] rails;
+        public OsmStation[] stations;
 
         public static List<Vector2> Points(float[] flat)
         {
@@ -36,5 +39,7 @@ namespace CampusRx.Editor.Campus
     [Serializable] public sealed class OsmPolygon { public string name; public float[] pts; }
     [Serializable] public sealed class OsmArea { public string kind; public float[] pts; }
     [Serializable] public sealed class OsmRiver { public string name; public float width; public float[] pts; }
+    [Serializable] public sealed class OsmRail { public string kind, name; public int layer; public float[] pts; }
+    [Serializable] public sealed class OsmStation { public string name; public float x, y; }
     [Serializable] public sealed class OsmGate { public string name, kind; public float x, y; }
 }

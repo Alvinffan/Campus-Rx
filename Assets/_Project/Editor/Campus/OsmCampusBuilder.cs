@@ -224,7 +224,8 @@ namespace CampusRx.Editor.Campus
             var gateRoot = BuildGates(env, data, boundary, roads, mats, ps);
             gameplay.gateRoot = gateRoot;
             BuildBoundary(env, boundary, config, data.gates.Select(g => new Vector2(g.x, g.y) * ps).ToList());
-            SurroundingsBuilder.Build(env, groundMin, groundMax, meshes);
+            var outerClear = OuterCityBuilder.Build(env, data, null, ps, meshes); // streets, metro viaduct + station outside the wall
+            SurroundingsBuilder.Build(env, groundMin, groundMax, meshes, outerClear);
             var propDoors = specs.Select(sp => new StreetPropsBuilder.Door
             {
                 position = sp.position + new Vector2(Mathf.Sin(sp.yaw * Mathf.Deg2Rad), Mathf.Cos(sp.yaw * Mathf.Deg2Rad)) * (sp.size.y * 0.5f),
@@ -249,6 +250,7 @@ namespace CampusRx.Editor.Campus
             if (sportsFootprints.Count > 0) mapSketch.track = sportsFootprints[0];
             MapPainter.Pending = mapSketch;
             var systems = CampusGameplayBuilder.Build(gameplay);
+            foreach (var train in env.GetComponentsInChildren<CampusRx.Core.MetroTrain>(true)) { GreyboxKit.SetRef(train, "session", systems.session); EditorUtility.SetDirty(train); }
             CampusStage2Content.Build(gameplay, systems);
             PhoneSetup.Build(gameplay, systems);
             DeliverySetup.Build(gameplay, systems);

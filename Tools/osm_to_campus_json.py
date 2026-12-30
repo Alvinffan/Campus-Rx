@@ -140,6 +140,39 @@ for rname in ['解溪河']:
         elif run: break
     if len(run) > 1: out.setdefault('rivers', []).append({'name': rname, 'width': 20, 'pts': flat(run)})
 
+# The city outside the wall (seen over the fence, no gameplay): streets, the elevated metro / rail lines and the
+# metro station, kept while within OUTER_REACH metres of the campus bounding box and outside the campus.
+OUTER_REACH = 1000
+OUTER_ROADS = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street'}
+ox0, ox1 = min(p[0] for p in boundary) - OUTER_REACH, max(p[0] for p in boundary) + OUTER_REACH
+oy0, oy1 = min(p[1] for p in boundary) - OUTER_REACH, max(p[1] for p in boundary) + OUTER_REACH
+def outer_runs(pts):
+    run = []
+    for a, b in zip(pts, pts[1:]):
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        if ox0 <= m[0] <= ox1 and oy0 <= m[1] <= oy1 and not inside(*m):
+            if not run: run = [a]
+            run.append(b)
+        else:
+            if len(run) > 1: yield run
+            run = []
+    if len(run) > 1: yield run
+out['outerRoads'], out['rails'], out['stations'] = [], [], []
+for wid, w in sorted(ways.items()):
+    t = tags(w); pts = [xy(nodes[r]) for r in refs(w)]
+    if len(pts) < 2: continue
+    elevated = t.get('bridge', '') not in ('', 'no') or t.get('layer', '0') not in ('', '0') and t.get('tunnel', '') in ('', 'no')
+    if t.get('highway') in OUTER_ROADS:
+        for run in outer_runs(pts):
+            out['outerRoads'].append({'type': t['highway'], 'name': t.get('name', ''), 'bridge': t.get('bridge', '') not in ('', 'no'), 'pts': flat(run)})
+    elif t.get('railway') in ('subway', 'rail') and elevated:
+        for run in outer_runs(pts):
+            out['rails'].append({'kind': t['railway'], 'name': t.get('name', ''), 'layer': int(t.get('layer', '1')) if t.get('layer', '1').lstrip('-').isdigit() else 1, 'pts': flat(run)})
+for nid, t in node_tags.items():
+    if t.get('railway') == 'station' and t.get('station', 'subway') in ('subway', '') or t.get('railway') == 'station' and 'subway' in t.get('network', '') + t.get('station', ''):
+        x, y = xy(nodes[nid])
+        if ox0 <= x <= ox1 and oy0 <= y <= oy1: out['stations'].append({'name': t.get('name', ''), 'x': round(x, 2), 'y': round(y, 2)})
+
 # Buildings missing from OSM, placed from Reference/完整地图.jpg (affine fit of 7 labelled buildings, ~15 m error).
 SYNTHETIC = [  # name, centre x, y, width (east), depth (north), levels
     ('药学院实验楼', -268.0, 452.0, 78.0, 52.0, 6),
@@ -156,5 +189,6 @@ json.dump(out, open(DST, 'w', encoding='utf-8'), ensure_ascii=False, separators=
 print(f"{DST}: {len(out['buildings'])} buildings, {len(out['roads'])} roads "
       f"({sum(r['bridge'] for r in out['roads'])} bridges), {len(out['water'])} water, {len(out['areas'])} areas, "
       f"{len(out['gates'])} gates")
+print(f"  outside: {len(out['outerRoads'])} streets, {len(out['rails'])} elevated rail runs, stations {[st['name'] for st in out['stations']]}")
 for r in out.get('rivers', []): print('  river', r['name'], len(r['pts']) // 2, r['pts'][:2], r['pts'][-2:])
 for w in out['water']: print('  water', w['name'] or '-', len(w['pts']) // 2, [round(v) for v in centroid(unflat(w['pts']))])

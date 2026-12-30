@@ -24,8 +24,17 @@ namespace CampusRx.Editor.Campus
         // Glass area of one T_Facade_Window3 tile (see NightWindowsBuilder.GlassByTexture).
         static readonly Vector2 GlassMin = new Vector2(15f / 64f, 20f / 64f), GlassMax = new Vector2(50f / 64f, 53f / 64f);
 
-        public static void Build(Transform env, Vector2 groundMin, Vector2 groundMax, List<Mesh> meshes)
+        public static void Build(Transform env, Vector2 groundMin, Vector2 groundMax, List<Mesh> meshes,
+            List<(Vector2 a, Vector2 b, float half)> keepClear = null)
         {
+            // Streets / viaducts outside the wall (OuterCityBuilder): no trees or towers on them.
+            bool Blocked(Vector2 p, float r)
+            {
+                if (keepClear == null) return false;
+                foreach (var s in keepClear)
+                    if (PolygonUtil.DistanceToSegment(p, s.a, s.b) < s.half + r) return true;
+                return false;
+            }
             var root = new GameObject("Surroundings").transform;
             root.SetParent(env, false);
             var rng = new System.Random(Seed);
@@ -60,6 +69,7 @@ namespace CampusRx.Editor.Campus
                 float n = Mathf.PerlinNoise(p.x * 0.018f + off, p.y * 0.018f + off);
                 if (n < 0.42f) continue;
                 float r = Mathf.Lerp(2.8f, 5.5f, (float)rng.NextDouble());
+                if (Blocked(p, r)) continue;
                 if (rng.NextDouble() < 0.18)
                     trees.AddCone(new Vector3(p.x, 1.2f, p.y), r * 0.75f, r * 3.2f, (float)rng.NextDouble() * 360f, 7);
                 else
@@ -111,6 +121,7 @@ namespace CampusRx.Editor.Campus
                         var flat = new Vector2(pos.x, pos.z);
                         if (flat.x > groundMin.x - TowerInner * 0.6f && flat.x < groundMax.x + TowerInner * 0.6f
                             && flat.y > groundMin.y - TowerInner * 0.6f && flat.y < groundMax.y + TowerInner * 0.6f) continue;
+                        if (Blocked(flat, slab ? 22f : 14f)) continue;
                         int bays = slab ? 8 + rng.Next(3) : 5;
                         int depthBays = slab ? 4 : 5;
                         int floors = floorsBase + rng.Next(-2, 5);
