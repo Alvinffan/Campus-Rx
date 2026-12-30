@@ -124,6 +124,9 @@ namespace CampusRx.Quests
 
         void OnJumped(GameTime from, GameTime to) => OnMinute(to);
 
+        /// <summary>Tests (full playtest): offer side quests as soon as they are due, no pacing.</summary>
+        public bool DebugNoPacing { get; set; }
+
         int lastSideOffer = int.MinValue / 2; // game-minute stamp of the last side-quest offer (pacing, not saved)
 
         void OnMinute(GameTime now)
@@ -137,7 +140,7 @@ namespace CampusRx.Quests
                 if (!string.IsNullOrEmpty(def.requiresQuestId) && Get(def.requiresQuestId)?.status != QuestStatus.Completed) continue;
                 bool due = now.Day > def.offerDay || (now.Day == def.offerDay && now.MinuteOfDay >= def.offerAt.Minutes);
                 if (!due) continue;
-                if (!def.mainStory)
+                if (!def.mainStory && !DebugNoPacing)
                 {
                     // 开局节奏: one side offer at a time, never mid-class / asleep, nothing before the first class on day one.
                     if (session.IsBusy || HoldFirstDay(now) || (config != null && stamp - lastSideOffer < config.sideOfferGapMinutes)) continue;

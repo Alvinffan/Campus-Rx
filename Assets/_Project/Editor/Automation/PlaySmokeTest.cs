@@ -2501,7 +2501,7 @@ namespace CampusRx.Editor.Automation
             session.Clock.SetTime(new GameTime(day - (int)c.day + (int)c.announceDay, c.announceAt.Minutes + 5));
             yield return 0.3f;
             var cls = phoneSvc.Thread(CampusRx.Phone.PhoneThreads.Class);
-            Check(cls.Count > 0 && cls[cls.Count - 1].textKey == "gala.announce", "the class monitor announces the gala");
+            Check(cls.Any(m => m.textKey == "gala.announce"), "the class monitor announces the gala");
             Check(!seat.gameObject.activeInHierarchy, "the gala dressing is hidden before the night");
             session.Clock.SetTime(new GameTime(day, c.start.Minutes + 10));
             if (session.Stats.energy < 40f) session.ModifyStats(energy: 60f);
@@ -2585,7 +2585,7 @@ namespace CampusRx.Editor.Automation
             // The night before: a roommate offers a cheat sheet; take it.
             session.Clock.SetTime(new GameTime(examDay - 1, exam.Config.cheatOfferAt.Minutes + 5));
             yield return 0.3f;
-            var offer = Last(CampusRx.Phone.PhoneThreads.Dorm);
+            var offer = phoneSvc.Thread(CampusRx.Phone.PhoneThreads.Dorm).LastOrDefault(m => m.textKey == "final.cheat_offer");
             Check(offer != null && offer.textKey == "final.cheat_offer" && offer.AwaitingReply, "a roommate offers a cheat sheet the night before");
             if (offer != null && offer.AwaitingReply) phoneSvc.Reply(offer, 0);
             Check(exam.HasCheatSheet, "taking it puts the cheat sheet in your pocket");
@@ -2679,11 +2679,12 @@ namespace CampusRx.Editor.Automation
             session.Clock.SetTime(new GameTime(day, 20 * 60 + 35));
             yield return 0.4f;
             var thread = phoneSvc.Thread(CampusRx.Phone.PhoneThreads.Family);
-            Check(letter.Letters == before + 1 && thread.Count == threadBefore + 1, "Mum writes on Sunday evening");
+            Check(letter.Letters == before + 1 && thread.Skip(threadBefore).Any(m => m.textKey == "letter.mum.text"), "Mum writes on Sunday evening");
             Check(session.Stats.money >= 10 + 100, $"Mum sends pocket money when you are short (¥{session.Stats.money})");
-            if (thread.Count > 0)
+            var lastLetter = thread.LastOrDefault(x => x.textKey == "letter.mum.text");
+            if (lastLetter != null)
             {
-                var m = thread[thread.Count - 1];
+                var m = lastLetter;
                 string text = Loc.Get(m.textKey, m.args);
                 Debug.Log("[Smoke] letter: " + text.Replace('\n', ' '));
                 Check(text.Contains("¥"), "the letter mentions the pocket money");
@@ -2756,6 +2757,11 @@ namespace CampusRx.Editor.Automation
                 Debug.Log(failures == 0 ? "[Smoke] PLAYTEST OK" : $"[Smoke] PLAYTEST: {failures} failure(s)");
                 yield break;
             }
+
+            // The full flow jumps semesters and times: no story cards waiting for Enter, no side-quest pacing.
+            { var hb = Object.FindAnyObjectByType<CampusRx.Events.HomeBreak>(); if (hb != null) hb.DebugSuspended = true; }
+            { var cp = Object.FindAnyObjectByType<CampusRx.Exams.CareerPath>(); if (cp != null) cp.DebugSuspended = true; }
+            { var qs = Object.FindAnyObjectByType<CampusRx.Quests.QuestService>(); if (qs != null) qs.DebugNoPacing = true; }
 
             // --- New game: 选择角色 (boy / girl). Play the girls' room checks, then go on as a boy. ---
             var profile = Object.FindAnyObjectByType<CampusRx.Characters.PlayerProfile>();

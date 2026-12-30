@@ -43,6 +43,8 @@ namespace CampusRx.Exams
         public int ExamScore => examScore;
         public int InterviewScore => interviewScore;
         public bool IsRunning => running;
+        /// <summary>Tests (full playtest): no 考研 / 求职 cards (they wait for Enter).</summary>
+        public bool DebugSuspended { get; set; }
         public HomeBreakView View => view;
         public int Studied => studied;
 
@@ -75,7 +77,7 @@ namespace CampusRx.Exams
 
         void Update()
         {
-            if (running || session == null || session.Clock == null || config == null || exam == null || phone == null) return;
+            if (DebugSuspended || running || session == null || session.Clock == null || config == null || exam == null || phone == null) return;
             var now = session.Clock.Now;
             int sem = Sem;
 

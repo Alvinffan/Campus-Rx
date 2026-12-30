@@ -35,6 +35,8 @@ namespace CampusRx.Events
         System.Random rng;
 
         public bool IsRunning => running;
+        /// <summary>Tests (full playtest): no break cards (they wait for Enter).</summary>
+        public bool DebugSuspended { get; set; }
         public bool IsWinter => winter;
         public int CardIndex => cardIndex;
         public int CardCount => cards != null ? cards.Length : 0;
@@ -58,6 +60,7 @@ namespace CampusRx.Events
         {
             if (running || session == null || session.Clock == null || config == null || exam == null || view == null) return;
             int sem = exam.Semester;
+            if (DebugSuspended) { doneSemester = sem; return; }
             if (doneSemester < 0) { doneSemester = sem; return; } // first frame / old save: no break for semesters already started
             if (sem <= doneSemester) { pendingSince = -1; return; }
             var now = session.Clock.Now;
