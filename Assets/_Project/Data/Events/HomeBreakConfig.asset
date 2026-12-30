@@ -1,0 +1,222 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 920eee0cdf104417b8682ef9de08fbaa, type: 3}
+  m_Name: HomeBreakConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Events.HomeBreakConfig
+  startDelayMinutes: 90
+  returnAt:
+    hour: 18
+    minute: 0
+  returnSenderKey: phone.sender.roommate1
+  winter:
+  - id: ticket
+    variants: 1
+    options:
+    - id: night
+      money: -120
+      moneyMax: 0
+      mood: 2
+      energy: -15
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+    - id: stand
+      money: -50
+      moneyMax: 0
+      mood: -3
+      energy: -25
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+    - id: carpool
+      money: -80
+      moneyMax: 0
+      mood: 1
+      energy: -10
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+  - id: arrive
+    variants: 3
+    options:
+    - id: eat
+      money: 0
+      moneyMax: 0
+      mood: 5
+      energy: 30
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+  - id: relatives
+    variants: 3
+    options:
+    - id: honest
+      money: 0
+      moneyMax: 0
+      mood: -1
+      energy: 0
+      keepHalf: 0
+      goodGrades: A
+      goodMoney: 100
+      goodMood: 5
+    - id: pharmacist
+      money: 0
+      moneyMax: 0
+      mood: -1
+      energy: -5
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+    - id: lecture
+      money: 0
+      moneyMax: 0
+      mood: 3
+      energy: 0
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+  - id: hongbao
+    variants: 1
+    options:
+    - id: collect
+      money: 300
+      moneyMax: 700
+      mood: 4
+      energy: -5
+      keepHalf: 1
+      goodGrades: AB
+      goodMoney: 100
+      goodMood: 0
+  - id: reunion
+    variants: 1
+    options:
+    - id: party
+      money: -60
+      moneyMax: 0
+      mood: 5
+      energy: -10
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+    - id: sleep
+      money: 0
+      moneyMax: 0
+      mood: 2
+      energy: 30
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+    - id: tutor
+      money: 80
+      moneyMax: 0
+      mood: -2
+      energy: -10
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+  - id: leave
+    variants: 2
+    options:
+    - id: go
+      money: 0
+      moneyMax: 0
+      mood: 3
+      energy: 0
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+  summer:
+  - id: summer_go
+    variants: 1
+    options:
+    - id: go
+      money: -100
+      moneyMax: 0
+      mood: 2
+      energy: -10
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+  - id: summer_plan
+    variants: 1
+    options:
+    - id: pharmacy
+      money: 400
+      moneyMax: 0
+      mood: -2
+      energy: -20
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+    - id: rest
+      money: 0
+      moneyMax: 0
+      mood: 8
+      energy: 40
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+    - id: trip
+      money: -300
+      moneyMax: 0
+      mood: 10
+      energy: -10
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+  - id: medbox
+    variants: 1
+    options:
+    - id: sort
+      money: 0
+      moneyMax: 0
+      mood: 3
+      energy: 0
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+    - id: ignore
+      money: 0
+      moneyMax: 0
+      mood: 0
+      energy: 10
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+  - id: summer_back
+    variants: 2
+    options:
+    - id: go
+      money: 0
+      moneyMax: 0
+      mood: 4
+      energy: 0
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0

@@ -1601,6 +1601,7 @@ namespace CampusRx.Editor.Automation
                 case "fees": return RunFees();
                 case "firsthour": return RunFirstHour();
                 case "sports": return RunSportsMeet();
+                case "homebreak": return RunHomeBreak();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -1787,6 +1788,55 @@ namespace CampusRx.Editor.Automation
             w = 0f;
             while (session.IsBusy || w < 1f) { w += 0.25f; yield return 0.25f; if (w > 15f) break; }
             Check(meet.CheeredToday && session.Stats.mood > mood, $"cheering from the stand lifts the mood ({mood:0} → {session.Stats.mood:0})");
+        }
+
+        IEnumerator RunHomeBreak()
+        {
+            var home = Object.FindAnyObjectByType<CampusRx.Events.HomeBreak>();
+            var exam = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            Check(home != null && home.View != null && exam != null && phone != null, "home break service, view, final exam and phone present");
+            if (home == null || home.View == null || exam == null || phone == null) yield break;
+            int sem = exam.Semester;
+            yield return 0.3f;
+            Check(!home.IsRunning, "no break while the first semester is on");
+            for (int pass = 0; pass < 2; pass++)
+            {
+                // The semester's report card has just come in (as Grade() would do).
+                exam.DebugSetSemester(sem + 1 + pass);
+                yield return 0.3f;
+                var t0 = session.Clock.Now;
+                session.Clock.SetTime(t0.AddMinutes(100));
+                float w = 0f;
+                while (!home.IsRunning && w < 5f) { w += 0.25f; yield return 0.25f; }
+                bool winter = pass == 0;
+                Check(home.IsRunning && home.IsWinter == winter, $"the {(winter ? "winter" : "summer")} break starts after the report card");
+                if (!home.IsRunning) break;
+                Check(session.IsBusy && session.Clock.Paused, "the clock is paused while home");
+                int money = session.Stats.money;
+                var dorm = phone.Thread(CampusRx.Phone.PhoneThreads.Dorm);
+                int dormBefore = dorm.Count;
+                int cards = home.CardCount, shown = 0;
+                while (home.IsRunning && shown < 20)
+                {
+                    yield return 0.5f;
+                    if (shown < 3 || home.CardIndex >= cards) yield return Screenshot($"home_{(winter ? "w" : "s")}{shown}");
+                    int n = home.View.OptionCount;
+                    home.View.DebugChoose(n > 1 ? shown % n : 0);
+                    yield return 0.5f;
+                    if (shown == 2) yield return Screenshot($"home_{(winter ? "w" : "s")}{shown}_result");
+                    home.View.DebugContinue();
+                    shown++;
+                }
+                yield return 0.5f;
+                Check(!home.IsRunning && !session.IsBusy && !session.Clock.Paused && !home.View.IsShowing, $"the break ends after {shown} pages ({cards} cards + summary)");
+                Check(session.Clock.Now.TotalMinutes > t0.TotalMinutes + 100, "back on campus later on");
+                Check(money != session.Stats.money, $"the break changes your money ({money} → {session.Stats.money})");
+                Check(dorm.Count > dormBefore, "the roommates post in the dorm chat when back");
+            }
+            exam.DebugSetSemester(sem);
+            yield return 0.3f;
+            Check(!home.IsRunning, "no break when the semester goes back");
         }
 
         IEnumerator RunClinic()

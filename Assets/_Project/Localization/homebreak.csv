@@ -1,0 +1,85 @@
+key,zh-Hans,en
+# 寒假 / 暑假回家 (Events/HomeBreak, HomeBreakView)
+home.glyph.winter,福,福
+home.glyph.summer,夏,夏
+home.header.winter,寒假 · {0} / {1},Winter break · {0} / {1}
+home.header.summer,暑假 · {0} / {1},Summer break · {0} / {1}
+home.header.winter_end,寒假 · 完,Winter break · The end
+home.header.summer_end,暑假 · 完,Summer break · The end
+home.hint_choose,↑↓ 选择 · Enter 确定,↑↓ choose · Enter confirm
+home.hint_continue,Enter 继续,Enter to continue
+home.ticket.title,春运抢票,Holiday train tickets
+home.ticket.text,第{1}学期结束了。12306开售的那一刻，整个宿舍都在疯狂刷新，对床的手指已经按出了残影。,"Semester {1} is over. The moment train tickets go on sale, the whole dorm is refreshing like mad. Your roommate's finger is a blur."
+home.ticket.night,凌晨蹲点抢高铁（¥120）,Stay up and grab a high-speed seat (¥120)
+home.ticket.night.result,抢到了！二等座，靠窗。代价是第二天在候车室睡着，差点误车。花了¥{0}。,"Got one! Second class, window seat. The price: you fell asleep in the waiting room and nearly missed the train. Spent ¥{0}."
+home.ticket.stand,买站票坐绿皮车（¥50）,Standing ticket on the slow train (¥50)
+home.ticket.stand.result,站了11个小时，认识了一位卖瓜子的大爷，他已经把你当成亲孙子了。腿不是自己的了。花了¥{0}。,"Eleven hours standing. You befriended an old man selling sunflower seeds, who now treats you like a grandchild. Your legs are no longer yours. Spent ¥{0}."
+home.ticket.carpool,和老乡拼车回家（¥80）,Carpool with students from your hometown (¥80)
+home.ticket.carpool.result,司机师傅一路讲了五个小时的人生道理，下车时你感觉自己已经活明白了。花了¥{0}。,"The driver shared five hours of life wisdom. By the time you got out, you felt you had life figured out. Spent ¥{0}."
+home.arrive.title,到家了,Home at last
+home.arrive.text.0,推开门，满屋子都是红烧肉的味道。妈妈上下打量了你一圈：「瘦了。」（其实你胖了3斤。）,"You open the door to the smell of braised pork. Mum looks you up and down: ""You've lost weight."" (You've gained three pounds.)"
+home.arrive.text.1,家里的狗冲过来围着你转了十圈，然后开始闻你的行李箱：里面有二食堂打包的盐水鸭。,"The dog races round you ten times, then starts sniffing your suitcase: there's salted duck from Canteen 2 in there."
+home.arrive.text.2,你的房间还是走之前的样子，只是床上多了三床新被子。妈妈说「南方冷，你们宿舍没暖气」。,"Your room is just as you left it, plus three new quilts on the bed. Mum says, ""The south is cold and your dorm has no heating."""
+home.arrive.eat,开饭！,Dinner!
+home.arrive.eat.result,吃了三碗饭，体力恢复了不少。,"Three bowls of rice later, you feel much better."
+home.relatives.title,年夜饭 · 七大姑八大姨,New Year's Eve dinner · The relatives
+home.relatives.text.0,二姨夹了块鱼放到你碗里：「在大学学的什么呀？期末考得怎么样？」全桌安静了。,"Second Aunt puts a piece of fish in your bowl: ""So what are you studying? How did your finals go?"" The whole table goes quiet."
+home.relatives.text.1,表姐刚讲完她的年终奖，所有人的目光转向了你：「你呢？成绩怎么样？」,"Your cousin has just finished talking about her year-end bonus. Every eye turns to you: ""And you? How are your grades?"""
+home.relatives.text.2,大舅端着酒杯：「学药好啊！以后舅舅的药就找你了。对了，考试考得咋样？」,"Eldest Uncle raises his glass: ""Pharmacy, good choice! You can sort out my medicine from now on. So, how were the exams?"""
+home.relatives.honest,如实汇报：这学期总评{0},Tell the truth: this semester's grade was {0}
+home.relatives.honest.result,二姨：「没事没事，我家表哥当年也……」接下来四十分钟都是表哥的故事。,"Second Aunt: ""Never mind, your cousin was just the same…"" The next forty minutes are all about your cousin."
+home.relatives.honest.result_good,全桌鼓掌！大舅当场掏出一个红包：「拿着，买书！」收到¥{0}。,"The whole table applauds! Eldest Uncle produces a red envelope on the spot: ""Here, buy some books!"" You receive ¥{0}."
+home.relatives.pharmacist,「我学药的，以后你们的药我来配」,"""I study pharmacy, so leave your medicine to me"""
+home.relatives.pharmacist.result,三舅立刻掏出手机给你看他的体检报告。你被迫解读了半个小时化验单，饭都凉了。,Third Uncle immediately shows you his health check report on his phone. You spend half an hour reading blood test results while your food goes cold.
+home.relatives.lecture,讲一段药理学小知识转移话题,Change the subject with a pharmacology fact
+home.relatives.lecture.result,你讲了吃头孢期间喝酒会引起「双硫仑样反应」。正在吃头孢的三舅默默放下了酒杯，全家人看你的眼神都变了。,"You explain that drinking while on some cephalosporins can cause a disulfiram-like reaction. Third Uncle, who is on cephalosporins, quietly puts down his glass. Everyone looks at you differently now."
+home.hongbao.title,大年初一 · 拜年,New Year's Day · Visiting relatives
+home.hongbao.text,跟着爸妈挨家挨户拜年，一天说了47遍「新年好」，嗓子比校运会那天还哑。,"Following your parents from house to house, you say ""Happy New Year"" 47 times in one day. Your voice is hoarser than after the sports meet."
+home.hongbao.collect,收红包,Collect the red envelopes
+home.hongbao.collect.result,清点战果：红包一共¥{1}。妈妈说「先帮你存着」，最后到你手里的是¥{0}。,"Final count: ¥{1} in red envelopes. Mum says ""I'll keep it safe for you"", and ¥{0} actually reaches your hands."
+home.hongbao.collect.result_good,清点战果：红包一共¥{1}（姥姥听说你成绩好，偷偷多塞了一个）。妈妈说「先帮你存着」，最后到你手里的是¥{0}。,"Final count: ¥{1} in red envelopes (Grandma heard about your grades and slipped you an extra one). Mum says ""I'll keep it safe for you"", and ¥{0} actually reaches your hands."
+home.reunion.title,初五 · 高中同学聚会,Day five · High-school reunion
+home.reunion.text,高中班群突然活了：「初五老地方，谁不来谁是小狗。」,"Your high-school class chat suddenly wakes up: ""Day five, the usual place. Anyone who doesn't come is a puppy."""
+home.reunion.party,去！（AA制¥60）,"Go! (split the bill, ¥60)"
+home.reunion.party.result,当年的同桌已经在创业了，班长胖了20斤，大家争了一晚上谁的学校食堂最好吃。你力推二食堂鸭血粉丝汤，全场沉默。花了¥{0}。,"Your old deskmate has started a company, the class monitor has gained 10 kilos, and everyone argues all night about whose canteen is best. You champion Canteen 2's duck blood soup. Silence. Spent ¥{0}."
+home.reunion.sleep,在家睡觉,Stay home and sleep
+home.reunion.sleep.result,一觉睡到中午十二点，被妈妈喊起来吃饺子，还吃到了包着硬币的那一个。,"You sleep until noon, Mum calls you down for dumplings, and you bite into the one with the lucky coin."
+home.reunion.tutor,帮邻居家小孩辅导寒假作业（赚¥80）,Help the neighbour's kid with holiday homework (earn ¥80)
+home.reunion.tutor.result,小朋友的作业 = 你的作业。他问你「大学生是不是都不用写作业」，你沉默了。赚了¥{0}。,The kid's homework = your homework. He asks whether university students never have homework. You say nothing. Earned ¥{0}.
+home.leave.title,正月十五 · 返校,Lantern Festival · Back to school
+home.leave.text.0,妈妈往你的行李箱里塞了腊肠、酱鸭和一整罐辣椒酱，箱子合不上了，爸爸坐在上面才拉上拉链。,"Mum stuffs sausages, braised duck and a whole jar of chilli sauce into your suitcase. It won't close until Dad sits on it."
+home.leave.text.1,临走前奶奶拉着你的手：「在学校好好吃饭，别熬夜。」你想起期中周那个通宵，心虚地点了点头。,"Before you leave, Grandma holds your hand: ""Eat properly at school, and don't stay up late."" You think of that all-nighter in midterm week and nod guiltily."
+home.leave.go,出发！,Off we go!
+home.leave.go.result,火车开动了。窗外的家越来越小，宿舍群里已经在讨论谁带了什么特产。,"The train pulls away. Home shrinks in the window, and the dorm chat is already discussing who has brought which local treats."
+home.summer_go.title,暑假 · 出发,Summer break · Heading home
+home.summer_go.text,第{1}学期结束了。宿舍楼下全是拖着行李箱的人，轮子在地上响成一片，像一场大型交响乐。,"Semester {1} is over. The dorm forecourt is full of people dragging suitcases, their wheels rumbling together like a symphony."
+home.summer_go.go,拖着行李箱出发（车票¥100）,Wheel the suitcase out (ticket ¥100)
+home.summer_go.go.result,回家的路上睡了一路，醒来已经到站了。花了¥{0}。,You sleep the whole way home and wake up at your stop. Spent ¥{0}.
+home.summer_plan.title,这个暑假怎么过？,How to spend the summer?
+home.summer_plan.text,两个月的暑假摆在面前。社区药房在招暑期实习生，室友在群里约旅行，而你的床在召唤你。,"Two months of summer lie ahead. The community pharmacy is hiring summer interns, your roommates are planning a trip, and your bed is calling."
+home.summer_plan.pharmacy,去社区药房实习（赚¥400）,Intern at the community pharmacy (earn ¥400)
+home.summer_plan.pharmacy.result,在药房站了一个月柜台，学会了分辨37种感冒药的包装，还被三位阿姨加了微信，说要给你介绍对象。赚了¥{0}。,"A month behind the pharmacy counter: you can now tell 37 cold remedies apart by their boxes, and three aunties added you on WeChat to set you up on dates. Earned ¥{0}."
+home.summer_plan.rest,回家躺平,Stay home and do nothing
+home.summer_plan.rest.result,空调、西瓜、WiFi。你补完了四部电视剧，体力和心情都满满的。,"Air conditioning, watermelon, WiFi. You binge four TV series and come back fully recharged."
+home.summer_plan.trip,和室友去旅游（¥300）,Travel with your roommates (¥300)
+home.summer_plan.trip.result,拍了400张照片，最后发朋友圈只用了9张。回来的路上大家已经在计划下一次了。花了¥{0}。,You took 400 photos and posted just nine. On the way back everyone is already planning the next trip. Spent ¥{0}.
+home.medbox.title,家里的药箱,The family medicine box
+home.medbox.text,妈妈拿出家里的药箱：「你是学药的，帮我看看这些还能不能吃。」,"Mum brings out the family medicine box: ""You study pharmacy, so tell me which of these are still OK."""
+home.medbox.sort,认真整理，把过期的挑出来,Sort it properly and pick out the expired ones
+home.medbox.sort.result,一半都过期了，还有一盒2015年的感冒冲剂。你按用途贴好标签，教妈妈看有效期。妈妈：「上了大学就是不一样。」,"Half of it has expired, including a box of cold granules from 2015. You label everything by use and show Mum how to read expiry dates. Mum: ""University has really changed you."""
+home.medbox.ignore,「看着都还行」，然后去睡午觉,"""Looks fine to me"", then take a nap"
+home.medbox.ignore.result,你睡了一个很香的午觉。（那盒2015年的感冒冲剂还在里面。）,You have a lovely nap. (The box of cold granules from 2015 is still in there.)
+home.summer_back.title,八月底 · 返校,Late August · Back to school
+home.summer_back.text.0,提前一天回到宿舍，推开门是一股闷了两个月的味道。阳台的晾衣架上还挂着上学期忘收的袜子。,"You get back to the dorm a day early. The door opens on two months of stale air, and last semester's forgotten socks are still on the balcony rack."
+home.summer_back.text.1,妈妈送你到车站，往你包里塞了一兜水果：「车上吃，别饿着。」,"Mum sees you off at the station and stuffs a bag of fruit into your backpack: ""Eat these on the train, don't go hungry."""
+home.summer_back.go,出发！,Off we go!
+home.summer_back.go.result,新学期，又要开始了。,A new semester is about to begin.
+home.end.title.winter,寒假结束,Winter break is over
+home.end.title.summer,暑假结束,Summer break is over
+home.end.text.winter,这个寒假：金钱{0}，心情{1}。\n第{2}学期明天开学，宿舍里已经亮起了灯。,"This winter break: money {0}, mood {1}.\nSemester {2} starts tomorrow, and the dorm lights are already on."
+home.end.text.summer,这个暑假：金钱{0}，心情{1}。\n第{2}学期明天开学，校园里的蝉还在叫。,"This summer break: money {0}, mood {1}.\nSemester {2} starts tomorrow, and the cicadas on campus are still singing."
+home.end.go,回到学校,Back to campus
+home.back.winter,新年快乐！我带了家里的牛肉干，放桌上了，大家随便吃,"Happy New Year! I brought beef jerky from home, it's on the desk, help yourselves"
+home.back.summer,都回来了吗？我带了老家的特产，晚上一起吃！,"Is everyone back? I brought snacks from home, let's eat them tonight!"
+home.toast.winter,回到学校了 · 第{0}学期,Back on campus · Semester {0}
+home.toast.summer,回到学校了 · 第{0}学期,Back on campus · Semester {0}

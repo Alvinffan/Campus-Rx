@@ -280,6 +280,7 @@ namespace CampusRx.Editor.Campus
             CherrySeasonSetup.Build(env, systems, config.cherryCentre * config.positionScale, config.cherryRadius * config.positionScale); // after ExplorationSetup, FinalExamSetup and the trees
             WeeklyLetterSetup.Build(systems);
             FamilyTransferSetup.Build(systems);
+            HomeBreakSetup.Build(systems); // 寒假 / 暑假回家: after FinalExamSetup and the dorm bed
             ClinicSetup.Build(clinicEntrance, systems, inputActions);
             FeeSetup.Build(systems); // after MidtermWeekSetup (the player desk) and FinalExamSetup
             AlbumSetup.Build(systems); // after FinalExamSetup and the phone
