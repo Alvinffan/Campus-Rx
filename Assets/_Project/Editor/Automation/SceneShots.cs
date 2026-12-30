@@ -30,6 +30,9 @@ namespace CampusRx.Editor.Automation
             {
                 ("south_gate_library", new Vector2(-130f, -60f), 210f, 170f, 95f),   // 南门, 镜湖, 图书馆, 本草馆
                 ("teaching", new Vector2(-75f, -90f), 140f, 150f, 85f),              // 教学楼 A–E
+                ("teach_B", new Vector2(-95f, -117f), 243f, 34f, 7f),              // letter panels (longest side, outward)
+                ("teach_D", new Vector2(-51f, -54f), 24f, 34f, 7f),
+                ("teach_E", new Vector2(-36f, -28f), 33f, 34f, 7f),
                 ("canteens", new Vector2(50f, -55f), 200f, 130f, 75f),               // 一食堂, 二食堂
                 ("g_cluster_parcel", new Vector2(100f, 60f), 255f, 120f, 70f),       // G组团 (文思苑), 驿站, 河
                 ("sports", new Vector2(10f, -265f), 330f, 170f, 95f),                // 田径场, 体育馆
@@ -56,6 +59,54 @@ namespace CampusRx.Editor.Automation
             }
             finally { Object.DestroyImmediate(go); }
             TopDown();
+        }
+
+        /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.Venues → venue_pool / venue_tennis / venue_fence.png.</summary>
+        public static void Venues()
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 60f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
+                PreviewKit.InitSigns();
+                var pool = GameObject.Find("Natatorium");
+                if (pool != null)
+                {
+                    var t = pool.transform;
+                    Shoot(cam, t.position - t.right * 34f + t.forward * 10f + Vector3.up * 6f, t.position + Vector3.up * 5f, "venue_pool.png");
+                    Shoot(cam, t.position - t.right * 45f - t.forward * 30f + Vector3.up * 30f, t.position, "venue_pool_high.png");
+                }
+                var tennis = GameObject.Find("Tennis_Courts");
+                if (tennis != null && tennis.TryGetComponent<MeshRenderer>(out var tr))
+                {
+                    var c = tr.bounds.center;
+                    Shoot(cam, c + new Vector3(-18f, 9f, 16f), c, "venue_tennis.png");
+                }
+                // 教学楼 B–E: from in front of each letter panel.
+                foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                {
+                    if (!t.name.EndsWith("_Teach")) continue;
+                    var letter = t.Find("Letter");
+                    string bodyName = t.name.Substring(0, t.name.Length - "_Teach".Length);
+                    Transform body = null;
+                    if (t.parent != null) foreach (Transform sib in t.parent) if (sib.name == bodyName) { body = sib; break; }
+                    if (letter == null || body == null || !letter.TryGetComponent<MeshRenderer>(out var lr) || !body.TryGetComponent<MeshRenderer>(out var br)) continue;
+                    var c = lr.bounds.center;
+                    var n = c - br.bounds.center; n.y = 0f; n.Normalize();
+                    char ch = t.name.Length > 0 ? t.name[t.name.Length - "_Teach".Length - 1] : '?';
+                    Shoot(cam, c + n * 28f + Vector3.Cross(Vector3.up, n) * 10f + Vector3.up * -4f, c + Vector3.down * 6f, $"venue_teach_{ch}.png");
+                }
+                var fence = GameObject.Find("TrackFence_Mesh");
+                if (fence != null && fence.TryGetComponent<MeshRenderer>(out var fr))
+                {
+                    var c = fr.bounds.center;
+                    Shoot(cam, c + new Vector3(0f, 2.2f, fr.bounds.extents.z + 10f), c + new Vector3(0f, 1f, fr.bounds.extents.z * 0.6f), "venue_fence.png");
+                    Shoot(cam, c + new Vector3(-fr.bounds.extents.x - 25f, 22f, 0f), c, "venue_fence_high.png");
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
         }
 
         public static void TopDown()
@@ -868,6 +919,49 @@ namespace CampusRx.Editor.Automation
                     Shoot(cam, b.center + (out_ * 1.6f + side * 0.9f) * size + Vector3.up * size * 1.1f, b.center, $"place_{p.PlaceId}.png");
                     Shoot(cam, p.Entrance + out_ * 14f + side * 4f + Vector3.up * 2f, p.Entrance + Vector3.up * 3f, $"place_{p.PlaceId}_door.png");
                     Shoot(cam, p.Entrance + out_ * 10f + Vector3.up * 26f, p.Entrance + out_ * 6f, $"place_{p.PlaceId}_top.png");
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        /// <summary>Street-level views of both canteen fronts (canteen_&lt;id&gt;_a/_b.png), using the place's local +Z as the front.</summary>
+        public static void Canteens()
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 55f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
+                PreviewKit.InitSigns();
+                int n = 0;
+                foreach (var tower in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                {
+                    if (tower.name != "Stair_Tower" || tower.parent == null) continue;
+                    var t = tower.parent;   // the canteen exterior root: local +Z is the front
+                    var fwd = t.forward; fwd.y = 0f; fwd.Normalize();
+                    var right = Vector3.Cross(Vector3.up, fwd);
+                    // The facade: nearest hit on this building's own colliders along a ray from far out in front.
+                    Physics.SyncTransforms();
+                    var o = t.position + fwd * 80f + Vector3.up * 1.5f;
+                    var front = t.position;
+                    float best = float.MaxValue;
+                    foreach (var h in Physics.RaycastAll(o, -fwd, 80f))
+                        if (h.transform.IsChildOf(t) && h.distance < best) { best = h.distance; front = h.point; }
+                    front.y = 0f;
+                    // Stand back as far as the open ground in front allows (max 22 m).
+                    float room = 22f;
+                    if (Physics.Raycast(front + fwd * 0.5f + Vector3.up * 1.7f, fwd, out var block, 24f)) room = Mathf.Max(6f, block.distance - 1f);
+                    string id = t.name.Replace("/", "_").Replace(" ", "");
+                    Debug.Log($"[Campus Rx] canteen root {t.name} front {fwd} face at {front}, room {room:0.0} m");
+                    n++;
+                    // Oblique views along the street in front, from either side.
+                    float back = Mathf.Max(4f, room - 1.5f);
+                    Shoot(cam, front + fwd * back - right * 24f + Vector3.up * 1.7f, front + fwd * 12f + Vector3.up * 6f + right * 2f, $"canteen_{n}_a.png");
+                    Shoot(cam, front + fwd * back + right * 26f + Vector3.up * 1.7f, front + fwd * 12f + Vector3.up * 6f - right * 2f, $"canteen_{n}_b.png");
+                    cam.orthographic = true; cam.orthographicSize = 45f;
+                    Shoot(cam, t.position + Vector3.up * 150f + Vector3.back * 0.01f, t.position, $"canteen_{n}_plan.png");
+                    cam.orthographic = false;
                 }
             }
             finally { Object.DestroyImmediate(go); }

@@ -1788,7 +1788,7 @@ namespace CampusRx.Editor.Automation
             while (view.IsOpen && w < 40f) { w += 0.25f; yield return 0.25f; }
             Check(!view.IsOpen && meet.RacedThisMeet && meet.LastRank >= 1 && meet.LastRank <= 8,
                 $"the race finishes: place {meet.LastRank} in {meet.LastTime:0.00} s (money {money} → {session.Stats.money})");
-            Check(meet.LastTime > 9f && meet.LastTime < 20f, "the time is believable");
+            Check(meet.LastTime > 9f && meet.LastTime < 20f, $"the time is believable ({1f / Mathf.Max(0.001f, Time.smoothDeltaTime):0} fps)");
             // Cheer from the stand.
             var stand = spots.First(x => x.PromptKey == "sports.prompt_cheer");
             var sp = stand.transform.Find("Point");

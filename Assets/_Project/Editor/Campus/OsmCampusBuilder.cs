@@ -924,9 +924,14 @@ namespace CampusRx.Editor.Campus
             idHash &= 0x7fffffff;
             int tone = idHash % 7 % mats.universityTones.Length;
             var mat = dorm ? mats.apartments : b.type == "university" ? mats.universityTones[tone] : mats.other;
+            // 教学楼 B–E: the A block's brick-and-window skin plus its letter panel and balcony strip (TeachingBlocks).
+            bool teaching = b.name.Contains("教学楼");
+            if (teaching)
+                mat = TeachingTextures.Textured("M_Teach_FacadeWindow", "T_Teach_FacadeWindow", TeachingTextures.Window, new Vector2(1f / TeachingTextures.BayWidth, 1f / TeachingTextures.Storey));
             AddMeshObject(parent, label, builder.ToMesh(label), new[] { mat, mats.roof }, meshes, collider: true);
             if (levels >= 2) AddRoofDetails(parent, label, fp, h, mats, meshes, idHash);
-            if (levels >= 2) AddFacadeTrim(parent, label, fp, levels, config.floorHeight, dorm, meshes, idHash);
+            if (teaching) TeachingBlocks.Dress(parent, label, fp, levels, config.floorHeight, TeachingBlocks.LetterOf(b.name), meshes);
+            else if (levels >= 2) AddFacadeTrim(parent, label, fp, levels, config.floorHeight, dorm, meshes, idHash);
         }
 
         /// <summary>

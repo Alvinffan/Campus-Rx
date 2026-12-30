@@ -13,7 +13,7 @@ namespace CampusRx.Editor.Campus
     /// court size) get a hard-court surface, lines and hoops. Everything is in world space under "SportsGround".
     /// Returns footprints (track, stand, courts) so trees and props keep clear.
     /// </summary>
-    internal static class SportsGroundBuilder
+    internal static partial class SportsGroundBuilder
     {
         const float TurfY = 0.030f, StripeY = 0.033f, LineY = 0.037f, TrackY = 0.031f, TrackLineY = 0.035f;
         const float LineWidth = 0.1f;
@@ -76,6 +76,8 @@ namespace CampusRx.Editor.Campus
                 OsmCampusBuilder.AddMeshObject(root, "Courts_Hoops", hoops.ToMesh("SportsHoops"), mats.metal, meshes, collider: true);
                 OsmCampusBuilder.AddMeshObject(root, "Courts_Rims", rims.ToMesh("SportsRims"), mats.rim, meshes, collider: false);
             }
+            BuildOtherPitches(root, pitches, main, mats, meshes, footprints); // tennis row, 5-a-side pitch
+            Natatorium(root, data, ps, mats, footprints);                    // 游泳馆 over the OSM pool
             Debug.Log($"[Campus Rx] Sports ground: {(main != null ? "track + pitch + stand" : "no main pitch")}, {courts} basketball courts.");
             return footprints;
         }
@@ -170,6 +172,8 @@ namespace CampusRx.Editor.Campus
                 side = Vector2.Dot(gc - f.c, f.r) >= 0f ? 1f : -1f;
             }
             footprints.Add(BuildStand(root, f, L * 2f, rOut + 1.5f, side, mats, meshes));
+            TrackFence(root, f, L, rOut + 3f, side, meshes);
+            footprints[0] = Outline(f, L, rOut + 3.5f);
             return footprints;
         }
 

@@ -249,3 +249,9 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
   56. （你回来后）全流程自动测试（加了第 53–55 条后）538 项全部通过。快递驿站按你说的挪到 G 组团（OSM 叫「文思苑」，g组团10栋 = 文思苑10号楼…）外面：改成一栋能走进去的一层小楼（10 × 5.5 m，玻璃门面 + 蓝色「校园驿站」招牌、平屋顶、里面 4 排带隔板的快递货架、取件台和店员），在组团西边那条小路东侧，门朝西（再往西是小路和河）。地图压缩后路和河之间放不下楼，所以按你说的让宿舍让地方：文思苑5号楼西头缩进 13 m（`OsmCampusConfig.westTrims`）。参数 `parcelBetweenBuildings / parcelTargetOffset / parcelFacingYaw`；新 playtest 段 `parcel`；截图 `SceneShots.Parcel` 多了俯视（parcel_top）和室内（parcel_inside）。OSM 里那个「智慧物流中心（校内菜鸟驿站）」在围墙外约 2 km，是别的学校的。
   57. 开场动画字幕改成中英双语（当前语言在上，另一种语言小一号在下，`PrologueConfig.bilingualCaptions / secondaryCaptionFontSize`，`Loc.OtherLanguage`）；标题画面菜单多了一项「语言 / Language：中文 ◀ ▶」，Enter 或 ← → 直接切换中英文，界面立刻变（只有一种语言时不显示）。
   58. 航拍检查（`call CampusRx.Editor.Automation.SceneShots.Aerial` → `Temp/EditorBridge/aerial_*.png` 7 个无人机视角 + 无雾俯视 map_top.png）。对照 完整地图.jpg 发现前进河西边一大片是空地：OSM 画了文鼎雅苑、文博苑、宜家国际公寓、万裕龙庭水岸、保利·梧桐语等小区的范围（landuse=residential），但没画楼。导出脚本现在在这些小区里按行排朝南的 6 层板楼和少量 18 层高层（92 栋，避开马路 / 水 / 已有的楼，按小区 id 固定随机），和其他校外楼一样有夜间亮窗、显示在手机地图上。
+  59. 按你的照片和地图细化（12-30 晚）：
+     - 田径场一圈 2.4 m 高的铁丝网围栏（看台那边不围，两头弯道和后直道中间留门）；田径场北边一排网球场（红色外圈 + 绿色场地 + 网 + 围网，OSM 那块长条场地按比例分成 6 片）；东边一块 5 人制小足球场；篮球场北边的游泳馆改成一栋真正的楼（20 × 30 m，两侧玻璃幕墙 + 拱形屋顶，西面入口有雨棚和「游泳馆」招牌）。代码 `Editor/Campus/Buildings/SportsVenues.cs`，截图 `call CampusRx.Editor.Automation.SceneShots.Venues`。
+     - 教学楼 B–E 按 Reference/教学楼2（A 楼照片）：深棕灰砖墙 + 窗，屋顶砖砌女儿墙加混凝土压顶，最长那面墙上有空白砖墙面板 + 大字母 + 每层一组通风孔，旁边一列内凹阳台（栏杆）。`Editor/Campus/Buildings/TeachingBlocks.cs`。
+     - 食堂按 2食堂2 / 2食堂5：第一食堂正面改成白色混凝土开放走廊（每层楼板挑出 + 栏杆 + 板底灯带），屋顶是深的混凝土梁格栅；第二食堂改成灰色细方柱一直撑到厚厚的深灰色斜檐口，左端白墙前加了一部带青绿色雨棚的室外楼梯（能走上去到二楼平台）。截图 `call CampusRx.Editor.Automation.SceneShots.Canteens` → canteen_<n>_a/b/plan.png。
+     - 修了校运会百米的自动测试：Unity 在后台只有约 10 帧/秒时，模拟按键每帧只算一次，跑出 20 秒。现在补齐每帧该按的次数，减速改成和帧率无关的指数衰减（正常 60 帧手感不变）。
+     - 已知：压缩地图里第一食堂正门对着宿舍楼侧墙（中间约 6 m 小路），第二食堂塔楼一侧也贴着一栋楼。真实距离约 58 m，压缩后放不下；要不要挪楼等你决定。

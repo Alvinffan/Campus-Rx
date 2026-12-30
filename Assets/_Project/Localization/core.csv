@@ -39,10 +39,11 @@ place.club_stage,社团舞台,Club Stage
 place.sports_ground,田径场,Sports Ground
 place.shop,校园超市,Campus Mart
 # Session toasts
-toast.low_energy,好累……该去吃饭或者睡觉了,"So tired... time to eat or sleep"
+toast.low_energy,好累……该去吃饭或者睡觉了,So tired... time to eat or sleep
 toast.dev_fast_on,[开发] 时间快进 ×{0},[Dev] Fast-forward ×{0}
 toast.dev_fast_off,[开发] 时间恢复正常,[Dev] Normal speed
 # Campus signage (fictional school name; never the real one)
 campus.school_name,南方药科大学,Nanfang Pharmaceutical University
 campus.lake_warning,湖水很深，别靠太近。,The lake is deep. Better keep back.
 sports.stand.sign,南方药科大学 田径场,NANFANG PHARMACEUTICAL UNIVERSITY STADIUM
+sports.pool.sign,游泳馆,NATATORIUM

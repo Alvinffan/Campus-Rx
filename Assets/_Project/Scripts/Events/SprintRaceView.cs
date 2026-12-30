@@ -42,6 +42,7 @@ namespace CampusRx.Events
         SportsMeetConfig cfg;
         float energy01 = 1f;
         float autoRate, autoNext; // tests: simulated presses per second
+        int autoDue = 1;           // tests: presses due this frame
         int autoSide = 1;
 
         public bool IsOpen => phase != Phase.Closed;
@@ -104,7 +105,10 @@ namespace CampusRx.Events
             if (autoRate > 0f && phase == Phase.Run)
             {
                 if (Time.unscaledTime < autoNext) return 0;
-                autoNext = Time.unscaledTime + 1f / autoRate;
+                // Count every press due since the last frame, so a slow editor frame rate doesn't slow the runner.
+                autoDue = 0;
+                if (autoNext <= 0f) autoNext = Time.unscaledTime;
+                while (autoNext <= Time.unscaledTime && autoDue < 20) { autoNext += 1f / autoRate; autoDue++; }
                 autoSide = -autoSide;
                 return autoSide;
             }
@@ -141,12 +145,17 @@ namespace CampusRx.Events
                     break;
                 case Phase.Run:
                     t += dt;
-                    if (press != 0)
                     {
-                        speed += cfg.impulse * (press != last ? 1f : cfg.sameKeyFactor);
-                        last = press;
+                        // Exponential decay (frame-rate independent); simulated presses are spread over the frame.
+                        int n = press != 0 && autoRate > 0f ? Mathf.Max(1, autoDue) : 1;
+                        float decay = Mathf.Exp(-dt / n / Mathf.Max(0.05f, cfg.decaySeconds));
+                        for (int k = 0; k < n; k++)
+                        {
+                            if (press != 0) speed += cfg.impulse * (press != last || n > 1 ? 1f : cfg.sameKeyFactor);
+                            speed *= decay;
+                        }
+                        if (press != 0) last = press;
                     }
-                    speed -= speed / Mathf.Max(0.05f, cfg.decaySeconds) * dt;
                     float cap = cfg.maxSpeed * Mathf.Lerp(0.8f, 1f, energy01);
                     speed = Mathf.Clamp(speed, 0f, cap);
                     if (!finished)
