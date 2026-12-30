@@ -1602,6 +1602,7 @@ namespace CampusRx.Editor.Automation
                 case "firsthour": return RunFirstHour();
                 case "sports": return RunSportsMeet();
                 case "homebreak": return RunHomeBreak();
+                case "recruit": return RunClubRecruit();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -1676,8 +1677,8 @@ namespace CampusRx.Editor.Automation
             if (select != null && select.IsOpen) select.Confirm();
             yield return 0.5f;
             Check(!session.UiOpen, "after choosing, the player can move");
-            yield return 1.5f;
             var cam = Camera.main;
+            yield return 1.5f;
             if (cam != null && session.Player != null)
             {
                 float behind = Vector3.Dot(session.Player.forward, (session.Player.position - cam.transform.position).normalized);
@@ -1837,6 +1838,65 @@ namespace CampusRx.Editor.Automation
             exam.DebugSetSemester(sem);
             yield return 0.3f;
             Check(!home.IsRunning, "no break when the semester goes back");
+        }
+
+        IEnumerator RunClubRecruit()
+        {
+            var fair = Object.FindAnyObjectByType<CampusRx.Events.ClubRecruit>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var booths = Resources.FindObjectsOfTypeAll<CampusRx.Events.RecruitBooth>().Where(x => x.gameObject.scene.IsValid()).ToArray();
+            Check(fair != null && phone != null && booths.Length == 8, $"club fair service and 8 booths present ({booths.Length})");
+            if (fair == null || phone == null || booths.Length < 8) yield break;
+            Check(fair.ThisSemester, "the first (autumn) semester has a club fair");
+            int day = fair.FairDay;
+            session.Clock.SetTime(new GameTime(day - 1, fair.Config.announceAt.Minutes + 3));
+            yield return 0.4f;
+            var ct = phone.Thread(CampusRx.Phone.PhoneThreads.Class);
+            Check(ct.Any(m => m.textKey == "recruit.announce"), "the monitor announces the fair the evening before");
+            session.Clock.SetTime(new GameTime(day, fair.Config.start.Minutes + 60));
+            yield return 0.5f;
+            var props = GameObject.Find("ClubRecruit_Props");
+            Check(fair.IsOn && props != null && props.activeInHierarchy, "on fair day the booths are up");
+            var photo = booths.First(b => b.ClubId == "photo");
+            var point = photo.transform.Find("Point");
+            var fairRoot = GameObject.Find("ClubRecruit").transform;
+            session.TeleportPlayer(fairRoot.position - fairRoot.right * 10f, Quaternion.LookRotation(fairRoot.right).eulerAngles.y);
+            yield return 1.5f;
+            yield return Screenshot("recruit_booth");
+            session.TeleportPlayer(point.position, Quaternion.LookRotation(photo.transform.position - point.position).eulerAngles.y);
+            yield return 0.5f;
+            Check(photo.PromptKey == "club.photo.prompt_learn", "the photo booth offers its pitch first");
+            photo.Interact(session);
+            yield return 0.3f;
+            Check(fair.HasFlyer("photo") && photo.PromptKey == "club.photo.prompt_join", "the first E gives the pitch and a flyer, then offers joining");
+            yield return Screenshot("recruit_pitch");
+            photo.Interact(session);
+            yield return 0.3f;
+            Check(fair.IsJoined("photo"), "the second E joins the photography society");
+            var band = booths.First(b => b.ClubId == "band");
+            band.Interact(session); band.Interact(session);
+            Check(CampusRx.Interactions.ClubStage.IsClubJoined("band"), "joining the music club at its booth joins the club stage");
+            foreach (var b in booths) if (!fair.HasFlyer(b.ClubId) && !fair.IsJoined(b.ClubId)) b.Interact(session);
+            Check(fair.FlyerCount == 8, $"all 8 flyers collected ({fair.FlyerCount})");
+            var club = phone.Thread(CampusRx.Phone.PhoneThreads.Club);
+            Check(club.Count >= 2, $"club presidents welcome you in the 社团 chat ({club.Count})");
+            // Next Tuesday: the photo walk invite and the activity.
+            int tue = day + 1; while (tue % 7 != (int)Weekday.Tuesday) tue++;
+            session.Clock.SetTime(new GameTime(tue, fair.Config.inviteAt.Minutes + 5));
+            yield return 0.4f;
+            CampusRx.Phone.PhoneMessage inv = null;
+            for (int i = club.Count - 1; i >= 0 && inv == null; i--) if (club[i].textKey.StartsWith("club.photo.act.")) inv = club[i];
+            Check(inv != null && inv.AwaitingReply, "the photo society invites you on Tuesday evening");
+            if (inv != null) phone.Reply(inv, 0);
+            Check(fair.DebugGoing("photo"), "replying 去 signs you up");
+            float mood = session.Stats.mood;
+            session.Clock.SetTime(new GameTime(tue, fair.Config.activityAt.Minutes + 1));
+            float w = 0f;
+            while (!fair.ActivityRunning && w < 3f) { w += 0.1f; yield return 0.1f; }
+            Check(fair.ActivityRunning, "the activity starts at the set time");
+            while (fair.ActivityRunning && w < 10f) { w += 0.25f; yield return 0.25f; }
+            Check(!session.IsBusy && session.Stats.mood > mood && session.Clock.Now.MinuteOfDay >= fair.Config.activityAt.Minutes + fair.Config.activityMinutes,
+                $"the activity takes the evening and lifts the mood ({mood:0} → {session.Stats.mood:0}, {session.Clock.Now})");
         }
 
         IEnumerator RunClinic()

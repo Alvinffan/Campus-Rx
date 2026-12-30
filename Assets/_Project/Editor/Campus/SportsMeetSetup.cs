@@ -39,7 +39,7 @@ namespace CampusRx.Editor.Campus
             GreyboxKit.LocalBlock(props, "Arch_L", L(archX, 1.7f, laneFrom - 0.4f), new Vector3(0.5f, 3.4f, 0.5f), red);
             GreyboxKit.LocalBlock(props, "Arch_R", L(archX, 1.7f, laneTo + 0.4f), new Vector3(0.5f, 3.4f, 0.5f), red);
             GreyboxKit.LocalBlock(props, "Arch_Top", L(archX, 3.55f, (laneFrom + laneTo) * 0.5f), new Vector3(0.6f, 0.7f, laneTo - laneFrom + 1.4f), red, collider: false);
-            CanteenExterior.Sign(props, "Arch_Sign", "sports.arch", L(archX - 0.32f, 3.55f, (laneFrom + laneTo) * 0.5f), -90f, 0.42f, Color.white, sans: true);
+            CanteenExterior.Sign(props, "Arch_Sign", "sports.arch", L(archX - 0.32f, 3.55f, (laneFrom + laneTo) * 0.5f), 90f, 0.42f, Color.white, sans: true);
             GreyboxKit.LocalBlock(props, "Finish_Line", L(archX, 0.03f, (laneFrom + laneTo) * 0.5f), new Vector3(0.12f, 0.02f, laneTo - laneFrom), white, collider: false);
             // Bunting along the front of the stand.
             Color[] flags = { new Color(0.9f, 0.2f, 0.2f), new Color(0.95f, 0.8f, 0.2f), new Color(0.25f, 0.5f, 0.9f), new Color(0.3f, 0.7f, 0.35f) };

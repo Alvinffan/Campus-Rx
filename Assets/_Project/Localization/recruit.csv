@@ -1,0 +1,106 @@
+key,zh-Hans,en
+# 社团招新 · 百团大战 + weekly club activities (Events/ClubRecruit, RecruitBooth)
+phone.thread.club,社团,Clubs
+place.club_fair,百团大战（社团招新）,Club fair
+recruit.banner,百团大战 · 社团招新,CLUB FAIR
+recruit.announce,明天{0}–{1}二食堂门口「百团大战」社团招新！听说每个摊位都有免费的糖，大一的同学们一定要去逛逛～,"Tomorrow {0}–{1} outside Canteen 2: the club fair! Every booth has free sweets, so freshers, don't miss it~"
+recruit.already,你已经是{0}的成员了,You're already a member of the {0}
+recruit.joined,加入了{0}！,Joined the {0}!
+recruit.reply_go,去！,I'm in!
+recruit.reply_skip,这周不去了,Skipping this week
+recruit.missed,今天没看到你呀，下次记得来～,Didn't see you today. Come next time~
+recruit.welcome_stage,欢迎加入！排练和演出都在社团舞台，开放时间直接去就行，等你来玩！,Welcome! Rehearsals and shows are at the club stage. Just drop by when it's open!
+achievement.club_fair,百团大战,Club Fair Explorer
+achievement.club_fair.desc,在百团大战逛遍 8 个社团摊位,Visit all 8 booths at the club fair
+achievement.club_regular,社团骨干,Club Regular
+achievement.club_regular.desc,参加 6 次社团活动,Take part in 6 club activities
+achievement.home_for_new_year,回家过年,Home for New Year
+achievement.home_for_new_year.desc,第一次寒假回家,Go home for your first winter break
+club.band.slogan,玩音乐，交朋友,"Play music, make friends"
+club.band.pitch,学长弹了一段吉他：「不会乐器也没关系，会打拍子就行！」塞给你一颗糖和一张传单。（再按 E 加入）,"A senior strums a few chords: ""Can't play an instrument? No problem, if you can clap in time you're in!"" He hands you a sweet and a flyer. (Press E again to join)"
+club.band.prompt_learn,了解音乐社,Ask about the Music Club
+club.band.prompt_join,加入音乐社,Join the Music Club
+club.band.prompt_member,音乐社（已加入）,Music Club (member)
+club.dub.slogan,用声音演一部电影,Act a whole film with your voice
+club.dub.pitch,学姐用三种声音给你念了同一句台词：「同学，你的声音很适合配反派哦。」（再按 E 加入）,"A senior reads you the same line in three different voices: ""You know, your voice would be perfect for a villain."" (Press E again to join)"
+club.dub.prompt_learn,了解配音社,Ask about the Dubbing Club
+club.dub.prompt_join,加入配音社,Join the Dubbing Club
+club.dub.prompt_member,配音社（已加入）,Dubbing Club (member)
+club.photo.name,摄影协会,Photography Society
+club.photo.slogan,记录校园的每一个瞬间,Capture every moment on campus
+club.photo.pitch,会长举起手机给你抓拍了一张：「手机也能拍大片！周二晚上外拍，来！」（再按 E 加入）,"The president snaps a candid of you on his phone: ""Phones take great photos too! Photo walk Tuesday evening, come along!"" (Press E again to join)"
+club.photo.prompt_learn,了解摄影协会,Ask about the Photography Society
+club.photo.prompt_join,加入摄影协会,Join the Photography Society
+club.photo.prompt_member,摄影协会（已加入）,Photography Society (member)
+club.photo.welcome,欢迎加入摄影协会！每{0}{1}有活动，前一个小时会在这里通知，回复「去」就行～,"Welcome to the Photography Society! We meet every {0} at {1}. I'll post here an hour before, just reply ""I'm in""~"
+club.photo.act.0.invite,今晚{0}去镜湖拍日落，带上手机，三脚架社里有！,"Sunset shoot at the lake tonight at {0}. Bring your phone, we have tripods!"
+club.photo.act.0.done,拍到了镜湖上的晚霞和一只黑天鹅的剪影，会长说可以投稿校报。,You caught the sunset over the lake with a black swan in silhouette. The president says you should send it to the campus paper.
+club.photo.act.1.invite,今晚{0}校园夜景扫街，图书馆夜里的灯特别好看～,Night photo walk tonight at {0}. The library looks gorgeous lit up~
+club.photo.act.1.done,拍了图书馆的夜景，长曝光把路过的自行车拍成了一条光带。,"You shot the library at night, and a long exposure turned a passing bike into a ribbon of light."
+club.photo.act.2.invite,今晚{0}人像互拍练习，大家互相当模特！,Portrait practice tonight at {0}. We'll take turns modelling!
+club.photo.act.2.done,你给学姐拍的照片被她换成了头像，你自己的照片……被做成了表情包。,Your portrait of a senior is now her profile picture. Your own photo… became a meme.
+club.tcm.name,中医药文化社,TCM Culture Society
+club.tcm.slogan,识百草，知养生,"Know the herbs, live well"
+club.tcm.pitch,社长递来一个香囊：「闻闻，藿香、艾叶、丁香。我们周三做香囊、认药材、练八段锦。」（再按 E 加入）,"The president hands you a sachet: ""Smell that: patchouli, mugwort, clove. On Wednesdays we make sachets, identify herbs and do Baduanjin."" (Press E again to join)"
+club.tcm.prompt_learn,了解中医药文化社,Ask about the TCM Culture Society
+club.tcm.prompt_join,加入中医药文化社,Join the TCM Culture Society
+club.tcm.prompt_member,中医药文化社（已加入）,TCM Culture Society (member)
+club.tcm.welcome,欢迎加入中医药文化社！每{0}{1}有活动，前一个小时会在这里通知，回复「去」就行～,"Welcome to the TCM Culture Society! We meet every {0} at {1}. I'll post here an hour before, just reply ""I'm in""~"
+club.tcm.act.0.invite,今晚{0}认药材大赛，蒙眼闻药材猜名字！,"Herb ID contest tonight at {0}: blindfolded, guess the herb by smell!"
+club.tcm.act.0.done,你闻出了薄荷和陈皮，但把当归猜成了「妈妈炖的汤」。,"You got mint and tangerine peel, but guessed angelica root as ""Mum's soup""."
+club.tcm.act.1.invite,今晚{0}做香囊，材料社里出！,Sachet making tonight at {0}. Materials provided!
+club.tcm.act.1.done,做了一个歪歪扭扭的艾草香囊，挂在床头，宿舍里都是草药香。,"You made a lopsided mugwort sachet. It hangs by your bed, and the room smells of herbs."
+club.tcm.act.2.invite,今晚{0}操场练八段锦，强身健体～,"Baduanjin on the sports ground tonight at {0}, for body and mind~"
+club.tcm.act.2.done,跟着社长练完了一整套八段锦，「两手托天理三焦」那一式让你的腰响了一声。,"You followed the president through the whole Baduanjin set. Your back cracked on ""Holding up the sky""."
+club.volunteer.name,青年志愿者协会,Youth Volunteers
+club.volunteer.slogan,有你，更温暖,Warmer with you
+club.volunteer.pitch,志愿者给你别了一枚小红心徽章：「周四去社区义诊量血压、帮老人整理药盒，学药的最有用！」（再按 E 加入）,"A volunteer pins a little red heart on you: ""Thursdays we take blood pressure at community health checks and sort pill boxes for the elderly. Pharmacy students are the most useful!"" (Press E again to join)"
+club.volunteer.prompt_learn,了解青年志愿者协会,Ask about the Youth Volunteers
+club.volunteer.prompt_join,加入青年志愿者协会,Join the Youth Volunteers
+club.volunteer.prompt_member,青年志愿者协会（已加入）,Youth Volunteers (member)
+club.volunteer.welcome,欢迎加入青年志愿者协会！每{0}{1}有活动，前一个小时会在这里通知，回复「去」就行～,"Welcome to the Youth Volunteers! We meet every {0} at {1}. I'll post here an hour before, just reply ""I'm in""~"
+club.volunteer.act.0.invite,今晚{0}社区义诊，帮老人量血压、讲讲用药！,Community health check tonight at {0}: blood pressure and medicine advice for the elderly!
+club.volunteer.act.0.done,一位奶奶拉着你讲了半小时她孙子，临走塞给你两个橘子。,A grandma tells you about her grandson for half an hour and presses two oranges into your hands as you leave.
+club.volunteer.act.1.invite,今晚{0}帮图书馆整理捐赠书，干完有奶茶～,Sorting donated books at the library tonight at {0}. Milk tea afterwards~
+club.volunteer.act.1.done,整理了三百本书，奶茶是全糖的。,Three hundred books sorted. The milk tea was full sugar.
+club.volunteer.act.2.invite,今晚{0}去养老院陪老人聊天、帮他们分装药盒。,Care home visit tonight at {0}: chat with the residents and help fill their pill boxes.
+club.volunteer.act.2.done,你教爷爷看药盒上的「每日两次」，爷爷教你下象棋，你输了三盘。,"You teach an old man to read ""twice daily"" on his pill box. He teaches you Chinese chess. You lose three games."
+club.debate.name,辩论队,Debate Team
+club.debate.slogan,以理服人,Win with reason
+club.debate.pitch,队长推了推眼镜：「请用一句话说服我你应该加入辩论队。」你还没开口，他说：「很好，你被录取了。」（再按 E 加入）,"The captain pushes up his glasses: ""Convince me in one sentence that you should join."" Before you can speak: ""Excellent. You're in."" (Press E again to join)"
+club.debate.prompt_learn,了解辩论队,Ask about the Debate Team
+club.debate.prompt_join,加入辩论队,Join the Debate Team
+club.debate.prompt_member,辩论队（已加入）,Debate Team (member)
+club.debate.welcome,欢迎加入辩论队！每{0}{1}有活动，前一个小时会在这里通知，回复「去」就行～,"Welcome to the Debate Team! We meet every {0} at {1}. I'll post here an hour before, just reply ""I'm in""~"
+club.debate.act.0.invite,今晚{0}模拟辩论：「食堂该不该涨价」，你抽到了正方……,"Practice debate tonight at {0}: ""Should canteen prices go up?"" You drew the side arguing yes…"
+club.debate.act.0.done,你作为正方据理力争，结束后被同学们追着念叨了一路。,"You argued for price rises with conviction, and your classmates nagged you about it all the way home."
+club.debate.act.1.invite,今晚{0}辩题：「熬夜复习利大于弊还是弊大于利」,"Tonight at {0}: ""All-night revision: more good than harm?"""
+club.debate.act.1.done,双方都承认自己昨晚熬夜了，比赛以平局告终。,Both sides admitted staying up last night. The debate ended in a draw.
+club.debate.act.2.invite,今晚{0}去看院际辩论赛，学习一下前辈的气势！,Watching the inter-school final tonight at {0}. Learn from the pros!
+club.debate.act.2.done,学长四辩总结陈词时全场鼓掌，你决定下次也要这么帅。,The whole hall applauded the senior's closing speech. You've decided to be that cool one day.
+club.anime.name,动漫社,Anime Club
+club.anime.slogan,次元壁？不存在的,What fourth wall?
+club.anime.pitch,一位披着自制披风的同学递给你一张手绘传单：「周五放映会，零食管够！」（再按 E 加入）,"A student in a homemade cape hands you a hand-drawn flyer: ""Screening on Friday, unlimited snacks!"" (Press E again to join)"
+club.anime.prompt_learn,了解动漫社,Ask about the Anime Club
+club.anime.prompt_join,加入动漫社,Join the Anime Club
+club.anime.prompt_member,动漫社（已加入）,Anime Club (member)
+club.anime.welcome,欢迎加入动漫社！每{0}{1}有活动，前一个小时会在这里通知，回复「去」就行～,"Welcome to the Anime Club! We meet every {0} at {1}. I'll post here an hour before, just reply ""I'm in""~"
+club.anime.act.0.invite,今晚{0}新番放映会，零食饮料社里出！,New-season screening tonight at {0}. Snacks and drinks on the club!
+club.anime.act.0.done,一口气看了四集，零食吃完了，大家约好下周继续。,"Four episodes in a row. The snacks ran out, and everyone agreed to continue next week."
+club.anime.act.1.invite,今晚{0}画画交流会，带上纸笔或者平板～,Drawing meet-up tonight at {0}. Bring paper or a tablet~
+club.anime.act.1.done,你画了一只校园猫，社员们说很像……一个土豆。,You drew a campus cat. The others say it looks like… a potato.
+club.anime.act.2.invite,今晚{0}社团合照，有道具服可以借！,Club photo tonight at {0}. Costumes available to borrow!
+club.anime.act.2.done,你借了一件披风，在镜湖边拍了一张很中二的合照。,You borrowed a cape and posed by the lake for an extremely dramatic group photo.
+club.skate.name,轮滑社,Skating Club
+club.skate.slogan,风一样的速度,Speed like the wind
+club.skate.pitch,一个学长从你面前滑过、急停、转身：「周六晚上刷街，新手有人教，护具借你！」（再按 E 加入）,"A senior glides past, stops dead and spins round: ""Night skate on Saturday! We teach beginners and lend you pads!"" (Press E again to join)"
+club.skate.prompt_learn,了解轮滑社,Ask about the Skating Club
+club.skate.prompt_join,加入轮滑社,Join the Skating Club
+club.skate.prompt_member,轮滑社（已加入）,Skating Club (member)
+club.skate.welcome,欢迎加入轮滑社！每{0}{1}有活动，前一个小时会在这里通知，回复「去」就行～,"Welcome to the Skating Club! We meet every {0} at {1}. I'll post here an hour before, just reply ""I'm in""~"
+club.skate.act.0.invite,今晚{0}新手教学，护具社里借！,Beginners' lesson tonight at {0}. We'll lend you pads!
+club.skate.act.0.done,你摔了七次，第八次终于滑出去五米，全社为你鼓掌。,"You fell seven times. On the eighth you rolled five whole metres, and the club cheered."
+club.skate.act.1.invite,今晚{0}校园夜间刷街，路线：致远楼 → 镜湖 → 田径场！,Night skate tonight at {0}: Zhiyuan Building → the lake → the sports ground!
+club.skate.act.1.done,一群人排成长龙滑过镜湖，路边的同学都在拍你们。,"A long line of skaters glides past the lake, and everyone on the path films you."
+club.skate.act.2.invite,今晚{0}绕桩练习，挑战一下交叉步！,Cone practice tonight at {0}. Let's try crossovers!
+club.skate.act.2.done,碰倒了十二个桩，但最后一次只碰倒了三个，进步明显。,"You knocked over twelve cones, but only three on your last run. Real progress."

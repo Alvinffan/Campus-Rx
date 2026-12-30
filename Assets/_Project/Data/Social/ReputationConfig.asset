@@ -291,6 +291,34 @@ MonoBehaviour:
     groupId: athletes
     delta: 2
     maxPerDay: 2
+  - eventId: club.photo.activity
+    groupId: artists
+    delta: 2
+    maxPerDay: 0
+  - eventId: club.anime.activity
+    groupId: artists
+    delta: 2
+    maxPerDay: 0
+  - eventId: club.tcm.activity
+    groupId: scholars
+    delta: 2
+    maxPerDay: 0
+  - eventId: club.debate.activity
+    groupId: scholars
+    delta: 2
+    maxPerDay: 0
+  - eventId: club.volunteer.activity
+    groupId: staff
+    delta: 2
+    maxPerDay: 0
+  - eventId: club.skate.activity
+    groupId: athletes
+    delta: 2
+    maxPerDay: 0
+  - eventId: recruit.join
+    groupId: artists
+    delta: 1
+    maxPerDay: 2
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

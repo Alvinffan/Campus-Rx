@@ -44,6 +44,8 @@ namespace CampusRx.Phone
         public const string Curator = "curator";
         /// <summary>家人 (Mum's weekly letter).</summary>
         public const string Family = "family";
-        public static readonly string[] All = { Dorm, Class, Counselor, Errand, Curator, Family };
+        /// <summary>社团 (club presidents: weekly activities, 社团招新).</summary>
+        public const string Club = "club";
+        public static readonly string[] All = { Dorm, Class, Counselor, Errand, Curator, Family, Club };
     }
 }

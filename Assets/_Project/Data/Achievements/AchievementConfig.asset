@@ -341,3 +341,27 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 5
     secret: 0
+  - id: club_fair
+    titleKey: achievement.club_fair
+    descriptionKey: achievement.club_fair.desc
+    eventId: recruit.flyer
+    count: 8
+    rewardMoney: 30
+    rewardMood: 5
+    secret: 0
+  - id: club_regular
+    titleKey: achievement.club_regular
+    descriptionKey: achievement.club_regular.desc
+    eventId: club.activity
+    count: 6
+    rewardMoney: 0
+    rewardMood: 6
+    secret: 0
+  - id: home_for_new_year
+    titleKey: achievement.home_for_new_year
+    descriptionKey: achievement.home_for_new_year.desc
+    eventId: break.winter
+    count: 1
+    rewardMoney: 0
+    rewardMood: 5
+    secret: 0

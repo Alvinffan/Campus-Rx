@@ -276,6 +276,7 @@ namespace CampusRx.Editor.Campus
             WeekendEventsSetup.Build(env, systems);
             MilitaryTrainingSetup.Build(env, systems); // after the sports ground; needs the March scene
             SportsMeetSetup.Build(env, systems, inputActions); // 校运会, after FinalExamSetup and the sports ground
+            ClubRecruitSetup.Build(env, systems); // 百团大战: after FinalExamSetup and the canteens
             MidtermWeekSetup.Build(systems); // after LibrarySetup, WeeklyTestSetup, FinalExamSetup and the dorm
             CherrySeasonSetup.Build(env, systems, config.cherryCentre * config.positionScale, config.cherryRadius * config.positionScale); // after ExplorationSetup, FinalExamSetup and the trees
             WeeklyLetterSetup.Build(systems);

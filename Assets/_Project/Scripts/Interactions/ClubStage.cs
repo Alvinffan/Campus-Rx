@@ -35,6 +35,9 @@ namespace CampusRx.Interactions
 
         string Flag => "club." + clubId + ".joined";
         public bool IsJoined => Joined.Contains(clubId);
+        public static bool IsClubJoined(string id) => Joined.Contains(id);
+        /// <summary>社团招新 booth: join a stage club without performing (true if newly joined).</summary>
+        public static bool JoinClub(string id) => !string.IsNullOrEmpty(id) && Joined.Add(id);
         public string ClubId => clubId;
 
         bool GalaOn => gala != null && gala.IsOn;
