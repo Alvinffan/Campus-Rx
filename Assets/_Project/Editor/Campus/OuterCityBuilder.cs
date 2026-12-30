@@ -318,6 +318,8 @@ namespace CampusRx.Editor.Campus
             var walls = new MeshBuilder[tints.Length];
             for (int i = 0; i < tints.Length; i++) walls[i] = new MeshBuilder();
             var roofs = new MeshBuilder();
+            var lit = new MeshBuilder();
+            var rng = new System.Random(311);
             int count = 0;
             foreach (var bd in data.outerBuildings)
             {
@@ -338,6 +340,19 @@ namespace CampusRx.Editor.Campus
                     var outward = new Vector3(d.y, 0f, -d.x); // CCW polygon: right-hand side is outside
                     walls[tint].AddQuadUV(new Vector3(a.x, 0f, a.y), new Vector3(b.x, 0f, b.y), new Vector3(b.x, h, b.y), new Vector3(a.x, h, a.y), outward,
                         new Vector2(0f, 0f), new Vector2(len / 3.4f, 0f), new Vector2(len / 3.4f, floors), new Vector2(0f, floors));
+                    // Lit windows at night (glass area of a T_Facade_Window3 tile, as SurroundingsBuilder).
+                    float bayLen = 3.4f;
+                    int bays = Mathf.FloorToInt(len / bayLen);
+                    var along = new Vector3(d.x, 0f, d.y);
+                    var o = outward * 0.06f;
+                    var a3 = new Vector3(a.x, 0f, a.y);
+                    for (int f = 1; f < floors; f++)
+                        for (int k = 0; k < bays; k++)
+                        {
+                            if (rng.NextDouble() > 0.3) continue;
+                            float u0 = (k + 15f / 64f) * bayLen, u1 = (k + 50f / 64f) * bayLen, v0 = (f + 20f / 64f) * 3f, v1 = (f + 53f / 64f) * 3f;
+                            lit.AddQuad(a3 + along * u0 + Vector3.up * v0 + o, a3 + along * u1 + Vector3.up * v0 + o, a3 + along * u1 + Vector3.up * v1 + o, a3 + along * u0 + Vector3.up * v1 + o, outward);
+                        }
                 }
                 roofs.AddFlatPolygon(poly, h);
                 map?.outerBuildings.Add(poly);
@@ -349,6 +364,22 @@ namespace CampusRx.Editor.Campus
                 var mat = GreyboxKit.LoadOrCreateMaterial("M_Far_Tower_" + (char)('A' + i), tints[i]);
                 if (window != null && mat.GetTexture("_BaseMap") != window) { mat.SetTexture("_BaseMap", window); mat.mainTextureScale = Vector2.one; EditorUtility.SetDirty(mat); }
                 Add(root, "Neighbours_" + (char)('A' + i), walls[i], mat, meshes, true);
+            }
+            var litMesh = lit.ToMesh("Outer_NightWindows");
+            if (litMesh.vertexCount > 0)
+            {
+                var go = new GameObject("NightWindows");
+                go.transform.SetParent(root, false);
+                go.AddComponent<MeshFilter>().sharedMesh = litMesh;
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = GreyboxKit.LoadOrCreateMaterial("M_NightWindow", new Color(1f, 0.8f, 0.52f));
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                r.lightProbeUsage = LightProbeUsage.Off;
+                r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                r.enabled = false; // NightWindows turns it on at night
+                go.isStatic = true;
+                meshes.Add(litMesh);
             }
             Add(root, "NeighbourRoofs", roofs, GreyboxKit.LoadOrCreateMaterial("M_Far_TowerRoof", new Color(0.55f, 0.55f, 0.55f)), meshes, true);
             return count;
