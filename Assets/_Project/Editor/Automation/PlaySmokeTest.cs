@@ -1609,6 +1609,7 @@ namespace CampusRx.Editor.Automation
                 case "banners": return RunBanners();
                 case "cet": return RunCet();
                 case "nighttalk": return RunNightTalk();
+                case "courserush": return RunCourseRush();
                 case "confession": return RunConfession();
                 case "snow": return RunSnow();
                 case "newgame": return RunNewGame();
@@ -2174,6 +2175,41 @@ namespace CampusRx.Editor.Automation
             Check(!talk.IsRunning, "night talk: not two nights in a row");
             for (float t = 0f; t < 8f && session.Clock.Now.Day == day0 + 1; t += 0.2f) yield return 0.2f;
             talk.DebugChance = -1f;
+        }
+
+        IEnumerator RunCourseRush()
+        {
+            var rush = Object.FindAnyObjectByType<CampusRx.Events.CourseRush>();
+            var exam = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            Check(rush != null && exam != null && phone != null && rush.View != null, "course rush: service, final exam, phone and card view present");
+            if (rush == null || exam == null || phone == null || rush.View == null) yield break;
+            int sem0 = exam.Semester;
+            rush.DebugReset();
+            exam.DebugSetSemester(1);
+            session.Clock.SetTime(new GameTime(rush.RushDay, 20 * 60 + 30));
+            yield return 1.2f;
+            Check(!rush.IsRunning, "course rush: no rush in semester 1 (courses are assigned)");
+            exam.DebugSetSemester(2);
+            int day = rush.RushDay;
+            if (day < session.Clock.Now.Day) { Check(true, "course rush: rush day already past, skipped"); exam.DebugSetSemester(sem0); yield break; }
+            session.Clock.SetTime(new GameTime(day, 19 * 60 + 5));
+            yield return 1.2f;
+            Check(!rush.IsRunning && phone.Thread(CampusRx.Phone.PhoneThreads.Class).Any(m => m.textKey == "rush.remind"), "course rush: the monitor posts the 8 pm reminder in the class chat");
+            session.Clock.SetTime(new GameTime(day, 20 * 60 + 5));
+            for (float t = 0f; t < 3f && !rush.IsRunning; t += 0.2f) yield return 0.2f;
+            Check(rush.IsRunning && rush.View.OptionCount == 3, "course rush: at 20:00 the one-card rush opens with 3 options");
+            yield return Screenshot("course_rush");
+            rush.View.DebugChoose(0);
+            yield return 0.4f;
+            Check(!string.IsNullOrEmpty(rush.LastCourse), $"course rush: instant result ({(rush.LastGood ? "good" : "bad")}: {rush.LastCourse})");
+            yield return Screenshot("course_rush_result");
+            rush.View.DebugContinue();
+            yield return 0.4f;
+            Check(!rush.IsRunning && !rush.View.IsShowing, "course rush: the card closes");
+            yield return 1.2f;
+            Check(!rush.IsRunning, "course rush: only once per semester");
+            exam.DebugSetSemester(sem0);
         }
 
         IEnumerator RunConfession()
@@ -3035,6 +3071,7 @@ namespace CampusRx.Editor.Automation
             { var cp = Object.FindAnyObjectByType<CampusRx.Exams.CareerPath>(); if (cp != null) cp.DebugSuspended = true; }
             { var ce = Object.FindAnyObjectByType<CampusRx.Exams.CetExam>(); if (ce != null) ce.DebugSuspended = true; }
             { var nt = Object.FindAnyObjectByType<CampusRx.Events.DormNightTalk>(); if (nt != null) nt.DebugSuspended = true; }
+            { var cr = Object.FindAnyObjectByType<CampusRx.Events.CourseRush>(); if (cr != null) cr.DebugSuspended = true; }
             { var qs = Object.FindAnyObjectByType<CampusRx.Quests.QuestService>(); if (qs != null) qs.DebugNoPacing = true; }
 
             // --- New game: 选择角色 (boy / girl). Play the girls' room checks, then go on as a boy. ---

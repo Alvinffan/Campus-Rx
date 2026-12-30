@@ -1,0 +1,28 @@
+key,zh-Hans,en
+rush.glyph,选,Pick
+rush.header,选课系统 · 晚上 8:00,Course Registration · 8:00 PM
+rush.title,抢课开始了！,The Course Rush Is On!
+rush.text,8 点整，全校几千人同时点进选课系统。\n{0}已经把手指按在了鼠标上，{1}在默念「千万别是周六早八」。\n听说今年有门水课《中药与养生美食》，期末考试是吃一顿药膳。,"At 8 sharp, thousands of students hit the registration site at once.\n{0} has a finger on the mouse; {1} is muttering ""please, no Saturday 8 a.m.""\nRumour has it there's an easy elective this year, ""TCM & Healthy Eating"" — the final exam is eating a herbal feast."
+rush.refresh,蹲点狂按 F5,Spam F5 like your life depends on it
+rush.roommate,让手速最快的{2}帮你抢,"Ask {2}, the fastest clicker, to do it"
+rush.chill,随缘，先去吃饭,Whatever — go eat first
+rush.refresh.good,页面转了 40 秒圈圈……然后弹出「选课成功」！\n你抢到了《{3}》。宿舍群里一片「求带」。,"The page spins for 40 seconds… then ""Registration successful!""\nYou got ""{3}"". The dorm chat fills with ""take me with you""."
+rush.refresh.bad,你按了 200 下 F5，服务器崩了。\n恢复的时候只剩《{3}》。{0}拍拍你：「习惯就好。」,"You hit F5 200 times and the server crashed.\nWhen it came back, only ""{3}"" was left. {0} pats you: ""You'll get used to it."""
+rush.roommate.good,{2}双手离键盘、闭眼一点：「好了。」\n你得到了《{3}》，代价是明天给{2}带早饭。,"{2} closes their eyes and clicks once: ""Done.""\nYou got ""{3}"" — the price is bringing {2} breakfast tomorrow."
+rush.roommate.bad,{2}抢到了……但手一滑点成了《{3}》。\n{2}：「这门……也挺好的，真的。」,"{2} got in… but misclicked ""{3}"".\n{2}: ""That one's… also nice. Really."""
+rush.chill.good,你吃完鸭血粉丝汤回来，系统居然还剩一个名额：《{3}》。\n佛系才是最强的选课策略。,"You come back from duck-blood soup and there's one seat left: ""{3}"".\nNot caring turns out to be the best strategy."
+rush.chill.bad,你吃完饭回来，系统已经帮你「智能分配」了：《{3}》。\n{1}：「我早说了吧。」,"You come back from dinner — the system has ""auto-assigned"" you: ""{3}"".\n{1}: ""Told you."""
+rush.course.good.0,中药与养生美食,TCM & Healthy Eating
+rush.course.good.1,校园植物认知（户外散步课）,Campus Botany (a walking class)
+rush.course.good.2,电影中的药学,Pharmacy in the Movies
+rush.course.good.3,太极拳与身心健康,Tai Chi & Wellbeing
+rush.course.good.4,香囊制作与传统文化,Herbal Sachet Making
+rush.course.good.5,茶文化与品茶,Tea Culture & Tasting
+rush.course.bad.0,高等数学提高班（周六早八）,Advanced Calculus (Saturday 8 a.m.)
+rush.course.bad.1,药事法规精读（每周点名）,Pharmacy Law Close Reading (roll call every week)
+rush.course.bad.2,大学物理实验补修（晚上 7 点到 10 点）,Physics Lab Make-up (7–10 p.m.)
+rush.course.bad.3,文献检索（期末交 50 篇综述）,Literature Search (50-paper review due)
+rush.course.bad.4,游泳（必须学会才及格）,Swimming (pass = actually learn to swim)
+rush.remind,今晚 8 点选课系统开放！提前登好账号，祝大家都抢到水课,Course registration opens at 8 tonight! Log in early — may everyone land an easy elective.
+achievement.course_rush,手速王者,Fastest Clicker
+achievement.course_rush.desc,抢到一门水课,Land an easy elective in the course rush

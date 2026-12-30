@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b11e78c59b4447c1bf7e25050560b20, type: 3}
+  m_Name: CourseRushConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Events.CourseRushConfig
+  firstSemester: 2
+  dayOfSemester: 0
+  reminderMinute: 1140
+  openMinute: 1200
+  options:
+  - id: refresh
+    goodChance: 0.45
+    goodMood: 6
+    badMood: -2
+    energy: -3
+    favor: 0
+  - id: roommate
+    goodChance: 0.8
+    goodMood: 4
+    badMood: 0
+    energy: 0
+    favor: -1
+  - id: chill
+    goodChance: 0.25
+    goodMood: 5
+    badMood: -1
+    energy: 2
+    favor: 0
+  goodCourses: 6
+  badCourses: 5
