@@ -30,7 +30,10 @@ namespace CampusRx.Editor.Campus
         public string toward;
         [Tooltip("Optional compass direction (east / west / north / south) of a second, side door.")]
         public string sideDoor;
-        public PlaceFacing(string id, string toward, string sideDoor = null) { this.id = id; this.toward = toward; this.sideDoor = sideDoor; }
+        [Tooltip("With a compass 'toward': turn the building so its long side is the front, squarely facing that way (the footprint turns away from the OSM outline if needed). 第二食堂's long colonnade faces east (Reference/2食堂5.jpeg).")]
+        public bool longSideFront;
+        public PlaceFacing(string id, string toward, string sideDoor = null, bool longSideFront = false)
+        { this.id = id; this.toward = toward; this.sideDoor = sideDoor; this.longSideFront = longSideFront; }
     }
 
     [Serializable]
@@ -213,7 +216,7 @@ namespace CampusRx.Editor.Campus
             // Real campus (user, 12-30): 第一食堂 has doors to the north (the gallery front in 2食堂2) and the east;
             // 第二食堂 faces east.
             new PlaceFacing("canteen_1", "north", "east"),
-            new PlaceFacing("canteen_2", "east"),
+            new PlaceFacing("canteen_2", "east", longSideFront: true),
         };
         [Tooltip("Pairs of place ids joined by a paved path (from the first's side door if it has one, else its front door, to the second's front door).")]
         public string[] linkedDoors = { "canteen_1", "canteen_2" };

@@ -128,7 +128,14 @@ namespace CampusRx.Editor.Campus
                 }
                 usedOsm.Add(osm);
                 var spec = MakeSpec(map, ScaledFootprint(osm, config), roads, FacingTarget(map.id, data, config));
-                var side = Compass(config.placeFacing?.FirstOrDefault(x => x != null && x.id == map.id)?.sideDoor);
+                var facing = config.placeFacing?.FirstOrDefault(x => x != null && x.id == map.id);
+                if (facing != null && facing.longSideFront && Compass(facing.toward) is Vector2 face)
+                {
+                    // Long side as the front, squarely facing the compass direction.
+                    if (spec.size.y > spec.size.x) spec.size = new Vector2(spec.size.y, spec.size.x);
+                    spec.yaw = Mathf.Atan2(face.x, face.y) * Mathf.Rad2Deg;
+                }
+                var side = Compass(facing?.sideDoor);
                 if (side.HasValue)
                 {
                     // Local +X in the ground plane (x = east, y = north) for a building turned by yaw.
