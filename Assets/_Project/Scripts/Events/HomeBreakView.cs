@@ -135,6 +135,7 @@ namespace CampusRx.Events
             onContinue = null;
             result.text = "";
             hint.text = Loc.Get(options.Length > 1 ? "home.hint_choose" : "home.hint_continue");
+            CampusRx.Audio.EventSfx.Play(CampusRx.Audio.EventSfx.Kind.Page, 0.25f);
             inputBlockUntil = Time.unscaledTime + 0.35f;
             Refresh();
         }

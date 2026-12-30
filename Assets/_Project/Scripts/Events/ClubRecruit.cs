@@ -179,6 +179,7 @@ namespace CampusRx.Events
             else joined.Add(id);
             session.ModifyStats(mood: config.joinMood);
             session.Toast("recruit.joined", Loc.Get("club." + id + ".name"));
+            CampusRx.Audio.EventSfx.Play(CampusRx.Audio.EventSfx.Kind.Applause, 0.45f);
             QuestEvents.Raise("club." + id + ".join");
             QuestEvents.Raise("recruit.join");
             if (!c.stageClub && phone != null)

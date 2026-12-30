@@ -137,7 +137,7 @@ namespace CampusRx.Events
                         else { call.text = Loc.Get("sports.race.false_start"); phase = Phase.Marks; phaseEnd = now + 1.6f; }
                         break;
                     }
-                    if (now >= phaseEnd) { phase = Phase.Run; call.text = Loc.Get("sports.race.go"); }
+                    if (now >= phaseEnd) { phase = Phase.Run; call.text = Loc.Get("sports.race.go"); CampusRx.Audio.EventSfx.Play(CampusRx.Audio.EventSfx.Kind.Pistol, 0.8f); }
                     break;
                 case Phase.Run:
                     t += dt;
@@ -152,7 +152,7 @@ namespace CampusRx.Events
                     if (!finished)
                     {
                         myPos += speed * dt;
-                        if (myPos >= Distance) { myPos = Distance; finished = true; myTime = t; }
+                        if (myPos >= Distance) { myPos = Distance; finished = true; myTime = t; CampusRx.Audio.EventSfx.Play(CampusRx.Audio.EventSfx.Kind.Cheer, 0.7f); }
                     }
                     const float tau = 1.1f;
                     for (int i = 0; i < rivalPos.Length; i++)

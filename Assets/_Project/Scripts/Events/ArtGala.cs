@@ -85,6 +85,7 @@ namespace CampusRx.Events
             session.Toast(money > 0 ? "gala.performed_money" : "gala.performed", Loc.Get(clubNameKey), Loc.Get(LastPrizeKey), money);
             Performances++;
             QuestEvents.Raise("gala.perform");
+            CampusRx.Audio.EventSfx.Play(CampusRx.Audio.EventSfx.Kind.Applause, 0.6f);
             if (tier == 0) QuestEvents.Raise("gala.first_prize");
             return true;
         }

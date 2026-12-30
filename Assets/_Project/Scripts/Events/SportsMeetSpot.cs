@@ -40,6 +40,7 @@ namespace CampusRx.Events
         {
             var c = meet.Config;
             meet.Cheered();
+            CampusRx.Audio.EventSfx.Play(CampusRx.Audio.EventSfx.Kind.Cheer, 0.6f);
             JumpClockWithoutDrain(session, session.Clock.Now.AddMinutes(c.cheerMinutes));
             session.ModifyStats(mood: c.cheerMood);
             QueueToast("sports.cheered", c.cheerMinutes);

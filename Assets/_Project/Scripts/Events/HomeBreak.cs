@@ -94,6 +94,7 @@ namespace CampusRx.Events
             session.SetBusy(true);
             session.Clock.Paused = true;
             view.Open(winter);
+            if (winter) CampusRx.Audio.EventSfx.Play(CampusRx.Audio.EventSfx.Kind.Firecrackers, 0.5f);
             ShowCard();
         }
 

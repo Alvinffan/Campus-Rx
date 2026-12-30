@@ -204,6 +204,7 @@ namespace CampusRx.Exams
             session.ModifyStats(mood: config.ceremonyMood);
             phone.Post(PhoneThreads.Family, "phone.sender.mum", "grad.mum");
             QuestEvents.Raise("graduated");
+            CampusRx.Audio.EventSfx.Play(CampusRx.Audio.EventSfx.Kind.Applause, 0.7f);
         }
 
         void OnSaving(SaveData data)
