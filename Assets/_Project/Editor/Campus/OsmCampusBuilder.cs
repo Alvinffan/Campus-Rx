@@ -31,6 +31,7 @@ namespace CampusRx.Editor.Campus
             public string type;
             public float width;
             public List<Vector2> pts;
+            public bool doorPath; // generated walk to a gameplay door: no street trees along it
         }
 
         sealed class Mats
@@ -112,6 +113,7 @@ namespace CampusRx.Editor.Campus
                 specs.Add(MakeSpec(map, ScaledFootprint(osm, config), roads, FacingTarget(map.id, data, config)));
             }
             SeparateOverlaps(specs);
+            AddDoorPaths(roads, specs, data, water.Select(w => w.pts).ToList(), config);
             layout.buildings = specs.ToArray();
             layout.spawnBuildingId = config.spawnBuildingId;
             layout.routeChecks = config.routeChecks;
@@ -428,6 +430,62 @@ namespace CampusRx.Editor.Campus
             }
             // Wide roads first so narrow paths draw on top of them.
             return list.OrderByDescending(r => r.width).ToList();
+        }
+
+        /// <summary>
+        /// Paved walk (a "footway" road, so grass, trees and props keep off it) from each gameplay building's door:
+        /// straight out for doorPathStraight, then to the nearest point of an existing road. Skipped when that runs
+        /// through water, another building or is too long / already on a road.
+        /// </summary>
+        static void AddDoorPaths(List<Road> roads, List<BuildingSpec> specs, OsmCampusData data, List<List<Vector2>> water, OsmCampusConfig config)
+        {
+            if (config.doorPathWidth <= 0f) return;
+            var existing = roads.ToList();
+            var others = data.buildings.Select(b => ScaledFootprint(b, config)).Where(fp => !specs.Any(o => OverlapsSpec(fp, o, 1.5f))).ToList();
+            int added = 0;
+            foreach (var sp in specs)
+            {
+                Vector2 fwd = new Vector2(Mathf.Sin(sp.yaw * Mathf.Deg2Rad), Mathf.Cos(sp.yaw * Mathf.Deg2Rad));
+                Vector2 door = sp.position + fwd * (sp.size.y * 0.5f);
+                bool quiet = true;
+                bool Blocked(Vector2 a, Vector2 b)
+                {
+                    int n = Mathf.Max(2, Mathf.CeilToInt(Vector2.Distance(a, b)));
+                    for (int k = 0; k <= n; k++)
+                    {
+                        var p = Vector2.Lerp(a, b, k / (float)n);
+                        string why = water.Any(w => PolygonUtil.Contains(w, p)) ? "water"
+                            : specs.FirstOrDefault(o => o != sp && InsideSpec(p, o, 0.5f))?.id
+                            ?? (others.Any(o => PolygonUtil.Contains(o, p)) ? "building" : null);
+                        if (why != null) { if (!quiet) Debug.Log($"[Campus Rx] Door path {sp.id} blocked by {why} at {p}"); return true; }
+                    }
+                    return false;
+                }
+                float straight = config.doorPathStraight;
+                while (straight > 2.5f && Blocked(door + fwd * 0.5f, door + fwd * straight)) straight -= 1f;
+                Vector2 step = door + fwd * straight;
+                float best = float.MaxValue; Vector2 target = step;
+                foreach (var r in existing)
+                    for (int i = 1; i < r.pts.Count; i++)
+                    {
+                        Vector2 a = r.pts[i - 1], b = r.pts[i], ab = b - a;
+                        if (specs.Any(o => InsideSpec(a, o, 0.5f) || InsideSpec(b, o, 0.5f) || InsideSpec((a + b) * 0.5f, o, 0.5f))) continue; // hidden under a floor
+                        float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(step - a, ab) / ab.sqrMagnitude) : 0f;
+                        Vector2 q = a + ab * t;
+                        if (Vector2.Dot(q - door, fwd) < straight * 0.6f) continue; // must lie ahead of the door, not back along the wall
+                        float d = Vector2.Distance(step, q) - r.width * 0.5f;
+                        if (d < best) { best = d; target = q; }
+                    }
+                if (best > config.doorPathMax) continue;
+                var pts = new List<Vector2> { door - fwd * 0.3f, step };
+                if (best > config.doorPathMin) pts.Add(target);
+                quiet = false;
+                if (Blocked(door + fwd * 0.5f, step)) continue;
+                if (pts.Count > 2 && Blocked(step, target)) pts.RemoveAt(2); // at least the apron in front of the door
+                roads.Add(new Road { type = "footway", width = config.doorPathWidth, pts = pts, doorPath = true });
+                added++;
+            }
+            Debug.Log($"[Campus Rx] Door paths: {added} of {specs.Count} gameplay buildings.");
         }
 
         internal static List<Vector2> ScaledFootprint(OsmBuilding b, OsmCampusConfig config)
@@ -924,7 +982,7 @@ namespace CampusRx.Editor.Campus
                     if ((p - cherryC).sqrMagnitude <= cherryR * cherryR) candidates.Add(p);
                 }
             var treeRoads = new HashSet<string> { "footway", "path", "pedestrian", "residential", "unclassified", "tertiary", "living_street" };
-            foreach (var r in roads.Where(r => treeRoads.Contains(r.type)))
+            foreach (var r in roads.Where(r => !r.doorPath && treeRoads.Contains(r.type)))
             {
                 for (int i = 1; i < r.pts.Count; i++)
                 {

@@ -132,6 +132,14 @@ namespace CampusRx.Editor.Campus
         [Range(0, 1)] public float lawnTreeChance = 0.45f;
         [Min(0f)] public float lawnTreeDoorClear = 22f;
 
+        [Header("Door paths (paved walk from each gameplay door to the nearest road)")]
+        [Min(0f)] public float doorPathWidth = 2.6f;
+        [Tooltip("Straight out of the door first, then to the nearest road point.")]
+        [Min(0f)] public float doorPathStraight = 6f;
+        [Tooltip("No path when the nearest road is further than this (m) or closer than doorPathMin.")]
+        [Min(0f)] public float doorPathMax = 45f;
+        [Min(0f)] public float doorPathMin = 1.2f;
+
         [Header("Street props (lamps, benches, bins, vending machines)")]
         [Min(4f)] public float lampSpacing = 26f;
         [Tooltip("Only roads at least this wide (game metres) get lamps.")]

@@ -790,6 +790,33 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(camGo); }
         }
 
+        /// <summary>Three-quarter aerial of every gameplay building (place_&lt;id&gt;.png), to compare with Reference/ photos.</summary>
+        public static void Places()
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 55f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
+                PreviewKit.InitSigns();
+                foreach (var p in Object.FindObjectsByType<CampusRx.Core.CampusPlace>(FindObjectsSortMode.None))
+                {
+                    var b = new Bounds(p.transform.position, Vector3.one);
+                    foreach (var r in p.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+                    var out_ = p.Entrance - b.center; out_.y = 0f;
+                    if (out_.sqrMagnitude < 0.01f) out_ = Vector3.back;
+                    out_.Normalize();
+                    float size = Mathf.Max(b.extents.x, b.extents.z, 8f);
+                    var side = Vector3.Cross(Vector3.up, out_);
+                    Shoot(cam, b.center + (out_ * 1.6f + side * 0.9f) * size + Vector3.up * size * 1.1f, b.center, $"place_{p.PlaceId}.png");
+                    Shoot(cam, p.Entrance + out_ * 14f + side * 4f + Vector3.up * 2f, p.Entrance + Vector3.up * 3f, $"place_{p.PlaceId}_door.png");
+                    Shoot(cam, p.Entrance + out_ * 10f + Vector3.up * 26f, p.Entrance + out_ * 6f, $"place_{p.PlaceId}_top.png");
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         internal static void Shoot(Camera cam, Vector3 from, Vector3 lookAt, string file)
         {
             cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(lookAt - from));
