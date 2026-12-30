@@ -41,6 +41,9 @@ namespace CampusRx.Story
         public Color screenGlow = new Color(0.62f, 0.78f, 0.86f, 0.85f);
         [Range(0f, 0.25f)] public float letterboxHeight = 0.12f;
         [Min(8)] public int captionFontSize = 38;
+        [Tooltip("Show every caption in both languages: the current one on top, the other one smaller underneath.")]
+        public bool bilingualCaptions = true;
+        [Min(8)] public int secondaryCaptionFontSize = 25;
         [Min(8)] public int hintFontSize = 22;
 
         [Header("Sound")]

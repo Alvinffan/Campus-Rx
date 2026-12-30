@@ -103,7 +103,7 @@ namespace CampusRx.Story
             cb?.Invoke();
             yield return null;
             float d = config.wakeFadeSeconds;
-            caption.text = Loc.Get("prologue.wake");
+            caption.text = Bilingual("prologue.wake");
             caption.rectTransform.anchoredPosition = new Vector2(0f, 300f);
             for (float t = 0f; t < d + 2f; t += Time.unscaledDeltaTime)
             {
@@ -413,9 +413,17 @@ namespace CampusRx.Story
 
         string captionKey;
 
+        /// <summary>Caption text: the current language, and (config.bilingualCaptions) the other language underneath in a smaller size.</summary>
+        string Bilingual(string key)
+        {
+            string main = Loc.Get(key);
+            string other = config.bilingualCaptions ? Loc.OtherLanguage(key) : "";
+            return other.Length > 0 && other != main ? $"{main}\n<size={config.secondaryCaptionFontSize}>{other}</size>" : main;
+        }
+
         void SetCaption(string key, float alpha)
         {
-            if (key != captionKey) { captionKey = key; caption.text = key != null ? Loc.Get(key) : ""; if (key != null) Narrate(key); }
+            if (key != captionKey) { captionKey = key; caption.text = key != null ? Bilingual(key) : ""; if (key != null) Narrate(key); }
             var c = config.captionColor;
             caption.color = new Color(c.r, c.g, c.b, c.a * alpha);
         }
@@ -573,7 +581,9 @@ namespace CampusRx.Story
             UiBuild.Stretch(fade.rectTransform);
 
             caption = UiBuild.CreateText("Caption", root, font, config.captionFontSize, Color.clear, TextAnchor.MiddleCenter, null);
-            UiBuild.Place(caption.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -SH * 0.5f + bar * 0.5f), new Vector2(1700f, config.captionFontSize + 24f));
+            UiBuild.Place(caption.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -SH * 0.5f + bar * 0.5f), new Vector2(1700f, config.captionFontSize + config.secondaryCaptionFontSize + 40f));
+            caption.supportRichText = true;
+            caption.lineSpacing = 1.1f;
 
             var skip = UiBuild.CreateRect("Skip", root);
             UiBuild.Place(skip, new Vector2(1f, 0f), new Vector2(-40f, 26f), new Vector2(420f, 40f));

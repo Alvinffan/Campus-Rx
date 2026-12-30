@@ -39,7 +39,7 @@ namespace CampusRx.UI
         static void ResetStatics() => pendingNewGame = false;
 
         enum State { Closed, Menu, Confirm, Settings, Prologue }
-        enum Item { Continue, NewGame, Settings, Quit }
+        enum Item { Continue, NewGame, Language, Settings, Quit }
 
         State state = State.Closed;
         readonly List<Item> items = new List<Item>();
@@ -282,6 +282,7 @@ namespace CampusRx.UI
                 int hover = HoverIndex(itemTexts);
                 if (hover >= 0 && hover != selected) { selected = hover; Refresh(); }
                 if (submit || (hover >= 0 && MouseClicked())) Choose(items[selected]);
+                else if (x != 0 && x != navX && items[selected] == Item.Language) Choose(Item.Language);
             }
             else
             {
@@ -314,6 +315,7 @@ namespace CampusRx.UI
             {
                 case Item.Continue: Continue(); break;
                 case Item.NewGame: NewGame(); break;
+                case Item.Language: Loc.CycleLanguage(); break; // LanguageChanged → Refresh
                 case Item.Settings:
                     if (settings == null) return;
                     state = State.Settings;
@@ -360,6 +362,7 @@ namespace CampusRx.UI
             items.Clear();
             if (save != null && save.HasSave) items.Add(Item.Continue);
             items.Add(Item.NewGame);
+            if (Loc.AvailableLanguages.Count > 1) items.Add(Item.Language);
             if (settings != null) items.Add(Item.Settings);
             items.Add(Item.Quit);
             for (int i = 0; i < itemTexts.Count; i++)
@@ -374,6 +377,7 @@ namespace CampusRx.UI
         {
             Item.Continue => "title.continue",
             Item.NewGame => "title.new_game",
+            Item.Language => "title.language",
             Item.Settings => "title.settings",
             _ => "title.quit",
         };
@@ -445,14 +449,14 @@ namespace CampusRx.UI
             UiBuild.Place(tagline.rectTransform, new Vector2(0f, 1f), new Vector2(150f, -392f), new Vector2(1100f, config.subtitleFontSize + 8f));
 
             menuRoot = UiBuild.CreateRect("Menu", canvasRt);
-            UiBuild.Place(menuRoot, new Vector2(0f, 0.5f), new Vector2(150f, -130f), new Vector2(600f, 400f));
-            for (int i = 0; i < 4; i++)
+            UiBuild.Place(menuRoot, new Vector2(0f, 0.5f), new Vector2(150f, -150f), new Vector2(700f, 400f));
+            for (int i = 0; i < 5; i++)
             {
                 var t = UiBuild.CreateText("Item" + i, menuRoot, font, config.itemFontSize, config.itemColor, TextAnchor.MiddleLeft, style);
-                UiBuild.Place(t.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -i * 78f), new Vector2(520f, config.itemFontSize + 26f));
+                UiBuild.Place(t.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -i * 74f), new Vector2(680f, config.itemFontSize + 26f));
                 itemTexts.Add(t);
                 var bar = UiBuild.CreateImage("Bar" + i, menuRoot, config.accent);
-                UiBuild.Place(bar.rectTransform, new Vector2(0f, 1f), new Vector2(-4f, -i * 78f - 18f), new Vector2(8f, config.itemFontSize - 4f));
+                UiBuild.Place(bar.rectTransform, new Vector2(0f, 1f), new Vector2(-4f, -i * 74f - 18f), new Vector2(8f, config.itemFontSize - 4f));
                 itemBars.Add(bar);
             }
 

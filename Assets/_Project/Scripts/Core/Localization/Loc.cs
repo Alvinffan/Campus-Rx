@@ -124,6 +124,16 @@ namespace CampusRx.Core
 
         public static bool Has(string key) => Entries.ContainsKey(key);
 
+        /// <summary>The text in the first language other than the current one (bilingual captions); "" when there is none.</summary>
+        public static string OtherLanguage(string key)
+        {
+            if (string.IsNullOrEmpty(key) || Languages.Count < 2) return "";
+            int other = current == 0 ? 1 : 0;
+            if (variant.Length > 0 && Entries.TryGetValue(key + VariantSeparator + variant, out var vv) && other < vv.Length && !string.IsNullOrEmpty(vv[other]))
+                return InputGlyphs.Apply(vv[other]);
+            return Entries.TryGetValue(key, out var values) && other < values.Length && values[other] != null ? InputGlyphs.Apply(values[other]) : "";
+        }
+
         public static void SetLanguage(string code)
         {
             int index = Languages.IndexOf(code);
