@@ -363,6 +363,10 @@ MonoBehaviour:
     groupId: dorm
     delta: 3
     maxPerDay: 3
+  - eventId: confession.watch
+    groupId: dorm
+    delta: 2
+    maxPerDay: 2
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

@@ -65,6 +65,7 @@ namespace CampusRx.Editor.Campus
                 A("cet4", "cet.pass4", 1, 0, 8f),
                 A("cet6", "cet.pass6", 1, 100, 8f),
                 A("night_talk", "night.talk", 5, 0, 6f),
+                A("melon_eater", "confession.watch", 3, 0, 5f),
             };
             var list = new List<Achievement>(config.achievements ?? new Achievement[0]);
             foreach (var d in defaults)

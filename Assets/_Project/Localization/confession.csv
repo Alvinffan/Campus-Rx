@@ -1,0 +1,10 @@
+key,zh-Hans,en
+# 楼下表白 (Events/DormConfession)
+confess.prompt,起哄：「在一起！」,"Cheer: ""Say yes!"""
+confess.dorm,快下楼！！楼下有人摆蜡烛表白！围了好多人！,Come down NOW!! Someone's doing a candle confession outside! There's a huge crowd!
+confess.outcome.yes,对方点头了！整栋楼的窗户都在欢呼，有人吹起了口哨。,They said yes! Every window in the building cheers and someone whistles.
+confess.outcome.no,「我们还是做朋友吧。」……大家默默帮忙把蜡烛收了。,"""Let's just be friends."" ...Everyone quietly helps pick up the candles."
+confess.outcome.auntie,宿管阿姨拿着手电冲了出来：「谁让你们在这儿点火的！」人群一哄而散。,"The dorm auntie charges out with a torch: ""Who said you could light fires here?!"" The crowd scatters."
+confess.outcome.forgot,表白的同学太紧张，背好的稿子全忘了，憋了半天只说出一句「我请你吃鸭血粉丝汤！」——对方笑着答应了。,"Too nervous, they forget the whole speech and finally blurt ""I'll buy you duck-blood soup!"" They laugh and say yes."
+achievement.melon_eater,吃瓜群众,Professional Onlooker
+achievement.melon_eater.desc,在楼下表白现场起哄3次,Cheer at 3 candle confessions

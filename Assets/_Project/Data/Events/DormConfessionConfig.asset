@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a1966ce9e0b342128e3698b8b3058db, type: 3}
+  m_Name: DormConfessionConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Events.DormConfessionConfig
+  period: 9
+  firstDay: 4
+  from:
+    hour: 21
+    minute: 0
+  to:
+    hour: 22
+    minute: 30
+  cheerMood: 4
+  yesWeight: 4
+  noWeight: 2
+  auntieWeight: 2
+  forgotWeight: 2

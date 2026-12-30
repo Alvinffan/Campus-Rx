@@ -118,6 +118,7 @@ namespace CampusRx.Editor.Campus
             R("sunrun.km", "athletes", 1, 2),
             R("cet.pass4", "scholars", 4),
             R("night.talk", "dorm", 3, 3),
+            R("confession.watch", "dorm", 2, 2),
             R("cet.pass6", "scholars", 6),
             R("cet.missed", "staff", -2),
             R("sunrun.pass", "athletes", 4),

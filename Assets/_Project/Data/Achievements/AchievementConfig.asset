@@ -413,3 +413,11 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 6
     secret: 0
+  - id: melon_eater
+    titleKey: achievement.melon_eater
+    descriptionKey: achievement.melon_eater.desc
+    eventId: confession.watch
+    count: 3
+    rewardMoney: 0
+    rewardMood: 5
+    secret: 0

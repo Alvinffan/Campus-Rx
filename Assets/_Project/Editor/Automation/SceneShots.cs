@@ -866,6 +866,26 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>楼下表白 props switched on → confession_front / high.png.</summary>
+        public static void Confession()
+        {
+            var root = GameObject.Find("DormConfession");
+            var props = root != null ? root.transform.Find("DormConfession_Props") : null;
+            if (props == null) { Debug.LogWarning("[Campus Rx] No DormConfession."); return; }
+            var go = new GameObject("_ShotCam");
+            props.gameObject.SetActive(true);
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 50f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 800f;
+                var t = root.transform;
+                Shoot(cam, t.position + t.forward * 6.5f + Vector3.up * 2.4f, t.position + Vector3.up * 0.6f, "confession_front.png");
+                Shoot(cam, t.position + Vector3.up * 16f - t.forward * 0.5f, t.position, "confession_high.png");
+            }
+            finally { props.gameObject.SetActive(false); Object.DestroyImmediate(go); }
+        }
+
         internal static void Shoot(Camera cam, Vector3 from, Vector3 lookAt, string file)
         {
             cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(lookAt - from));

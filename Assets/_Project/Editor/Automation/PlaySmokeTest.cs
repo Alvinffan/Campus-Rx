@@ -1609,6 +1609,7 @@ namespace CampusRx.Editor.Automation
                 case "banners": return RunBanners();
                 case "cet": return RunCet();
                 case "nighttalk": return RunNightTalk();
+                case "confession": return RunConfession();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -2172,6 +2173,37 @@ namespace CampusRx.Editor.Automation
             Check(!talk.IsRunning, "night talk: not two nights in a row");
             for (float t = 0f; t < 8f && session.Clock.Now.Day == day0 + 1; t += 0.2f) yield return 0.2f;
             talk.DebugChance = -1f;
+        }
+
+        IEnumerator RunConfession()
+        {
+            var conf = Object.FindAnyObjectByType<CampusRx.Events.DormConfession>();
+            var spot = Resources.FindObjectsOfTypeAll<CampusRx.Events.ConfessionSpot>().FirstOrDefault(x => x.gameObject.scene.IsValid());
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            Check(conf != null && spot != null && conf.Props != null, "confession: service, props and cheer spot present");
+            if (conf == null || spot == null || phone == null) yield break;
+            conf.DebugForce = true;
+            int day = session.Clock.Now.Day + 1;
+            session.Clock.SetTime(new GameTime(day, 18 * 60));
+            conf.Refresh();
+            Check(!conf.Props.activeSelf, "confession: nothing there before 21:00");
+            session.Clock.SetTime(new GameTime(day, 21 * 60 + 20));
+            conf.Refresh();
+            yield return 0.3f;
+            Check(conf.IsOn && conf.Props.activeSelf, "confession: the candle heart and the crowd appear in the evening");
+            Check(phone.Thread(CampusRx.Phone.PhoneThreads.Dorm).Any(m => m.textKey == "confess.dorm"), "confession: a roommate shouts about it in the dorm chat");
+            session.TeleportPlayer(spot.Position + Vector3.up * 0.1f, Quaternion.LookRotation(spot.transform.position - spot.Position).eulerAngles.y);
+            yield return 1.0f;
+            yield return Screenshot("confession");
+            Check(spot.IsAvailable(session), "confession: you can cheer");
+            float mood = session.Stats.mood;
+            spot.Interact(session);
+            yield return 0.3f;
+            Check(!string.IsNullOrEmpty(conf.LastOutcome) && conf.CheeredTonight && !spot.IsAvailable(session), $"confession: cheering gets an ending ({conf.LastOutcome}), once per evening");
+            session.Clock.SetTime(new GameTime(day, 23 * 60));
+            conf.Refresh();
+            Check(!conf.Props.activeSelf, "confession: cleared away by 23:00");
+            conf.DebugForce = false;
         }
 
         IEnumerator RunClinic()

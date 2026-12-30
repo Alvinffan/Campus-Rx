@@ -291,6 +291,7 @@ namespace CampusRx.Editor.Campus
             NpcTopicsSetup.Build(systems); // NPC gossip: after the event, weather and clinic setups
             CetSetup.Build(systems); // 四六级: after CareerPath, GraduationSetup and NpcTopicsSetup
             DormNightTalkSetup.Build(systems); // 卧谈会
+            DormConfessionSetup.Build(env, systems); // 楼下表白: after the banners and street props
             SunRunSetup.Build(systems); // 阳光长跑
             CampusBannerSetup.Build(env, systems); // 红色横幅
             AlbumSetup.Build(systems); // after FinalExamSetup and the phone
