@@ -1604,6 +1604,7 @@ namespace CampusRx.Editor.Automation
                 case "homebreak": return RunHomeBreak();
                 case "recruit": return RunClubRecruit();
                 case "career": return RunCareer();
+                case "topics": return RunTopics();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -1965,6 +1966,35 @@ namespace CampusRx.Editor.Automation
             }
             yield return 0.3f;
             Check(!running(), $"{shot}: the cards close after {n} pages");
+        }
+
+        IEnumerator RunTopics()
+        {
+            var topics = Object.FindAnyObjectByType<CampusRx.NPC.NpcTopics>();
+            Check(topics != null && CampusRx.NPC.NpcTopics.Instance == topics, "NPC topics service present");
+            if (topics == null) yield break;
+            yield return 0.3f;
+            var seen = new System.Collections.Generic.HashSet<string>();
+            int got = 0, bad = 0;
+            for (int i = 0; i < 400; i++)
+            {
+                var k = topics.Pick();
+                if (k == null) continue;
+                got++;
+                if (!CampusRx.Core.Loc.Has(k)) bad++;
+                seen.Add(k.Substring(0, k.LastIndexOf('.')));
+            }
+            Check(got > 100 && bad == 0, $"topic lines picked ({got}/400, {bad} missing keys)");
+            Check(seen.Contains("npc.topic.gossip") && seen.Contains("npc.topic.freshman"), $"topics fit the moment: {string.Join(", ", seen)}");
+            var npc = Object.FindObjectsByType<CampusRx.NPC.NpcTalk>(FindObjectsSortMode.None).FirstOrDefault(n => n.IsAvailable(session));
+            if (npc != null)
+            {
+                session.TeleportPlayer(npc.transform.position + npc.transform.forward * 1.4f, Quaternion.LookRotation(-npc.transform.forward).eulerAngles.y);
+                yield return 0.5f;
+                npc.Interact(session);
+                yield return 0.6f;
+                yield return Screenshot("npc_topic");
+            }
         }
 
         IEnumerator RunClinic()

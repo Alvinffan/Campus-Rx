@@ -61,6 +61,11 @@ namespace CampusRx.NPC
             bool rewarded = talksToday < config.rewardedTalksPerNpcPerDay;
             var context = ChooseContext(session, rewarded, talksToday == 0);
             string lineKey = picker.Pick(context) ?? picker.Pick(NpcTalkContext.Greeting);
+            if (context != NpcTalkContext.LimitReached && context != NpcTalkContext.PlayerTired && NpcTopics.Instance != null)
+            {
+                var topic = NpcTopics.Instance.Pick(); // 校园八卦 / this week's event / rain …
+                if (topic != null) lineKey = topic;
+            }
             bool friendly = false;
             var rep = reputation != null && !string.IsNullOrEmpty(circleId) ? reputation.Config : null;
             if (rep != null)

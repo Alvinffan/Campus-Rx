@@ -104,3 +104,96 @@ npc.line.lazy_skip.04,我在做一个长期实验：不上课能不能过期末�
 npc.line.player_tired.01,你看起来好困……要不要先回去睡一觉？,You look so sleepy... maybe go take a nap first?
 npc.line.player_tired.02,你的黑眼圈，比明镜湖的黑天鹅还黑。,Your dark circles are darker than the black swans.
 npc.line.player_tired.03,同学，你是不是熬夜写实验报告了？快去食堂补一补。,Did you pull an all-nighter on a lab report? Go get some food.
+# Topic lines: rain (NpcTopics)
+npc.topic.rain.0,又下雨了，我的鞋已经湿了三天了。,Raining again. My shoes have been wet for three days.
+npc.topic.rain.1,下雨天就适合在宿舍睡觉，可惜下午有课。,Rainy days are made for napping in the dorm. Shame I've got class this afternoon.
+npc.topic.rain.2,你没带伞？超市有折叠伞卖，别淋感冒了。,No umbrella? The campus mart sells folding ones. Don't catch a cold.
+npc.topic.rain.3,雨天的镜湖其实挺好看的，就是天鹅都躲起来了。,"The lake actually looks lovely in the rain, but the swans are all hiding."
+npc.topic.rain.4,食堂今天人特别多，大家都不想走远。,The canteen's packed today. Nobody wants to walk far in this.
+npc.topic.rain.5,我的伞被风吹翻了两次，第三次直接飞了。,My umbrella blew inside out twice. The third time it just flew away.
+npc.topic.rain.6,下雨天去图书馆的人好多，座位都没了。,Everyone goes to the library when it rains. No seats left.
+# Topic lines: midterm (NpcTopics)
+npc.topic.midterm.0,期中周图书馆八点就没座位了，你抢到了吗？,In midterm week the library's full by eight. Did you get a seat?
+npc.topic.midterm.1,我昨晚背书背到两点，现在看谁都像药物结构式。,I revised till 2 am. Now everyone looks like a chemical structure to me.
+npc.topic.midterm.2,期中考试学分翻倍，这周千万别翘课。,Midterm credits count double. Don't skip anything this week.
+npc.topic.midterm.3,你有药理的笔记吗？我能拍一下吗？就一下。,Do you have pharmacology notes? Can I take a photo? Just one.
+npc.topic.midterm.4,我们宿舍已经三天没人打游戏了，太可怕了。,Nobody in our room has played a game in three days. It's terrifying.
+npc.topic.midterm.5,考完期中我要睡一整天，谁都别叫我。,After midterms I'm sleeping for a whole day. Don't wake me.
+# Topic lines: final (NpcTopics)
+npc.topic.final.0,期末周了……我的复习进度还停在第一章。,Finals week… my revision is still on chapter one.
+npc.topic.final.1,听说这次期末药理学要考大题，你复习了吗？,Apparently there are long questions on the pharmacology final. Have you revised?
+npc.topic.final.2,有人在宿舍群里卖小抄，我劝你别买，被抓就完了。,"Someone's selling cheat sheets in the group chat. Don't buy one, you'll be done for if you're caught."
+npc.topic.final.3,考完试我就去二食堂吃三份鸭血粉丝汤庆祝。,After the exam I'm celebrating with three bowls of duck blood soup at Canteen 2.
+npc.topic.final.4,期末考完就放假了！你买好票了吗？,After finals it's the holidays! Got your tickets?
+npc.topic.final.5,我妈每天发消息问我复习得怎么样，压力好大。,My mum texts every day to ask how revision's going. So much pressure.
+# Topic lines: sports (NpcTopics)
+npc.topic.sports.0,这周六校运会，你报项目了吗？,Sports meet this Saturday. Signed up for anything?
+npc.topic.sports.1,班长求了我三天让我跑100米，我腿还在抖。,The monitor begged me for three days to run the 100 m. My legs are already shaking.
+npc.topic.sports.2,校运会那天不上课，光这一点我就很喜欢。,No classes on sports meet day. That alone makes me love it.
+npc.topic.sports.3,听说体育学院的人百米能跑11秒，我们去看台加油就好。,I heard the PE students run the 100 m in 11 seconds. We'll just cheer from the stand.
+npc.topic.sports.4,我报了啦啦队，嗓子已经提前练好了。,I joined the cheer squad. I've been warming up my voice already.
+# Topic lines: cherry (NpcTopics)
+npc.topic.cherry.0,樱花开了！樱花大道现在全是拍照的人。,The cherry blossoms are out! The avenue is full of people taking photos.
+npc.topic.cherry.1,我早上六点去拍樱花，结果已经有人在那儿了。,I went at 6 am to photograph the blossoms and someone was already there.
+npc.topic.cherry.2,樱花一下雨就掉光了，要拍赶紧去。,"Rain knocks all the blossoms down. If you want photos, go now."
+npc.topic.cherry.3,周末外面好多游客来看樱花，食堂都要排队了。,Loads of visitors come for the blossoms at weekends. Even the canteen has a queue.
+npc.topic.cherry.4,樱花季过了又是期中周，好景不长啊。,After cherry season comes midterm week. Good things never last.
+# Topic lines: clubfair (NpcTopics)
+npc.topic.clubfair.0,百团大战你逛了吗？我已经领了八颗糖了。,Been to the club fair? I've collected eight sweets already.
+npc.topic.clubfair.1,我一口气加了四个社团，现在有点后悔。,I joined four clubs in one go. Now I'm regretting it a bit.
+npc.topic.clubfair.2,轮滑社的学长从我面前滑过去的时候真的很帅。,"When that skating club senior glided past me, it was seriously cool."
+npc.topic.clubfair.3,辩论队的队长说我被录取了，可我一句话都没说。,"The debate captain said I'm in, but I hadn't said a word."
+npc.topic.clubfair.4,中医药文化社送的香囊好香，我挂在书包上了。,The sachet from the TCM society smells amazing. It's on my backpack now.
+# Topic lines: weekend (NpcTopics)
+npc.topic.weekend.0,周末终于可以睡懒觉了！,Finally a weekend lie-in!
+npc.topic.weekend.1,周六上午一食堂门口有二手市集，去淘点旧书？,There's a flea market outside Canteen 1 on Saturday morning. Want to look for old books?
+npc.topic.weekend.2,周日晚上田径场有露天电影，带个小板凳就行。,There's an open-air film on the sports ground on Sunday night. Just bring a stool.
+npc.topic.weekend.3,周末食堂只开一半窗口，早去早吃。,The canteens only open half the counters at weekends. Go early.
+npc.topic.weekend.4,我打算周末把一周的衣服都洗了……大概吧。,I'm planning to do a week's laundry this weekend… probably.
+npc.topic.weekend.5,周末的图书馆好安静，适合自习，也适合睡觉。,"The library's so quiet at weekends. Good for studying, and for sleeping."
+# Topic lines: monday (NpcTopics)
+npc.topic.monday.0,周一早八，人间疾苦。,Monday 8 am class. Life is suffering.
+npc.topic.monday.1,我周末的作业还没写，今天要交吗？,I didn't do the weekend homework. Is it due today?
+npc.topic.monday.2,新的一周，新的开始……新的困意。,"A new week, a fresh start… fresh sleepiness."
+# Topic lines: friday (NpcTopics)
+npc.topic.friday.0,周五了！今晚打算干嘛？,It's Friday! Plans for tonight?
+npc.topic.friday.1,周五下午的课大家都心不在焉。,Nobody can concentrate in Friday afternoon classes.
+npc.topic.friday.2,周五晚上宿舍楼特别热闹，好多人点外卖开黑。,The dorm's buzzing on Friday nights: takeaway and gaming everywhere.
+# Topic lines: broke (NpcTopics)
+npc.topic.broke.0,你最近是不是在吃土？要不要我请你一个鸭油烧饼？,Living on air lately? Want me to treat you to a duck-fat sesame cake?
+npc.topic.broke.1,钱不够的话可以去图书馆做勤工助学，整理书架一次45块。,"If you're short of money, the library has work-study shifts: ¥45 to shelve books."
+npc.topic.broke.2,月底了，我也只剩二十块了，一起吃食堂最便宜的套餐吧。,End of the month and I'm down to twenty too. Let's get the cheapest canteen set together.
+npc.topic.broke.3,外卖跑腿群经常有人求带饭，跑一单也能赚几块。,People in the errands chat often want food fetched. You can make a few yuan per run.
+# Topic lines: sick (NpcTopics)
+npc.topic.sick.0,你脸色不太好，是不是感冒了？去校医院看看吧。,You look pale. Caught a cold? Go to the campus clinic.
+npc.topic.sick.1,校医院看病很便宜的，医保报完只要几块钱。,The campus clinic is cheap. After insurance it's only a few yuan.
+npc.topic.sick.2,生病了记得找辅导员开病假条，不然算缺勤。,"If you're ill, get a sick note sent to the counselor, or it counts as absence."
+npc.topic.sick.3,多喝热水！……我知道这句话很没用。,"Drink more hot water! …I know, that advice is useless."
+# Topic lines: freshman (NpcTopics)
+npc.topic.freshman.0,你也是大一的吧？我到现在还会在明德苑迷路。,You're a fresher too? I still get lost around the dorms.
+npc.topic.freshman.1,军训晒得我黑了两个度，现在还没白回来。,Military training tanned me two shades darker. Still haven't faded.
+npc.topic.freshman.2,学长说大一要多参加社团，大三就没时间了。,"A senior told me to join clubs in first year, there's no time by third year."
+npc.topic.freshman.3,我高中的时候以为大学很轻松，现在每天都有早八。,In high school I thought university would be easy. Now I have 8 am classes every day.
+npc.topic.freshman.4,食堂哪个窗口好吃？我还在一个个试。,Which canteen counter is best? I'm still trying them one by one.
+# Topic lines: senior (NpcTopics)
+npc.topic.senior.0,你考研还是工作？我每天都在纠结。,Grad school or a job? I go back and forth every day.
+npc.topic.senior.1,图书馆考研专座早上六点半就有人占了。,People claim the library's revision seats at 6:30 am.
+npc.topic.senior.2,秋招简历投了三十份，回了两个，一个是让我买课的。,"I sent out thirty CVs for autumn recruitment. Two replies, and one was trying to sell me a course."
+npc.topic.senior.3,药企实习好累，但带教师傅人很好。,"The pharma internship's exhausting, but my mentor is lovely."
+npc.topic.senior.4,大四了，突然很舍不得这个校园。,"Fourth year now, and suddenly I don't want to leave this campus."
+npc.topic.senior.5,毕业论文题目是导师随机发的吗？我的题目好奇怪。,Are thesis topics handed out at random? Mine is so weird.
+# Topic lines: gossip (NpcTopics)
+npc.topic.gossip.0,听说二食堂有个隐藏菜，要吃很多次阿姨才会给你推荐。,Apparently Canteen 2 has a secret dish. The server only recommends it after you've eaten there loads.
+npc.topic.gossip.1,镜湖的黑天鹅生小天鹅了，好多人去看。,The black swans on the lake have cygnets. Everyone's going to see them.
+npc.topic.gossip.2,图书馆后面那只橘猫又胖了，肯定是有人一直在喂。,The ginger cat behind the library has got fatter again. Someone must be feeding it.
+npc.topic.gossip.3,宿管阿姨记性超好，谁晚归她都记得。,The dorm warden has an amazing memory. She remembers everyone who comes back late.
+npc.topic.gossip.4,有人在外卖架偷外卖，保安正在抓，你小心点。,"Someone's been stealing takeaway from the delivery racks. Security's after them, so watch yours."
+npc.topic.gossip.5,昨天食堂的黑暗料理是西瓜炒肉，我真的吃到了。,Yesterday's mystery dish at the canteen was watermelon stir-fried with pork. I actually ate it.
+npc.topic.gossip.6,本草馆的陈馆长人特别好，就是讲起药材来停不下来。,"Curator Chen at the Bencao Museum is lovely, but once she starts on herbs she never stops."
+npc.topic.gossip.7,校园里有人在放无人机航拍，拍得可好看了。,Someone's been flying a drone over campus. The footage is gorgeous.
+npc.topic.gossip.8,听说有人在宿舍里通宵复习，台灯亮到天亮。,"I heard someone pulled an all-nighter in the dorm, desk lamp on till dawn."
+npc.topic.gossip.9,快递站搬到二食堂北边了，好远啊，取个快递要走十分钟。,"The parcel station moved north of Canteen 2. So far, it's a ten-minute walk to get a parcel."
+npc.topic.gossip.10,校园网一到晚上十点就卡，大家都在打游戏。,The campus internet crawls after 10 pm. Everyone's gaming.
+npc.topic.gossip.11,你知道吗？图书馆五楼有个角落能看到整个镜湖。,Did you know there's a corner on the library's fifth floor where you can see the whole lake?
+npc.topic.gossip.12,社团舞台晚上有人练歌，唱得还挺好听。,"Someone practises singing at the club stage in the evenings. Pretty good, actually."
+npc.topic.gossip.13,我室友上课被点名回答问题，结果答对了，全班都惊了。,My roommate got called on in class and actually got it right. The whole class was shocked.

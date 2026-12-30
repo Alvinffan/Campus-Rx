@@ -285,6 +285,7 @@ namespace CampusRx.Editor.Campus
             CareerPathSetup.Build(systems); // 考研 / 找工作: after HomeBreakSetup and GraduationSetup
             ClinicSetup.Build(clinicEntrance, systems, inputActions);
             FeeSetup.Build(systems); // after MidtermWeekSetup (the player desk) and FinalExamSetup
+            NpcTopicsSetup.Build(systems); // NPC gossip: after the event, weather and clinic setups
             AlbumSetup.Build(systems); // after FinalExamSetup and the phone
             {
                 // Sound: bells, ambience, footsteps, UI (synthesised unless AudioConfig has recorded clips).
