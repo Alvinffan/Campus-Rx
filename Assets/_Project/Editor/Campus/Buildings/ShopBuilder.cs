@@ -139,9 +139,10 @@ namespace CampusRx.Editor.Campus
         /// campus), facing the nearest road: back and side walls, the canopy, shelves of parcels and the pickup point.
         /// </summary>
         public static List<Vector2> BuildParcelStation(Transform env, Placed placed, Vector2 target, List<List<Vector2>> footprints,
-            List<(List<Vector2> pts, float width)> roads, List<List<Vector2>> water, List<Vector2> boundary)
+            List<(List<Vector2> pts, float width)> roads, List<List<Vector2>> water, List<Vector2> boundary, float facingYaw = -1f)
         {
-            var size = new Vector2(5.2f, 3.6f);
+            var size = new Vector2(ParcelW + 0.5f, ParcelD + ParcelApron);
+            Vector2? fixedFacing = facingYaw >= 0f ? new Vector2(Mathf.Sin(facingYaw * Mathf.Deg2Rad), Mathf.Cos(facingYaw * Mathf.Deg2Rad)) : (Vector2?)null;
             float best = float.MaxValue;
             Vector2 bestPos = default, bestFacing = default;
             for (float r = 0f; r <= 90f; r += 2f)
@@ -149,8 +150,12 @@ namespace CampusRx.Editor.Campus
                 {
                     float ang = a * 7.5f * Mathf.Deg2Rad;
                     Vector2 c = target + new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * r;
+                    // With a compass facing, square up to the nearest road (parallel to it) on the side closest to that direction.
+                    // With a compass facing the front squares up to the nearest road, which must lie roughly that way
+                    // (real: the hall fronts G组团's edge road with the river beyond, dorms behind it).
                     Vector2 facing = NearestRoadFacing(c, roads);
-                    if (r >= best || !ClubStageBuilder.IsFree(c, facing, size, 2f, footprints, roads, water, boundary)) continue;
+                    if (fixedFacing.HasValue && Vector2.Dot(facing, fixedFacing.Value) < 0.6f) continue;
+                    if (r >= best || !ClubStageBuilder.IsFree(c, facing, size, ParcelMargin, footprints, roads, water, boundary)) continue;
                     best = r; bestPos = c; bestFacing = facing;
                 }
             if (best == float.MaxValue)
@@ -161,37 +166,146 @@ namespace CampusRx.Editor.Campus
             }
             var root = new GameObject("ParcelBooth").transform;
             root.SetParent(env);
-            root.position = new Vector3(bestPos.x, 0f, bestPos.y);
+            // The search rectangle is centred on bestPos and holds the hall plus the paved apron in front: shift the hall back.
+            root.position = new Vector3(bestPos.x, 0f, bestPos.y) - new Vector3(bestFacing.x, 0f, bestFacing.y) * (ParcelApron * 0.5f);
             root.rotation = Quaternion.LookRotation(new Vector3(bestFacing.x, 0f, bestFacing.y));
-            // Booth shell behind the lean-to: back wall, two side walls, a roof; local +Z faces the road.
-            var wall = GreyboxKit.LoadOrCreateMaterial("M_Shop_Wall", new Color(0.90f, 0.89f, 0.86f));
-            var frame = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Frame", new Color(0.20f, 0.42f, 0.62f));
-            float w = 4.8f, d = 2.4f, h = 3.0f;
-            GreyboxKit.LocalBlock(root, "Booth_Back", new Vector3(0f, h * 0.5f, -d * 0.5f), new Vector3(w, h, 0.2f), wall);
-            GreyboxKit.LocalBlock(root, "Booth_L", new Vector3(-w * 0.5f, h * 0.5f, 0f), new Vector3(0.2f, h, d), wall);
-            GreyboxKit.LocalBlock(root, "Booth_R", new Vector3(w * 0.5f, h * 0.5f, 0f), new Vector3(0.2f, h, d), wall);
-            GreyboxKit.LocalBlock(root, "Booth_Roof", new Vector3(0f, h + 0.08f, 0f), new Vector3(w + 0.3f, 0.16f, d + 0.3f), wall);
-            GreyboxKit.LocalBlock(root, "Booth_Band", new Vector3(0f, h - 0.15f, -d * 0.5f + 0.12f), new Vector3(w, 0.3f, 0.04f), frame, collider: false);
-            // Paved apron in front (the grass pass runs later and skips it).
-            var paving = GreyboxKit.LoadOrCreateMaterial("M_Clinic_Path", new Color(0.62f, 0.61f, 0.58f));
-            GreyboxKit.LocalBlock(root, "Apron", new Vector3(-0.6f, 0.02f, 1.5f), new Vector3(w + 3.2f, 0.04f, d + 3f), paving);
-            // Parcel carts outside.
-            var cart = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Cart", new Color(0.35f, 0.38f, 0.40f));
-            var boxMat = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Box_0", new Color(0.78f, 0.62f, 0.42f));
-            for (int i = 0; i < 2; i++)
-            {
-                float x = -w * 0.5f - 1.0f - i * 0.1f;
-                GreyboxKit.LocalBlock(root, "Cart_" + i, new Vector3(x, 0.35f, 0.9f - i * 1.1f), new Vector3(0.8f, 0.08f, 0.9f), cart);
-                for (int k = 0; k < 3; k++)
-                    GreyboxKit.LocalBlock(root, "CartBox", new Vector3(x + (k % 2) * 0.15f - 0.08f, 0.55f + k * 0.28f, 0.9f - i * 1.1f), new Vector3(0.5f, 0.26f, 0.42f), boxMat, collider: false);
-            }
-            ParcelStation(placed, root, new Vector3(0f, 0f, -d * 0.5f + 0.1f), Quaternion.identity);
+            ParcelHall(placed, root);
             Physics.SyncTransforms(); // the grass pass raycasts against the apron
             Debug.Log($"[Campus Rx] Parcel station placed at {root.position} ({best:0} m from the target).");
-            return ClubStageBuilder.Rect(bestPos, bestFacing, size, 2f, 1f);
+            return ClubStageBuilder.Rect(bestPos, bestFacing, size, ParcelMargin, 1f);
         }
 
         /// <summary>校园驿站: an open lean-to against the left wall with parcel shelves (fits inside the 3 m clearance).</summary>
+        // 校园驿站 hall: a walk-in single-storey building (real campus: a one-storey block outside G组团, door facing west).
+        const float ParcelMargin = 0.8f;
+        const float ParcelW = 10f, ParcelD = 5.5f, ParcelH = 4.2f, ParcelApron = 0.8f;
+
+        /// <summary>Walls with a glazed front and a doorway, flat roof with parapet, blue sign band, racks of parcels inside,
+        /// a pickup counter with a clerk by the door. Local +Z is the front; the origin is the hall's centre at ground level.</summary>
+        static void ParcelHall(Placed placed, Transform root)
+        {
+            var wall = GreyboxKit.LoadOrCreateMaterial("M_Shop_Wall", new Color(0.90f, 0.89f, 0.86f));
+            var frame = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Frame", new Color(0.20f, 0.42f, 0.62f));
+            var glass = GreyboxKit.LoadOrCreateMaterial("M_Shop_Glass", new Color(0.62f, 0.76f, 0.82f));
+            var rack = GreyboxKit.LoadOrCreateMaterial("M_Shop_Shelf", new Color(0.70f, 0.72f, 0.74f));
+            var floor = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Floor", new Color(0.78f, 0.78f, 0.76f));
+            var paving = GreyboxKit.LoadOrCreateMaterial("M_Clinic_Path", new Color(0.62f, 0.61f, 0.58f));
+            var cart = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Cart", new Color(0.35f, 0.38f, 0.40f));
+            Color[] boxColors = { new Color(0.78f, 0.62f, 0.42f), new Color(0.70f, 0.55f, 0.36f), new Color(0.85f, 0.72f, 0.52f), new Color(0.92f, 0.90f, 0.86f) };
+            Material Box(int i) => GreyboxKit.LoadOrCreateMaterial("M_Parcel_Box_" + (i % boxColors.Length), boxColors[i % boxColors.Length]);
+            const float t = 0.25f, doorW = 2.4f, doorH = 2.7f, sill = 0.9f, head = 2.8f;
+            float hx = ParcelW * 0.5f, hz = ParcelD * 0.5f;
+            const float doorX = 2.6f; // doorway right of centre, pickup counter just inside it
+
+            // Floor, plinth step, apron.
+            GreyboxKit.LocalBlock(root, "Floor", new Vector3(0f, 0.06f, 0f), new Vector3(ParcelW, 0.12f, ParcelD), floor);
+            GreyboxKit.LocalBlock(root, "Apron", new Vector3(0f, 0.02f, hz + ParcelApron * 0.5f), new Vector3(ParcelW + 1.5f, 0.04f, ParcelApron), paving);
+            // Back and side walls (sides with a high window strip).
+            GreyboxKit.LocalBlock(root, "Wall_Back", new Vector3(0f, ParcelH * 0.5f, -hz + t * 0.5f), new Vector3(ParcelW, ParcelH, t), wall);
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                float x = sd * (hx - t * 0.5f);
+                GreyboxKit.LocalBlock(root, "Wall_Side_Low", new Vector3(x, 1.0f, 0f), new Vector3(t, 2.0f, ParcelD), wall);
+                GreyboxKit.LocalBlock(root, "Wall_Side_Glass", new Vector3(x, 2.5f, 0f), new Vector3(t * 0.4f, 1.0f, ParcelD - 1.2f), glass);
+                GreyboxKit.LocalBlock(root, "Wall_Side_Cap", new Vector3(x, 2.5f, (ParcelD - 0.6f) * 0.5f), new Vector3(t, 1.0f, 0.6f), wall);
+                GreyboxKit.LocalBlock(root, "Wall_Side_Cap", new Vector3(x, 2.5f, -(ParcelD - 0.6f) * 0.5f), new Vector3(t, 1.0f, 0.6f), wall);
+                GreyboxKit.LocalBlock(root, "Wall_Side_High", new Vector3(x, (3.0f + ParcelH) * 0.5f, 0f), new Vector3(t, ParcelH - 3.0f, ParcelD), wall);
+            }
+            // Front: shop windows either side of the doorway.
+            float fz = hz - t * 0.5f;
+            float dl = doorX - doorW * 0.5f, dr = doorX + doorW * 0.5f;
+            void FrontBay(float x0, float x1)
+            {
+                float w = x1 - x0, cx = (x0 + x1) * 0.5f;
+                if (w <= 0.05f) return;
+                GreyboxKit.LocalBlock(root, "Front_Sill", new Vector3(cx, sill * 0.5f, fz), new Vector3(w, sill, t), wall);
+                GreyboxKit.LocalBlock(root, "Front_Glass", new Vector3(cx, (sill + head) * 0.5f, fz), new Vector3(w, head - sill, 0.06f), glass);
+                GreyboxKit.LocalBlock(root, "Front_Mullion", new Vector3(cx, (sill + head) * 0.5f, fz + 0.05f), new Vector3(0.08f, head - sill, 0.08f), frame, collider: false);
+            }
+            FrontBay(-hx, dl);
+            FrontBay(dr, hx);
+            GreyboxKit.LocalBlock(root, "Front_Head", new Vector3(0f, (head + ParcelH) * 0.5f, fz), new Vector3(ParcelW, ParcelH - head, t), wall);
+            GreyboxKit.LocalBlock(root, "Door_Frame_L", new Vector3(dl, doorH * 0.5f, fz + 0.06f), new Vector3(0.12f, doorH, t + 0.1f), frame);
+            GreyboxKit.LocalBlock(root, "Door_Frame_R", new Vector3(dr, doorH * 0.5f, fz + 0.06f), new Vector3(0.12f, doorH, t + 0.1f), frame);
+            GreyboxKit.LocalBlock(root, "Door_Frame_Top", new Vector3(doorX, doorH + 0.06f, fz + 0.06f), new Vector3(doorW + 0.24f, 0.12f, t + 0.1f), frame, collider: false);
+            // Roof slab, parapet, blue sign band with the name, a small door canopy.
+            GreyboxKit.LocalBlock(root, "Roof", new Vector3(0f, ParcelH + 0.1f, 0f), new Vector3(ParcelW + 0.3f, 0.2f, ParcelD + 0.3f), wall);
+            GreyboxKit.LocalBlock(root, "Parapet_F", new Vector3(0f, ParcelH + 0.45f, hz + 0.1f), new Vector3(ParcelW + 0.3f, 0.5f, 0.12f), wall, collider: false);
+            GreyboxKit.LocalBlock(root, "Parapet_B", new Vector3(0f, ParcelH + 0.45f, -hz - 0.1f), new Vector3(ParcelW + 0.3f, 0.5f, 0.12f), wall, collider: false);
+            for (int sd = -1; sd <= 1; sd += 2)
+                GreyboxKit.LocalBlock(root, "Parapet_S", new Vector3(sd * (hx + 0.1f), ParcelH + 0.45f, 0f), new Vector3(0.12f, 0.5f, ParcelD + 0.3f), wall, collider: false);
+            GreyboxKit.LocalBlock(root, "Sign_Band", new Vector3(0f, (head + ParcelH) * 0.5f + 0.05f, hz + 0.04f), new Vector3(ParcelW - 0.6f, 1.0f, 0.08f), frame, collider: false);
+            CanteenExterior.Sign(root, "Sign", "parcel.sign", new Vector3(0f, (head + ParcelH) * 0.5f + 0.05f, hz + 0.1f), 180f, 0.6f, Color.white, sans: true);
+            GreyboxKit.LocalBlock(root, "Door_Canopy", new Vector3(doorX, doorH + 0.35f, hz + 0.6f), new Vector3(doorW + 1.2f, 0.12f, 1.2f), frame, collider: false);
+            // Ceiling light panels (emissive look from a pale material).
+            var lamp = GreyboxKit.LoadOrCreateMaterial("M_Parcel_Lamp", new Color(0.98f, 0.98f, 0.95f));
+            for (int i = -1; i <= 1; i++)
+                GreyboxKit.LocalBlock(root, "Ceiling_Light", new Vector3(i * 3.6f - 0.6f, ParcelH - 0.05f, -0.5f), new Vector3(1.2f, 0.04f, 3.6f), lamp, collider: false);
+
+            // Racks: one row along the back wall and three free-standing rows, aisles between them, all full of boxes.
+            void RackRow(string name, Vector3 c, float length, bool doubleSided, int seed)
+            {
+                float depth = doubleSided ? 0.8f : 0.5f;
+                // Thin back panel plus shelf boards that stick out past it, so the boxes sit on shelves.
+                GreyboxKit.LocalBlock(root, name, c + new Vector3(0f, 1.0f, 0f), new Vector3(length, 2.0f, 0.12f), rack);
+                for (int row = 0; row < 5; row++)
+                    GreyboxKit.LocalBlock(root, name + "_Board", c + new Vector3(0f, 0.17f + row * 0.48f, 0f), new Vector3(length, 0.04f, depth + 0.2f), rack, collider: row == 0);
+                for (int e = -1; e <= 1; e += 2)
+                    GreyboxKit.LocalBlock(root, name + "_End", c + new Vector3(e * length * 0.5f, 1.0f, 0f), new Vector3(0.05f, 2.0f, depth + 0.2f), cart);
+                int n = Mathf.FloorToInt(length / 0.45f);
+                for (int side = 0; side < (doubleSided ? 2 : 1); side++)
+                {
+                    float z = c.z + (side == 0 ? 1f : -1f) * (doubleSided ? 0.42f : 0.27f);
+                    for (int row = 0; row < 4; row++)
+                        for (int k = 0; k < n; k++)
+                        {
+                            int h = seed * 31 + side * 17 + row * 7 + k;
+                            if (h % 9 == 4) continue; // a few gaps
+                            float bw = 0.26f + (h % 3) * 0.06f;
+                            GreyboxKit.LocalBlock(root, "Box", new Vector3(c.x - length * 0.5f + 0.25f + k * 0.45f, 0.3f + row * 0.48f, z), new Vector3(bw, 0.22f + (h % 2) * 0.08f, 0.3f), Box(h), collider: false);
+                        }
+                }
+            }
+            RackRow("Rack_Back", new Vector3(-0.5f, 0f, -hz + 0.5f), ParcelW - 2f, false, 1);
+            // Free-standing rows run front-to-back so the aisles open towards the door.
+            for (int r = 0; r < 3; r++)
+            {
+                var row = new GameObject("RackRow_" + r).transform;
+                row.SetParent(root, false);
+                row.localPosition = new Vector3(-hx + 1.6f + r * 2.2f, 0f, -0.3f);
+                row.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                var keep = root; root = row;
+                RackRow("Rack", Vector3.zero, 3.2f, true, r + 2);
+                root = keep;
+            }
+            // Pickup counter just inside the door, with a scanner, a screen and the clerk behind it.
+            float cz = hz - 2.2f;
+            GreyboxKit.LocalBlock(root, "Counter", new Vector3(hx - 1.3f, 0.55f, cz), new Vector3(0.7f, 1.1f, 2.6f), frame);
+            GreyboxKit.LocalBlock(root, "Counter_Top", new Vector3(hx - 1.3f, 1.12f, cz), new Vector3(0.8f, 0.05f, 2.7f), rack, collider: false);
+            GreyboxKit.LocalBlock(root, "Scanner", new Vector3(hx - 1.3f, 1.25f, cz + 0.8f), new Vector3(0.3f, 0.22f, 0.3f), cart, collider: false);
+            GreyboxKit.LocalBlock(root, "Screen", new Vector3(hx - 1.4f, 1.45f, cz - 0.6f), new Vector3(0.06f, 0.35f, 0.5f), cart, collider: false);
+            GreyboxKit.PlaceCharacter(root, "Parcel_Clerk", new Vector3(hx - 0.6f, 0.12f, cz), -90f, "dorm_auntie");
+            // Carts of parcels outside by the door.
+            for (int i = 0; i < 2; i++)
+            {
+                float x = dr + 1.0f + i * 1.1f;
+                GreyboxKit.LocalBlock(root, "Cart_" + i, new Vector3(x, 0.35f, hz + 1.0f), new Vector3(0.8f, 0.08f, 0.9f), cart);
+                for (int k = 0; k < 3; k++)
+                    GreyboxKit.LocalBlock(root, "CartBox", new Vector3(x + (k % 2) * 0.15f - 0.08f, 0.55f + k * 0.28f, hz + 1.0f), new Vector3(0.5f, 0.26f, 0.42f), Box(k + i), collider: false);
+            }
+            // The pickup point: in front of the back rack, facing it (E there = ParcelShelf).
+            var shelf = new GameObject("ParcelShelf");
+            shelf.transform.SetParent(root, false);
+            shelf.transform.localPosition = new Vector3(doorX - 0.2f, 1.0f, -hz + 0.6f);
+            var point = new GameObject("ParcelShelf_Point").transform;
+            point.SetParent(root, false);
+            point.localPosition = new Vector3(doorX - 0.2f, 0.12f, -hz + 1.7f);
+            point.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            placed.parcelShelf = shelf.AddComponent<CampusRx.Errands.ParcelShelf>();
+            GreyboxKit.SetRef(placed.parcelShelf, "interactionPoint", point);
+            placed.parcelPoint = point;
+        }
+
         static void ParcelStation(Placed placed, Transform parent, Vector3 localPos, Quaternion localRot)
         {
             var root = new GameObject("ParcelStation").transform;

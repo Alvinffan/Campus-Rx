@@ -1611,6 +1611,7 @@ namespace CampusRx.Editor.Automation
                 case "nighttalk": return RunNightTalk();
                 case "courserush": return RunCourseRush();
                 case "fitness": return RunFitness();
+                case "parcel": return RunParcel();
                 case "confession": return RunConfession();
                 case "snow": return RunSnow();
                 case "newgame": return RunNewGame();

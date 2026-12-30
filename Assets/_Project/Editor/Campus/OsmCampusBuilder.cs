@@ -217,11 +217,11 @@ namespace CampusRx.Editor.Campus
                     .Select(b => PolygonUtil.Centroid(OsmCampusData.Points(b.pts)) * ps).ToList();
                 if (shopPlaced != null)
                 {
-                    Vector2 target = parcelAnchors.Count > 0 ? parcelAnchors.Aggregate(Vector2.zero, (a, b) => a + b) / parcelAnchors.Count
+                    Vector2 target = parcelAnchors.Count > 0 ? parcelAnchors.Aggregate(Vector2.zero, (a, b) => a + b) / parcelAnchors.Count + config.parcelTargetOffset
                         : parcelNear != null ? parcelNear.position + new Vector2(0f, config.parcelNorthOffset) : new Vector2(shopPlaced.window.position.x, shopPlaced.window.position.z);
                     if (parcelAnchors.Count == 0) Debug.LogWarning("[Campus Rx] Parcel station: none of parcelBetweenBuildings found in OSM, using the fallback offset.");
                     var parcelFp = ShopBuilder.BuildParcelStation(env, shopPlaced, target, footprints, roads.Select(r => (r.pts, r.width)).ToList(),
-                        water.Select(w => w.pts).ToList(), boundary);
+                        water.Select(w => w.pts).ToList(), boundary, config.parcelFacingYaw);
                     if (parcelFp != null) footprints.Add(parcelFp);
                 }
             }
@@ -526,7 +526,16 @@ namespace CampusRx.Editor.Campus
         {
             var real = OsmCampusData.Points(b.pts);
             var c = PolygonUtil.Centroid(real);
-            return PolygonUtil.Clean(real.Select(p => c * config.positionScale + (p - c) * config.footprintScale).ToList());
+            var fp = real.Select(p => c * config.positionScale + (p - c) * config.footprintScale).ToList();
+            foreach (var trim in config.westTrims ?? new OsmCampusConfig.WestTrim[0])
+            {
+                if (trim.osmName != b.name || trim.metres <= 0f) continue;
+                float x0 = fp.Min(p => p.x), x1 = fp.Max(p => p.x), len = x1 - x0;
+                if (len <= trim.metres + 4f) continue;
+                float k = (len - trim.metres) / len; // squeeze towards the east end
+                fp = fp.Select(p => new Vector2(x1 - (x1 - p.x) * k, p.y)).ToList();
+            }
+            return PolygonUtil.Clean(fp);
         }
 
         /// <summary>Scaled position of the landmark a place's front should face (OsmCampusConfig.placeFacing), or null.</summary>

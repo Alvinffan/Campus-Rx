@@ -214,6 +214,14 @@ namespace CampusRx.Editor.Campus
         [Range(0f, 1f)] public float shopTowardSports = 0.45f;
         [Tooltip("校园驿站: the booth goes in the open ground between these OSM buildings (real campus: G组团 = 文思苑, between buildings 9 and 5; Reference/完整地图.jpg 'Package Delivery'). Empty or not found → parcelNearPlace + parcelNorthOffset.")]
         public string[] parcelBetweenBuildings = { "文思苑9号楼", "文思苑5号楼" };
+        [Tooltip("Buildings whose west end is pulled in by this many scaled metres (east end stays). The compressed map leaves no room between G组团's edge road and its west row; the real 驿站 stands there, so 文思苑5号楼 gives way.")]
+        public WestTrim[] westTrims = { new WestTrim { osmName = "文思苑5号楼", metres = 13f } };
+        [System.Serializable]
+        public struct WestTrim { public string osmName; public float metres; }
+        [Tooltip("Offset (scaled metres, x = east, y = north) from the middle of parcelBetweenBuildings: the real building stands outside G组团, between its edge road and the river (west of 文思苑5号楼).")]
+        public Vector2 parcelTargetOffset = new Vector2(-13f, -10f);
+        [Tooltip("Compass direction the booth's front faces (0 = north, 90 = east, 270 = west); negative = face the nearest road. Real: west.")]
+        public float parcelFacingYaw = 270f;
         [Tooltip("Fallback: a booth this many metres (scaled) north of this place's door.")]
         public string parcelNearPlace = "canteen_2";
         public float parcelNorthOffset = 130f;

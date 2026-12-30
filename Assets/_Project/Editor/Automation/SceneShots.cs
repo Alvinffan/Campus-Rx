@@ -216,7 +216,26 @@ namespace CampusRx.Editor.Automation
         }
 
         /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.Parcel → parcel_front / angle / far.png.</summary>
-        public static void Parcel() => Front("ParcelBooth", "parcel", 8f, 1.6f);
+        public static void Parcel()
+        {
+            Front("ParcelBooth", "parcel", 16f, 2.2f);
+            var e = GameObject.Find("ParcelBooth");
+            if (e == null) return;
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                cam.fieldOfView = 60f; cam.nearClipPlane = 0.3f; cam.farClipPlane = 1500f;
+                PreviewKit.InitSigns();
+                var p = e.transform.position;
+                // North-up top view (x = east): the booth, G组团 to its east, the river to its west.
+                Shoot(cam, p + Vector3.up * 90f + Vector3.back * 0.01f, p, "parcel_top.png");
+                // Inside, from the doorway.
+                var t = e.transform;
+                Shoot(cam, t.position + t.forward * 3.4f + t.right * 2.6f + Vector3.up * 1.6f, t.position - t.forward * 2f - t.right * 1f + Vector3.up * 1.0f, "parcel_inside.png");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
 
         /// <summary>Front / angled / far shots of a generated object whose local +Z faces the viewer.</summary>
         static void Front(string objectName, string prefix, float distance, float lookHeight)
