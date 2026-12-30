@@ -18,6 +18,7 @@ namespace CampusRx.Weather
         [SerializeField] ParticleSystem rain;
         [SerializeField] AudioSource rainAudio;
         [SerializeField] GameObject umbrella;
+        [SerializeField] SnowDay snow;
 
         /// <summary>0..1 rain strength right now (read by audio / wildlife).</summary>
         public static float RainAmount { get; private set; }
@@ -43,6 +44,7 @@ namespace CampusRx.Weather
         {
             start = end = 0;
             if (config == null || day < config.dryDaysAtStart) return false;
+            if (snow != null && snow.IsSnowDay(day)) return false; // 初雪: no rain on the snow day
             var rng = new System.Random(config.seed * 7919 + day * 104729);
             if (rng.NextDouble() >= config.rainChancePerDay) return false;
             start = rng.Next(config.startHours.x, config.startHours.y + 1) * 60 + rng.Next(0, 60);
@@ -79,7 +81,7 @@ namespace CampusRx.Weather
             checkTimer -= Time.deltaTime;
             if (checkTimer <= 0f) { checkTimer = 0.3f; indoors = IsIndoors(); }
 
-            if (lighting != null) lighting.Overcast = amount * config.overcast;
+            if (lighting != null) lighting.Overcast = Mathf.Max(amount * config.overcast, SnowDay.Sky);
             Shader.SetGlobalFloat(WindScaleId, 1f + amount * config.rainWindBoost);
             var player = session.Player;
             if (rain != null)
@@ -138,6 +140,7 @@ namespace CampusRx.Weather
         public void DebugSnap() { amount = debugForce == 1 ? 1f : 0f; RainAmount = amount; checkTimer = 0f; }
 
 #if UNITY_EDITOR
+        public void SetSnow(SnowDay s) => snow = s;
         public void Configure(GameSession owner, WeatherConfig settings, DayLighting dayLighting, ShopService shopService,
             ParticleSystem rainParticles, AudioSource audio, GameObject umbrellaModel)
         {

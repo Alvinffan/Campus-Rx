@@ -367,6 +367,10 @@ MonoBehaviour:
     groupId: dorm
     delta: 2
     maxPerDay: 2
+  - eventId: snow.play
+    groupId: dorm
+    delta: 3
+    maxPerDay: 3
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

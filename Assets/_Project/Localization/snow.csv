@@ -1,0 +1,17 @@
+key,zh-Hans,en
+# 初雪 (Weather/SnowDay)
+snow.prompt,打雪仗！,Snowball fight!
+snow.dorm,下雪了！！！外面全白了！起床起床，下楼打雪仗！,"It's SNOWING!!! Everything's white! Get up, snowball fight downstairs!"
+snow.first,下雪了！整个校园都白了。,It's snowing! The whole campus has turned white.
+snow.glyph,雪,雪
+snow.header,初雪 · 明德苑楼下,First snow · outside the dorm
+snow.fight.title,打雪仗,Snowball fight
+snow.fight.text,{0}和{1}已经在雪墙后面囤了一堆雪球，{2}穿着拖鞋就跑下来了，冻得直跳。\n「今天谁输了谁请奶茶！」\n一个雪球擦着你耳朵飞过去。,"{0} and {1} have stockpiled snowballs behind a snow wall; {2} ran down in slippers and is hopping from the cold.\n""Loser buys bubble tea!""\nA snowball whizzes past your ear."
+snow.fight.sneak,绕到后面偷袭{0},Sneak round and ambush {0}
+snow.fight.snowman,不打了，堆个雪人,"Forget it, build a snowman"
+snow.fight.angel,躺进雪里摆个雪天使,Lie down and make a snow angel
+snow.fight.sneak.result,你绕了一大圈，一把雪塞进{0}的后衣领。{0}的惨叫响彻明德苑，然后三个人一起追着你跑了两圈。\n最后大家都输了，奶茶AA。,"You circle round and stuff a handful of snow down {0}'s collar. The scream echoes across the dorms, then all three chase you two laps.\nIn the end everyone lost. Bubble tea, split four ways."
+snow.fight.snowman.result,你们堆了一个快到胸口的雪人，{1}贡献了围巾，{2}从食堂顺来一根胡萝卜当鼻子。\n雪人就立在宿舍楼下，路过的人都停下来拍照。,"You build a snowman up to your chest. {1} donates a scarf, {2} sneaks a carrot out of the canteen for the nose.\nIt stands outside the dorm all day and everyone stops to take photos."
+snow.fight.angel.result,你往雪里一倒，张开手脚扇了几下。起来一看，印子有点像个「大」字。\n{1}拍下来发到了宿舍群：「药大雪天使（不是）」。,"You flop into the snow and wave your arms and legs. The imprint looks more like a starfish than an angel.\n{1} posts it to the dorm chat: ""Campus snow angel (allegedly)""."
+achievement.first_snow,南方也下雪,Snow in the South
+achievement.first_snow.desc,在初雪那天和室友打一场雪仗,Have a snowball fight with your roommates on the first snow

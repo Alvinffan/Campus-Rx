@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95eff43f0abaf405d85d6e505a16e7c9, type: 3}
+  m_Name: SnowDayConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Weather.SnowDayConfig
+  semesterParity: 1
+  week: 0
+  weekday: 2
+  fallMinutes: {x: 300, y: 780}
+  flakesPerSecond: 900
+  fadeSeconds: 4
+  overcast: 0.45
+  chatMinute: 435
+  playMinutes: {x: 420, y: 1080}
+  firstLookMood: 3
+  card:
+    id: fight
+    variants: 1
+    options:
+    - id: sneak
+      money: 0
+      moneyMax: 0
+      mood: 6
+      energy: -6
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+      points: 0
+    - id: snowman
+      money: 0
+      moneyMax: 0
+      mood: 5
+      energy: -3
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+      points: 0
+    - id: angel
+      money: 0
+      moneyMax: 0
+      mood: 4
+      energy: -2
+      keepHalf: 0
+      goodGrades: 
+      goodMoney: 0
+      goodMood: 0
+      points: 0

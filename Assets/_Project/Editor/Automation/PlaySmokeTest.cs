@@ -1610,6 +1610,7 @@ namespace CampusRx.Editor.Automation
                 case "cet": return RunCet();
                 case "nighttalk": return RunNightTalk();
                 case "confession": return RunConfession();
+                case "snow": return RunSnow();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -2204,6 +2205,68 @@ namespace CampusRx.Editor.Automation
             conf.Refresh();
             Check(!conf.Props.activeSelf, "confession: cleared away by 23:00");
             conf.DebugForce = false;
+        }
+
+        IEnumerator RunSnow()
+        {
+            var snow = Object.FindAnyObjectByType<CampusRx.Weather.SnowDay>();
+            var spot = Resources.FindObjectsOfTypeAll<CampusRx.Weather.SnowFightSpot>().FirstOrDefault(x => x.gameObject.scene.IsValid());
+            var weather = Object.FindAnyObjectByType<CampusRx.Weather.WeatherService>();
+            var exams = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            Check(snow != null && spot != null && snow.Props != null && weather != null && exams != null, "snow: service, props and snowball-fight spot present");
+            if (snow == null || spot == null || weather == null || exams == null || phone == null) yield break;
+            // Calendar: exactly one snow day in an autumn semester, none in a spring one.
+            int start = (exams.SemesterStartWeek - 1) * 7, len = exams.Config.semesterWeeks * 7;
+            int sem0 = exams.Semester;
+            exams.DebugSetSemester(1);
+            int autumn = Enumerable.Range(start, len).Count(d => snow.IsSnowDay(d));
+            exams.DebugSetSemester(2);
+            int spring = Enumerable.Range(start, len).Count(d => snow.IsSnowDay(d));
+            exams.DebugSetSemester(1);
+            int snowDay = Enumerable.Range(start, len).FirstOrDefault(d => snow.IsSnowDay(d));
+            Check(autumn == 1 && spring == 0 && !weather.ForecastFor(snowDay, out _, out _), $"snow: one snow day per autumn semester (day {snowDay}), none in spring, no rain that day");
+            exams.DebugSetSemester(sem0);
+
+            int day = session.Clock.Now.Day + 1;
+            session.Clock.SetTime(new GameTime(day, 6 * 60 + 30));
+            snow.DebugForce = true;
+            snow.Refresh();
+            yield return 0.3f;
+            Check(snow.IsToday && snow.Covered && snow.Props.activeSelf, "snow: the campus is white and snowmen stand by the doors");
+            session.Clock.SetTime(new GameTime(day, 7 * 60 + 30));
+            snow.Refresh();
+            Check(phone.Thread(CampusRx.Phone.PhoneThreads.Dorm).Any(m => m.textKey == "snow.dorm"), "snow: a roommate shouts about it in the dorm chat");
+            var lib = snow.Props.transform.Find("Snowman_library") ?? snow.Props.transform.Cast<Transform>().FirstOrDefault(t => t.name.StartsWith("Snowman_"));
+            if (lib != null)
+            {
+                var from = lib.position + lib.forward * 4.5f;
+                session.TeleportPlayer(from, Quaternion.LookRotation(lib.position - from).eulerAngles.y);
+                yield return 3.0f;
+                Check(snow.IsFalling, "snow: flakes are falling in the morning");
+                yield return Screenshot("snow_snowman");
+            }
+            session.TeleportPlayer(spot.Position + Vector3.up * 0.1f, Quaternion.LookRotation(spot.transform.position - spot.Position).eulerAngles.y);
+            yield return 1.5f;
+            yield return Screenshot("snow_fight");
+            Check(spot.IsAvailable(session), "snow: snowball fight offered by the dorm");
+            spot.Interact(session);
+            yield return 0.4f;
+            var view = snow.View;
+            Check(snow.IsRunning && view.OptionCount == 3, "snow: the snowball-fight card opens with 3 choices");
+            yield return Screenshot("snow_card");
+            view.DebugChoose(1);
+            yield return 0.3f;
+            view.DebugContinue();
+            yield return 0.4f;
+            Check(!snow.IsRunning && snow.PlayedToday && snow.SnowmanBuiltToday && !spot.IsAvailable(session), "snow: one fight a day; 'build a snowman' leaves yours by the dorm");
+            var mine = snow.Props.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Snowman_Mine");
+            Check(mine != null && mine.gameObject.activeInHierarchy, "snow: your snowman is standing there");
+            snow.DebugForce = false;
+            session.Clock.SetTime(new GameTime(day + 1, 9 * 60));
+            snow.Refresh();
+            yield return 0.3f;
+            Check(!snow.Covered && !snow.Props.activeSelf, "snow: melted by the next day");
         }
 
         IEnumerator RunClinic()
