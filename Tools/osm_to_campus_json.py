@@ -179,6 +179,45 @@ for wid, w in sorted(ways.items()):
     if not (ox0 <= cx <= ox1 and oy0 <= cy <= oy1) or inside(cx, cy): continue
     lv = t.get('building:levels', '')
     out['outerBuildings'].append({'type': t['building'], 'levels': int(lv) if lv.isdigit() else 0, 'pts': flat(pts)})  # no names: neighbours stay anonymous
+# Housing estates that OSM outlines (landuse=residential) but whose blocks are not drawn: fill them with rows of
+# south-facing 6-storey slabs and a few 18-storey towers (Reference/完整地图.jpg shows 文鼎雅苑 etc. as such rows), kept
+# clear of streets, water and the mapped buildings. Deterministic per estate.
+import random
+def seg_dist(px, py, a, b):
+    ax, ay = a; bx, by = b; dx, dy = bx - ax, by - ay
+    L = dx * dx + dy * dy
+    t = 0 if L == 0 else max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / L))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+def edge_dist(x, y, poly):
+    return min(seg_dist(x, y, poly[i], poly[(i + 1) % len(poly)]) for i in range(len(poly)))
+outer_road_lines = [unflat(r['pts']) for r in out['outerRoads']]
+water_polys = [unflat(w['pts']) for w in out['water']] + [unflat(r['pts']) for r in out.get('rivers', [])]
+mapped = [unflat(b['pts']) for b in out['outerBuildings']]
+added = 0
+for wid, w in sorted(ways.items()):
+    t = tags(w)
+    if t.get('landuse') != 'residential': continue
+    poly = ring([xy(nodes[r]) for r in refs(w)])
+    if len(poly) < 3: continue
+    cx, cy = centroid(poly)
+    if not (ox0 <= cx <= ox1 and oy0 <= cy <= oy1) or inside(cx, cy): continue
+    if sum(1 for b in mapped if inside(*centroid(b), poly=poly)) >= 3: continue  # OSM already has its blocks
+    rnd = random.Random(wid)
+    xs = [q[0] for q in poly]; ys = [q[1] for q in poly]
+    for gy in range(int(min(ys)) + 20, int(max(ys)) - 10, 46):
+        for gx in range(int(min(xs)) + 20, int(max(xs)) - 20, 74):
+            tower = rnd.random() < 0.22
+            w_, h_ = (30, 24) if tower else (58, 13)
+            x, y = gx + w_ / 2, gy + h_ / 2
+            corners = [(x - w_ / 2, y - h_ / 2), (x + w_ / 2, y - h_ / 2), (x + w_ / 2, y + h_ / 2), (x - w_ / 2, y + h_ / 2)]
+            if not all(inside(qx, qy, poly) for qx, qy in corners) or edge_dist(x, y, poly) < 10: continue
+            if any(inside(qx, qy) for qx, qy in corners): continue  # never inside the campus
+            if any(min(seg_dist(qx, qy, a, b) for a, b in zip(line, line[1:])) < 14 for line in outer_road_lines for qx, qy in corners + [(x, y)]): continue
+            if any(inside(qx, qy, wp) for wp in water_polys if len(wp) > 2 for qx, qy in corners + [(x, y)]): continue
+            if any(inside(x, y, b) or abs(centroid(b)[0] - x) < 45 and abs(centroid(b)[1] - y) < 30 for b in mapped): continue
+            out['outerBuildings'].append({'type': 'apartments', 'levels': 18 if tower else 6, 'pts': flat(corners)})
+            added += 1
+print(f"  housing estates: {added} synthetic blocks")
 for nid, t in node_tags.items():
     if t.get('railway') == 'station' and t.get('station', 'subway') in ('subway', '') or t.get('railway') == 'station' and 'subway' in t.get('network', '') + t.get('station', ''):
         x, y = xy(nodes[nid])

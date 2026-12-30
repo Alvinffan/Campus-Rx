@@ -87,6 +87,8 @@ MonoBehaviour:
   screenGlow: {r: 0.62, g: 0.78, b: 0.86, a: 0.85}
   letterboxHeight: 0.12
   captionFontSize: 38
+  bilingualCaptions: 1
+  secondaryCaptionFontSize: 25
   hintFontSize: 22
   volume: 0.7
   music: {fileID: 8300000, guid: dc31f63bf82ab44fb946c578caad8cd5, type: 3}

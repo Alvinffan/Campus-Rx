@@ -21,6 +21,43 @@ namespace CampusRx.Editor.Automation
             Views();
         }
 
+        /// <summary>EditorBridge: call CampusRx.Editor.Automation.SceneShots.Aerial → aerial_*.png: drone-style oblique views of
+        /// the main quarters (positions from the OSM centroids × positionScale) plus a fog-free north-up map_top.png.</summary>
+        public static void Aerial()
+        {
+            // name, look-at (x, z), camera bearing from the target (0 = camera north of it, 180 = south), distance, height
+            var views = new (string name, Vector2 at, float bearing, float dist, float height)[]
+            {
+                ("south_gate_library", new Vector2(-130f, -60f), 210f, 170f, 95f),   // 南门, 镜湖, 图书馆, 本草馆
+                ("teaching", new Vector2(-75f, -90f), 140f, 150f, 85f),              // 教学楼 A–E
+                ("canteens", new Vector2(50f, -55f), 200f, 130f, 75f),               // 一食堂, 二食堂
+                ("g_cluster_parcel", new Vector2(100f, 60f), 255f, 120f, 70f),       // G组团 (文思苑), 驿站, 河
+                ("sports", new Vector2(10f, -265f), 330f, 170f, 95f),                // 田径场, 体育馆
+                ("north_lakes", new Vector2(0f, 160f), 180f, 210f, 120f),            // 明湖, 实训楼, 药学院实验楼, 植物园
+                ("panorama", new Vector2(0f, 0f), 200f, 430f, 230f),                 // whole campus from the south-west
+            };
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 55f; cam.nearClipPlane = 0.5f; cam.farClipPlane = 2000f;
+                PreviewKit.InitSigns();
+                float fogWas = RenderSettings.fogDensity;
+                foreach (var v in views)
+                {
+                    RenderSettings.fogDensity = fogWas * (v.name == "panorama" ? 0.25f : 0.6f);
+                    var at = new Vector3(v.at.x, 0f, v.at.y);
+                    float b = v.bearing * Mathf.Deg2Rad;
+                    var from = at + new Vector3(Mathf.Sin(b), 0f, Mathf.Cos(b)) * v.dist + Vector3.up * v.height;
+                    Shoot(cam, from, at, "aerial_" + v.name + ".png");
+                }
+                RenderSettings.fogDensity = fogWas;
+            }
+            finally { Object.DestroyImmediate(go); }
+            TopDown();
+        }
+
         public static void TopDown()
         {
             var bounds = WorldBounds();
