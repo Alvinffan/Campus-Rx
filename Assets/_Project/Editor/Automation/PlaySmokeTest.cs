@@ -2811,8 +2811,8 @@ namespace CampusRx.Editor.Automation
             yield return 0.3f;
             Check(exam.Semester == semester + 1 && exam.LastGrade == "A", $"report card: grade A, next semester ({exam.LastGrade}, {exam.LastTotal}, semester {exam.Semester})");
             Check(session.Stats.money >= moneyBefore + exam.Config.scholarship, $"an A brings the scholarship (¥{moneyBefore} → ¥{session.Stats.money})");
-            var report = Last(CampusRx.Phone.PhoneThreads.Counselor);
-            Check(report != null && report.textKey == "final.report", "the report card arrives from the counselor");
+            var report = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>().Thread(CampusRx.Phone.PhoneThreads.Counselor).LastOrDefault(m => m.textKey == "final.report"); // 阳光长跑 may post right after it
+            Check(report != null, "the report card arrives from the counselor");
             if (report != null) Debug.Log("[Smoke] report card: " + Loc.Get(report.textKey, report.args).Replace('\n', ' '));
             Check(!exam.HasCheatSheet && session.Clock.Now >= new GameTime(examDay + exam.Config.retakeAfterDays, exam.Config.examStart.Minutes + exam.Config.durationMinutes - 1),
                 "the cheat sheet is gone and the clock moved past the exam");
@@ -2858,7 +2858,7 @@ namespace CampusRx.Editor.Automation
             var thread = phoneSvc.Thread(CampusRx.Phone.PhoneThreads.Family);
             Check(letter.Letters == before + 1 && thread.Skip(threadBefore).Any(m => m.textKey == "letter.mum.text"), "Mum writes on Sunday evening");
             Check(session.Stats.money >= 10 + 100, $"Mum sends pocket money when you are short (¥{session.Stats.money})");
-            var lastLetter = thread.LastOrDefault(x => x.textKey == "letter.mum.text");
+            var lastLetter = thread.Skip(threadBefore).FirstOrDefault(x => x.textKey == "letter.mum.text"); // a catch-up letter may follow
             if (lastLetter != null)
             {
                 var m = lastLetter;
