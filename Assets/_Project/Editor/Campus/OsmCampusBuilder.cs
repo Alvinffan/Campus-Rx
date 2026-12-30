@@ -949,6 +949,43 @@ namespace CampusRx.Editor.Campus
                 }
             }
 
+            // Around buildings: lawn trees a few metres out from each wall (after roads and woods, so those keep priority).
+            if (config.buildingTreeChance > 0f)
+                foreach (var f in footprints)
+                {
+                    if (f.Count < 3) continue;
+                    float sign = PolygonUtil.SignedArea(f) > 0f ? 1f : -1f; // outward normal side
+                    for (int i = 0; i < f.Count; i++)
+                    {
+                        Vector2 a = f[i], b = f[(i + 1) % f.Count];
+                        float len = Vector2.Distance(a, b);
+                        if (len < config.buildingTreeSpacing * 0.6f) continue;
+                        Vector2 dir = (b - a) / len, outward = new Vector2(dir.y, -dir.x) * sign;
+                        for (float s2 = config.buildingTreeSpacing * 0.5f; s2 < len; s2 += config.buildingTreeSpacing)
+                            if (rng.NextDouble() < config.buildingTreeChance)
+                                candidates.Add(a + dir * s2 + outward * (config.buildingTreeOffset + (float)rng.NextDouble() * 2.5f));
+                    }
+                }
+
+            // Open lawns: a sparse jittered grid, off sports / parking areas and clear of gameplay doors (event props go there).
+            if (config.lawnTreeChance > 0f && boundary.Count > 2)
+            {
+                var noTrees = data.areas.Where(a => a.kind == "pitch" || a.kind == "stadium" || a.kind == "parking" || a.kind == "pool")
+                    .Select(a => OsmCampusData.Points(a.pts).Select(q => q * config.positionScale).ToList()).ToList();
+                float bx0 = boundary.Min(q => q.x), bx1 = boundary.Max(q => q.x), by0 = boundary.Min(q => q.y), by1 = boundary.Max(q => q.y);
+                float clear2 = config.lawnTreeDoorClear * config.lawnTreeDoorClear;
+                for (float gx = bx0; gx <= bx1; gx += config.lawnTreeGrid)
+                    for (float gy = by0; gy <= by1; gy += config.lawnTreeGrid)
+                    {
+                        if (rng.NextDouble() >= config.lawnTreeChance) continue;
+                        var p = new Vector2(gx + ((float)rng.NextDouble() - 0.5f) * config.lawnTreeGrid * 0.8f, gy + ((float)rng.NextDouble() - 0.5f) * config.lawnTreeGrid * 0.8f);
+                        if (doors.Any(d => (d - p).sqrMagnitude < clear2)) continue;
+                        if (noTrees.Any(a => PolygonUtil.Contains(a, p) || PolygonUtil.DistanceToOutline(a, p) < 3f)) continue;
+                        if ((p - cherryC).sqrMagnitude <= (cherryR + 4f) * (cherryR + 4f)) continue;
+                        candidates.Add(p);
+                    }
+            }
+
             // Spatial hash of accepted trees for spacing.
             var cells = new Dictionary<Vector2Int, List<Vector2>>();
             Vector2Int Cell(Vector2 p) => new Vector2Int(Mathf.FloorToInt(p.x / 4f), Mathf.FloorToInt(p.y / 4f));

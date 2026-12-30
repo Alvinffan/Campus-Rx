@@ -123,6 +123,14 @@ namespace CampusRx.Editor.Campus
         [Tooltip("Share of ordinary trees drawn as cedars (雪松) and osmanthus (桂花); the rest are plane/camphor clusters.")]
         [Range(0, 1)] public float cedarShare = 0.12f;
         [Range(0, 1)] public float osmanthusShare = 0.18f;
+        [Tooltip("Trees planted around buildings (the real campus is very green between blocks): spacing along each wall, distance out from it, chance per spot.")]
+        [Min(4f)] public float buildingTreeSpacing = 10f;
+        [Min(2f)] public float buildingTreeOffset = 5f;
+        [Range(0, 1)] public float buildingTreeChance = 0.6f;
+        [Tooltip("Open-lawn scatter: grid spacing and chance per cell (kept off pitches / parking, and lawnTreeDoorClear from gameplay doors where event props go).")]
+        [Min(6f)] public float lawnTreeGrid = 13f;
+        [Range(0, 1)] public float lawnTreeChance = 0.45f;
+        [Min(0f)] public float lawnTreeDoorClear = 22f;
 
         [Header("Street props (lamps, benches, bins, vending machines)")]
         [Min(4f)] public float lampSpacing = 26f;
