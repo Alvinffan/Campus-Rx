@@ -405,3 +405,11 @@ MonoBehaviour:
     rewardMoney: 100
     rewardMood: 8
     secret: 0
+  - id: night_talk
+    titleKey: achievement.night_talk
+    descriptionKey: achievement.night_talk.desc
+    eventId: night.talk
+    count: 5
+    rewardMoney: 0
+    rewardMood: 6
+    secret: 0

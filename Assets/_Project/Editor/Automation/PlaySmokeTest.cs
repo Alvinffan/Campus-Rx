@@ -1608,6 +1608,7 @@ namespace CampusRx.Editor.Automation
                 case "sunrun": return RunSunRun();
                 case "banners": return RunBanners();
                 case "cet": return RunCet();
+                case "nighttalk": return RunNightTalk();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -2138,6 +2139,39 @@ namespace CampusRx.Editor.Automation
             exam.DebugSetSemester(sem0);
             if (home != null) home.DebugSuspended = false;
             if (career != null) career.DebugSuspended = false;
+        }
+
+        IEnumerator RunNightTalk()
+        {
+            var talk = Object.FindAnyObjectByType<CampusRx.Events.DormNightTalk>();
+            var room = GameObject.Find("DormRoom_309");
+            var bed = room != null ? room.GetComponentsInChildren<CampusRx.Interactions.Bed>().FirstOrDefault() : null;
+            Check(talk != null && bed != null && talk.View != null, "night talk: service and the 309 bed present");
+            if (talk == null || bed == null) yield break;
+            talk.DebugSuspended = false;
+            talk.DebugChance = 1f;
+            int day0 = session.Clock.Now.Day + 3;
+            session.Clock.SetTime(new GameTime(day0, 23 * 60));
+            session.TeleportPlayer(bed.transform.position + Vector3.up * 0.1f, 0f);
+            yield return 0.4f;
+            float mood = session.Stats.mood;
+            bed.Interact(session);
+            yield return 0.3f;
+            Check(talk.IsRunning && session.Clock.Now.Day == day0, "night talk: going to bed at 23:00 starts a late-night chat first");
+            yield return Screenshot("night_talk");
+            talk.View.DebugChoose(0);
+            yield return 0.4f;
+            talk.View.DebugContinue();
+            for (float t = 0f; t < 8f && session.Clock.Now.Day == day0; t += 0.2f) yield return 0.2f;
+            Check(!talk.IsRunning && session.Clock.Now.Day == day0 + 1, $"night talk: then you sleep through to the morning (day {session.Clock.Now.Day})");
+            // The next night is too soon for another one.
+            session.Clock.SetTime(new GameTime(day0 + 1, 23 * 60));
+            yield return 0.3f;
+            bed.Interact(session);
+            yield return 0.3f;
+            Check(!talk.IsRunning, "night talk: not two nights in a row");
+            for (float t = 0f; t < 8f && session.Clock.Now.Day == day0 + 1; t += 0.2f) yield return 0.2f;
+            talk.DebugChance = -1f;
         }
 
         IEnumerator RunClinic()
@@ -2905,6 +2939,7 @@ namespace CampusRx.Editor.Automation
             { var hb = Object.FindAnyObjectByType<CampusRx.Events.HomeBreak>(); if (hb != null) hb.DebugSuspended = true; }
             { var cp = Object.FindAnyObjectByType<CampusRx.Exams.CareerPath>(); if (cp != null) cp.DebugSuspended = true; }
             { var ce = Object.FindAnyObjectByType<CampusRx.Exams.CetExam>(); if (ce != null) ce.DebugSuspended = true; }
+            { var nt = Object.FindAnyObjectByType<CampusRx.Events.DormNightTalk>(); if (nt != null) nt.DebugSuspended = true; }
             { var qs = Object.FindAnyObjectByType<CampusRx.Quests.QuestService>(); if (qs != null) qs.DebugNoPacing = true; }
 
             // --- New game: 选择角色 (boy / girl). Play the girls' room checks, then go on as a boy. ---

@@ -359,6 +359,10 @@ MonoBehaviour:
     groupId: staff
     delta: -2
     maxPerDay: 0
+  - eventId: night.talk
+    groupId: dorm
+    delta: 3
+    maxPerDay: 3
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30

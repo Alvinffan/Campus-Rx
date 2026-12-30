@@ -16,6 +16,8 @@ namespace CampusRx.Interactions
         [SerializeField] Transform wakePoint;
         [Tooltip("Facing (degrees around Y) after waking up.")]
         [SerializeField] float wakeYaw;
+        [Tooltip("卧谈会: may hold a late-night chat before the night's sleep (set by DormNightTalkSetup).")]
+        [SerializeField] CampusRx.Events.DormNightTalk nightTalk;
 
         bool napping;
 
@@ -39,8 +41,12 @@ namespace CampusRx.Interactions
                 session.Toast("toast.not_sleepy", balance.sleepFrom.hour, balance.sleepFrom.minute);
                 return;
             }
+            if (!napping && nightTalk != null && nightTalk.TryStart(() => RunScripted(session)))
+                return;
             RunScripted(session);
         }
+
+        public void SetNightTalk(CampusRx.Events.DormNightTalk talk) => nightTalk = talk;
 
         bool IsSleepTime(int minuteOfDay)
         {

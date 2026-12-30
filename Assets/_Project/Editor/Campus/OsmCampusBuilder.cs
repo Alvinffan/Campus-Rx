@@ -290,6 +290,7 @@ namespace CampusRx.Editor.Campus
             FeeSetup.Build(systems); // after MidtermWeekSetup (the player desk) and FinalExamSetup
             NpcTopicsSetup.Build(systems); // NPC gossip: after the event, weather and clinic setups
             CetSetup.Build(systems); // 四六级: after CareerPath, GraduationSetup and NpcTopicsSetup
+            DormNightTalkSetup.Build(systems); // 卧谈会
             SunRunSetup.Build(systems); // 阳光长跑
             CampusBannerSetup.Build(env, systems); // 红色横幅
             AlbumSetup.Build(systems); // after FinalExamSetup and the phone

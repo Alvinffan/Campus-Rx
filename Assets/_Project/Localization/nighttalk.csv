@@ -1,0 +1,70 @@
+key,zh-Hans,en
+# 卧谈会 (Events/DormNightTalk); {0}–{2} = roommates' names
+night.header,熄灯后 · 卧谈会,After lights-out · Night talk
+night.glyph,夜,Zzz
+night.ghost.title,鬼故事,Ghost Story
+night.ghost.text,熄灯了。{2}突然压低声音：「听说博济实验楼四楼，半夜总有一间实验室亮着灯，可那层楼早就没人用了……」,"Lights out. {2} suddenly whispers: ""They say one lab on the fourth floor of the Boji building has its light on every night, but no one's used that floor for years..."""
+night.ghost.scarier,讲一个更吓人的,Tell a scarier one
+night.ghost.cover,蒙住头：「别说了别说了」,"Pull the duvet over your head: ""Stop, stop!"""
+night.ghost.guard,「那是保安大爷在巡逻吧」,"""That's just the night guard doing his rounds."""
+night.ghost.scarier.result,你讲了标本室里会眨眼的那只青蛙。{1}后来开着台灯睡了一整晚。,You tell the one about the frog specimen that blinks. {1} sleeps with the desk lamp on all night.
+night.ghost.cover.result,{0}笑得床都在晃：「就这胆子还学药理？」,"{0} laughs so hard the bunk shakes: ""And you want to study pharmacology?"""
+night.ghost.guard.result,「……」气氛一下子没了。{2}嘟囔着「你这人真没意思」，翻身睡了。,"Silence. The mood is gone. {2} mutters ""you're no fun"" and rolls over."
+night.breakfast.title,明天早饭吃什么,Tomorrow's Breakfast
+night.breakfast.text,{1}：「我饿了。明天早饭吃什么？」黑暗里，三个人同时咽了一下口水。,"{1}: ""I'm starving. What's for breakfast tomorrow?"" In the dark, all three of you swallow at once."
+night.breakfast.duck,鸭血粉丝汤，必须的,"Duck-blood vermicelli soup, obviously"
+night.breakfast.bun,二食堂的鲜肉大包,The big pork buns at Canteen 2
+night.breakfast.skip,早八之前根本起不来,I won't be up before the 8 am class anyway
+night.breakfast.duck.result,你们详细讨论了要不要加辣、加几块鸭肝，直到{0}说「再说我要下楼去买泡面了」。,"You debate chilli and how many pieces of duck liver until {0} says ""one more word and I'm going down for instant noodles."""
+night.breakfast.bun.result,「一口下去全是汤汁。」{1}说完，宿舍里只剩下咽口水的声音。,"""One bite and it's all juice."" After {1} says it, all you can hear is swallowing."
+night.breakfast.skip.result,「那我帮你带一个。」{2}说。宿舍还是有温度的。,"""I'll grab you one,"" says {2}. Dorm life has its warm moments."
+night.crush.title,有没有喜欢的人,Anyone You Like?
+night.crush.text,{0}清了清嗓子：「今晚的议题——班上有没有喜欢的人？每个人都要说，不许装睡。」,"{0} clears their throat: ""Tonight's agenda: anyone you like in our class? Everyone answers. No fake sleeping."""
+night.crush.confess,红着脸说了一个名字,"Say a name, blushing"
+night.crush.sleep,装睡（还打了一声呼）,Fake sleep (with a fake snore)
+night.crush.turn,「老大先说！」,"""You first!"""
+night.crush.confess.result,宿舍炸了。三个人发誓保密，然后{1}第二天就在食堂对你挤眉弄眼。,"The room explodes. All three swear secrecy, and next day {1} winks at you all through lunch."
+night.crush.sleep.result,「装，接着装。」{2}的声音里全是笑意。,"""Keep pretending,"" says {2}, clearly grinning."
+night.crush.turn.result,{0}支支吾吾半天，最后说喜欢的是二食堂打饭的阿姨——因为她手不抖。,"{0} hems and haws, then admits it's the canteen lady at Canteen 2, because her ladle never shakes."
+night.future.title,毕业以后,After Graduation
+night.future.text,不知道谁先叹了口气。{2}：「你们说，毕业以后我们会在哪儿？」,"Someone sighs. {2}: ""Where do you think we'll all be after graduation?"""
+night.future.pharmacist,穿白大褂，当药师,"In a white coat, as a pharmacist"
+night.future.phd,读研读博，搞新药,"Grad school and a PhD, making new drugs"
+night.future.tea,开一家养生奶茶店,Open a herbal milk-tea shop
+night.future.pharmacist.result,「那以后我感冒就找你开药。」「凭处方！」大家笑成一团。,"""Then I'll come to you for cold medicine."" ""Prescription only!"" Everyone cracks up."
+night.future.phd.result,{0}：「苟富贵，勿相忘。新药上市给我们留几盒。」,"{0}: ""Don't forget us when you're rich. Save us a few boxes of your new drug."""
+night.future.tea.result,枸杞红枣奶茶、菊花决明子奶盖……三个人当场成了股东。,"Goji-and-jujube milk tea, chrysanthemum cream top... all three become shareholders on the spot."
+night.tofu.title,豆花之争,The Tofu Pudding War
+night.tofu.text,{1}说自己老家的豆花是甜的。{0}从床上坐了起来：「豆花怎么可能是甜的？」,"{1} says tofu pudding back home is sweet. {0} sits bolt upright: ""Sweet? Tofu pudding?"""
+night.tofu.sweet,甜的，加红糖,"Sweet, with brown sugar"
+night.tofu.salty,咸的，加虾皮紫菜,"Salty, with dried shrimp and seaweed"
+night.tofu.spicy,辣的！加辣油！,Spicy! With chilli oil!
+night.tofu.sweet.result,甜党二比一获胜。{0}宣布明天去食堂找证据。,Team Sweet wins two to one. {0} vows to find evidence at the canteen tomorrow.
+night.tofu.salty.result,咸党二比一获胜。{1}气得用枕头捶了一下床板。,Team Salty wins two to one. {1} punches the bed board with a pillow.
+night.tofu.spicy.result,第三派出现了。争论持续到凌晨一点，谁也没说服谁。,A third faction appears. The debate goes on until 1 am and no one is convinced.
+night.snore.title,打呼,Snoring
+night.snore.text,刚要睡着，{0}的呼噜响了起来，像一台老式拖拉机。{2}在黑暗里幽幽地说：「又来了。」,"Just as you drift off, {0} starts snoring like an old tractor. From the dark {2} says flatly: ""Here we go again."""
+night.snore.pillow,扔个枕头过去,Throw a pillow
+night.snore.earplug,默默戴上耳塞,Quietly put in earplugs
+night.snore.record,录下来，明天发宿舍群,Record it for the dorm chat
+night.snore.pillow.result,呼噜停了三秒，然后换了个调继续。,"The snoring stops for three seconds, then resumes in a different key."
+night.snore.earplug.result,世界安静了。你睡得很好。,The world goes quiet. You sleep well.
+night.snore.record.result,第二天早上，宿舍群里多了一段60秒的语音。{0}一整天没抬起头。,Next morning there's a 60-second voice note in the dorm chat. {0} can't look anyone in the eye all day.
+night.game.title,来一把？,One Round?
+night.game.text,手机屏幕的光一亮。{1}小声说：「来一把？就一把。」,"A phone screen lights up. {1} whispers: ""One round? Just one."""
+night.game.play,来！,Let's go!
+night.game.class,明早有课，睡了,"Class in the morning, I'm sleeping"
+night.game.watch,不玩，在旁边看,I'll just watch
+night.game.play.result,「就一把」打到了两点。你们赢了，但明早的闹钟大概会很残忍。,"""Just one"" lasts until 2 am. You win, but the alarm will be brutal."
+night.game.class.result,你翻了个身。耳边隐约传来「快快快」「救我」，然后你睡着了。,"You roll over. Faint cries of ""quick quick"" and ""save me"" follow you to sleep."
+night.game.watch.result,你当了一晚上的军师，比他们俩还激动。,"You play armchair general all night, louder than either of them."
+night.home.title,想家,Homesick
+night.home.text,窗外下着小雨。{2}突然说：「好想吃我妈做的红烧肉啊。」宿舍安静了好一会儿。,"It's drizzling outside. {2} says suddenly: ""I really miss my mum's braised pork."" The room goes quiet for a while."
+night.home.dish,聊各自家乡的拿手菜,Talk about everyone's home dishes
+night.home.call,「明天给家里打个电话吧」,"""Let's all call home tomorrow."""
+night.home.quiet,不说话，听雨声,"Say nothing, listen to the rain"
+night.home.dish.result,糖醋排骨、酸菜鱼、手抓饭……聊到最后大家约好，寒假互相寄特产。,"Sweet-and-sour ribs, pickled fish, pilaf... by the end you've all agreed to post each other local treats over the winter."
+night.home.call.result,「好。」三个人都应了一声。那天晚上谁都睡得很踏实。,"""Okay,"" all three answer. Everyone sleeps soundly that night."
+night.home.quiet.result,雨声沙沙的。过了一会儿，你听见{1}的呼吸声慢慢变匀了。,The rain patters on. After a while {1}'s breathing slows into sleep.
+achievement.night_talk,卧谈会常客,Night-Talk Regular
+achievement.night_talk.desc,参加5次宿舍卧谈会,Join 5 late-night dorm chats
