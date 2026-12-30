@@ -36,7 +36,7 @@ namespace CampusRx.Editor.Campus
     }
 
     [Serializable] public sealed class OsmBuilding { public string osmId, name, type; public int levels; public float[] pts; }
-    [Serializable] public sealed class OsmRoad { public string type, name; public bool bridge; public float[] pts; }
+    [Serializable] public sealed class OsmRoad { public string type, name; public bool bridge, oneway; public float[] pts; }
     [Serializable] public sealed class OsmPolygon { public string name; public float[] pts; }
     [Serializable] public sealed class OsmArea { public string kind; public float[] pts; }
     [Serializable] public sealed class OsmRiver { public string name; public float width; public float[] pts; }

@@ -25,7 +25,7 @@ namespace CampusRx.Editor.Campus
         const float MetroHeight = 9f, RailHeight = 14f, MetroWidth = 7.5f, RailWidth = 10f, PierStep = 16f;
 
         public static List<(Vector2 a, Vector2 b, float half)> Build(Transform env, OsmCampusData data, GameSession session, float scale,
-            float footprintScale, List<List<Vector2>> water, List<Mesh> meshes, MapPainter.Sketch map = null)
+            float footprintScale, List<List<Vector2>> water, List<Mesh> meshes, MapPainter.Sketch map = null, List<Vector2> boundary = null)
         {
             var keepClear = new List<(Vector2 a, Vector2 b, float half)>();
             if (data.outerRoads == null && data.rails == null) return keepClear;
@@ -39,10 +39,13 @@ namespace CampusRx.Editor.Campus
             var yellow = GreyboxKit.LoadOrCreateMaterial("M_Outer_LineYellow", new Color(0.92f, 0.72f, 0.18f));
             var road = new MeshBuilder(); var wl = new MeshBuilder(); var yl = new MeshBuilder(); var bridge = new MeshBuilder();
             int streets = 0, bridges = 0;
+            var lanes = new List<List<Vector2>>();
             foreach (var r in data.outerRoads ?? new OsmRoad[0])
             {
                 if (!Widths.TryGetValue(r.type, out float w)) continue;
+                if (r.oneway) w *= 0.55f; // one carriageway of a dual road (the other is its own way)
                 var pts = OsmCampusData.Points(r.pts).Select(p => p * scale).ToList();
+                if (boundary != null) pts = KeepOutside(pts, boundary, w * 0.5f + 1.5f);
                 int rank = System.Array.IndexOf(new[] { "living_street", "unclassified", "residential", "tertiary", "secondary", "primary", "trunk", "motorway" }, r.type);
                 float y = 0.03f + rank * 0.004f;
                 bool major = rank >= 3;
@@ -55,15 +58,24 @@ namespace CampusRx.Editor.Campus
                     if (!major) continue;
                     Strip(wl, a, b, 0.12f, y + 0.012f, 0f, w * 0.5f - 0.5f);
                     Strip(wl, a, b, 0.12f, y + 0.012f, 0f, -(w * 0.5f - 0.5f));
+                    if (r.oneway) { Dashes(wl, a, b, 0.1f, y + 0.012f); continue; }
                     if (rank >= 4) { Strip(yl, a, b, 0.1f, y + 0.012f, 0f, 0.16f); Strip(yl, a, b, 0.1f, y + 0.012f, 0f, -0.16f); }
                     else Dashes(yl, a, b, 0.1f, y + 0.012f);
                     if (rank >= 5) { Dashes(wl, a, b, 0.1f, y + 0.012f, w * 0.25f); Dashes(wl, a, b, 0.1f, y + 0.012f, -w * 0.25f); }
                 }
                 map?.outerRoads.Add((pts, w, rank >= 4));
+                if (major)
+                {
+                    float total = 0f;
+                    for (int i = 1; i < pts.Count; i++) total += Vector2.Distance(pts[i - 1], pts[i]);
+                    if (total > 90f && r.oneway) lanes.Add(Offset(pts, -w * 0.2f)); // drawn in its direction of travel
+                    else if (total > 90f) { lanes.Add(Offset(pts, -w * 0.25f)); var back = new List<Vector2>(pts); back.Reverse(); lanes.Add(Offset(back, -w * 0.25f)); }
+                }
                 streets++;
             }
             Add(root, "Streets", road, asphalt, meshes, false);
             Add(root, "StreetBridges", bridge, GreyboxKit.LoadOrCreateMaterial("M_Viaduct", new Color(0.74f, 0.74f, 0.72f)), meshes, true);
+            Traffic(root, lanes);
             int blocks = Buildings(root, data, scale, footprintScale, keepClear, meshes, map);
             Add(root, "Lines_White", wl, white, meshes, false);
             Add(root, "Lines_Yellow", yl, yellow, meshes, false);
@@ -145,6 +157,125 @@ namespace CampusRx.Editor.Campus
             }
             Debug.Log($"[Campus Rx] Outer city: {streets} streets ({bridges} bridge pieces), {blocks} buildings, {rails.Length - yardRuns} viaduct runs, {yardRuns} yard tracks, station {(near.st != null ? near.st.name : "none")}.");
             return keepClear;
+        }
+
+        /// <summary>Resampled every 6 m and pushed out so no point is inside the campus or closer than <paramref name="need"/> to its edge.</summary>
+        static List<Vector2> KeepOutside(List<Vector2> line, List<Vector2> boundary, float need)
+        {
+            var pts = new List<Vector2> { line[0] };
+            for (int i = 1; i < line.Count; i++)
+            {
+                int n = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(line[i - 1], line[i]) / 6f));
+                for (int k = 1; k <= n; k++) pts.Add(Vector2.Lerp(line[i - 1], line[i], k / (float)n));
+            }
+            bool moved = false;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                var p = pts[i];
+                Vector2 best = p; float bd = float.MaxValue;
+                for (int e = 0; e < boundary.Count; e++)
+                {
+                    Vector2 a = boundary[e], b = boundary[(e + 1) % boundary.Count], ab = b - a;
+                    var q = a + ab * Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude));
+                    float d = (p - q).sqrMagnitude;
+                    if (d < bd) { bd = d; best = q; }
+                }
+                bool inside = PolygonUtil.Contains(boundary, p);
+                if (!inside && bd >= need * need) continue;
+                var outward = (p - best).sqrMagnitude > 1e-6f ? (p - best).normalized : Vector2.zero;
+                if (inside) outward = -outward;
+                if (outward == Vector2.zero) continue;
+                pts[i] = best + outward * need;
+                moved = true;
+            }
+            return moved ? pts : line;
+        }
+
+        /// <summary>The polyline shifted sideways (negative = to the right, i.e. driving on the right).</summary>
+        static List<Vector2> Offset(List<Vector2> pts, float by)
+        {
+            var o = new List<Vector2>(pts.Count);
+            for (int i = 0; i < pts.Count; i++)
+            {
+                var d = (pts[Mathf.Min(i + 1, pts.Count - 1)] - pts[Mathf.Max(i - 1, 0)]).normalized;
+                o.Add(pts[i] + new Vector2(-d.y, d.x) * by);
+            }
+            return o;
+        }
+
+        /// <summary>Cars on the major streets: one per ~110 m of lane, at most 48, random colours.</summary>
+        static void Traffic(Transform root, List<List<Vector2>> lanes)
+        {
+            if (lanes.Count == 0) return;
+            var go = new GameObject("Traffic");
+            go.transform.SetParent(root, false);
+            var colours = new[] { new Color(0.92f, 0.92f, 0.93f), new Color(0.15f, 0.15f, 0.17f), new Color(0.6f, 0.62f, 0.65f), new Color(0.7f, 0.12f, 0.12f), new Color(0.18f, 0.3f, 0.55f), new Color(0.85f, 0.8f, 0.7f) };
+            var bodyMats = colours.Select((c, i) => GreyboxKit.LoadOrCreateMaterial("M_Car_" + i, c)).ToArray();
+            var glass = GreyboxKit.LoadOrCreateMaterial("M_Metro_Window", new Color(0.12f, 0.16f, 0.2f));
+            var tyre = GreyboxKit.LoadOrCreateMaterial("M_Car_Tyre", new Color(0.08f, 0.08f, 0.08f));
+            var head = GreyboxKit.LoadOrCreateMaterial("M_Car_Headlight", new Color(0.95f, 0.95f, 0.88f));
+            var tail = GreyboxKit.LoadOrCreateMaterial("M_Car_Taillight", new Color(0.75f, 0.08f, 0.08f));
+            var laneData = new List<OuterTraffic.Lane>();
+            var cars = new List<Transform>(); var carLane = new List<int>();
+            var rng = new System.Random(77);
+            for (int li = 0; li < lanes.Count; li++)
+            {
+                var l = lanes[li];
+                float len = 0f;
+                for (int i = 1; i < l.Count; i++) len += Vector2.Distance(l[i - 1], l[i]);
+                laneData.Add(new OuterTraffic.Lane { points = l.Select(p => new Vector3(p.x, 0.04f, p.y)).ToArray() });
+                int n = Mathf.Max(1, Mathf.RoundToInt(len / 110f));
+                for (int k = 0; k < n && cars.Count < 48; k++)
+                {
+                    var car = new GameObject("Car_" + cars.Count).transform;
+                    car.SetParent(go.transform, false);
+                    var mat = bodyMats[rng.Next(bodyMats.Length)];
+                    bool van = rng.NextDouble() < 0.15;
+                    CarModel(car, van, mat, glass, tyre, head, tail);
+                    cars.Add(car); carLane.Add(li);
+                }
+            }
+            var traffic = go.AddComponent<OuterTraffic>();
+            traffic.Configure(null, laneData.ToArray(), cars.ToArray(), carLane.ToArray());
+            traffic.DebugPlace(); // parked along the lanes in the saved scene, not piled at the origin
+            EditorUtility.SetDirty(traffic);
+            Debug.Log($"[Campus Rx] Outer traffic: {cars.Count} cars on {lanes.Count} lanes.");
+        }
+
+        /// <summary>A small saloon or a van, +Z forward: body, glasshouse, roof, four round wheels, lights.</summary>
+        static void CarModel(Transform car, bool van, Material body, Material glass, Material tyre, Material head, Material tail)
+        {
+            float len = van ? 4.8f : 4.3f;
+            if (van)
+            {
+                GreyboxKit.LocalBlock(car, "Body", new Vector3(0f, 1.05f, 0f), new Vector3(1.9f, 1.5f, len), body, collider: false);
+                GreyboxKit.LocalBlock(car, "Windows", new Vector3(0f, 1.45f, 0.1f), new Vector3(1.92f, 0.45f, len - 0.6f), glass, collider: false);
+                GreyboxKit.LocalBlock(car, "Windscreen", new Vector3(0f, 1.4f, len * 0.5f), new Vector3(1.7f, 0.6f, 0.04f), glass, collider: false);
+            }
+            else
+            {
+                GreyboxKit.LocalBlock(car, "Body", new Vector3(0f, 0.6f, 0f), new Vector3(1.8f, 0.62f, len), body, collider: false);
+                GreyboxKit.LocalBlock(car, "Glass", new Vector3(0f, 1.13f, -0.2f), new Vector3(1.62f, 0.46f, 2.1f), glass, collider: false);
+                GreyboxKit.LocalBlock(car, "Roof", new Vector3(0f, 1.38f, -0.25f), new Vector3(1.56f, 0.07f, 1.8f), body, collider: false);
+            }
+            foreach (float x in new[] { -0.82f, 0.82f })
+                foreach (float z in new[] { len * 0.5f - 0.85f, -len * 0.5f + 0.85f })
+                {
+                    var w = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    Object.DestroyImmediate(w.GetComponent<Collider>());
+                    w.name = "Wheel";
+                    w.transform.SetParent(car, false);
+                    w.transform.localPosition = new Vector3(x, 0.33f, z);
+                    w.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    w.transform.localScale = new Vector3(0.66f, 0.11f, 0.66f);
+                    w.GetComponent<MeshRenderer>().sharedMaterial = tyre;
+                }
+            float lightY = van ? 0.75f : 0.68f;
+            foreach (float x in new[] { -0.62f, 0.62f })
+            {
+                GreyboxKit.LocalBlock(car, "Head", new Vector3(x, lightY, len * 0.5f + 0.01f), new Vector3(0.36f, 0.14f, 0.04f), head, collider: false);
+                GreyboxKit.LocalBlock(car, "Tail", new Vector3(x, lightY + 0.05f, -len * 0.5f - 0.01f), new Vector3(0.34f, 0.12f, 0.04f), tail, collider: false);
+            }
         }
 
         /// <summary>Where a street crosses water (the river outside the wall): a flat concrete deck with parapets, in 1.5 m pieces.</summary>

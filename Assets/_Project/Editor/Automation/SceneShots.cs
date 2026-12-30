@@ -887,6 +887,13 @@ namespace CampusRx.Editor.Automation
                 Shoot(cam, p + toCampus * 45f + st.transform.forward * 50f + Vector3.up * 2f, p + st.transform.forward * -20f + Vector3.up * 9f, "outer_viaduct.png");
                 Shoot(cam, toCampus * -10f + Vector3.up * 60f, p + Vector3.up * 5f, "outer_from_campus.png");
                 Shoot(cam, Vector3.up * 1100f + Vector3.back * 1f, Vector3.zero, "outer_top.png");
+                var traffic = Object.FindAnyObjectByType<CampusRx.Core.OuterTraffic>(FindObjectsInactive.Include);
+                if (traffic != null && traffic.transform.childCount > 3)
+                {
+                    traffic.DebugPlace();
+                    var car = traffic.transform.GetChild(3);
+                    Shoot(cam, car.position + car.right * 9f + car.forward * 10f + Vector3.up * 4f, car.position, "outer_cars.png");
+                }
             }
             finally { Object.DestroyImmediate(go); }
         }

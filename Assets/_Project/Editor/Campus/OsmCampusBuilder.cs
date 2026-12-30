@@ -224,7 +224,7 @@ namespace CampusRx.Editor.Campus
             var gateRoot = BuildGates(env, data, boundary, roads, mats, ps);
             gameplay.gateRoot = gateRoot;
             BuildBoundary(env, boundary, config, data.gates.Select(g => new Vector2(g.x, g.y) * ps).ToList(), meshes);
-            var outerClear = OuterCityBuilder.Build(env, data, null, ps, config.footprintScale, water.Select(w => w.pts).ToList(), meshes, mapSketch); // streets, metro viaduct + station outside the wall
+            var outerClear = OuterCityBuilder.Build(env, data, null, ps, config.footprintScale, water.Select(w => w.pts).ToList(), meshes, mapSketch, boundary); // streets, metro viaduct + station outside the wall
             SurroundingsBuilder.Build(env, groundMin, groundMax, meshes, outerClear);
             var propDoors = specs.Select(sp => new StreetPropsBuilder.Door
             {
@@ -251,6 +251,7 @@ namespace CampusRx.Editor.Campus
             MapPainter.Pending = mapSketch;
             var systems = CampusGameplayBuilder.Build(gameplay);
             foreach (var train in env.GetComponentsInChildren<CampusRx.Core.MetroTrain>(true)) { GreyboxKit.SetRef(train, "session", systems.session); EditorUtility.SetDirty(train); }
+            foreach (var cars in env.GetComponentsInChildren<CampusRx.Core.OuterTraffic>(true)) { GreyboxKit.SetRef(cars, "session", systems.session); EditorUtility.SetDirty(cars); }
             CampusStage2Content.Build(gameplay, systems);
             PhoneSetup.Build(gameplay, systems);
             DeliverySetup.Build(gameplay, systems);

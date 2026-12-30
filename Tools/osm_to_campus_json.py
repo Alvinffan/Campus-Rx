@@ -164,7 +164,8 @@ for wid, w in sorted(ways.items()):
     elevated = t.get('bridge', '') not in ('', 'no') or t.get('layer', '0') not in ('', '0') and t.get('tunnel', '') in ('', 'no')
     if t.get('highway') in OUTER_ROADS:
         for run in outer_runs(pts):
-            out['outerRoads'].append({'type': t['highway'], 'name': t.get('name', ''), 'bridge': t.get('bridge', '') not in ('', 'no'), 'pts': flat(run)})
+            out['outerRoads'].append({'type': t['highway'], 'name': t.get('name', ''), 'bridge': t.get('bridge', '') not in ('', 'no'),
+                                      'oneway': t.get('oneway', '') in ('yes', '1', '-1'), 'pts': flat(run)})
     elif t.get('railway') in ('subway', 'rail') and elevated:
         for run in outer_runs(pts):
             out['rails'].append({'kind': t['railway'], 'name': t.get('name', ''), 'layer': int(t.get('layer', '1')) if t.get('layer', '1').lstrip('-').isdigit() else 1, 'pts': flat(run)})
