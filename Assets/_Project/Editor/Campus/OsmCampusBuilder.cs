@@ -215,6 +215,7 @@ namespace CampusRx.Editor.Campus
                 yaw = sp.yaw,
                 vending = sp.kind == BuildingKind.Dorm || sp.kind == BuildingKind.Canteen,
                 bikes = sp.kind == BuildingKind.Dorm,
+                sharedBikes = sp.kind == BuildingKind.Dorm || sp.kind == BuildingKind.Canteen || sp.kind == BuildingKind.Teaching || sp.kind == BuildingKind.Lab,
             }).ToList();
             var propSpots = StreetPropsBuilder.Build(env, config, roads.Select(r => (r.pts, r.width)).ToList(),
                 water.Select(w => w.pts).ToList(), footprints, boundary, propDoors, meshes);

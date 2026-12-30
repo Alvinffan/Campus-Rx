@@ -150,6 +150,8 @@ namespace CampusRx.Editor.Campus
         [Min(0)] public int maxBenches = 90;
         [Tooltip("Parked bikes beside each dorm door.")]
         [Min(0)] public int bikesPerDorm = 6;
+        [Tooltip("Dockless share bikes (yellow / blue) beside dorm, canteen, teaching and lab doors.")]
+        [Min(0)] public int shareBikesPerDoor = 5;
 
         [Header("樱花大道 cherry grove (by 精业路, Reference/樱花大道.jpeg)")]
         [Tooltip("Centre of the grove, REAL metres (same frame as CampusOsm.json).")]
