@@ -844,6 +844,28 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>Every campus banner, switched on for the shot → banner_&lt;name&gt;.png.</summary>
+        public static void Banners()
+        {
+            var root = GameObject.Find("Campus_Banners");
+            if (root == null) { Debug.LogWarning("[Campus Rx] No Campus_Banners."); return; }
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+                cam.fieldOfView = 55f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
+                PreviewKit.InitSigns();
+                foreach (Transform b in root.transform)
+                {
+                    b.gameObject.SetActive(true);
+                    Shoot(cam, b.position + b.forward * 11f + Vector3.up * 1.7f, b.position + Vector3.up * 3f, $"banner_{b.name}.png");
+                    b.gameObject.SetActive(false);
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         internal static void Shoot(Camera cam, Vector3 from, Vector3 lookAt, string file)
         {
             cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(lookAt - from));

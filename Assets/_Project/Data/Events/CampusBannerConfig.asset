@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e883434c8cba4e1fa41158bbfe239c1, type: 3}
+  m_Name: CampusBannerConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Events.CampusBannerConfig
+  entries:
+  - id: freshers
+    textKey: banner.freshers
+    when: 0
+    placeIds:
+    - gate
+    - dorm_a
+    - canteen_2
+  - id: sports
+    textKey: banner.sports
+    when: 1
+    placeIds:
+    - canteen_2
+    - teaching
+  - id: exam
+    textKey: banner.exam
+    when: 2
+    placeIds:
+    - teaching
+    - library
+    - canteen_2
+  - id: grad
+    textKey: banner.grad
+    when: 3
+    placeIds:
+    - gate
+    - library
+    - teaching
+  distanceFromDoor: 8
+  width: 9.5
+  height: 0.95
+  bottom: 2.7
+  letterHeight: 0.5
+  cloth: {r: 0.72, g: 0.08, b: 0.08, a: 1}
+  text: {r: 1, g: 0.87, b: 0.38, a: 1}

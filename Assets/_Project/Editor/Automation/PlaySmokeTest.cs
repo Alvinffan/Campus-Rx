@@ -1606,6 +1606,7 @@ namespace CampusRx.Editor.Automation
                 case "career": return RunCareer();
                 case "topics": return RunTopics();
                 case "sunrun": return RunSunRun();
+                case "banners": return RunBanners();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -2065,6 +2066,32 @@ namespace CampusRx.Editor.Automation
             yield return 0.3f;
             Check(phone.Thread(CampusRx.Phone.PhoneThreads.Counselor).Any(m => m.textKey == "sunrun.fail") && session.Stats.credits < credits,
                 $"sunrun: an empty semester costs credits ({credits:0} -> {session.Stats.credits:0})");
+        }
+
+        IEnumerator RunBanners()
+        {
+            var banners = Object.FindAnyObjectByType<CampusRx.Events.CampusBanners>();
+            var exam = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
+            Check(banners != null && exam != null, "banners: calendar switch present");
+            if (banners == null || exam == null) yield break;
+            int start = exam.SemesterStartWeek;
+            int Day(int week, int weekday) => (start + week - 2) * 7 + weekday;
+            exam.DebugSetSemester(1);
+            session.Clock.SetTime(new GameTime(Day(1, 2), 10 * 60));
+            banners.Refresh();
+            Check(banners.IsShown("gate", CampusRx.Events.BannerWhen.FreshersWeek) && banners.IsShown("canteen_2", CampusRx.Events.BannerWhen.FreshersWeek),
+                $"banners: freshers' week has welcome banners ({banners.ActiveCount} up)");
+            session.Clock.SetTime(new GameTime(Day(2, 2), 10 * 60));
+            banners.Refresh();
+            Check(banners.ActiveCount == 0, $"banners: an ordinary week has none ({banners.ActiveCount} up)");
+            session.Clock.SetTime(new GameTime(Day(exam.Config.semesterWeeks, 1), 10 * 60));
+            banners.Refresh();
+            Check(banners.IsShown("library", CampusRx.Events.BannerWhen.FinalWeek), "banners: the final week has the exam-integrity banner");
+            yield return 0.5f;
+            var sign = GameObject.Find("Banner_exam_library")?.GetComponentInChildren<TextMesh>();
+            Check(sign != null && sign.text.Length > 3, $"banners: the slogan is lettered ({sign?.text})");
+            session.Clock.SetTime(new GameTime(Day(1, 2), 10 * 60));
+            banners.Refresh();
         }
 
         IEnumerator RunClinic()

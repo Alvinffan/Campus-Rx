@@ -290,6 +290,7 @@ namespace CampusRx.Editor.Campus
             FeeSetup.Build(systems); // after MidtermWeekSetup (the player desk) and FinalExamSetup
             NpcTopicsSetup.Build(systems); // NPC gossip: after the event, weather and clinic setups
             SunRunSetup.Build(systems); // 阳光长跑
+            CampusBannerSetup.Build(env, systems); // 红色横幅
             AlbumSetup.Build(systems); // after FinalExamSetup and the phone
             {
                 // Sound: bells, ambience, footsteps, UI (synthesised unless AudioConfig has recorded clips).
