@@ -389,3 +389,19 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 5
     secret: 0
+  - id: cet4
+    titleKey: achievement.cet4
+    descriptionKey: achievement.cet4.desc
+    eventId: cet.pass4
+    count: 1
+    rewardMoney: 0
+    rewardMood: 8
+    secret: 0
+  - id: cet6
+    titleKey: achievement.cet6
+    descriptionKey: achievement.cet6.desc
+    eventId: cet.pass6
+    count: 1
+    rewardMoney: 100
+    rewardMood: 8
+    secret: 0

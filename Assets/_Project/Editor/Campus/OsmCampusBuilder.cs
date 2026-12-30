@@ -286,6 +286,7 @@ namespace CampusRx.Editor.Campus
             FamilyTransferSetup.Build(systems);
             HomeBreakSetup.Build(systems); // 寒假 / 暑假回家: after FinalExamSetup and the dorm bed
             CareerPathSetup.Build(systems); // 考研 / 找工作: after HomeBreakSetup and GraduationSetup
+            CetSetup.Build(systems); // 四六级
             ClinicSetup.Build(clinicEntrance, systems, inputActions);
             FeeSetup.Build(systems); // after MidtermWeekSetup (the player desk) and FinalExamSetup
             NpcTopicsSetup.Build(systems); // NPC gossip: after the event, weather and clinic setups

@@ -1607,6 +1607,7 @@ namespace CampusRx.Editor.Automation
                 case "topics": return RunTopics();
                 case "sunrun": return RunSunRun();
                 case "banners": return RunBanners();
+                case "cet": return RunCet();
                 case "newgame": return RunNewGame();
                 case "midterm": return RunMidterm();
                 case "drill": return RunMilitaryTraining();
@@ -2092,6 +2093,52 @@ namespace CampusRx.Editor.Automation
             Check(sign != null && sign.text.Length > 3, $"banners: the slogan is lettered ({sign?.text})");
             session.Clock.SetTime(new GameTime(Day(1, 2), 10 * 60));
             banners.Refresh();
+        }
+
+        IEnumerator RunCet()
+        {
+            var cet = Object.FindAnyObjectByType<CampusRx.Exams.CetExam>();
+            var home = Object.FindAnyObjectByType<CampusRx.Events.HomeBreak>();
+            var career = Object.FindAnyObjectByType<CampusRx.Exams.CareerPath>();
+            var exam = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            Check(cet != null && exam != null && phone != null && cet.View != null, "cet: service, final exam, phone and card view present");
+            if (cet == null || exam == null || phone == null || cet.View == null) yield break;
+            if (home != null) home.DebugSuspended = true;
+            if (career != null) career.DebugSuspended = true;
+            int sem0 = exam.Semester, start = exam.SemesterStartWeek;
+            int Day(int week, CampusRx.Core.Weekday d) => (start + week - 2) * 7 + (int)d;
+            var cfg = cet.Config;
+            cet.DebugReset();
+            exam.DebugSetSemester(2);
+            session.ModifyStats(money: 200, notify: false);
+            session.Clock.SetTime(new GameTime(Day(cfg.registerWeek, cfg.registerDay), cfg.registerAt.Minutes + 5));
+            yield return 0.4f;
+            var cls = phone.Thread(CampusRx.Phone.PhoneThreads.Class);
+            var ask = cls.LastOrDefault(m => m.textKey == "cet.register");
+            Check(ask != null && ask.AwaitingReply, "cet: in 大一下 the monitor opens CET-4 sign-up");
+            int money = session.Stats.money;
+            if (ask != null) phone.Reply(ask, 0);
+            Check(cet.Registered && session.Stats.money == money - cfg.fee, $"cet: signing up costs the fee (¥{money} -> ¥{session.Stats.money})");
+            cet.DebugSetPrep(cfg.englishTarget, cfg.studyTarget);
+            session.Clock.SetTime(new GameTime(Day(cfg.examWeek, cfg.examDay) - 1, cfg.eveAt.Minutes + 5));
+            yield return 0.4f;
+            Check(phone.Thread(CampusRx.Phone.PhoneThreads.Dorm).Any(m => m.textKey == "cet.eve"), "cet: a roommate reminds you the evening before");
+            session.Clock.SetTime(new GameTime(Day(cfg.examWeek, cfg.examDay), cfg.examAt.Minutes + 5));
+            yield return RunCards(cet.View, () => cet.IsRunning, "cet_exam");
+            Check(cet.PendingScore > 0, $"cet: the sitting is scored ({cet.PendingScore}/710)");
+            Check(session.Clock.Now.MinuteOfDay >= cfg.examAt.Minutes + cfg.durationMinutes - 1, $"cet: the exam takes the morning (now {session.Clock.Now.MinuteOfDay / 60}:{session.Clock.Now.MinuteOfDay % 60:00})");
+            // Next semester: the score.
+            exam.DebugSetSemester(3);
+            session.Clock.SetTime(new GameTime(Day(cfg.resultWeek, cfg.resultDay), cfg.resultAt.Minutes + 5));
+            yield return 0.4f;
+            Check(cet.LastScore >= cfg.passLine && cet.Passed == 4, $"cet: well prepared, CET-4 passes ({cet.LastScore})");
+            Check(phone.Thread(CampusRx.Phone.PhoneThreads.Family).Any(m => m.textKey == "cet.mum.pass4"), "cet: Mum hears about it");
+            Check(cls.Any(m => m.textKey == "cet.register" && m.AwaitingReply), "cet: the next sign-up is for CET-6");
+            cet.DebugReset();
+            exam.DebugSetSemester(sem0);
+            if (home != null) home.DebugSuspended = false;
+            if (career != null) career.DebugSuspended = false;
         }
 
         IEnumerator RunClinic()
@@ -2858,6 +2905,7 @@ namespace CampusRx.Editor.Automation
             // The full flow jumps semesters and times: no story cards waiting for Enter, no side-quest pacing.
             { var hb = Object.FindAnyObjectByType<CampusRx.Events.HomeBreak>(); if (hb != null) hb.DebugSuspended = true; }
             { var cp = Object.FindAnyObjectByType<CampusRx.Exams.CareerPath>(); if (cp != null) cp.DebugSuspended = true; }
+            { var ce = Object.FindAnyObjectByType<CampusRx.Exams.CetExam>(); if (ce != null) ce.DebugSuspended = true; }
             { var qs = Object.FindAnyObjectByType<CampusRx.Quests.QuestService>(); if (qs != null) qs.DebugNoPacing = true; }
 
             // --- New game: 选择角色 (boy / girl). Play the girls' room checks, then go on as a boy. ---

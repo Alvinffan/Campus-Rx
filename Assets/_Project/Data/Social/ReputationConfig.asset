@@ -347,6 +347,18 @@ MonoBehaviour:
     groupId: athletes
     delta: -2
     maxPerDay: 0
+  - eventId: cet.pass4
+    groupId: scholars
+    delta: 4
+    maxPerDay: 0
+  - eventId: cet.pass6
+    groupId: scholars
+    delta: 6
+    maxPerDay: 0
+  - eventId: cet.missed
+    groupId: staff
+    delta: -2
+    maxPerDay: 0
   friendlyAt: 70
   coldAt: 30
   friendlyGiftMoney: 30
