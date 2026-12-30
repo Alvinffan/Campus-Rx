@@ -24,7 +24,8 @@ namespace CampusRx.Editor.Campus
         };
         const float MetroHeight = 9f, RailHeight = 14f, MetroWidth = 7.5f, RailWidth = 10f, PierStep = 16f;
 
-        public static List<(Vector2 a, Vector2 b, float half)> Build(Transform env, OsmCampusData data, GameSession session, float scale, List<Mesh> meshes)
+        public static List<(Vector2 a, Vector2 b, float half)> Build(Transform env, OsmCampusData data, GameSession session, float scale,
+            float footprintScale, List<List<Vector2>> water, List<Mesh> meshes)
         {
             var keepClear = new List<(Vector2 a, Vector2 b, float half)>();
             if (data.outerRoads == null && data.rails == null) return keepClear;
@@ -36,8 +37,8 @@ namespace CampusRx.Editor.Campus
                 ?? GreyboxKit.LoadOrCreateMaterial("M_Road_Asphalt", new Color(0.3f, 0.3f, 0.32f));
             var white = GreyboxKit.LoadOrCreateMaterial("M_Outer_LineWhite", new Color(0.9f, 0.9f, 0.88f));
             var yellow = GreyboxKit.LoadOrCreateMaterial("M_Outer_LineYellow", new Color(0.92f, 0.72f, 0.18f));
-            var road = new MeshBuilder(); var wl = new MeshBuilder(); var yl = new MeshBuilder();
-            int streets = 0;
+            var road = new MeshBuilder(); var wl = new MeshBuilder(); var yl = new MeshBuilder(); var bridge = new MeshBuilder();
+            int streets = 0, bridges = 0;
             foreach (var r in data.outerRoads ?? new OsmRoad[0])
             {
                 if (!Widths.TryGetValue(r.type, out float w)) continue;
@@ -50,6 +51,7 @@ namespace CampusRx.Editor.Campus
                     Vector2 a = pts[i - 1], b = pts[i];
                     Strip(road, a, b, w * 0.5f, y, w * 0.5f);
                     keepClear.Add((a, b, w * 0.5f + 6f));
+                    bridges += Bridge(bridge, a, b, w, water);
                     if (!major) continue;
                     Strip(wl, a, b, 0.12f, y + 0.012f, 0f, w * 0.5f - 0.5f);
                     Strip(wl, a, b, 0.12f, y + 0.012f, 0f, -(w * 0.5f - 0.5f));
@@ -60,6 +62,8 @@ namespace CampusRx.Editor.Campus
                 streets++;
             }
             Add(root, "Streets", road, asphalt, meshes, false);
+            Add(root, "StreetBridges", bridge, GreyboxKit.LoadOrCreateMaterial("M_Viaduct", new Color(0.74f, 0.74f, 0.72f)), meshes, true);
+            int blocks = Buildings(root, data, scale, footprintScale, keepClear, meshes);
             Add(root, "Lines_White", wl, white, meshes, false);
             Add(root, "Lines_Yellow", yl, yellow, meshes, false);
 
@@ -112,8 +116,83 @@ namespace CampusRx.Editor.Campus
                     Debug.Log($"[Campus Rx] Metro: line {line.Count} points, train stops {stopAt:0} m along it, station {Vector2.Distance(stPos, near.p):0.0} m from the OSM node.");
                 }
             }
-            Debug.Log($"[Campus Rx] Outer city: {streets} streets, {rails.Length} viaduct runs, station {(near.st != null ? near.st.name : "none")}.");
+            Debug.Log($"[Campus Rx] Outer city: {streets} streets ({bridges} bridge pieces), {blocks} buildings, {rails.Length} viaduct runs, station {(near.st != null ? near.st.name : "none")}.");
             return keepClear;
+        }
+
+        /// <summary>Where a street crosses water (the river outside the wall): a flat concrete deck with parapets, in 1.5 m pieces.</summary>
+        static int Bridge(MeshBuilder mb, Vector2 a, Vector2 b, float w, List<List<Vector2>> water)
+        {
+            if (water == null) return 0;
+            float len = Vector2.Distance(a, b);
+            if (len < 0.1f) return 0;
+            var rot = Quaternion.LookRotation(new Vector3(b.x - a.x, 0f, b.y - a.y));
+            int n = Mathf.CeilToInt(len / 1.5f), count = 0;
+            for (int i = 0; i < n; i++)
+            {
+                var p = Vector2.Lerp(a, b, (i + 0.5f) / n);
+                var side3 = rot * Vector3.right;
+                var side = new Vector2(side3.x, side3.z) * (w * 0.5f);
+                bool wet = false;
+                foreach (var wpoly in water)
+                    if (PolygonUtil.Contains(wpoly, p) || PolygonUtil.Contains(wpoly, p + side) || PolygonUtil.Contains(wpoly, p - side)) { wet = true; break; }
+                if (!wet) continue;
+                float piece = len / n + 0.6f;
+                var c = new Vector3(p.x, 0f, p.y);
+                mb.AddOrientedBox(c + Vector3.up * -0.23f, new Vector3(w + 1f, 0.5f, piece), rot); // top just under the asphalt
+                mb.AddOrientedBox(c + Vector3.up * 0.6f + rot * Vector3.right * (w * 0.5f + 0.35f), new Vector3(0.3f, 0.9f, piece), rot);
+                mb.AddOrientedBox(c + Vector3.up * 0.6f - rot * Vector3.right * (w * 0.5f + 0.35f), new Vector3(0.3f, 0.9f, piece), rot);
+                count++;
+            }
+            return count;
+        }
+
+        /// <summary>
+        /// The neighbours from OSM (apartments west and south, the college to the north-west…): footprints placed like the
+        /// campus (centre × positionScale, shape × footprintScale), walls with the window texture, flat roofs.
+        /// Levels from OSM, else apartments 11, schools 5, others 4.
+        /// </summary>
+        static int Buildings(Transform root, OsmCampusData data, float scale, float footprintScale, List<(Vector2 a, Vector2 b, float half)> keepClear, List<Mesh> meshes)
+        {
+            if (data.outerBuildings == null) return 0;
+            var window = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/T_Facade_Window3.png");
+            var tints = new[] { new Color(0.86f, 0.82f, 0.74f), new Color(0.80f, 0.80f, 0.80f), new Color(0.88f, 0.80f, 0.76f) };
+            var walls = new MeshBuilder[tints.Length];
+            for (int i = 0; i < tints.Length; i++) walls[i] = new MeshBuilder();
+            var roofs = new MeshBuilder();
+            int count = 0;
+            foreach (var bd in data.outerBuildings)
+            {
+                var raw = OsmCampusData.Points(bd.pts);
+                if (raw.Count < 3) continue;
+                var c = PolygonUtil.Centroid(raw);
+                var poly = PolygonUtil.Clean(raw.Select(p => c * scale + (p - c) * footprintScale).ToList());
+                if (poly.Count < 3 || PolygonUtil.Area(poly) < 20f) continue;
+                int floors = bd.levels > 0 ? bd.levels : bd.type == "apartments" ? 11 : bd.type == "school" || bd.type == "university" ? 5 : bd.type == "roof" || bd.type == "pavilion" || bd.type == "container" ? 1 : 4;
+                float h = floors * 3f;
+                int tint = bd.type == "apartments" ? (Mathf.Abs(Mathf.RoundToInt(c.x * 7f + c.y * 3f)) % 2 == 0 ? 0 : 2) : 1;
+                for (int e = 0; e < poly.Count; e++)
+                {
+                    Vector2 a = poly[e], b = poly[(e + 1) % poly.Count];
+                    float len = Vector2.Distance(a, b);
+                    if (len < 0.05f) continue;
+                    var d = (b - a) / len;
+                    var outward = new Vector3(d.y, 0f, -d.x); // CCW polygon: right-hand side is outside
+                    walls[tint].AddQuadUV(new Vector3(a.x, 0f, a.y), new Vector3(b.x, 0f, b.y), new Vector3(b.x, h, b.y), new Vector3(a.x, h, a.y), outward,
+                        new Vector2(0f, 0f), new Vector2(len / 3.4f, 0f), new Vector2(len / 3.4f, floors), new Vector2(0f, floors));
+                }
+                roofs.AddFlatPolygon(poly, h);
+                for (int e = 0; e < poly.Count; e++) keepClear.Add((poly[e], poly[(e + 1) % poly.Count], 4f));
+                count++;
+            }
+            for (int i = 0; i < tints.Length; i++)
+            {
+                var mat = GreyboxKit.LoadOrCreateMaterial("M_Far_Tower_" + (char)('A' + i), tints[i]);
+                if (window != null && mat.GetTexture("_BaseMap") != window) { mat.SetTexture("_BaseMap", window); mat.mainTextureScale = Vector2.one; EditorUtility.SetDirty(mat); }
+                Add(root, "Neighbours_" + (char)('A' + i), walls[i], mat, meshes, true);
+            }
+            Add(root, "NeighbourRoofs", roofs, GreyboxKit.LoadOrCreateMaterial("M_Far_TowerRoof", new Color(0.55f, 0.55f, 0.55f)), meshes, true);
+            return count;
         }
 
         /// <summary>Joins the metro runs into chains and returns the one passing nearest the station, cut at it (far end first).</summary>

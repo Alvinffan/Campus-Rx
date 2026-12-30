@@ -168,6 +168,16 @@ for wid, w in sorted(ways.items()):
     elif t.get('railway') in ('subway', 'rail') and elevated:
         for run in outer_runs(pts):
             out['rails'].append({'kind': t['railway'], 'name': t.get('name', ''), 'layer': int(t.get('layer', '1')) if t.get('layer', '1').lstrip('-').isdigit() else 1, 'pts': flat(run)})
+out['outerBuildings'] = []
+for wid, w in sorted(ways.items()):
+    t = tags(w)
+    if 'building' not in t: continue
+    pts = ring([xy(nodes[r]) for r in refs(w)])
+    if len(pts) < 3: continue
+    cx, cy = centroid(pts)
+    if not (ox0 <= cx <= ox1 and oy0 <= cy <= oy1) or inside(cx, cy): continue
+    lv = t.get('building:levels', '')
+    out['outerBuildings'].append({'type': t['building'], 'levels': int(lv) if lv.isdigit() else 0, 'pts': flat(pts)})  # no names: neighbours stay anonymous
 for nid, t in node_tags.items():
     if t.get('railway') == 'station' and t.get('station', 'subway') in ('subway', '') or t.get('railway') == 'station' and 'subway' in t.get('network', '') + t.get('station', ''):
         x, y = xy(nodes[nid])
@@ -189,6 +199,6 @@ json.dump(out, open(DST, 'w', encoding='utf-8'), ensure_ascii=False, separators=
 print(f"{DST}: {len(out['buildings'])} buildings, {len(out['roads'])} roads "
       f"({sum(r['bridge'] for r in out['roads'])} bridges), {len(out['water'])} water, {len(out['areas'])} areas, "
       f"{len(out['gates'])} gates")
-print(f"  outside: {len(out['outerRoads'])} streets, {len(out['rails'])} elevated rail runs, stations {[st['name'] for st in out['stations']]}")
+print(f"  outside: {len(out['outerBuildings'])} buildings, {len(out['outerRoads'])} streets, {len(out['rails'])} elevated rail runs, stations {[st['name'] for st in out['stations']]}")
 for r in out.get('rivers', []): print('  river', r['name'], len(r['pts']) // 2, r['pts'][:2], r['pts'][-2:])
 for w in out['water']: print('  water', w['name'] or '-', len(w['pts']) // 2, [round(v) for v in centroid(unflat(w['pts']))])

@@ -22,6 +22,7 @@ namespace CampusRx.Editor.Campus
         public OsmGate[] gates;
         public OsmRiver[] rivers;
         public OsmRoad[] outerRoads;
+        public OsmBuilding[] outerBuildings;
         public OsmRail[] rails;
         public OsmStation[] stations;
 

@@ -223,8 +223,8 @@ namespace CampusRx.Editor.Campus
             // --- Gates, boundary, trees ---
             var gateRoot = BuildGates(env, data, boundary, roads, mats, ps);
             gameplay.gateRoot = gateRoot;
-            BuildBoundary(env, boundary, config, data.gates.Select(g => new Vector2(g.x, g.y) * ps).ToList());
-            var outerClear = OuterCityBuilder.Build(env, data, null, ps, meshes); // streets, metro viaduct + station outside the wall
+            BuildBoundary(env, boundary, config, data.gates.Select(g => new Vector2(g.x, g.y) * ps).ToList(), meshes);
+            var outerClear = OuterCityBuilder.Build(env, data, null, ps, config.footprintScale, water.Select(w => w.pts).ToList(), meshes); // streets, metro viaduct + station outside the wall
             SurroundingsBuilder.Build(env, groundMin, groundMax, meshes, outerClear);
             var propDoors = specs.Select(sp => new StreetPropsBuilder.Door
             {
@@ -1013,12 +1013,14 @@ namespace CampusRx.Editor.Campus
             return a + ab * t;
         }
 
-        static void BuildBoundary(Transform env, List<Vector2> boundary, OsmCampusConfig config, List<Vector2> gates)
+        static void BuildBoundary(Transform env, List<Vector2> boundary, OsmCampusConfig config, List<Vector2> gates, List<Mesh> meshes)
         {
             var root = new GameObject("Boundary").transform;
             root.SetParent(env);
-            var fence = GreyboxKit.LoadOrCreateMaterial("M_Grey_Fence", new Color(0.36f, 0.38f, 0.40f));
             float gap = MainGate.OpeningHalfWidth; // see-through opening at a gate (still blocks the player)
+            float h = config.boundaryWallHeight;
+            var visible = new List<(Vector2 a, Vector2 b)>();
+            // Invisible collider walls all round (gates included); the look is the stone-and-iron fence below.
             for (int i = 0; i < boundary.Count; i++)
             {
                 Vector2 a = boundary[i], b = boundary[(i + 1) % boundary.Count];
@@ -1034,15 +1036,12 @@ namespace CampusRx.Editor.Campus
                     cut1 = Mathf.Clamp(t + gap, 0f, len);
                     break;
                 }
-                if (cut0 < 0f)
-                {
-                    Wall(root, $"Wall_{i}", a, b, config.boundaryWallHeight, 0.3f, fence);
-                    continue;
-                }
-                Wall(root, $"Wall_{i}_a", a, a + dir * cut0, config.boundaryWallHeight, 0.3f, fence);
-                Wall(root, $"Wall_{i}_gate", a + dir * cut0, a + dir * cut1, config.boundaryWallHeight, 0.3f, null);
-                Wall(root, $"Wall_{i}_b", a + dir * cut1, b, config.boundaryWallHeight, 0.3f, fence);
+                Wall(root, $"Wall_{i}", a, b, h, 0.3f, null);
+                if (cut0 < 0f) { visible.Add((a, b)); continue; }
+                if (cut0 > 0.3f) visible.Add((a, a + dir * cut0));
+                if (len - cut1 > 0.3f) visible.Add((a + dir * cut1, b));
             }
+            BoundaryFence.Build(root, visible, h * 0.92f, meshes);
         }
 
         static void BuildTrees(Transform env, OsmCampusData data, OsmCampusConfig config, List<Vector2> boundary, List<Road> roads,
