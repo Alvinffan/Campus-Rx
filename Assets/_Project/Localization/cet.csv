@@ -9,38 +9,20 @@ cet.reply_skip,这次先不考,Not this time
 cet.registered,已报名{0}，第{1}周周日上午考试,Signed up for {0}: the exam is on Sunday morning of week {1}
 cet.no_money,报名费要¥{0}，饭卡里的钱不够……,The fee is ¥{0} and your card doesn't have enough...
 cet.eve,明天{0}！耳机调好频了吗？2B铅笔、橡皮、身份证、准考证都带上！早点睡！,"{0} tomorrow! Is your radio headset tuned? Pencils, eraser, ID card, admission ticket! Sleep early!"
-cet.header,{0} · 第{1}/{2}部分,{0} · part {1}/{2}
-cet.done,{0}考完了。走出考场，大家都在对听力答案,{0} is over. Outside the hall everyone is comparing listening answers
+cet.header,{0} · 考场,{0} · exam hall
+cet.paper.title,英语考试,The English Exam
+cet.paper.text,听力、阅读、翻译、作文，一共两个多小时。耳机里沙沙响了两声，监考老师说：「现在开始答题。」,"Listening, reading, translation, essay: over two hours. The headset crackles and the invigilator says, ""You may begin."""
+cet.paper.focus,屏住呼吸，从头认真做到尾,Hold your breath and work through it properly
+cet.paper.guess,听不懂的全选C,Pick C whenever you're lost
+cet.paper.template,作文直接上背好的万能模板,Use the essay template you memorised
+cet.paper.focus.result,手心全是汗，但最后还剩五分钟检查答题卡。走出考场的时候，你觉得这次稳了。,"Sweaty palms, but you still had five minutes to check the answer sheet. Walking out, you feel good about this one."
+cet.paper.guess.result,三长一短选最短，参差不齐就选C——学长的口诀能救你吗？,"""Pick the shortest, and if in doubt pick C"" — will your senior's rhyme save you?"
+cet.paper.template.result,「With the development of society……」全考场大概有三百份一模一样的开头。,"""With the development of society..."" About three hundred papers in the hall start exactly the same."
 cet.missed,你错过了{0}考试……报名费白交了,You missed the {0} exam... the fee is gone
-cet.result_out,{0}成绩出来了！大家自己去官网查，准考证号别忘了～,"{0} results are out! Check them on the official site, and don't forget your ticket number~"
-cet.toast.pass,{0}成绩：{1}分，过了！,"{0}: {1} points, passed!"
-cet.toast.fail,{0}成绩：{1}分，差{2}分……下学期再战,"{0}: {1} points, {2} short... try again next semester"
+cet.toast.pass,{0}：{1}分，过了！,"{0}: {1} points, passed!"
+cet.toast.fail,{0}：{1}分，差{2}分……下学期再战,"{0}: {1} points, {2} short... try again next semester"
 cet.mum.pass4,听说你四级过了？{0}分！妈妈就知道你行！,I heard you passed CET-4? {0} points! I knew you could do it!
 cet.mum.pass6,六级也过了！{0}分！你舅舅家的表哥考了三次都没过，哈哈,"CET-6 too! {0} points! Your cousin failed it three times, haha"
-cet.listening.title,听力,Listening
-cet.listening.text,耳机里沙沙响了几声，长对话开始了。语速比宿舍里练的快了一倍，你才听清第一个名字，后面的人已经开始讨论去哪儿吃饭了。,"The headset crackles and the long conversation begins. They talk twice as fast as the practice tapes; you catch the first name, and they've already moved on to where to eat."
-cet.listening.focus,屏住呼吸，边听边在选项上做记号,Hold your breath and mark the options as you listen
-cet.listening.guess,听不懂的全选C,Pick C for everything you miss
-cet.listening.doze,阳光太好，闭眼听一会儿,The sun is warm; close your eyes for a moment
-cet.listening.focus.result,手心全是汗，但好像大部分都抓到了关键词。,"Your palms are sweaty, but you caught most of the key words."
-cet.listening.guess.result,三长一短选最短，三短一长选最长，参差不齐就选C——学长的口诀能救你吗？,"Pick the short one, the long one, or C — will your senior's rhyme save you?"
-cet.listening.doze.result,你醒来时广播在说「This is the end of listening comprehension」。,"You wake to the speaker saying ""This is the end of listening comprehension."""
-cet.reading.title,阅读,Reading
-cet.reading.text,四篇长文章，一篇讲咖啡因对睡眠的影响，一篇讲……你看了一眼表，还剩45分钟。,"Four long passages: one on caffeine and sleep, one on... You glance at the clock: 45 minutes left."
-cet.reading.skim,先看题目再回原文找答案,"Read the questions first, then scan for answers"
-cet.reading.detail,每个词都认真读懂,Understand every single word
-cet.reading.vocab,靠背过的单词书硬啃,Grind through with the word book you memorised
-cet.reading.skim.result,定位、排除、下一题。最后还剩5分钟检查答题卡。,"Locate, eliminate, next. You even have five minutes to check the answer sheet."
-cet.reading.detail.result,第二篇还没读完，监考老师说「还有十分钟」。最后一篇全靠蒙。,"You haven't finished the second passage when the invigilator says ""ten minutes left"". The last one is pure guesswork."
-cet.reading.vocab.result,abandon、ambition、caffeine……背过的单词一个个跳出来，原来没白背。,"Abandon, ambition, caffeine... the words you memorised keep popping up. All that drilling paid off."
-cet.writing.title,写作,Writing
-cet.writing.text,作文题：The Importance of Lifelong Learning。至少120词。,Essay topic: The Importance of Lifelong Learning. At least 120 words.
-cet.writing.template,套用背好的万能模板,Use the all-purpose template you memorised
-cet.writing.own,结合学药的经历自己写,"Write your own, drawing on studying pharmacy"
-cet.writing.chinglish,"Good good study, day day up","Good good study, day day up"
-cet.writing.template.result,"「With the development of society, more and more people……」全考场大概有三百份一模一样的开头。","""With the development of society, more and more people..."" About three hundred papers in the hall start exactly the same."
-cet.writing.own.result,你写了药学知识更新得多快、药师为什么要终身学习。写完自己都有点感动。,You write about how fast drug knowledge changes and why pharmacists never stop learning. You're a little moved yourself.
-cet.writing.chinglish.result,阅卷老师应该会笑一下吧。,The marker will at least crack a smile.
 achievement.cet4,四级过了,CET-4 Passed
 achievement.cet4.desc,英语四级考到425分以上,Score 425+ on CET-4
 achievement.cet6,六级也过了,CET-6 Passed Too

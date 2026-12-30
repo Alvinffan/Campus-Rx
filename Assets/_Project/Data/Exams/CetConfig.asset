@@ -30,12 +30,7 @@ MonoBehaviour:
   eveAt:
     hour: 21
     minute: 0
-  resultWeek: 1
-  resultDay: 4
-  resultAt:
-    hour: 10
-    minute: 0
-  scoreBase: 255
+  scoreBase: 300
   englishPoints: 110
   englishTarget: 8
   studyPoints: 50
@@ -46,7 +41,7 @@ MonoBehaviour:
   passMood: 10
   failMood: -4
   cards:
-  - id: listening
+  - id: paper
     variants: 1
     options:
     - id: focus
@@ -58,90 +53,24 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
-      points: 35
+      points: 50
     - id: guess
       money: 0
       moneyMax: 0
-      mood: 1
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 18
-    - id: doze
-      money: 0
-      moneyMax: 0
       mood: 2
       energy: 0
       keepHalf: 0
       goodGrades: 
       goodMoney: 0
       goodMood: 0
-      points: 5
-  - id: reading
-    variants: 1
-    options:
-    - id: skim
-      money: 0
-      moneyMax: 0
-      mood: 0
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 35
-    - id: detail
-      money: 0
-      moneyMax: 0
-      mood: -1
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 20
-    - id: vocab
-      money: 0
-      moneyMax: 0
-      mood: 0
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 28
-  - id: writing
-    variants: 1
-    options:
+      points: 25
     - id: template
       money: 0
       moneyMax: 0
-      mood: 0
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 26
-    - id: own
-      money: 0
-      moneyMax: 0
       mood: 1
       energy: 0
       keepHalf: 0
       goodGrades: 
       goodMoney: 0
       goodMood: 0
-      points: 32
-    - id: chinglish
-      money: 0
-      moneyMax: 0
-      mood: 2
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 12
+      points: 38

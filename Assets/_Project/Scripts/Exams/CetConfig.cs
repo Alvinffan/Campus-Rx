@@ -5,8 +5,8 @@ using UnityEngine;
 namespace CampusRx.Exams
 {
     /// <summary>
-    /// 大学英语四六级 (CET-4 / CET-6): sign-up in the class chat, a Sunday-morning exam told in three story cards,
-    /// the score (out of 710) in the next semester. Card text: cet.csv (cet.&lt;card&gt;.title / .text / .&lt;option&gt; / .&lt;option&gt;.result).
+    /// 大学英语四六级 (CET-4 / CET-6): sign-up in the class chat, a Sunday-morning exam told in one story card,
+    /// the score (out of 710) straight after it (kept short on purpose: a game, not a real exam). Card text: cet.csv (cet.&lt;card&gt;.title / .text / .&lt;option&gt; / .&lt;option&gt;.result).
     /// </summary>
     [CreateAssetMenu(menuName = "Campus Rx/Exams/CET Config", fileName = "CetConfig")]
     public sealed class CetConfig : ScriptableObject
@@ -29,14 +29,10 @@ namespace CampusRx.Exams
         [Min(0)] public int durationMinutes = 140;
         [Tooltip("Reminder from a roommate the evening before.")]
         public ClockTime eveAt = new ClockTime(21, 0);
-        [Tooltip("Scores: the next semester, this week / weekday / time.")]
-        [Min(1)] public int resultWeek = 1;
-        public Weekday resultDay = Weekday.Friday;
-        public ClockTime resultAt = new ClockTime(10, 0);
 
         [Header("Score (out of 710)")]
         [Tooltip("Score = base + English classes since the last sitting (0..englishPoints, full at englishTarget) + library sessions (0..studyPoints at studyTarget) + cards + random (0..luck); CET-6 minus cet6Harder.")]
-        public int scoreBase = 255;
+        public int scoreBase = 300;
         public int englishPoints = 110;
         [Min(1)] public int englishTarget = 8;
         public int studyPoints = 50;
@@ -51,9 +47,7 @@ namespace CampusRx.Exams
         [Header("Cards (option.points add to the score)")]
         public HomeBreakCard[] cards =
         {
-            new HomeBreakCard("listening", 1, P("focus", 0, 35), P("guess", 1, 18), P("doze", 2, 5)),
-            new HomeBreakCard("reading", 1, P("skim", 0, 35), P("detail", -1, 20), P("vocab", 0, 28)),
-            new HomeBreakCard("writing", 1, P("template", 0, 26), P("own", 1, 32), P("chinglish", 2, 12)),
+            new HomeBreakCard("paper", 1, P("focus", 0, 50), P("guess", 2, 25), P("template", 1, 38)),
         };
 
         static HomeBreakOption P(string id, float mood, int points) => new HomeBreakOption(id, 0, 0, mood, 0f) { points = points };

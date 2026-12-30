@@ -47,20 +47,10 @@ MonoBehaviour:
   goodOffer: 70
   okOffer: 50
   examCards:
-  - id: exam_politics
+  - id: exam_day
     variants: 1
     options:
-    - id: recite
-      money: 0
-      moneyMax: 0
-      mood: 0
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 15
-    - id: feel
+    - id: steady
       money: 0
       moneyMax: 0
       mood: 1
@@ -69,64 +59,18 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
-      points: 8
-    - id: early
-      money: 0
-      moneyMax: 0
-      mood: -2
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 2
-  - id: exam_english
-    variants: 1
-    options:
+      points: 45
     - id: template
       money: 0
       moneyMax: 0
-      mood: 1
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 10
-    - id: own
-      money: 0
-      moneyMax: 0
       mood: 0
       energy: 0
       keepHalf: 0
       goodGrades: 
       goodMoney: 0
       goodMood: 0
-      points: 14
-    - id: words
-      money: 0
-      moneyMax: 0
-      mood: -2
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 4
-  - id: exam_major
-    variants: 1
-    options:
-    - id: seen
-      money: 0
-      moneyMax: 0
-      mood: 3
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 20
-    - id: minigame
+      points: 30
+    - id: nap
       money: 0
       moneyMax: 0
       mood: 2
@@ -135,19 +79,9 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
-      points: 15
-    - id: mixed
-      money: 0
-      moneyMax: 0
-      mood: -3
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 5
+      points: 35
   interviewCards:
-  - id: iv_intro
+  - id: iv_day
     variants: 1
     options:
     - id: project
@@ -159,7 +93,7 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
-      points: 10
+      points: 26
     - id: club
       money: 0
       moneyMax: 0
@@ -169,7 +103,7 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
-      points: 8
+      points: 18
     - id: canteen
       money: 0
       moneyMax: 0
@@ -179,70 +113,4 @@ MonoBehaviour:
       goodGrades: 
       goodMoney: 0
       goodMood: 0
-      points: 4
-  - id: iv_question
-    variants: 1
-    options:
-    - id: gmp
-      money: 0
-      moneyMax: 0
-      mood: 0
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
       points: 10
-    - id: honest
-      money: 0
-      moneyMax: 0
-      mood: 1
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 7
-    - id: guess
-      money: 0
-      moneyMax: 0
-      mood: -1
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 2
-  - id: iv_salary
-    variants: 1
-    options:
-    - id: ask
-      money: 0
-      moneyMax: 0
-      mood: 0
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 6
-    - id: any
-      money: 0
-      moneyMax: 0
-      mood: 1
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 8
-    - id: double
-      money: 0
-      moneyMax: 0
-      mood: -2
-      energy: 0
-      keepHalf: 0
-      goodGrades: 
-      goodMoney: 0
-      goodMood: 0
-      points: 1

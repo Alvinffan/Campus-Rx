@@ -3,8 +3,8 @@ key,zh-Hans,en
 phone.sender.hr,招聘 HR,Recruiter
 career.glyph.kaoyan,研,研
 career.glyph.job,职,职
-career.header.exam,考研初试 · {0} / {1},Grad school entrance exam · {0} / {1}
-career.header.interview,秋招面试 · {0} / {1},Job interview · {0} / {1}
+career.header.exam,考研初试,Grad school entrance exam
+career.header.interview,秋招面试,Job interview
 career.ask,大三了，同学们该想想以后的方向了：考研，还是毕业就工作？想好了回复我，学院会安排对应的辅导～,"You're in your third year now, so it's time to think about what comes next: grad school, or a job after graduation? Reply when you've decided and the school will arrange support~"
 career.ask_again,上次问你的方向想好了吗？考研要早点准备哦。,Have you decided on your direction yet? Grad school takes early preparation.
 career.reply_kaoyan,考研,Grad school
@@ -13,54 +13,22 @@ career.reply_later,再想想,Let me think
 career.chose_kaoyan,好的，考研加油！从现在开始多去图书馆自习，每次都算复习进度（大约{0}次就比较稳了）。初试在大四上学期期末周前的那个周日。,"Great, good luck! From now on every library session counts towards your revision (about {0} sessions should do it). The exam is on the Sunday before finals week in the first semester of fourth year."
 career.chose_job,好的！大三暑假学院有药企实习的名额，大四上学期秋招会有企业来面试，成绩和实习经历都很重要。,"OK! There are pharma internships in the summer after third year, and companies come to interview in the autumn of fourth year. Grades and internship experience both matter."
 career.default_job,还没决定方向的同学，学院默认帮你报名了秋招，有企业来面试会通知你～,"For anyone still undecided, the school has signed you up for autumn recruitment. I'll let you know when companies come to interview~"
-career.exam_politics.title,初试 · 政治,Exam · Politics
-career.exam_politics.text,早上八点半，考场里的翻书声停了下来。第一道大题，你在记忆里飞快地翻找背过的答案……,8:30 am. The rustle of pages stops. For the first long question you race through every answer you memorised…
-career.exam_politics.recite,默写背过的大题答案,Write out the answers you memorised
-career.exam_politics.recite.result,你写满了三页纸，手都写酸了，感觉很稳。,"Three pages, an aching hand, and a good feeling."
-career.exam_politics.feel,凭感觉写满,Fill the page on instinct
-career.exam_politics.feel.result,你用三种不同的说法把同一个观点写了三遍。,You make the same point three times in three different ways.
-career.exam_politics.early,写完选择题就提前交卷,Hand in after the multiple choice
-career.exam_politics.early.result,监考老师看你的眼神充满了惋惜。,The invigilator watches you leave with deep regret.
-career.exam_english.title,初试 · 英语,Exam · English
-career.exam_english.text,阅读理解的第一篇文章讲的是……一种新药的临床试验。你笑了。,The first reading passage is about… a clinical trial of a new drug. You smile.
-career.exam_english.template,作文套用万能模板,Use the all-purpose essay template
-career.exam_english.template.result,「It is self-evident that...」：阅卷老师今天已经看了三百遍。,"""It is self-evident that…"" The marker has read that 300 times today."
-career.exam_english.own,认真写自己的观点,Write your own argument
-career.exam_english.own.result,你用上了药学英语课的词，「pharmacokinetics」拼对了。,"You use words from Pharmaceutical English class, and you spell ""pharmacokinetics"" right."
-career.exam_english.words,写到一半发现很多单词不认识,Realise halfway that you don't know many words
-career.exam_english.words.result,你把不认识的单词都猜成了「药」。,"You guess every word you don't know means ""medicine""."
-career.exam_major.title,初试 · 药学综合,Exam · Pharmacy
-career.exam_major.text,专业课试卷发下来，第一题是药物代谢动力学，第二题是……,"The pharmacy paper arrives. Question one is pharmacokinetics, question two is…"
-career.exam_major.seen,「是原题！」,"""I've done this one!"""
-career.exam_major.seen.result,和图书馆自习时做过的题一模一样，你差点笑出声。,It's exactly the question you practised in the library. You almost laugh out loud.
-career.exam_major.minigame,「这题好像在课堂小游戏里见过」,"""This looks like that class game…"""
-career.exam_major.minigame.result,你想起了药理课上往筐里扔药卡的样子，答对了。,"You remember sorting drug cards into baskets in pharmacology class, and get it right."
-career.exam_major.mixed,把药理学写成了药剂学,Answer pharmaceutics instead of pharmacology
-career.exam_major.mixed.result,写完才发现题目问的是另一门课。,Only afterwards do you notice the question was about the other subject.
-career.iv_intro.title,秋招面试 · 自我介绍,Interview · About you
-career.iv_intro.text,会议室里坐着三位面试官。中间那位推了推眼镜：「先简单介绍一下自己吧。」,"Three interviewers sit across the table. The one in the middle adjusts her glasses: ""Tell us a little about yourself."""
-career.iv_intro.project,讲实验课上做的薄层色谱,Talk about your TLC lab work
-career.iv_intro.project.result,面试官在本子上写了点什么，点了点头。,She writes something down and nods.
-career.iv_intro.club,讲社团经历,Talk about your clubs
-career.iv_intro.club.result,「哦？那你的沟通能力应该不错。」,"""Oh? Then your communication skills must be good."""
-career.iv_intro.canteen,讲二食堂哪个窗口最好吃,Talk about the best counter in Canteen 2
-career.iv_intro.canteen.result,面试官笑了，但笑完低头看了一眼你的简历。,"They laugh, then glance down at your CV."
-career.iv_question.title,秋招面试 · 专业问题,Interview · Technical question
-career.iv_question.text,「你知道 GMP 是什么吗？在药品生产里为什么重要？」,"""Do you know what GMP is? Why does it matter in drug manufacturing?"""
-career.iv_question.gmp,「药品生产质量管理规范，保证每一批药都安全一致」,"""Good Manufacturing Practice: making every batch safe and consistent"""
-career.iv_question.gmp.result,「很好，基础很扎实。」,"""Very good. Solid fundamentals."""
-career.iv_question.honest,「记不太清了，但知道和质量管理有关」,"""I don't remember exactly, but it's about quality"""
-career.iv_question.honest.result,「诚实也是一种品质。」面试官笑了笑。,"""Honesty is a quality too."" The interviewer smiles."
-career.iv_question.guess,「是一种……新药吗？」,"""Is it… a new drug?"""
-career.iv_question.guess.result,会议室安静了三秒。,The room goes silent for three seconds.
-career.iv_salary.title,秋招面试 · 最后一个问题,Interview · One last question
-career.iv_salary.text,「你对薪资有什么期望？」,"""What are your salary expectations?"""
-career.iv_salary.ask,「想先了解一下岗位的培养计划」,"""I'd like to hear about the training plan first"""
-career.iv_salary.ask.result,「不错，看得比较长远。」,"""Good, you're thinking long-term."""
-career.iv_salary.any,「我更看重能学到东西」,"""I care most about learning"""
-career.iv_salary.any.result,面试官在你的名字旁边打了个勾。,The interviewer puts a tick next to your name.
-career.iv_salary.double,「希望是行业平均的两倍」,"""Twice the industry average"""
-career.iv_salary.double.result,「……我们会综合考虑的。」,"""…We'll take everything into account."""
+career.exam_day.title,考研初试,Grad School Entrance Exam
+career.exam_day.text,两天四门：政治、英语、数学、药学综合。考场暖气开得很足，旁边的人已经写到第二页了。,"Two days, four papers: politics, English, maths, pharmacy. The heating is on full and the person beside you is already on page two."
+career.exam_day.steady,按复习计划，一题一题稳稳答完,Stick to the plan and answer each question steadily
+career.exam_day.template,政治大题全靠背好的模板,Carry the politics essays with memorised templates
+career.exam_day.nap,中午回宿舍睡一觉，下午再战,"Go back for a nap at lunch, then fight on"
+career.exam_day.steady.result,最后一门交卷的铃声响起，你放下笔，手有点抖。半年的图书馆没白坐。,"The final bell rings. You put down your pen, hands shaking a little. Half a year in the library was worth it."
+career.exam_day.template.result,模板写得很顺手，但阅卷老师大概看过一千遍了。,"The templates flow nicely, though the markers have probably read them a thousand times."
+career.exam_day.nap.result,下午精神百倍，药学综合那道大题你在实验课上真做过！,"You're wide awake in the afternoon, and you actually did that big pharmacy question in a lab class!"
+career.iv_day.title,秋招面试,Job Interview
+career.iv_day.text,会议室里坐着三位面试官。中间那位推了推眼镜：「先介绍一下自己，说说为什么选我们公司？」,"Three interviewers sit across the table. The one in the middle adjusts her glasses: ""Tell us about yourself, and why us?"""
+career.iv_day.project,讲实验课和实习里做过的事,Talk about lab classes and your internship
+career.iv_day.club,讲社团活动和汇演拿的奖,Talk about clubs and your gala prize
+career.iv_day.canteen,讲你吃遍二食堂隐藏菜，说明自己善于探索,Explain that eating every hidden dish at Canteen 2 proves you love exploring
+career.iv_day.project.result,面试官频频点头，在本子上写了好几行。,The interviewers keep nodding and write several lines in their notebooks.
+career.iv_day.club.result,「团队合作能力不错。」中间那位面试官笑了笑。,"""Good team player,"" says the one in the middle, smiling."
+career.iv_day.canteen.result,面试官们都笑了。有一位悄悄问你隐藏菜在哪个窗口。,All three laugh. One of them quietly asks which counter the hidden dish is at.
 career.exam_done,考研初试结束了，回宿舍好好睡一觉吧,The entrance exam is over. Go back and get some sleep
 career.exam_dorm,考完了？！今晚火锅我请！不许对答案！,"Done?! Hotpot tonight, my treat! No checking answers!"
 career.result.admit,初试成绩出来了：{0}分，超过了本校复试线（{1}），复试也通过了！你被本校药学院拟录取为硕士研究生，恭喜！,"Your exam results are in: {0}, above our line ({1}), and you passed the interview too! The School of Pharmacy here has offered you a master's place. Congratulations!"

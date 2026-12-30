@@ -8,7 +8,7 @@ namespace CampusRx.Exams
 {
     /// <summary>
     /// 大学英语四六级: from 大一下 the monitor opens sign-up each semester (¥30, reply 报名); on the exam Sunday the
-    /// sitting is three story cards (听力 / 阅读 / 写作) on HomeBreakView; the score arrives in the next semester.
+    /// sitting is one story card on HomeBreakView and the score shows straight after (kept short: entertainment first).
     /// Passing CET-4 opens CET-6. English classes and library sessions since the last sitting raise the score.
     /// Saved as flags "cet.*"; world events cet.register / cet.sit / cet.pass4 / cet.pass6 / cet.fail / cet.missed.
     /// </summary>
@@ -79,9 +79,7 @@ namespace CampusRx.Exams
             var now = session.Clock.Now;
             int sem = Sem;
 
-            // Scores from the last sitting.
-            if (pendingScore >= 0 && satSem < sem && now >= new GameTime(DayOf(config.resultWeek, config.resultDay), config.resultAt.Minutes))
-                PostResult();
+            if (pendingScore >= 0) PostResult(); // an older save with a score still waiting
 
             if (passed >= 6 || sem < config.firstSemester || sem > config.lastSemester) return;
 
@@ -188,8 +186,8 @@ namespace CampusRx.Exams
             english = study = 0;
             var end = new GameTime(DayOf(config.examWeek, config.examDay), config.examAt.Minutes + config.durationMinutes);
             if (session.Clock.Now < end) session.Clock.JumpTo(end);
-            session.Toast("cet.done", LevelName(level));
             QuestEvents.Raise("cet.sit");
+            PostResult(); // scored on the spot: kept quick on purpose
         }
 
         void PostResult()
@@ -198,7 +196,6 @@ namespace CampusRx.Exams
             pendingScore = -1;
             LastScore = score;
             string name = LevelName(level);
-            phone.Post(PhoneThreads.Class, "phone.sender.monitor", "cet.result_out", new object[] { name });
             if (score >= config.passLine)
             {
                 passed = Mathf.Max(passed, level);

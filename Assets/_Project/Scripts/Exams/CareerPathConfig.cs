@@ -5,8 +5,8 @@ using UnityEngine;
 namespace CampusRx.Exams
 {
     /// <summary>
-    /// 大三大四 · 考研 or 找工作: when the counselor asks, what counts towards each path and the card sequences
-    /// (考研初试, 秋招面试). Card text: career.csv (career.&lt;card&gt;.title / .text / .&lt;option&gt; / .&lt;option&gt;.result).
+    /// 大三大四 · 考研 or 找工作: when the counselor asks, what counts towards each path and one card each
+    /// (考研初试, 秋招面试; kept to one card on purpose: entertainment first). Card text: career.csv (career.&lt;card&gt;.title / .text / .&lt;option&gt; / .&lt;option&gt;.result).
     /// </summary>
     [CreateAssetMenu(menuName = "Campus Rx/Exams/Career Path Config", fileName = "CareerPathConfig")]
     public sealed class CareerPathConfig : ScriptableObject
@@ -58,22 +58,14 @@ namespace CampusRx.Exams
         [Header("Cards (option.points add to the score)")]
         public HomeBreakCard[] examCards =
         {
-            new HomeBreakCard("exam_politics", 1,
-                P("recite", 0, 15), P("feel", 1, 8), P("early", -2, 2)),
-            new HomeBreakCard("exam_english", 1,
-                P("template", 1, 10), P("own", 0, 14), P("words", -2, 4)),
-            new HomeBreakCard("exam_major", 1,
-                P("seen", 3, 20), P("minigame", 2, 15), P("mixed", -3, 5)),
+            new HomeBreakCard("exam_day", 1,
+                P("steady", 1, 45), P("template", 0, 30), P("nap", 2, 35)),
         };
 
         public HomeBreakCard[] interviewCards =
         {
-            new HomeBreakCard("iv_intro", 1,
-                P("project", 1, 10), P("club", 2, 8), P("canteen", 3, 4)),
-            new HomeBreakCard("iv_question", 1,
-                P("gmp", 0, 10), P("honest", 1, 7), P("guess", -1, 2)),
-            new HomeBreakCard("iv_salary", 1,
-                P("ask", 0, 6), P("any", 1, 8), P("double", -2, 1)),
+            new HomeBreakCard("iv_day", 1,
+                P("project", 1, 26), P("club", 2, 18), P("canteen", 3, 10)),
         };
 
         static HomeBreakOption P(string id, float mood, int points) => new HomeBreakOption(id, 0, 0, mood, 0f) { points = points };

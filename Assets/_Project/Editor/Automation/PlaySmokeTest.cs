@@ -2126,14 +2126,13 @@ namespace CampusRx.Editor.Automation
             Check(phone.Thread(CampusRx.Phone.PhoneThreads.Dorm).Any(m => m.textKey == "cet.eve"), "cet: a roommate reminds you the evening before");
             session.Clock.SetTime(new GameTime(Day(cfg.examWeek, cfg.examDay), cfg.examAt.Minutes + 5));
             yield return RunCards(cet.View, () => cet.IsRunning, "cet_exam");
-            Check(cet.PendingScore > 0, $"cet: the sitting is scored ({cet.PendingScore}/710)");
+            Check(cet.LastScore >= cfg.passLine && cet.Passed == 4, $"cet: scored on the spot, and well prepared CET-4 passes ({cet.LastScore}/710)");
             Check(session.Clock.Now.MinuteOfDay >= cfg.examAt.Minutes + cfg.durationMinutes - 1, $"cet: the exam takes the morning (now {session.Clock.Now.MinuteOfDay / 60}:{session.Clock.Now.MinuteOfDay % 60:00})");
-            // Next semester: the score.
-            exam.DebugSetSemester(3);
-            session.Clock.SetTime(new GameTime(Day(cfg.resultWeek, cfg.resultDay), cfg.resultAt.Minutes + 5));
-            yield return 0.4f;
-            Check(cet.LastScore >= cfg.passLine && cet.Passed == 4, $"cet: well prepared, CET-4 passes ({cet.LastScore})");
             Check(phone.Thread(CampusRx.Phone.PhoneThreads.Family).Any(m => m.textKey == "cet.mum.pass4"), "cet: Mum hears about it");
+            // Next semester: sign-up is for CET-6.
+            exam.DebugSetSemester(3);
+            session.Clock.SetTime(new GameTime(Day(cfg.registerWeek, cfg.registerDay), cfg.registerAt.Minutes + 5));
+            yield return 0.4f;
             Check(cls.Any(m => m.textKey == "cet.register" && m.AwaitingReply), "cet: the next sign-up is for CET-6");
             cet.DebugReset();
             exam.DebugSetSemester(sem0);

@@ -8,10 +8,10 @@ namespace CampusRx.Exams
 {
     /// <summary>
     /// 大三大四 · 前途: from 大三上 the counselor asks 考研 or 找工作 (or 再想想, asked again weekly).
-    /// 考研: library sessions from then on count; 大四上's last Sunday is 初试 (three story cards), the score out of 500
+    /// 考研: library sessions from then on count; 大四上's last Sunday is 初试 (one story card), the score out of 500
     /// arrives in 大四下 → 上岸 / 调剂 / 落榜 (then 二战 or a spring job hunt). 找工作: the summer after 大三 is an
     /// internship at a pharma company (HomeBreak's summer plan card is replaced), 大四上 brings a 秋招 interview
-    /// (three cards) and an offer whose tier depends on GPA, the interview, the internship and credits.
+    /// (one card) and an offer whose tier depends on GPA, the interview, the internship and credits.
     /// The destination is read by the graduation roll. Saved as flags "career.*"; world events career.*.
     /// </summary>
     public sealed class CareerPath : MonoBehaviour
