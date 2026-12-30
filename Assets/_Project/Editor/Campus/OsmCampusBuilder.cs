@@ -209,11 +209,17 @@ namespace CampusRx.Editor.Campus
                         sportsCentre, config.shopTowardSports);
                     if (shopPlaced != null) footprints.Add(shopPlaced.footprint);
                 }
-                // 校园驿站: its own booth far north of 二食堂 (config.parcelNearPlace + parcelNorthOffset).
+                // 校园驿站: its own booth in G组团 (文思苑) between the OSM buildings in config.parcelBetweenBuildings;
+                // fallback config.parcelNearPlace + parcelNorthOffset.
                 var parcelNear = specs.FirstOrDefault(sp => sp.id == config.parcelNearPlace);
+                var parcelAnchors = (config.parcelBetweenBuildings ?? new string[0])
+                    .Select(n => data.buildings.FirstOrDefault(b => b.name == n)).Where(b => b != null)
+                    .Select(b => PolygonUtil.Centroid(OsmCampusData.Points(b.pts)) * ps).ToList();
                 if (shopPlaced != null)
                 {
-                    Vector2 target = parcelNear != null ? parcelNear.position + new Vector2(0f, config.parcelNorthOffset) : new Vector2(shopPlaced.window.position.x, shopPlaced.window.position.z);
+                    Vector2 target = parcelAnchors.Count > 0 ? parcelAnchors.Aggregate(Vector2.zero, (a, b) => a + b) / parcelAnchors.Count
+                        : parcelNear != null ? parcelNear.position + new Vector2(0f, config.parcelNorthOffset) : new Vector2(shopPlaced.window.position.x, shopPlaced.window.position.z);
+                    if (parcelAnchors.Count == 0) Debug.LogWarning("[Campus Rx] Parcel station: none of parcelBetweenBuildings found in OSM, using the fallback offset.");
                     var parcelFp = ShopBuilder.BuildParcelStation(env, shopPlaced, target, footprints, roads.Select(r => (r.pts, r.width)).ToList(),
                         water.Select(w => w.pts).ToList(), boundary);
                     if (parcelFp != null) footprints.Add(parcelFp);

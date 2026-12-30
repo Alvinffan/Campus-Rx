@@ -212,7 +212,9 @@ namespace CampusRx.Editor.Campus
         public string spawnBuildingId = "dorm_a";
         [Tooltip("校园超市: how far along from the dorm door towards the sports ground it is placed (0 = by the dorm, 1 = at the track).")]
         [Range(0f, 1f)] public float shopTowardSports = 0.45f;
-        [Tooltip("校园驿站: a booth this many metres (scaled) north of this place's door (real campus: far north of 二食堂).")]
+        [Tooltip("校园驿站: the booth goes in the open ground between these OSM buildings (real campus: G组团 = 文思苑, between buildings 9 and 5; Reference/完整地图.jpg 'Package Delivery'). Empty or not found → parcelNearPlace + parcelNorthOffset.")]
+        public string[] parcelBetweenBuildings = { "文思苑9号楼", "文思苑5号楼" };
+        [Tooltip("Fallback: a booth this many metres (scaled) north of this place's door.")]
         public string parcelNearPlace = "canteen_2";
         public float parcelNorthOffset = 130f;
         [Tooltip("OSM name of the lake with the black swans.")]
