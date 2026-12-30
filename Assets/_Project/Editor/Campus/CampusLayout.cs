@@ -22,6 +22,8 @@ namespace CampusRx.Editor.Campus
         [Min(1)] public int floors = 1;
         [Tooltip("Hollow ground floor with a door you can walk through.")]
         public bool enterable;
+        [Tooltip("Second door in a side wall: +1 = local +X wall, -1 = local -X wall, 0 = none (canteen_1's east door).")]
+        public int sideDoor;
 
         public BuildingSpec(string id, string objectName, BuildingKind kind, Vector2 position, float yaw, Vector2 size, int floors, bool enterable)
         {

@@ -17,6 +17,7 @@ namespace CampusRx.Editor.Campus
         public const string Sign2Key = "canteen.sign_2";
         public const string BannerKey = "canteen.banner";
         public const string BannerMenuKey = "canteen.banner_menu";
+        public const string SideDoorKey = "canteen.side_door";
 
         const float Gap = 0.04f;      // facade skins sit this far outside the greybox walls
         const float TowerWidth = 5.0f, TowerOut = 0.8f, FinWidth = 1.4f, FinOut = 1.2f;
@@ -45,7 +46,8 @@ namespace CampusRx.Editor.Campus
             bool enterable = root.Find("Wall_Back") != null;
             foreach (var n in new[] { "Upper_Floors", "Mass", "Roof" })
                 if (root.Find(n) is Transform t && t.TryGetComponent<MeshRenderer>(out var r)) r.enabled = false;
-            foreach (var n in new[] { "Wall_Back", "Wall_Left", "Wall_Right", "Wall_Front_L", "Wall_Front_R", "Door_Lintel" })
+            foreach (var n in new[] { "Wall_Back", "Wall_Left", "Wall_Right", "Wall_Front_L", "Wall_Front_R", "Door_Lintel",
+                                     "Wall_Left_Back", "Wall_Left_Front", "Wall_Right_Back", "Wall_Right_Front", "SideDoor_Lintel" })
                 if (root.Find(n) is Transform t && t.TryGetComponent<MeshRenderer>(out var r)) r.sharedMaterial = innerWall;
 
             float doorHalf = 1.5f, doorH = 2.8f;
@@ -85,7 +87,7 @@ namespace CampusRx.Editor.Campus
             tower.Top(bodyR, rx + Gap, -fz - Gap, tz, towerTop);
             var towerGo = Emit(root, "Stair_Tower", tower, brick, ctx);
             var towerCol = towerGo.AddComponent<BoxCollider>();
-            towerCol.center = new Vector3(rx - TowerWidth * 0.5f, towerTop * 0.5f, fz + TowerOut * 0.5f);
+            towerCol.center = M(new Vector3(rx - TowerWidth * 0.5f, towerTop * 0.5f, fz + TowerOut * 0.5f));
             towerCol.size = new Vector3(TowerWidth, towerTop, TowerOut);
             float tcx = rx - TowerWidth * 0.5f + Gap * 0.5f;
             // Light stone bands at the floor lines and a coping on top, as in 2食堂2.
@@ -96,13 +98,30 @@ namespace CampusRx.Editor.Campus
             Block(root, "Tower_StairWindow", new Vector3(rx + Gap + 0.02f, H * 0.5f + 1f, fz - 2.2f), new Vector3(0.04f, H - 2f, 0.9f), dark);
             // Vertical name in white characters on the tower front.
             string signKey = ctx.spec.id == "canteen_2" ? Sign2Key : Sign1Key;
-            Sign(root, "Name_Sign", signKey, new Vector3(tcx, H * 0.5f + 1.6f, tz + 0.03f), 180f, 1.1f,
+            Sign(root, "Name_Sign", signKey, M(new Vector3(tcx, H * 0.5f + 1.6f, tz + 0.03f)), 180f, 1.1f,
                 new Color(0.97f, 0.97f, 0.95f), sans: true);
 
             // --- White end wall on the left (fin proud of the front, full side face) ---
             float finTop = H + 0.9f;
             Block(root, "EndWall_Front", new Vector3(lx + FinWidth * 0.5f, finTop * 0.5f, fz + FinOut * 0.5f), new Vector3(FinWidth, finTop, FinOut), white, collider: true);
-            Block(root, "EndWall_Side", new Vector3(lx, finTop * 0.5f, FinOut * 0.5f), new Vector3(0.14f, finTop, d + FinOut), white, collider: true);
+            var sideLintel = root.Find("SideDoor_Lintel");
+            if (sideLintel != null && sideLintel.localPosition.x * MX < 0f)
+            {
+                // Side door (第一食堂's east door) through the end wall: two wall parts, a lintel, frame and canopy.
+                float sdW = sideLintel.localScale.z, sdH = sideLintel.localPosition.y - sideLintel.localScale.y * 0.5f, zc = sideLintel.localPosition.z;
+                float zb = -d * 0.5f, zf2 = d * 0.5f + FinOut, a = zc - sdW * 0.5f, b = zc + sdW * 0.5f;
+                Block(root, "EndWall_Side_Back", new Vector3(lx, finTop * 0.5f, (zb + a) * 0.5f), new Vector3(0.14f, finTop, a - zb), white, collider: true);
+                Block(root, "EndWall_Side_Front", new Vector3(lx, finTop * 0.5f, (b + zf2) * 0.5f), new Vector3(0.14f, finTop, zf2 - b), white, collider: true);
+                Block(root, "EndWall_Side_Lintel", new Vector3(lx, (sdH + finTop) * 0.5f, zc), new Vector3(0.14f, finTop - sdH, sdW), white, collider: true);
+                Block(root, "SideDoor_Jamb_B", new Vector3(lx - 0.1f, sdH * 0.5f, a - 0.06f), new Vector3(0.12f, sdH, 0.12f), dark);
+                Block(root, "SideDoor_Jamb_F", new Vector3(lx - 0.1f, sdH * 0.5f, b + 0.06f), new Vector3(0.12f, sdH, 0.12f), dark);
+                Block(root, "SideDoor_Head", new Vector3(lx - 0.1f, sdH + 0.06f, zc), new Vector3(0.12f, 0.12f, sdW + 0.24f), dark);
+                Block(root, "SideDoor_Canopy", new Vector3(lx - 1.0f, sdH + 0.55f, zc), new Vector3(2.0f, 0.18f, sdW + 1.6f), white);
+                Block(root, "SideDoor_Step", new Vector3(lx - 1.0f, 0.04f, zc), new Vector3(2.0f, 0.08f, sdW + 1.6f), stone);
+                Sign(root, "SideDoor_Sign", SideDoorKey, M(new Vector3(lx - 2.11f, sdH + 0.55f, zc)), (MX < 0f ? 270f : 90f), 0.32f, new Color(0.25f, 0.27f, 0.3f), sans: true);
+            }
+            else
+                Block(root, "EndWall_Side", new Vector3(lx, finTop * 0.5f, FinOut * 0.5f), new Vector3(0.14f, finTop, d + FinOut), white, collider: true);
             Block(root, "EndWall_Top", new Vector3(lx + FinWidth * 0.5f, finTop - 0.3f, 0f), new Vector3(FinWidth, 0.6f, d), white);
 
             // --- Roof slab + cantilevered louvre pergola on round columns ---
@@ -138,7 +157,7 @@ namespace CampusRx.Editor.Campus
                 var col = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 col.name = "Column";
                 col.transform.SetParent(root, false);
-                col.transform.localPosition = new Vector3(x, H * 0.5f, fz + ColumnZ);
+                col.transform.localPosition = M(new Vector3(x, H * 0.5f, fz + ColumnZ));
                 col.transform.localScale = new Vector3(0.55f, H * 0.5f, 0.55f);
                 col.GetComponent<Renderer>().sharedMaterial = column;
                 col.isStatic = true;
@@ -162,8 +181,8 @@ namespace CampusRx.Editor.Campus
                 float bx = (doorHalf + 2.4f + bw * 0.5f);
                 Block(root, "Banner_L", new Vector3(-bx, doorH + 0.35f, fz + Gap + 0.04f), new Vector3(bw, 0.55f, 0.06f), banner);
                 Block(root, "Banner_R", new Vector3(bx, doorH + 0.35f, fz + Gap + 0.04f), new Vector3(bw, 0.55f, 0.06f), banner);
-                Sign(root, "Banner_L_Text", BannerKey, new Vector3(-bx, doorH + 0.35f, fz + Gap + 0.08f), 180f, 0.34f, new Color(1f, 0.95f, 0.85f), sans: true);
-                Sign(root, "Banner_R_Text", BannerMenuKey, new Vector3(bx, doorH + 0.35f, fz + Gap + 0.08f), 180f, 0.34f, new Color(1f, 0.95f, 0.85f), sans: true);
+                Sign(root, "Banner_L_Text", BannerKey, M(new Vector3(-bx, doorH + 0.35f, fz + Gap + 0.08f)), 180f, 0.34f, new Color(1f, 0.95f, 0.85f), sans: true);
+                Sign(root, "Banner_R_Text", BannerMenuKey, M(new Vector3(bx, doorH + 0.35f, fz + Gap + 0.08f)), 180f, 0.34f, new Color(1f, 0.95f, 0.85f), sans: true);
             }
             // Door frame (dark aluminium) and the open glass leaves folded back against the jambs.
             float zf = fz + Gap + 0.03f;
@@ -237,12 +256,12 @@ namespace CampusRx.Editor.Campus
             // Railing on the open side, following the slope.
             float ang = Mathf.Atan2(h, StairRun) * Mathf.Rad2Deg, diag = Mathf.Sqrt(h * h + StairRun * StairRun);
             var rail = Block(root, "Stair_Rail", new Vector3(x0 + StairRun * 0.5f, h * 0.5f + 1.0f, z + StairWidth * 0.5f - 0.04f), new Vector3(diag, 0.06f, 0.06f), dark);
-            rail.transform.localRotation = Quaternion.Euler(0f, 0f, ang);
+            rail.transform.localRotation = Quaternion.Euler(0f, 0f, ang * MX);
             var glass = Block(root, "Stair_Balustrade", new Vector3(x0 + StairRun * 0.5f, h * 0.5f + 0.5f, z + StairWidth * 0.5f - 0.05f), new Vector3(diag, 0.9f, 0.03f), dark);
-            glass.transform.localRotation = Quaternion.Euler(0f, 0f, ang);
+            glass.transform.localRotation = Quaternion.Euler(0f, 0f, ang * MX);
             // Teal canopy: a sloped roof over the flight on thin posts.
             var roof = Block(root, "Stair_Canopy", new Vector3(x0 + StairRun * 0.5f, h * 0.5f + 2.6f, z), new Vector3(diag + 0.6f, 0.12f, StairWidth + 0.5f), teal);
-            roof.transform.localRotation = Quaternion.Euler(0f, 0f, ang);
+            roof.transform.localRotation = Quaternion.Euler(0f, 0f, ang * MX);
             for (int i = 0; i <= 2; i++)
             {
                 float t = 0.1f + 0.4f * i;
@@ -253,8 +272,15 @@ namespace CampusRx.Editor.Campus
 
         // ------------------------------------------------------------------ helpers
 
+        /// <summary>
+        /// The layout below is written with the tower on local +X; both photos (2食堂2 / 2食堂5) show it on the right
+        /// as you face the front, which is local -X, so every x is mirrored here (blocks, skins, signs, columns).
+        /// </summary>
+        const float MX = -1f;
+        static Vector3 M(Vector3 p) => new Vector3(p.x * MX, p.y, p.z);
+
         static GameObject Block(Transform root, string name, Vector3 pos, Vector3 size, Material mat, bool collider = false) =>
-            GreyboxKit.LocalBlock(root, name, pos, size, mat, collider);
+            GreyboxKit.LocalBlock(root, name, M(pos), size, mat, collider);
 
         static GameObject Emit(Transform root, string name, Skin skin, Material mat, ExteriorContext ctx)
         {
@@ -324,6 +350,7 @@ namespace CampusRx.Editor.Campus
 
             void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
             {
+                a = M(a); b = M(b); c = M(c); d = M(d); n = M(n);   // mirrored like everything else (winding follows n below)
                 int i = verts.Count;
                 verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
                 for (int k = 0; k < 4; k++) normals.Add(n);

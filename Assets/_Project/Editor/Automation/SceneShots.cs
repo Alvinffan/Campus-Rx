@@ -935,7 +935,33 @@ namespace CampusRx.Editor.Automation
                 cam.fieldOfView = 55f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
                 PreviewKit.InitSigns();
                 int n = 0;
-                foreach (var tower in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                var all = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
+                // Both canteens and the walk between them, from above (north up).
+                var roots = all.Where(x => x.name == "Stair_Tower" && x.parent != null).Select(x => x.parent.position).ToList();
+                if (roots.Count == 2)
+                {
+                    cam.orthographic = true; cam.orthographicSize = 42f;
+                    var mid = (roots[0] + roots[1]) * 0.5f;
+                    var rot = Quaternion.LookRotation(Vector3.down, Vector3.forward);
+                    cam.transform.SetPositionAndRotation(mid + Vector3.up * 150f, rot);
+                    if (!Application.isPlaying) MorningAmbient();
+                    Render(cam, 1280, 1280, "canteen_both_plan.png");
+                    cam.orthographic = false;
+                }
+                // 第一食堂's east door (side door), straight on.
+                foreach (var lintel in all.Where(x => x.name == "SideDoor_Lintel"))
+                {
+                    var b = lintel.parent;
+                    var outward = b.right * Mathf.Sign(lintel.localPosition.x);
+                    outward.y = 0f; outward.Normalize();
+                    var door = lintel.position; door.y = 0f;
+                    var side = Vector3.Cross(Vector3.up, outward);
+                    // The east door faces a neighbour a few metres away: look along the walk between them.
+                    foreach (float sgn in new[] { 1f, -1f })
+                        Shoot(cam, door + outward * 2.6f + side * sgn * 14f + Vector3.up * 1.7f, door + Vector3.up * 2.2f,
+                            sgn > 0f ? "canteen_side_door.png" : "canteen_side_door_b.png");
+                }
+                foreach (var tower in all)
                 {
                     if (tower.name != "Stair_Tower" || tower.parent == null) continue;
                     var t = tower.parent;   // the canteen exterior root: local +Z is the front
@@ -955,6 +981,13 @@ namespace CampusRx.Editor.Automation
                     string id = t.name.Replace("/", "_").Replace(" ", "");
                     Debug.Log($"[Campus Rx] canteen root {t.name} front {fwd} face at {front}, room {room:0.0} m");
                     n++;
+                    if (t.Find("Wall_Front_L") is Transform wf)
+                    {
+                        var face = t.TransformPoint(new Vector3(0f, 0f, wf.localPosition.z)); face.y = 0f;
+                        float clear = 26f;
+                        if (Physics.Raycast(face + fwd * 4f + Vector3.up * 1.7f, fwd, out var hit2, 30f)) clear = Mathf.Max(8f, hit2.distance + 3f);
+                        Shoot(cam, face + fwd * clear + right * 3f + Vector3.up * 1.7f, face + Vector3.up * 5.5f, $"canteen_{t.name}_front.png");
+                    }
                     // Oblique views along the street in front, from either side.
                     float back = Mathf.Max(4f, room - 1.5f);
                     Shoot(cam, front + fwd * back - right * 24f + Vector3.up * 1.7f, front + fwd * 12f + Vector3.up * 6f + right * 2f, $"canteen_{n}_a.png");

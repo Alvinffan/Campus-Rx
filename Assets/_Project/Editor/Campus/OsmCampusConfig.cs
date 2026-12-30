@@ -26,9 +26,11 @@ namespace CampusRx.Editor.Campus
     public sealed class PlaceFacing
     {
         public string id;
-        [Tooltip("OSM name of a lake, building or gate the front door should face (the box face pointing most towards it).")]
+        [Tooltip("OSM name of a lake, building or gate the front door should face (the box face pointing most towards it), or a compass direction: east / west / north / south.")]
         public string toward;
-        public PlaceFacing(string id, string toward) { this.id = id; this.toward = toward; }
+        [Tooltip("Optional compass direction (east / west / north / south) of a second, side door.")]
+        public string sideDoor;
+        public PlaceFacing(string id, string toward, string sideDoor = null) { this.id = id; this.toward = toward; this.sideDoor = sideDoor; }
     }
 
     [Serializable]
@@ -208,7 +210,13 @@ namespace CampusRx.Editor.Campus
         {
             new PlaceFacing("library", "镜湖"),
             new PlaceFacing("museum", "镜湖"),
+            // Real campus (user, 12-30): 第一食堂 has doors to the north (the gallery front in 2食堂2) and the east;
+            // 第二食堂 faces east.
+            new PlaceFacing("canteen_1", "north", "east"),
+            new PlaceFacing("canteen_2", "east"),
         };
+        [Tooltip("Pairs of place ids joined by a paved path (from the first's side door if it has one, else its front door, to the second's front door).")]
+        public string[] linkedDoors = { "canteen_1", "canteen_2" };
         public string spawnBuildingId = "dorm_a";
         [Tooltip("校园超市: how far along from the dorm door towards the sports ground it is placed (0 = by the dorm, 1 = at the track).")]
         [Range(0f, 1f)] public float shopTowardSports = 0.45f;

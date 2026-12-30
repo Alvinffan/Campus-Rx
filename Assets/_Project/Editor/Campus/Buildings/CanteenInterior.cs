@@ -149,6 +149,11 @@ namespace CampusRx.Editor.Campus
             }
 
             // --- Tables with attached stools, rows either side of the central aisle ---
+            // A side door (第一食堂's east door) keeps a clear lane in from that wall.
+            int sideDoor = ctx.spec != null ? ctx.spec.sideDoor : 0;
+            float sideZ = CampusGreyboxBuilder.SideDoorZ(d);
+            bool InSideLane(Vector3 p, float halfWidth) => sideDoor != 0 && Mathf.Sign(p.x) == sideDoor
+                                                          && Mathf.Abs(p.z - sideZ) < halfWidth && Mathf.Abs(p.x) > ix - 7f;
             float[] treeX = { -11.5f, 11.5f };
             float treeZ = 1.5f;
             int n = 0;
@@ -159,7 +164,7 @@ namespace CampusRx.Editor.Campus
                         var c = new Vector3(sx * x, 0f, z);
                         bool nearTree = false;
                         foreach (float tx in treeX) if (Mathf.Abs(c.x - tx) < 2.2f && Mathf.Abs(c.z - treeZ) < 2.0f) nearTree = true;
-                        if (nearTree) continue;
+                        if (nearTree || InSideLane(c, 2.6f)) continue;
                         Table(props, $"Table_{n}", c, wood, metal, stoolMats[n % stoolMats.Length]);
                         n++;
                     }
@@ -194,8 +199,10 @@ namespace CampusRx.Editor.Campus
             foreach (float sx in new[] { -1f, 1f })
                 for (float z = -iz + 4f; z < iz - 1.5f; z += 3.2f)
                 {
-                    Block(props, "Wall_Window", new Vector3(sx * (ix - 0.02f), 1.9f, z), new Vector3(0.03f, 1.9f, 2.4f), windowGlow);
-                    Block(props, "Wall_Plants", new Vector3(sx * (ix - 0.03f), 1.0f, z + 1.6f), new Vector3(0.05f, 1.6f, 0.7f), green);
+                    if (!InSideLane(new Vector3(sx * ix, 0f, z), 2.6f))
+                        Block(props, "Wall_Window", new Vector3(sx * (ix - 0.02f), 1.9f, z), new Vector3(0.03f, 1.9f, 2.4f), windowGlow);
+                    if (!InSideLane(new Vector3(sx * ix, 0f, z + 1.6f), 1.9f))
+                        Block(props, "Wall_Plants", new Vector3(sx * (ix - 0.03f), 1.0f, z + 1.6f), new Vector3(0.05f, 1.6f, 0.7f), green);
                 }
             for (float x = 3.2f; x < ix - 1f; x += 3.2f)
                 foreach (float sx in new[] { -1f, 1f })

@@ -199,6 +199,9 @@ namespace CampusRx.Editor.Campus
             return root;
         }
 
+        /// <summary>Building-local z of a side door's centre: a third of the way from the middle to the front.</summary>
+        internal static float SideDoorZ(float depth) => depth * 0.17f;
+
         internal static Transform BuildBuilding(Transform parent, CampusLayout layout, BuildingSpec spec, Materials mats)
         {
             var root = new GameObject(string.IsNullOrEmpty(spec.objectName) ? spec.id : spec.objectName).transform;
@@ -221,8 +224,22 @@ namespace CampusRx.Editor.Campus
             float frontZ = d * 0.5f - t * 0.5f;
             float side = (w - dw) * 0.5f;
             GreyboxKit.LocalBlock(root, "Wall_Back", new Vector3(0f, h * 0.5f, -frontZ), new Vector3(w, h, t), mat);
-            GreyboxKit.LocalBlock(root, "Wall_Left", new Vector3(-w * 0.5f + t * 0.5f, h * 0.5f, 0f), new Vector3(t, h, d), mat);
-            GreyboxKit.LocalBlock(root, "Wall_Right", new Vector3(w * 0.5f - t * 0.5f, h * 0.5f, 0f), new Vector3(t, h, d), mat);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                string name = s < 0 ? "Wall_Left" : "Wall_Right";
+                float x = s * (w * 0.5f - t * 0.5f);
+                if (spec.sideDoor != s)
+                {
+                    GreyboxKit.LocalBlock(root, name, new Vector3(x, h * 0.5f, 0f), new Vector3(t, h, d), mat);
+                    continue;
+                }
+                // Side door (canteen_1's east door): the wall in two parts with a lintel, door centre at SideDoorZ(d).
+                float zc = SideDoorZ(d), z0 = -d * 0.5f, z1 = d * 0.5f;
+                float a = zc - dw * 0.5f, b = zc + dw * 0.5f;
+                GreyboxKit.LocalBlock(root, name + "_Back", new Vector3(x, h * 0.5f, (z0 + a) * 0.5f), new Vector3(t, h, a - z0), mat);
+                GreyboxKit.LocalBlock(root, name + "_Front", new Vector3(x, h * 0.5f, (b + z1) * 0.5f), new Vector3(t, h, z1 - b), mat);
+                GreyboxKit.LocalBlock(root, "SideDoor_Lintel", new Vector3(x, (dh + h) * 0.5f, zc), new Vector3(t, h - dh, dw), mat);
+            }
             GreyboxKit.LocalBlock(root, "Wall_Front_L", new Vector3(-(dw * 0.5f + side * 0.5f), h * 0.5f, frontZ), new Vector3(side, h, t), mat);
             GreyboxKit.LocalBlock(root, "Wall_Front_R", new Vector3(dw * 0.5f + side * 0.5f, h * 0.5f, frontZ), new Vector3(side, h, t), mat);
             GreyboxKit.LocalBlock(root, "Door_Lintel", new Vector3(0f, (dh + h) * 0.5f, frontZ), new Vector3(dw, h - dh, t), mat);

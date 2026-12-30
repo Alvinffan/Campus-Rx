@@ -254,4 +254,5 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
      - 教学楼 B–E 按 Reference/教学楼2（A 楼照片）：深棕灰砖墙 + 窗，屋顶砖砌女儿墙加混凝土压顶，最长那面墙上有空白砖墙面板 + 大字母 + 每层一组通风孔，旁边一列内凹阳台（栏杆）。`Editor/Campus/Buildings/TeachingBlocks.cs`。
      - 食堂按 2食堂2 / 2食堂5：第一食堂正面改成白色混凝土开放走廊（每层楼板挑出 + 栏杆 + 板底灯带），屋顶是深的混凝土梁格栅；第二食堂改成灰色细方柱一直撑到厚厚的深灰色斜檐口，左端白墙前加了一部带青绿色雨棚的室外楼梯（能走上去到二楼平台）。截图 `call CampusRx.Editor.Automation.SceneShots.Canteens` → canteen_<n>_a/b/plan.png。
      - 修了校运会百米的自动测试：Unity 在后台只有约 10 帧/秒时，模拟按键每帧只算一次，跑出 20 秒。现在补齐每帧该按的次数，减速改成和帧率无关的指数衰减（正常 60 帧手感不变）。
-     - 已知：压缩地图里第一食堂正门对着宿舍楼侧墙（中间约 6 m 小路），第二食堂塔楼一侧也贴着一栋楼。真实距离约 58 m，压缩后放不下；要不要挪楼等你决定。
+     - （第 60 条已按你的说法改了食堂朝向，一食堂正门不再对着宿舍。）
+  60. 按你说的改食堂朝向（12-30 晚）：第一食堂正门朝北（白色走廊那面，就是 2食堂2 照片里那面），东头白墙上再开一个东门（门洞、黑色门框、白色雨棚、「东门」字，室内门口那片的桌子和墙饰让开）；第二食堂正门朝东。两个食堂外观左右镜像，砖塔在右边，和照片一致。一食堂东门修了一条石板路直通二食堂门口。配置：`OsmCampusConfig.placeFacing` 现在也能写方向（east / west / north / south）和 sideDoor（侧门方向），`linkedDoors` 是要用路连起来的两个门；`BuildingSpec.sideDoor` 让灰盒在侧墙开门。一食堂改朝北以后正门不再对着宿舍，所以宿舍没挪。截图 `call CampusRx.Editor.Automation.SceneShots.Canteens` → canteen_both_plan.png（两个食堂俯视，上北）、canteen_side_door*.png、canteen_<楼名>_front.png。

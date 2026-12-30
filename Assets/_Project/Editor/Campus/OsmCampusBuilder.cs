@@ -127,7 +127,16 @@ namespace CampusRx.Editor.Campus
                     continue;
                 }
                 usedOsm.Add(osm);
-                specs.Add(MakeSpec(map, ScaledFootprint(osm, config), roads, FacingTarget(map.id, data, config)));
+                var spec = MakeSpec(map, ScaledFootprint(osm, config), roads, FacingTarget(map.id, data, config));
+                var side = Compass(config.placeFacing?.FirstOrDefault(x => x != null && x.id == map.id)?.sideDoor);
+                if (side.HasValue)
+                {
+                    // Local +X in the ground plane (x = east, y = north) for a building turned by yaw.
+                    float yr = spec.yaw * Mathf.Deg2Rad;
+                    var localX = new Vector2(Mathf.Cos(yr), -Mathf.Sin(yr));
+                    spec.sideDoor = Vector2.Dot(localX, side.Value) >= 0f ? 1 : -1;
+                }
+                specs.Add(spec);
             }
             SeparateOverlaps(specs);
             AddDoorPaths(roads, specs, data, water.Select(w => w.pts).ToList(), config);
@@ -520,6 +529,98 @@ namespace CampusRx.Editor.Campus
                 added++;
             }
             Debug.Log($"[Campus Rx] Door paths: {added} of {specs.Count} gameplay buildings.");
+            AddLinkPaths(roads, specs, others, water, config);
+        }
+
+        /// <summary>Building-local point (x along the width, z towards the front) → ground plane (x = east, y = north).</summary>
+        static Vector2 SpecPoint(BuildingSpec sp, float x, float z)
+        {
+            float yr = sp.yaw * Mathf.Deg2Rad;
+            var fwd = new Vector2(Mathf.Sin(yr), Mathf.Cos(yr));
+            var right = new Vector2(Mathf.Cos(yr), -Mathf.Sin(yr));
+            return sp.position + right * x + fwd * z;
+        }
+
+        /// <summary>
+        /// Paved walks joining pairs of gameplay doors (OsmCampusConfig.linkedDoors: 第一食堂's east door → 第二食堂):
+        /// straight out of each door, then a direct line or an L-shaped route, whichever first stays clear of
+        /// buildings and water.
+        /// </summary>
+        static void AddLinkPaths(List<Road> roads, List<BuildingSpec> specs, List<List<Vector2>> others, List<List<Vector2>> water, OsmCampusConfig config)
+        {
+            var ids = config.linkedDoors ?? new string[0];
+            for (int i = 0; i + 1 < ids.Length; i += 2)
+            {
+                var a = specs.FirstOrDefault(x => x.id == ids[i]);
+                var b = specs.FirstOrDefault(x => x.id == ids[i + 1]);
+                if (a == null || b == null) { Debug.LogWarning($"[Campus Rx] linkedDoors: {ids[i]} / {ids[i + 1]} not found."); continue; }
+                float yr = a.yaw * Mathf.Deg2Rad;
+                Vector2 aDoor, aDir;
+                if (a.sideDoor != 0)
+                {
+                    aDir = new Vector2(Mathf.Cos(yr), -Mathf.Sin(yr)) * a.sideDoor;
+                    aDoor = SpecPoint(a, a.sideDoor * a.size.x * 0.5f, CampusGreyboxBuilder.SideDoorZ(a.size.y));
+                }
+                else
+                {
+                    aDir = new Vector2(Mathf.Sin(yr), Mathf.Cos(yr));
+                    aDoor = SpecPoint(a, 0f, a.size.y * 0.5f);
+                }
+                float yb = b.yaw * Mathf.Deg2Rad;
+                var bDir = new Vector2(Mathf.Sin(yb), Mathf.Cos(yb));
+                var bDoor = SpecPoint(b, 0f, b.size.y * 0.5f);
+                float out_ = Mathf.Max(3f, config.doorPathStraight);
+                Vector2 p0 = aDoor + aDir * out_, p1 = bDoor + bDir * out_;
+                string why = null;
+                bool Blocked(Vector2 u, Vector2 v)
+                {
+                    int n = Mathf.Max(2, Mathf.CeilToInt(Vector2.Distance(u, v)));
+                    for (int k = 0; k <= n; k++)
+                    {
+                        var q = Vector2.Lerp(u, v, k / (float)n);
+                        string w = water.Any(x => PolygonUtil.Contains(x, q)) ? "water"
+                            : specs.FirstOrDefault(o => InsideSpec(q, o, 0.6f))?.id
+                            ?? (others.Any(o => PolygonUtil.Contains(o, q)) ? "building" : null);
+                        if (w != null) { why = $"{w} at {q}"; return true; }
+                    }
+                    return false;
+                }
+                // Out of each door only as far as the open ground allows (第一食堂's east door faces a neighbour).
+                float outA = out_, outB = out_;
+                while (outA > 2f && Blocked(aDoor + aDir * 0.6f, aDoor + aDir * outA)) outA -= 0.5f;
+                while (outB > 2f && Blocked(bDoor + bDir * 0.6f, bDoor + bDir * outB)) outB -= 0.5f;
+                p0 = aDoor + aDir * outA; p1 = bDoor + bDir * outB;
+                var aSide = new Vector2(-aDir.y, aDir.x);   // along a's door wall
+                // Direct, then L-shapes (world-axis corners and corners along a's walls), also from further out.
+                var routes = new List<List<Vector2>>();
+                foreach (float ea in new[] { 0f, 3f, 6f })
+                    foreach (float eb in new[] { 0f, 6f, 12f })
+                    {
+                        Vector2 s0 = p0 + aDir * ea, s1 = p1 + bDir * eb;
+                        var head = new List<Vector2> { p0 }; if (ea > 0f) head.Add(s0);
+                        var tail = new List<Vector2>(); if (eb > 0f) tail.Add(s1); tail.Add(p1);
+                        var along = s0 + aSide * Vector2.Dot(s1 - s0, aSide);
+                        var across = s0 + aDir * Vector2.Dot(s1 - s0, aDir);
+                        foreach (var mid in new[] { new Vector2[0], new[] { along }, new[] { across }, new[] { new Vector2(s1.x, s0.y) }, new[] { new Vector2(s0.x, s1.y) } })
+                        {
+                            var r = new List<Vector2>(head); r.AddRange(mid); r.AddRange(tail);
+                            routes.Add(r);
+                        }
+                    }
+                List<Vector2> chosen = null;
+                foreach (var r in routes)
+                {
+                    bool ok = true;
+                    for (int k = 1; k < r.Count && ok; k++) ok = !Blocked(r[k - 1], r[k]);
+                    if (ok) { chosen = r; break; }
+                }
+                if (chosen == null) { Debug.LogWarning($"[Campus Rx] Link path {a.id} → {b.id}: every route is blocked (last: {why})."); continue; }
+                var pts = new List<Vector2> { aDoor - aDir * 0.3f };
+                pts.AddRange(chosen);
+                pts.Add(bDoor - bDir * 0.3f);
+                roads.Add(new Road { type = "footway", width = config.doorPathWidth + 0.6f, pts = pts, doorPath = true });
+                Debug.Log($"[Campus Rx] Link path {a.id} → {b.id}: {pts.Count} points, {chosen.Count - 1} legs.");
+            }
         }
 
         internal static List<Vector2> ScaledFootprint(OsmBuilding b, OsmCampusConfig config)
@@ -539,10 +640,24 @@ namespace CampusRx.Editor.Campus
         }
 
         /// <summary>Scaled position of the landmark a place's front should face (OsmCampusConfig.placeFacing), or null.</summary>
+        /// <summary>east / west / north / south (or 东西南北) → unit vector (x = east, y = north); otherwise null.</summary>
+        internal static Vector2? Compass(string s)
+        {
+            switch ((s ?? "").Trim().ToLowerInvariant())
+            {
+                case "east": case "东": return Vector2.right;
+                case "west": case "西": return Vector2.left;
+                case "north": case "北": return Vector2.up;
+                case "south": case "南": return Vector2.down;
+                default: return null;
+            }
+        }
+
         static Vector2? FacingTarget(string id, OsmCampusData data, OsmCampusConfig config)
         {
             var f = config.placeFacing?.FirstOrDefault(x => x != null && x.id == id);
             if (f == null || string.IsNullOrEmpty(f.toward)) return null;
+            if (Compass(f.toward) is Vector2 dir) return dir * 1e6f;   // far away in that direction
             float[] pts = data.water?.FirstOrDefault(w => w.name == f.toward)?.pts
                           ?? data.buildings?.FirstOrDefault(b => b.name == f.toward)?.pts;
             if (pts != null) return PolygonUtil.Centroid(OsmCampusData.Points(pts)) * config.positionScale;
