@@ -282,3 +282,4 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
      - 「背带裤套装」¥128：白衬衫 + 灰色背带裤（金色扣子）+ 篮球，送一个中分头（衣柜「头发」行）。名字里不提真人，懂的人自然懂。
      - 代码：`CharacterRig` 新形状 TopOnesie / BottomOveralls / HatDragonHood / HairMiddlePart / HandBasketball，衣服在 `OutfitCatalog.cs`，商品在 `ShopBuilder.SeedItems`（`ShopItem.outfitId` 可以写多个 id，用逗号隔开 = 一次解锁一整套）。预览截图 `call CampusRx.Editor.Automation.SceneShots.NewOutfits`（会新开一个空场景，之后要重新打开 Campus.unity），playtest 段 `outfits`。
   75. 校园猫的名字按花色取：以前名字和花色分开随机，会有叫「大橘」的白猫、叫「煤球」的橘猫，还会两只猫同名。现在大橘 / 橘子只给橘猫，煤球 / 芝麻 / 可乐给黑猫，奶盖 / 馒头 / 雪球给白猫，狸花给狸花猫，灰灰 / 铅笔给灰猫，其他名字随意；新增 6 个名字（共 18 个），同一局里不重名。配置 `WildlifeConfig.catNameCoats`（第 n 个名字要求的花色，空 = 不限）。
+  76. 加完第 72–75 条后跑了全流程自动测试（从开学到毕业整整四年）：538 项全部通过。
