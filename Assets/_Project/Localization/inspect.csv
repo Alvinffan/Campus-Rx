@@ -1,0 +1,22 @@
+key,zh-Hans,en
+# 宿管查违章电器 (DormInspection): one card some evenings in the dorm. {0}–{2} = roommates.
+inspect.glyph,查,Check
+inspect.header,明德苑 7 栋 · 309,Mingde Hall 7 · Room 309
+inspect.title,宿管阿姨查违章电器,The Dorm Auntie's Appliance Check
+inspect.text,"走廊里传来钥匙串叮叮当当的声音：「查寝了啊，违章电器自觉交出来！」\n{0}的小电锅还在桌上冒着热气，里面是刚下的泡面。\n{1}已经吓得把吹风机塞进了衣柜。敲门声越来越近……","Keys jangle down the corridor: ""Room check! Hand over any banned appliances!""\n{0}'s mini hot pot is still steaming on the desk, noodles just in.\n{1} has already stuffed the hair dryer into the wardrobe. The knocking gets closer…"
+inspect.hide,把小电锅连锅带面塞进被子里,"Shove the hot pot, noodles and all, under the duvet"
+inspect.herbal,主动交出来：「阿姨，这是煮中药的」,"Hand it over: ""Auntie, it's for brewing herbal medicine"""
+inspect.blame,小声说：「这是{0}的」,"Whisper: ""It's {0}'s"""
+inspect.sleep,关灯装睡,Lights off — pretend to be asleep
+inspect.hide.good,阿姨扫了一眼：「挺干净嘛。」转身走了。\n你掀开被子，泡面刚好泡好，就是被子有点香。,"The auntie glances round: ""Nice and tidy."" She leaves.\nYou lift the duvet — the noodles are perfectly done. The duvet smells of them now."
+inspect.hide.bad,被子鼓起一个包，还在冒热气。\n阿姨掀开被子，沉默了三秒：「锅没收，明天来写检讨。」,"There's a lump in the duvet, and it's steaming.\nThe auntie lifts it and stares for three seconds: ""Confiscated. Self-criticism, tomorrow."""
+inspect.herbal.good,阿姨：「学药的啊？那以后煮药去楼下公共厨房。」\n锅还给你了，还嘱咐你别熬夜。,"Auntie: ""A pharmacy student? Then brew it in the kitchen downstairs.""\nShe hands the pot back and tells you not to stay up late."
+inspect.herbal.bad,阿姨凑过去闻了闻：「这是红烧牛肉味的中药？」\n锅没收了，{2}笑得从上铺差点掉下来。,"The auntie sniffs it: ""Braised-beef-flavoured herbal medicine, is it?""\nConfiscated. {2} laughs so hard they nearly fall off the top bunk."
+inspect.blame.good,{0}一脸冤枉，但阿姨只是说了句「下不为例」。\n{0}当晚请你吃了那锅泡面，说是「封口费」。,"{0} looks wronged, but the auntie only says ""Don't let it happen again.""\nThat night {0} shares the noodles with you — ""hush money""."
+inspect.blame.bad,{0}当场反咬：「阿姨，是他昨天买的！」\n阿姨把你们俩的名字都记上了。,"{0} points straight back: ""Auntie, they bought it yesterday!""\nShe writes down both your names."
+inspect.blame.bad#f,{0}当场反咬：「阿姨，是她昨天买的！」\n阿姨把你们俩的名字都记上了。,"{0} points straight back: ""Auntie, they bought it yesterday!""\nShe writes down both your names."
+inspect.sleep.good,阿姨推开门，看见一屋子「熟睡」的人，轻轻把门带上了。\n黑暗里四个人憋笑憋得床都在抖。,"The auntie opens the door, sees a room of ""sleeping"" students and quietly closes it.\nIn the dark, four people shake with silent laughter."
+inspect.sleep.bad,阿姨啪地开灯：「八点就睡？起来。」\n小电锅暴露在灯光下，还在咕嘟咕嘟冒泡。,"Click — the light comes on. ""Asleep at eight? Get up.""\nThe hot pot sits there in full view, still bubbling away."
+inspect.chat,注意！！宿管阿姨开始查违章电器了，已经查到隔壁了！！锅藏好！！,Heads up!! The auntie's checking for banned appliances — she's next door already!! Hide the pot!!
+achievement.inspect_escape,逃过查寝,Dodged the Room Check
+achievement.inspect_escape.desc,宿管查违章电器时 3 次全身而退,Get through 3 appliance checks unscathed

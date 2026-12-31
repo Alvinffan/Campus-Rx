@@ -1612,6 +1612,7 @@ namespace CampusRx.Editor.Automation
                 case "courserush": return RunCourseRush();
                 case "fitness": return RunFitness();
                 case "outage": return RunOutage();
+                case "inspect": return RunInspection();
                 case "tasting": return RunTasting();
                 case "parcel": return RunParcel();
                 case "confession": return RunConfession();
@@ -2252,6 +2253,7 @@ namespace CampusRx.Editor.Automation
         IEnumerator RunOutage()
         {
             var o = Object.FindAnyObjectByType<CampusRx.Events.DormOutage>();
+            { var other = Object.FindAnyObjectByType<CampusRx.Events.DormInspection>(); if (other != null) other.DebugSuspended = true; }
             var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
             var dorm = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "dorm_a");
             Check(o != null && phone != null && dorm != null && o.View != null, "outage: service, phone, dorm and card view present");
@@ -2279,6 +2281,39 @@ namespace CampusRx.Editor.Automation
             session.Clock.SetTime(new GameTime(day + 1, 21 * 60 + 10));
             yield return 1.2f;
             Check(!o.IsRunning, "outage: not on the next night");
+        }
+
+        IEnumerator RunInspection()
+        {
+            var o = Object.FindAnyObjectByType<CampusRx.Events.DormInspection>();
+            { var other = Object.FindAnyObjectByType<CampusRx.Events.DormOutage>(); if (other != null) other.DebugSuspended = true; }
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var dorm = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "dorm_a");
+            Check(o != null && phone != null && dorm != null && o.View != null, "inspect: service, phone, dorm and card view present");
+            if (o == null || phone == null || dorm == null || o.View == null) yield break;
+            o.DebugReset();
+            o.DebugSuspended = false;
+            int day = o.NextInspectionDay(session.Clock.Now.Day + 1);
+            session.TeleportPlayer(dorm.Entrance + (dorm.Entrance - dorm.Inside).normalized * 12f + Vector3.up * 0.05f, 0f);
+            session.Clock.SetTime(new GameTime(day, 20 * 60 + 5));
+            yield return 1.5f;
+            Check(!o.IsRunning && phone.Thread(CampusRx.Phone.PhoneThreads.Dorm).Any(m => m.textKey == "inspect.chat"), "inspect: 20:00 the dorm chat warns about the room check; no card while outside");
+            session.TeleportPlayer(dorm.Inside + Vector3.up * 0.05f, 0f);
+            for (float t = 0f; t < 3f && !o.IsRunning; t += 0.2f) yield return 0.2f;
+            Check(o.IsRunning && o.View.OptionCount == 4, "inspect: walking into the dorm opens the one card with 4 options");
+            yield return Screenshot("inspect");
+            o.View.DebugChoose(1);
+            yield return 0.4f;
+            Check(!string.IsNullOrEmpty(o.LastResultKey), $"inspect: instant result ({o.LastResultKey})");
+            yield return Screenshot("inspect_result");
+            o.View.DebugContinue();
+            yield return 0.4f;
+            Check(!o.IsRunning && !o.View.IsShowing, "inspect: the card closes");
+            yield return 1.2f;
+            Check(!o.IsRunning, "inspect: only once that night");
+            session.Clock.SetTime(new GameTime(day + 1, 20 * 60 + 10));
+            yield return 1.2f;
+            Check(!o.IsRunning, "inspect: not on the next night");
         }
 
         IEnumerator RunFitness()
@@ -3180,6 +3215,7 @@ namespace CampusRx.Editor.Automation
             { var cr = Object.FindAnyObjectByType<CampusRx.Events.CourseRush>(); if (cr != null) cr.DebugSuspended = true; }
             { var ft = Object.FindAnyObjectByType<CampusRx.Events.FitnessTest>(); if (ft != null) ft.DebugSuspended = true; }
             { var dn = Object.FindAnyObjectByType<CampusRx.Events.DormOutage>(); if (dn != null) dn.DebugSuspended = true; }
+            { var di = Object.FindAnyObjectByType<CampusRx.Events.DormInspection>(); if (di != null) di.DebugSuspended = true; }
             { var tc = Object.FindAnyObjectByType<CampusRx.Events.CanteenTasting>(); if (tc != null) tc.DebugSuspended = true; }
             { var qs = Object.FindAnyObjectByType<CampusRx.Quests.QuestService>(); if (qs != null) qs.DebugNoPacing = true; }
 

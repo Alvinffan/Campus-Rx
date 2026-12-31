@@ -469,3 +469,11 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 4
     secret: 0
+  - id: inspect_escape
+    titleKey: achievement.inspect_escape
+    descriptionKey: achievement.inspect_escape.desc
+    eventId: inspect.good
+    count: 3
+    rewardMoney: 0
+    rewardMood: 4
+    secret: 0

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cb6e523118ea4dc2bb761646fb9888c, type: 3}
+  m_Name: DormInspectionConfig
+  m_EditorClassIdentifier: CampusRx.Runtime::CampusRx.Events.DormInspectionConfig
+  placeId: dorm_a
+  firstDay: 3
+  periodDays: 6
+  dayOffset: 4
+  startMinute: 1200
+  endMinute: 1350
+  options:
+  - id: hide
+    goodChance: 0.55
+    goodMood: 4
+    badMood: -2
+    energy: 0
+    badMoney: 0
+  - id: herbal
+    goodChance: 0.5
+    goodMood: 4
+    badMood: -1
+    energy: 0
+    badMoney: 0
+  - id: blame
+    goodChance: 0.4
+    goodMood: 2
+    badMood: -2
+    energy: 0
+    badMoney: 0
+  - id: sleep
+    goodChance: 0.6
+    goodMood: 2
+    badMood: -1
+    energy: 0
+    badMoney: 0

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CampusRx.Editor.Campus
 {
-    /// <summary>宿舍断网 + 食堂新菜试吃: the two one-card services on Game Systems (shares the HomeBreak card view).</summary>
+    /// <summary>宿舍断网 + 宿管查寝 + 食堂新菜试吃: one-card services on Game Systems (shares the HomeBreak card view).</summary>
     internal static class DormOutageSetup
     {
         const string ConfigPath = GreyboxKit.Root + "/Data/Events/DormOutageConfig.asset";
@@ -18,6 +18,11 @@ namespace CampusRx.Editor.Campus
             o.Configure(systems.session, GreyboxKit.LoadOrCreate<DormOutageConfig>(ConfigPath),
                 Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>(), view, go.GetComponent<CampusRx.Core.SaveService>());
             EditorUtility.SetDirty(o);
+
+            var di = go.GetComponent<DormInspection>() ?? go.AddComponent<DormInspection>(); // 宿管查违章电器
+            di.Configure(systems.session, GreyboxKit.LoadOrCreate<DormInspectionConfig>(GreyboxKit.Root + "/Data/Events/DormInspectionConfig.asset"),
+                Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>(), view, go.GetComponent<CampusRx.Core.SaveService>());
+            EditorUtility.SetDirty(di);
 
             var t = go.GetComponent<CanteenTasting>() ?? go.AddComponent<CanteenTasting>(); // 食堂新菜试吃
             t.Configure(systems.session, GreyboxKit.LoadOrCreate<CanteenTastingConfig>(GreyboxKit.Root + "/Data/Events/CanteenTastingConfig.asset"),
