@@ -362,6 +362,7 @@ namespace CampusRx.Editor.Campus
             SnowDaySetup.Build(env, systems);
             CourseRushSetup.Build(systems); // 抢课
             DormOutageSetup.Build(systems); // 宿舍断网
+            CampusKittensSetup.Build(env, systems); // 校园猫生小猫
             FitnessTestSetup.Build(systems); // 体测 // 初雪: after DormConfessionSetup (keeps clear of it), WeatherSetup, HomeBreakSetup
             SunRunSetup.Build(systems); // 阳光长跑
             CampusBannerSetup.Build(env, systems); // 红色横幅

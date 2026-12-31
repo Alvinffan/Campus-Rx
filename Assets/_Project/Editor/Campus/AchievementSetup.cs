@@ -73,6 +73,7 @@ namespace CampusRx.Editor.Campus
                 A("outage_hero", "outage.good", 3, 0, 4f),
                 A("tasting_brave", "tasting.good", 3, 0, 4f),
                 A("inspect_escape", "inspect.good", 3, 0, 4f),
+                A("kitten_names", "kitten.named", 1, 0, 4f),
             };
             var list = new List<Achievement>(config.achievements ?? new Achievement[0]);
             foreach (var d in defaults)

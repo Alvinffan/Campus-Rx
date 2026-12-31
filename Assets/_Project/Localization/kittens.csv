@@ -1,0 +1,29 @@
+key,zh-Hans,en
+# 校园猫生小猫 (CampusKittens / KittenBox). {0}–{2} = roommates, {3}–{5} = three kitten names.
+kitten.glyph,喵,Mew
+kitten.prompt,看小猫,See the kittens
+kitten.sign,猫协 · 请勿带走\n已联系领养，可以投喂,Cat Club · Please don't take\nAdoption arranged — feeding OK
+kitten.header,图书馆旁的草坪,The Lawn by the Library
+kitten.title,纸箱里的三只小猫,Three Kittens in a Box
+kitten.text,"纸箱里垫着一条旧毛巾，三只巴掌大的小猫挤成一团，听见脚步声，齐刷刷抬起头看你。\n其中一只「咪」了一声，另一只又睡着了。\n牌子上写着：猫协 · 请勿带走。","An old towel lines the box. Three palm-sized kittens are curled in a heap; at your footsteps, three heads pop up.\nOne goes ""mew"". Another falls straight back to sleep.\nThe sign says: Cat Club · Please don't take."
+kitten.name,给它们取名字,Give them names
+kitten.food,去超市买一袋猫粮（¥8）,Buy a bag of kitten food at the shop (¥8)
+kitten.photo,拍照发到校园表白墙,Photograph them for the campus confession wall
+kitten.name.result,学药的取名当然要专业：{3}、{4}、{5}。\n{3}好像很满意，在你手指上蹭了蹭。,"A pharmacy student names them properly: {3}, {4} and {5}.\n{3} seems to approve and rubs against your finger."
+kitten.food.result,你把猫粮倒进小碗，三只小猫一起埋头吃，尾巴竖得笔直。\n吃完{4}直接睡在了碗边上。,"You fill the bowl; three heads dive in, tails straight up.\nAfterwards one of them falls asleep right next to the bowl."
+kitten.photo.result,「图书馆旁边有三只小猫！猫协在找领养！」\n半小时三百多个赞，{1}在评论里说「我要那只橘的」。,"""Three kittens by the library! The cat club is looking for adopters!""\nThree hundred likes in half an hour; {1} comments: ""I want the ginger one."""
+kitten.name.0,板蓝根,Banlangen
+kitten.name.1,枸杞,Goji
+kitten.name.2,当归,Danggui
+kitten.name.3,甘草,Liquorice
+kitten.name.4,陈皮,Chenpi
+kitten.name.5,薄荷,Mint
+kitten.name.6,黄芪,Huangqi
+kitten.name.7,山楂,Hawthorn
+kitten.name.8,布洛芬,Ibuprofen
+kitten.name.9,阿莫西林,Amoxicillin
+kitten.chat,图书馆旁边草坪上的纸箱里有三只小猫！！！好小好小！！快去看！！,There are THREE KITTENS in a box on the lawn by the library!!! So tiny!! Go see!!
+kitten.club,校园猫协,Campus Cat Club
+kitten.adopted,好消息：图书馆旁边那三只小猫都找到领养家庭啦，谢谢这周来投喂和转发的同学！,Good news: all three kittens from the library lawn have found homes. Thanks to everyone who fed and shared them this week!
+achievement.kitten_names,小猫的名字,Kitten Names
+achievement.kitten_names.desc,给图书馆旁的小猫取名字,Name the kittens by the library

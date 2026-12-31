@@ -1613,6 +1613,7 @@ namespace CampusRx.Editor.Automation
                 case "fitness": return RunFitness();
                 case "outage": return RunOutage();
                 case "inspect": return RunInspection();
+                case "kittens": return RunKittens();
                 case "tasting": return RunTasting();
                 case "parcel": return RunParcel();
                 case "confession": return RunConfession();
@@ -2281,6 +2282,47 @@ namespace CampusRx.Editor.Automation
             session.Clock.SetTime(new GameTime(day + 1, 21 * 60 + 10));
             yield return 1.2f;
             Check(!o.IsRunning, "outage: not on the next night");
+        }
+
+        IEnumerator RunKittens()
+        {
+            var k = Object.FindAnyObjectByType<CampusRx.Events.CampusKittens>();
+            var exam = Object.FindAnyObjectByType<CampusRx.Exams.FinalExamService>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var box = Object.FindAnyObjectByType<CampusRx.Events.KittenBox>(FindObjectsInactive.Include);
+            Check(k != null && exam != null && phone != null && box != null && k.View != null, "kittens: service, box, phone and card view present");
+            if (k == null || exam == null || phone == null || box == null || k.View == null) yield break;
+            int sem0 = exam.Semester;
+            k.DebugReset();
+            exam.DebugSetSemester(3);
+            int first = k.FirstDay;
+            if (first < session.Clock.Now.Day) { Check(true, "kittens: kitten week already past, skipped"); exam.DebugSetSemester(sem0); yield break; }
+            session.Clock.SetTime(new GameTime(first, 12 * 60 + 1));
+            yield return 1.2f;
+            Check(!k.IsOn && !k.Props.activeSelf, "kittens: no box in an autumn semester");
+            exam.DebugSetSemester(4);
+            session.Clock.SetTime(new GameTime(first, 12 * 60 + 5));
+            yield return 1.2f;
+            Check(k.IsOn && k.Props.activeSelf && phone.Thread(CampusRx.Phone.PhoneThreads.Dorm).Any(m => m.textKey == "kitten.chat"), "kittens: in the spring week the box is out and the dorm chat spots it");
+            session.TeleportPlayer(box.Position + Vector3.up * 0.05f, 0f);
+            yield return 0.6f;
+            yield return Screenshot("kittens_box");
+            Check(box.IsAvailable(session), "kittens: E at the box is available");
+            box.Interact(session);
+            yield return 0.4f;
+            Check(k.IsRunning && k.View.OptionCount == 3, "kittens: the one card opens with 3 options");
+            yield return Screenshot("kittens");
+            k.View.DebugChoose(0);
+            yield return 0.4f;
+            Check(k.LastResult == "kitten.name.result", $"kittens: naming result ({k.LastResult})");
+            yield return Screenshot("kittens_result");
+            k.View.DebugContinue();
+            yield return 0.4f;
+            Check(!k.IsRunning && !box.IsAvailable(session), "kittens: card closed, once a day");
+            session.Clock.SetTime(new GameTime(first + 8, 9 * 60));
+            yield return 1.2f;
+            Check(!k.IsOn && !k.Props.activeSelf && phone.Thread(CampusRx.Phone.PhoneThreads.Club).Any(m => m.textKey == "kitten.adopted"), "kittens: after the week the box is gone and the cat club says they were adopted");
+            exam.DebugSetSemester(sem0);
         }
 
         IEnumerator RunInspection()

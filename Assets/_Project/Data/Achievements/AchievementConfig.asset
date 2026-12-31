@@ -477,3 +477,11 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 4
     secret: 0
+  - id: kitten_names
+    titleKey: achievement.kitten_names
+    descriptionKey: achievement.kitten_names.desc
+    eventId: kitten.named
+    count: 1
+    rewardMoney: 0
+    rewardMood: 4
+    secret: 0
