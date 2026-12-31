@@ -83,6 +83,10 @@ namespace CampusRx.Editor.Campus
         [Tooltip("Water surface height (land is 0).")]
         public float waterLevel = -0.5f;
 
+        [Header("Gymnasium")]
+        [Tooltip("Game-space point (x east, y north) the 体育馆 entrance faces: the athletics field to its east.")]
+        public Vector2 gymFaceToward = new Vector2(54f, -250f);
+
         [Header("Ponds missing from OSM (from Reference/完整地图.jpg)")]
         [Tooltip("Extra ellipse ponds in game metres (x = east, y = north, same frame as the scaled OSM data). A pond that would touch a road is skipped (no accidental bridges) and logged.")]
         public ExtraPond[] extraPonds =

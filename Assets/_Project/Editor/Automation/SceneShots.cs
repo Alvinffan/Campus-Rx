@@ -153,6 +153,58 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>Any OSM building by its collider name (here 体育馆): two eye-level views and one from above → bldg_*.png.</summary>
+        public static void Gym()
+        {
+            BuildingViews("体育馆_Gymnasium", "gym");
+            // Entrance: stand 16 m out in front of the sign, eye height.
+            var sign = GameObject.Find("体育馆_Gymnasium/Sign");
+            if (sign == null) return;
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                cam.fieldOfView = 60f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 2500f;
+                PreviewKit.InitSigns();
+                var p = sign.transform.position;
+                var outward = -sign.transform.forward; outward.y = 0f; outward.Normalize();
+                Shoot(cam, new Vector3(p.x, 1.7f, p.z) + outward * 18f, new Vector3(p.x, 4.5f, p.z), "bldg_gym_entrance.png");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        static void BuildingViews(string colliderName, string prefix)
+        {
+            Collider col = null;
+            foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None))
+                if (c.name == colliderName) { col = c; break; }
+            Bounds b;
+            if (col != null) b = col.bounds;
+            else
+            {
+                // Bespoke buildings (e.g. the gymnasium) have no single collider: use the renderers under a root of that name.
+                var root = GameObject.Find(colliderName);
+                // MeshMerger moves the decorative renderers out, so frame on the colliders that stay.
+                var cs = root != null ? root.GetComponentsInChildren<Collider>() : new Collider[0];
+                if (cs.Length == 0) { Debug.LogWarning($"[Campus Rx] No collider or root named {colliderName}."); return; }
+                b = cs[0].bounds;
+                foreach (var c0 in cs) b.Encapsulate(c0.bounds);
+            }
+            Debug.Log($"[Campus Rx] {colliderName}: centre {b.center}, size {b.size}");
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                cam.fieldOfView = 55f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 2500f;
+                PreviewKit.InitSigns();
+                float r = Mathf.Max(b.extents.x, b.extents.z);
+                Shoot(cam, b.center + new Vector3(r * 1.6f, -b.center.y + 1.7f, -r * 1.2f), b.center, $"bldg_{prefix}_se.png");
+                Shoot(cam, b.center + new Vector3(-r * 1.6f, -b.center.y + 1.7f, r * 1.2f), b.center, $"bldg_{prefix}_nw.png");
+                Shoot(cam, b.center + new Vector3(r * 1.2f, r * 1.4f, -r * 1.2f), b.center, $"bldg_{prefix}_high.png");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>Teaching quarter: top-down and the photo angle (teaching_*.png).</summary>
         public static void Teaching()
         {

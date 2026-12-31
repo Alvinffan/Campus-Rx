@@ -214,6 +214,7 @@ namespace CampusRx.Editor.Campus
                 }
                 footprints.Add(fp);
                 mapSketch.buildings.Add(fp);
+                if (b.name == "体育馆" && GymnasiumBuilder.Build(otherRoot, b.name, fp, config.gymFaceToward, footprints)) continue; // a real sports hall, not an office block
                 BuildExtrusion(otherRoot, b, fp, config, mats, meshes);
             }
             foreach (var s in specs)

@@ -12,7 +12,9 @@ namespace CampusRx.Wildlife
         {
             var go = GameObject.CreatePrimitive(type);
             go.name = name;
-            Object.Destroy(go.GetComponent<Collider>());
+            // Editor tools (e.g. the kitten box) build bodies in edit mode, where Destroy is refused.
+            if (Application.isPlaying) Object.Destroy(go.GetComponent<Collider>());
+            else Object.DestroyImmediate(go.GetComponent<Collider>());
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos;
             go.transform.localRotation = Quaternion.Euler(euler);
