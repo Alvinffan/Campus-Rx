@@ -521,13 +521,23 @@ namespace CampusRx.Editor.Campus
         static void AddDoorPaths(List<Road> roads, List<BuildingSpec> specs, OsmCampusData data, List<List<Vector2>> water, OsmCampusConfig config)
         {
             if (config.doorPathWidth <= 0f) return;
-            var existing = roads.ToList();
             var others = data.buildings.Select(b => ScaledFootprint(b, config)).Where(fp => !specs.Any(o => OverlapsSpec(fp, o, 1.5f))).ToList();
+            AddRoadsBetween(roads, specs, others, water, config); // first, so door aprons (canteen_1's north door) end on it
+            var existing = roads.ToList();
             int added = 0;
+            var doors = new List<(BuildingSpec sp, Vector2 door, Vector2 fwd)>();
             foreach (var sp in specs)
             {
-                Vector2 fwd = new Vector2(Mathf.Sin(sp.yaw * Mathf.Deg2Rad), Mathf.Cos(sp.yaw * Mathf.Deg2Rad));
-                Vector2 door = sp.position + fwd * (sp.size.y * 0.5f);
+                Vector2 f = new Vector2(Mathf.Sin(sp.yaw * Mathf.Deg2Rad), Mathf.Cos(sp.yaw * Mathf.Deg2Rad));
+                doors.Add((sp, sp.position + f * (sp.size.y * 0.5f), f));
+                if (sp.sideDoor != 0) // e.g. 第一食堂's north door: its own apron out to the nearest road
+                {
+                    Vector2 right = new Vector2(f.y, -f.x) * sp.sideDoor;
+                    doors.Add((sp, SpecPoint(sp, sp.sideDoor * sp.size.x * 0.5f, CampusGreyboxBuilder.SideDoorZ(sp.size.y)), right));
+                }
+            }
+            foreach (var (sp, door, fwd) in doors)
+            {
                 bool quiet = true;
                 bool Blocked(Vector2 a, Vector2 b)
                 {
@@ -544,6 +554,9 @@ namespace CampusRx.Editor.Campus
                 }
                 float straight = config.doorPathStraight;
                 while (straight > 2.5f && Blocked(door + fwd * 0.5f, door + fwd * straight)) straight -= 1f;
+                // Stop at the first road ahead (a door close to a street must not pave across it).
+                for (float k = 1f; k < straight; k += 0.5f)
+                    if (existing.Any(r => NearRoad(door + fwd * k, r, 0f))) { straight = Mathf.Max(1f, k); break; }
                 Vector2 step = door + fwd * straight;
                 float best = float.MaxValue; Vector2 target = step;
                 foreach (var r in existing)
@@ -566,9 +579,8 @@ namespace CampusRx.Editor.Campus
                 roads.Add(new Road { type = "footway", width = config.doorPathWidth, pts = pts, doorPath = true });
                 added++;
             }
-            Debug.Log($"[Campus Rx] Door paths: {added} of {specs.Count} gameplay buildings.");
+            Debug.Log($"[Campus Rx] Door paths: {added} of {doors.Count} doors ({specs.Count} gameplay buildings).");
             AddLinkPaths(roads, specs, others, water, config);
-            AddRoadsBetween(roads, specs, others, water, config);
         }
 
         /// <summary>
