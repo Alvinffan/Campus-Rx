@@ -108,6 +108,25 @@ namespace CampusRx.Editor.Campus
                     var strip = RiverStrip(OsmCampusData.Points(r.pts).Select(p => p * ps).ToList(), config.riverWidth * 0.5f, boundary, config.riverWallGap);
                     if (strip != null) water.Add((r.name, strip));
                 }
+            // Ponds the real campus map shows but OSM lacks (config.extraPonds): ellipses, skipped if they would touch a road.
+            if (config.extraPonds != null)
+                foreach (var ep in config.extraPonds)
+                {
+                    if (ep.size.x < 1f || ep.size.y < 1f) continue;
+                    var poly = new List<Vector2>();
+                    float ca = Mathf.Cos(ep.angle * Mathf.Deg2Rad), sa = Mathf.Sin(ep.angle * Mathf.Deg2Rad);
+                    for (int k = 0; k < 24; k++)
+                    {
+                        float t = k / 24f * Mathf.PI * 2f;
+                        float ex = Mathf.Cos(t) * ep.size.x * 0.5f, ey = Mathf.Sin(t) * ep.size.y * 0.5f;
+                        poly.Add(ep.centre + new Vector2(ex * ca - ey * sa, ex * sa + ey * ca));
+                    }
+                    var hitRoad = roads.FirstOrDefault(r => poly.Any(q => NearRoad(q, r, 1.5f)) || NearRoad(ep.centre, r, 1.5f));
+                    if (hitRoad != null) { Debug.LogWarning($"[Campus Rx] Extra pond {ep.name} at {ep.centre} touches a {hitRoad.type} road; skipped."); continue; }
+                    if (water.Any(w => PolygonUtil.Contains(w.pts, ep.centre))) { Debug.LogWarning($"[Campus Rx] Extra pond {ep.name} is inside existing water; skipped."); continue; }
+                    water.Add((ep.name, poly));
+                    Debug.Log($"[Campus Rx] Extra pond {ep.name} at {ep.centre}, {ep.size.x:0}×{ep.size.y:0} m.");
+                }
             // Campus ground rectangle: the boundary plus a margin, grown to take in the rivers outside the wall.
             var groundMin = new Vector2(boundary.Min(p => p.x), boundary.Min(p => p.y)) - Vector2.one * 30f;
             var groundMax = new Vector2(boundary.Max(p => p.x), boundary.Max(p => p.y)) + Vector2.one * 30f;

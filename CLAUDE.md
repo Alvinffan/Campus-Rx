@@ -265,3 +265,4 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
   62. 全流程自动测试（加了第 61 条之后）538 项全部通过。
   63. 宿舍门口：明德苑 5 栋（dorm_b）的门以前朝南，正对 2 m 外的文萃苑 6 号楼，改成朝北（门前是草地和路）；明德苑 6 栋（dorm_c）昨晚往北挪了 10 m 以后门离北边的楼只剩 5.5 m，改成朝南（门前空地通向二食堂）。`OsmCampusConfig.placeFacing`。截图 `SceneShots.Places` 多了每栋楼的正北俯视图 place_<id>_plan.png，门口镜头不会再站进对面的空心楼里（会在日志里写门前多少米是哪栋楼）。
   64. 性能：体育场那一片（游泳馆、网球场、围栏、看台）的静态方块也按材质合并；校外每辆车从 11 个小方块合成一个模型（轿车 / 面包车各一份共用）。场景渲染对象 3092 → 2559，每帧绘制次数少 10–20%（食堂里 4254 → 3640），perftest 各点 8.4–10.4 ms / 帧。
+  65. 对照 Reference/完整地图.jpg 补了 4 个 OSM 里没画的池塘：北园中间的窄长池、本草馆（蓝顶实验楼）东北的方池和西北的小池、东北环岛西南边的圆池。配置 `OsmCampusConfig.extraPonds`（游戏米，x 东 y 北；椭圆，碰到路会自动跳过并在日志里报，避免生成跨路的桥）。量坐标用 `call CampusRx.Editor.Automation.SceneShots.NorthPlan / EastPlan` → north_plan.png / east_plan.png（1200 px = 240 m，北朝上；x = 中心x + 像素/5 − 120，z = 中心z + 120 − 像素/5）。

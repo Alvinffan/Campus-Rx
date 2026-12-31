@@ -130,6 +130,29 @@ namespace CampusRx.Editor.Automation
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>North quarter, exact mapping for measuring: 1200 px = 240 m, centre (-30, 220) → north_plan.png.
+        /// World x = -30 + (px / 5 - 120), z = 220 - (py / 5 - 120).</summary>
+        public static void NorthPlan() => PlanAt(-30f, 220f, "north_plan.png");
+        /// <summary>Same scale around the NE roundabout / cherry grove: centre (110, 180).</summary>
+        public static void EastPlan() => PlanAt(110f, 180f, "east_plan.png");
+
+        static void PlanAt(float cx, float cz, string file)
+        {
+            var go = new GameObject("_ShotCam");
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                cam.orthographic = true; cam.orthographicSize = 120f; cam.aspect = 1f;
+                cam.transform.SetPositionAndRotation(new Vector3(cx, 300f, cz), Quaternion.Euler(90f, 0f, 0f));
+                cam.nearClipPlane = 1f; cam.farClipPlane = 600f;
+                bool fogWas = RenderSettings.fog;
+                RenderSettings.fog = false;
+                Render(cam, 1200, 1200, file);
+                RenderSettings.fog = fogWas;
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>Teaching quarter: top-down and the photo angle (teaching_*.png).</summary>
         public static void Teaching()
         {

@@ -83,6 +83,22 @@ namespace CampusRx.Editor.Campus
         [Tooltip("Water surface height (land is 0).")]
         public float waterLevel = -0.5f;
 
+        [Header("Ponds missing from OSM (from Reference/完整地图.jpg)")]
+        [Tooltip("Extra ellipse ponds in game metres (x = east, y = north, same frame as the scaled OSM data). A pond that would touch a road is skipped (no accidental bridges) and logged.")]
+        public ExtraPond[] extraPonds =
+        {
+            new ExtraPond { name = "北园窄池", centre = new Vector2(-13f, 293f), size = new Vector2(30f, 12f), angle = -15f },
+            new ExtraPond { name = "实验楼东北池", centre = new Vector2(-73f, 232f), size = new Vector2(28f, 14f), angle = 0f },
+            new ExtraPond { name = "实验楼西北池", centre = new Vector2(-135f, 224f), size = new Vector2(18f, 11f), angle = 8f },
+            new ExtraPond { name = "环岛圆池", centre = new Vector2(93f, 173f), size = new Vector2(16f, 16f), angle = 0f },
+        };
+        [System.Serializable]
+        public struct ExtraPond
+        {
+            public string name; public Vector2 centre; public Vector2 size;
+            [Tooltip("Degrees, anticlockwise from east.")] public float angle;
+        }
+
         [Header("Rivers outside the wall (CampusOsm.json rivers: 解溪河 / 前进河)")]
         public bool rivers = true;
         [Tooltip("Width of the river strip in game metres.")]
