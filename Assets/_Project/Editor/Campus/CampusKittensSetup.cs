@@ -12,6 +12,7 @@ namespace CampusRx.Editor.Campus
     /// </summary>
     internal static class CampusKittensSetup
     {
+        const float PropScale = 1.6f;
         const string ConfigPath = GreyboxKit.Root + "/Data/Events/CampusKittensConfig.asset";
         const string WildlifePath = GreyboxKit.Root + "/Data/Wildlife/WildlifeConfig.asset";
 
@@ -33,7 +34,7 @@ namespace CampusRx.Editor.Campus
                 foreach (float a in new[] { 55f, -55f, 75f, -75f, 40f, -40f, 95f, -95f })
                 {
                     var c = library.Entrance + Quaternion.Euler(0f, a, 0f) * outDir * r;
-                    if (Physics.CheckBox(c + Vector3.up * 0.9f, new Vector3(1.2f, 0.8f, 1.2f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Physics.CheckBox(c + Vector3.up * 0.9f, new Vector3(1.8f, 0.8f, 1.8f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) continue;
                     if (!Physics.Raycast(c + Vector3.up * 60f, Vector3.down, out var hit, 80f, ~0, QueryTriggerInteraction.Ignore) || hit.point.y > 0.5f) continue;
                     if (!hit.collider.name.Contains("Ground")) continue; // lawn, not a paved path or plaza
                     spot = new Vector3(c.x, hit.point.y, c.z);
@@ -47,6 +48,7 @@ namespace CampusRx.Editor.Campus
             root.SetPositionAndRotation(spot.Value, Quaternion.LookRotation(toPath.sqrMagnitude > 0.01f ? toPath.normalized : Vector3.forward)); // box front faces the library path
             var props = new GameObject("CampusKittens_Props").transform;
             props.SetParent(root, false);
+            props.localScale = Vector3.one * PropScale; // the whole box scene ×1.6: readable from the path, kittens ≈ 2/3 of an adult cat
 
             var card = GreyboxKit.LoadOrCreateMaterial("M_Kitten_Cardboard", new Color(0.66f, 0.5f, 0.32f));
             var towel = GreyboxKit.LoadOrCreateMaterial("M_Kitten_Towel", new Color(0.86f, 0.78f, 0.64f));

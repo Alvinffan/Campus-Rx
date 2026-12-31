@@ -1614,6 +1614,7 @@ namespace CampusRx.Editor.Automation
                 case "outage": return RunOutage();
                 case "inspect": return RunInspection();
                 case "kittens": return RunKittens();
+                case "catwalk": return RunCatWalk();
                 case "tasting": return RunTasting();
                 case "parcel": return RunParcel();
                 case "confession": return RunConfession();
@@ -2282,6 +2283,109 @@ namespace CampusRx.Editor.Automation
             session.Clock.SetTime(new GameTime(day + 1, 21 * 60 + 10));
             yield return 1.2f;
             Check(!o.IsRunning, "outage: not on the next night");
+        }
+
+        /// <summary>
+        /// Campus cats the way a player meets them: walk up and pet (the cat must not run), then sprint at another
+        /// (it runs a few metres once), chase it at a sprint (it has settled and stays) and pet it; a shy cat that
+        /// bolts on the first try must let you pet it on the second.
+        /// </summary>
+        IEnumerator RunCatWalk()
+        {
+            var player = Object.FindAnyObjectByType<CampusRx.Player.PlayerController>();
+            var interactor = Object.FindAnyObjectByType<CampusRx.Player.PlayerInteractor>();
+            var cats = Object.FindObjectsByType<CampusRx.Wildlife.CampusCat>().Where(c => c.GetComponent<NavMeshAgent>() is { isOnNavMesh: true }).ToArray();
+            Check(player != null && interactor != null && cats.Length >= 2, $"catwalk: player, interactor and 2+ cats ({cats.Length})");
+            if (player == null || interactor == null || cats.Length < 2) yield break;
+            session.Clock.SetTime(new GameTime(session.Clock.Now.Day, 10 * 60));
+
+            // A start point `dist` m from the cat with a clear, walkable straight line to it.
+            bool StartNear(CampusRx.Wildlife.CampusCat cat, float dist, out Vector3 start)
+            {
+                var c = cat.transform.position;
+                for (int k = 0; k < 16; k++)
+                {
+                    var d = Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward;
+                    if (!NavMesh.SamplePosition(c + d * dist, out var hit, 1f, NavMesh.AllAreas)) continue;
+                    if (NavMesh.Raycast(hit.position, c, out _, NavMesh.AllAreas)) continue;
+                    var dir = c - hit.position; dir.y = 0f;
+                    if (Physics.SphereCast(hit.position + Vector3.up * 0.8f, 0.3f, dir.normalized, out _, Mathf.Max(0.1f, dir.magnitude - 0.8f), ~0, QueryTriggerInteraction.Ignore)) continue;
+                    start = hit.position; return true;
+                }
+                start = default; return false;
+            }
+            // Move towards the cat (re-aimed every step) until within `near` m or out of time; tracks whether it ran.
+            bool fledDuring = false;
+            IEnumerator Approach(CampusRx.Wildlife.CampusCat cat, bool sprint, float near, float seconds)
+            {
+                fledDuring = false;
+                player.AutoSprint = sprint;
+                for (float t = 0f; t < seconds; t += 0.1f)
+                {
+                    var to = cat.transform.position - player.transform.position; to.y = 0f;
+                    if (to.magnitude < near) break;
+                    player.AutoMove = to.normalized;
+                    yield return 0.1f;
+                    fledDuring |= cat.IsFleeing;
+                }
+                player.AutoMove = null;
+                player.AutoSprint = false;
+                // Face the cat for the E prompt.
+                var look = cat.transform.position - player.transform.position; look.y = 0f;
+                if (look.sqrMagnitude > 0.01f) player.transform.rotation = Quaternion.LookRotation(look);
+                yield return 0.3f;
+            }
+            float Dist(CampusRx.Wildlife.CampusCat cat) { var d = cat.transform.position - player.transform.position; d.y = 0f; return d.magnitude; }
+
+            // 1) Walk up and pet.
+            var a = cats[0];
+            bool okA = StartNear(a, 7f, out var startA);
+            Check(okA, $"catwalk: open approach to cat A ({a.name})");
+            if (okA)
+            {
+                session.TeleportPlayer(startA + Vector3.up * 0.05f, Quaternion.LookRotation(a.transform.position - startA).eulerAngles.y);
+                yield return 0.6f;
+                yield return Approach(a, false, 1.1f, 14f);
+                Check(!fledDuring && Dist(a) < 1.6f, $"catwalk: walking up, the cat stays (fled {fledDuring}, {Dist(a):0.0} m)");
+                Check(interactor.Current == a, $"catwalk: E prompt on the cat ({(interactor.Current != null ? interactor.Current.name : "none")})");
+                session.ModifyStats(mood: 50f - session.Stats.mood);
+                float m0 = session.Stats.mood;
+                for (int tries = 0; tries < 2 && session.Stats.mood <= m0; tries++)
+                {
+                    if (interactor.Current != a) yield return Approach(a, false, 1.1f, 8f);
+                    yield return PressKey(UnityEngine.InputSystem.Key.E);
+                    yield return 0.5f;
+                }
+                Check(session.Stats.mood > m0, $"catwalk: petting by walking up works within 2 tries (mood {m0:0} -> {session.Stats.mood:0})");
+                yield return Screenshot("catwalk_pet");
+            }
+
+            // 2) Sprint at a cat: it runs once, then settles; chase it at a sprint and pet it.
+            var b = cats.Skip(1).OrderBy(c => (c.transform.position - a.transform.position).sqrMagnitude > 900f ? 0 : 1).First();
+            bool okB = StartNear(b, 9f, out var startB);
+            Check(okB, $"catwalk: open approach to cat B ({b.name})");
+            if (okB)
+            {
+                session.TeleportPlayer(startB + Vector3.up * 0.05f, Quaternion.LookRotation(b.transform.position - startB).eulerAngles.y);
+                yield return 0.6f;
+                yield return Approach(b, true, 1.1f, 3f);
+                bool ran = fledDuring || b.IsFleeing;
+                Check(ran, "catwalk: sprinting straight at a cat startles it");
+                for (float t = 0f; t < 6f && b.IsFleeing; t += 0.2f) yield return 0.2f;
+                Check(!b.IsFleeing && b.IsCalm, $"catwalk: after a short run the cat settles (fleeing {b.IsFleeing}, calm {b.IsCalm})");
+                yield return Approach(b, true, 1.1f, 10f);
+                Check(!fledDuring && Dist(b) < 1.8f, $"catwalk: chasing at a sprint, the settled cat stays put (fled {fledDuring}, {Dist(b):0.0} m)");
+                session.ModifyStats(mood: 50f - session.Stats.mood);
+                float m1 = session.Stats.mood;
+                for (int tries = 0; tries < 3 && session.Stats.mood <= m1; tries++)
+                {
+                    if (interactor.Current != b) yield return Approach(b, false, 1.1f, 8f);
+                    Check(interactor.Current == b || tries > 0, $"catwalk: E prompt on the chased cat ({(interactor.Current != null ? interactor.Current.name : "none")})");
+                    yield return PressKey(UnityEngine.InputSystem.Key.E);
+                    yield return 0.5f;
+                }
+                Check(session.Stats.mood > m1, $"catwalk: the chased cat can be petted (mood {m1:0} -> {session.Stats.mood:0})");
+            }
         }
 
         IEnumerator RunKittens()

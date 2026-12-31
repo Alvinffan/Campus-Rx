@@ -63,6 +63,12 @@ namespace CampusRx.Wildlife
         [Min(0f)] public float catScareRadius = 4f;
         [Tooltip("Chance a shy cat bolts when you try to pet it.")]
         [Range(0f, 1f)] public float shyCatBoltChance = 0.5f;
+        [Tooltip("After running off, a cat settles and won't run again for this many real seconds, so you can always catch up and pet it.")]
+        [Min(0f)] public float catCalmSeconds = 30f;
+        [Tooltip("A walking player this close makes a wandering cat stop, sit and look at them (easy to pet), metres.")]
+        [Min(0f)] public float catCuriousRadius = 3.5f;
+        [Tooltip("How far a startled cat runs, metres.")]
+        [Min(1f)] public float catFleeDistance = 6f;
         [Range(0f, 1f)] public float shyCatFraction = 0.3f;
         [Tooltip("Mood from petting a cat (each cat once per game day).")]
         public float petMood = 3f;

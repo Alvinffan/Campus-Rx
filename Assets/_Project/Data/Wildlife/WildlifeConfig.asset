@@ -60,6 +60,9 @@ MonoBehaviour:
   catNapChance: 0.3
   catScareRadius: 4
   shyCatBoltChance: 0.5
+  catCalmSeconds: 30
+  catCuriousRadius: 3.5
+  catFleeDistance: 6
   shyCatFraction: 0.3
   petMood: 3
   purrSeconds: 4
