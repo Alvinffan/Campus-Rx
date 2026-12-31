@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using UnityEditor;
@@ -936,6 +937,49 @@ namespace CampusRx.Editor.Automation
             }
             finally { Object.DestroyImmediate(camGo); }
             OutfitSetLineup(catalog, mat);
+        }
+
+        /// <summary>The two shop sets (小黄龙 / 背带裤) on both leads, front / side / back → Temp/EditorBridge/outfit_new_*.png. Opens a new scene.</summary>
+        public static void NewOutfits()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.DefaultGameObjects,
+                UnityEditor.SceneManagement.NewSceneMode.Single);
+            var catalog = GreyboxKit.OutfitCatalog();
+            var mat = GreyboxKit.CharacterMaterial();
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.GetComponent<Renderer>().sharedMaterial = GreyboxKit.LoadOrCreateMaterial("M_Lineup_Ground", new Color(0.93f, 0.89f, 0.82f));
+            var sun = Object.FindFirstObjectByType<Light>();
+            if (sun != null) sun.transform.rotation = Quaternion.Euler(40f, -30f, 0f);
+            var rigs = new List<Transform>();
+            var looks = new[] { ("dragon", "player_m", ""), ("dragon", "player_f", ""), ("overalls", "player_m", "hair_middle_part"), ("overalls", "player_f", "hair_middle_part") };
+            for (int i = 0; i < looks.Length; i++)
+            {
+                var (set, preset, hair) = looks[i];
+                var look = catalog.Preset(preset);
+                System.Array.Find(catalog.sets, x => x.id == set).ApplyTo(look);
+                if (hair != "") look.hair = hair;
+                var go = new GameObject(set + "_" + preset);
+                go.transform.position = new Vector3((i - 1.5f) * 1.1f, 0f, 0f);
+                var r = go.AddComponent<CampusRx.Characters.CharacterRig>();
+                r.Setup(catalog, mat, look, true);
+                r.Build();
+                rigs.Add(go.transform);
+            }
+            var camGo = new GameObject("_ShotCam");
+            try
+            {
+                var cam = camGo.AddComponent<Camera>();
+                cam.fieldOfView = 30f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 100f;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(1f, 0.965f, 0.918f);
+                cam.transform.SetPositionAndRotation(new Vector3(0f, 0.8f, 5.2f), Quaternion.LookRotation(new Vector3(0f, 0.6f, 0f) - new Vector3(0f, 0.8f, 5.2f)));
+                foreach (var (yaw, file) in new[] { (0f, "outfit_new_front.png"), (-70f, "outfit_new_side.png"), (180f, "outfit_new_back.png") })
+                {
+                    foreach (var t in rigs) t.rotation = Quaternion.Euler(0f, yaw, 0f);
+                    Render(cam, 1800, 900, file);
+                }
+            }
+            finally { Object.DestroyImmediate(camGo); }
         }
 
         /// <summary>Every wardrobe set on the male and female leads → Temp/EditorBridge/characters_sets.png.</summary>

@@ -13,6 +13,8 @@ shop.locked,完成任务「{0}」后才上架,"On sale after the quest “{0}”
 shop.locked_note,完成「{0}」解锁,"Unlocks after “{0}”"
 shop.note_bike,室外按 @bike@ 骑车，速度约是走路的两倍,"Press @bike@ outdoors to ride, about twice walking speed"
 shop.note_outfit,买下后衣柜里可以换上,Wear it from the wardrobe after buying
+shop.note_dragon_set,一整套：连体服、带角和眼睛的兜帽、爪爪鞋，衣柜「套装」里一键换上,"Full set: onesie, horned hood with eyes, paw shoes; one click in the wardrobe's Sets row"
+shop.note_overalls_set,一整套：白衬衫、灰色背带裤、篮球，送中分头,"Full set: white shirt, grey overalls and a basketball, centre-parted hair included"
 shop.owned_tag,已拥有,Owned
 shop.item.snack_coffee,速溶咖啡,Instant coffee
 shop.item.snack_bread,面包,Bread

@@ -36,6 +36,12 @@ namespace CampusRx.Player
         [Tooltip("Lowest / highest camera pitch, degrees.")]
         public Vector2 cameraPitchRange = new Vector2(-10f, 60f);
         [Range(20f, 90f)] public float cameraFieldOfView = 55f;
+        [Tooltip("Side view (petting a cat …): camera heading this many degrees off the player→subject line.")]
+        [Range(30f, 120f)] public float sideViewAngle = 75f;
+        [Tooltip("Side view pitch, degrees (lower = more from the side).")]
+        public float sideViewPitch = 18f;
+        [Tooltip("How fast the camera swings into the side view, degrees per second.")]
+        [Min(10f)] public float sideViewTurnSpeed = 220f;
 
         [Header("Interaction")]
         [Tooltip("How close an interactable must be, metres.")]

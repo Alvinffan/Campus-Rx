@@ -29,6 +29,18 @@ namespace CampusRx.Characters
             look.topTint = Color.clear;
         }
 
+        /// <summary>Every piece is a starter item or unlocked (bought).</summary>
+        public bool IsAvailable(OutfitCatalog catalog)
+        {
+            foreach (var id in new[] { top, bottom, shoes, hat, glasses, hand, back })
+            {
+                if (string.IsNullOrEmpty(id)) continue;
+                var item = catalog.Find(id);
+                if (item == null || !(item.starter || OutfitUnlocks.Has(id))) return false;
+            }
+            return true;
+        }
+
         public bool Matches(CharacterAppearance look) =>
             look.top == top && look.bottom == bottom && look.shoes == shoes && look.hat == hat && look.glasses == glasses && look.hand == hand && look.back == back;
     }
@@ -86,6 +98,16 @@ namespace CampusRx.Characters
             // 军训服 (camo): worn by the drill instructor and cadets; unlocked for the player after 军训 graduation.
             new OutfitItem("top_camo", OutfitSlot.Top, OutfitStyle.TopJacket, "#647A4C", "#4A5C38", starter: false, npc: false),
             new OutfitItem("bottom_camo", OutfitSlot.Bottom, OutfitStyle.BottomTrousers, "#566A42", starter: false, npc: false),
+            // 小黄龙连体睡衣 (original design: chubby yellow dragon onesie, cream belly, horned hood with eyes, tail) — shop set.
+            new OutfitItem("top_dragon_onesie", OutfitSlot.Top, OutfitStyle.TopOnesie, "#FFD84D", "#FFF3C4", starter: false, npc: false),
+            new OutfitItem("bottom_dragon", OutfitSlot.Bottom, OutfitStyle.BottomTrousers, "#FFD84D", starter: false, npc: false),
+            new OutfitItem("hat_dragon_hood", OutfitSlot.Hat, OutfitStyle.HatDragonHood, "#FFD84D", "#FFF3C4", starter: false, npc: false),
+            new OutfitItem("shoes_dragon", OutfitSlot.Shoes, OutfitStyle.ShoesSneakers, "#F5B83D", starter: false, npc: false),
+            // 背带裤套装: white shirt, grey overalls, basketball; centre-parted hair sold with it.
+            new OutfitItem("top_shirt_white", OutfitSlot.Top, OutfitStyle.TopShirtCollar, "#FFFFFF", "#EDEDED", starter: false, npc: false),
+            new OutfitItem("bottom_overalls_grey", OutfitSlot.Bottom, OutfitStyle.BottomOveralls, "#8C8F96", "#E8C15A", starter: false, npc: false),
+            new OutfitItem("hand_basketball", OutfitSlot.Hand, OutfitStyle.HandBasketball, "#F08A3A", "#4A2A1A", starter: false, npc: false),
+            new OutfitItem("hair_middle_part", OutfitSlot.Hair, OutfitStyle.HairMiddlePart, "#2E2A2A", starter: false, npc: false),
             new OutfitItem("hat_camo", OutfitSlot.Hat, OutfitStyle.HatCap, "#647A4C", "#55693F", starter: false, npc: false),
 
             // Wardrobe sets (character sheet page "主角衣柜 · 8 套换装")
@@ -210,6 +232,8 @@ namespace CampusRx.Characters
             new OutfitSet("stage_suit", "top_suit_navy", "bottom_trousers_suit", "shoes_black"),
             new OutfitSet("stage_gown", "top_gown_lilac", "bottom_skirt_navy", "shoes_flats_coral", hat: "hat_hair_flower"),
             new OutfitSet("graduation", "top_grad_gown", "bottom_trousers_black", "shoes_black", hat: "hat_mortarboard", hand: "hand_diploma"),
+            new OutfitSet("dragon", "top_dragon_onesie", "bottom_dragon", "shoes_dragon", hat: "hat_dragon_hood"),
+            new OutfitSet("overalls", "top_shirt_white", "bottom_overalls_grey", "shoes_white", hand: "hand_basketball"),
         };
 
         static CharacterPreset P(string id, FaceStyle face, string skin, float build, string hair, string top, string bottom, string shoes,

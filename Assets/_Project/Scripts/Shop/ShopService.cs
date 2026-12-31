@@ -120,7 +120,8 @@ namespace CampusRx.Shop
         void Own(ShopItem item)
         {
             owned.Add(item.id);
-            if (item.kind == ShopItemKind.Outfit && !string.IsNullOrEmpty(item.outfitId)) OutfitUnlocks.Add(item.outfitId);
+            if (item.kind == ShopItemKind.Outfit && !string.IsNullOrEmpty(item.outfitId))
+                foreach (var id in item.outfitId.Split(',')) OutfitUnlocks.Add(id.Trim()); // a whole set can be one purchase
         }
 
         void OnSaving(SaveData data)

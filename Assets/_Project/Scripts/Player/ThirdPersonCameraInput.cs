@@ -21,6 +21,9 @@ namespace CampusRx.Player
         CinemachineOrbitalFollow orbital;
         CinemachineCamera cinemachineCamera;
         InputAction lookAction;
+        // Side view (GameSession.RequestSideView): swing the orbit to this heading / pitch, cancelled by looking around.
+        float? sideYaw;
+        float sidePitch;
 
         void Awake()
         {
@@ -39,9 +42,36 @@ namespace CampusRx.Player
         {
             inputActions?.FindActionMap("Player")?.Enable();
             LockCursor(true);
+            if (session != null) session.SideViewRequested += OnSideView;
         }
 
-        void OnDisable() => LockCursor(false);
+        void OnDisable()
+        {
+            LockCursor(false);
+            if (session != null) session.SideViewRequested -= OnSideView;
+        }
+
+        void OnSideView(Vector3 subject)
+        {
+            if (orbital == null || session == null || session.Player == null || settings == null) return;
+            Vector3 d = subject - session.Player.position; d.y = 0f;
+            if (d.sqrMagnitude < 0.0001f) return;
+            float along = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            float current = orbital.HorizontalAxis.Value;
+            // Look across the player→subject line from whichever side is closer to the current view.
+            float a = Mathf.DeltaAngle(0f, along + settings.sideViewAngle), b = Mathf.DeltaAngle(0f, along - settings.sideViewAngle);
+            // Prefer the side with a clear line from the player to where the camera will sit (a tree there would pull the camera in).
+            float Clear(float yaw)
+            {
+                var back = -(Quaternion.Euler(0f, yaw, 0f) * Vector3.forward);
+                var from = session.Player.position + Vector3.up * 1f;
+                return Physics.SphereCast(from, 0.25f, back, out var hit, orbital.Radius, ~0, QueryTriggerInteraction.Ignore) ? hit.distance : orbital.Radius;
+            }
+            float ca = Clear(a), cb = Clear(b);
+            if (Mathf.Abs(ca - cb) > 0.3f) sideYaw = ca > cb ? a : b;
+            else sideYaw = Mathf.Abs(Mathf.DeltaAngle(current, a)) <= Mathf.Abs(Mathf.DeltaAngle(current, b)) ? a : b;
+            sidePitch = Mathf.Clamp(settings.sideViewPitch, settings.cameraPitchRange.x, settings.cameraPitchRange.y);
+        }
 
         /// <summary>Copies distance / pitch limits / FOV from the settings asset onto the camera.</summary>
         public void ApplySettings()
@@ -58,10 +88,22 @@ namespace CampusRx.Player
         void Update()
         {
             HandleCursor();
-            if (lookAction == null || Cursor.lockState != CursorLockMode.Locked || (session != null && session.UiOpen))
+            bool canLook = lookAction != null && Cursor.lockState == CursorLockMode.Locked && (session == null || !session.UiOpen);
+            Vector2 look = canLook ? lookAction.ReadValue<Vector2>() : Vector2.zero;
+            if (sideYaw is float target && orbital != null && settings != null)
+            {
+                if (look.sqrMagnitude > 0.01f) sideYaw = null; // the player takes the camera back
+                else
+                {
+                    float step = settings.sideViewTurnSpeed * Time.deltaTime;
+                    orbital.HorizontalAxis.Value = Mathf.MoveTowardsAngle(orbital.HorizontalAxis.Value, target, step);
+                    orbital.VerticalAxis.Value = Mathf.MoveTowards(orbital.VerticalAxis.Value, sidePitch, step * 0.4f);
+                    if (Mathf.Abs(Mathf.DeltaAngle(orbital.HorizontalAxis.Value, target)) < 0.5f) sideYaw = null;
+                    return;
+                }
+            }
+            if (!canLook)
                 return;
-
-            Vector2 look = lookAction.ReadValue<Vector2>();
             bool fromMouse = lookAction.activeControl?.device is Pointer;
             Vector2 delta = fromMouse
                 ? look * (settings.mouseSensitivity * GameSettings.MouseSensitivity)

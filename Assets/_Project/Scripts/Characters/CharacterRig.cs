@@ -196,7 +196,7 @@ namespace CampusRx.Characters
 
         void BuildLegs(Color skin, Color bottomC, OutfitStyle bottomStyle, OutfitItem shoes)
         {
-            bool bare = bottomStyle != OutfitStyle.BottomTrousers;
+            bool bare = bottomStyle != OutfitStyle.BottomTrousers && bottomStyle != OutfitStyle.BottomOveralls;
             Color legC = bare ? skin : bottomC;
             var shoeStyle = shoes != null ? shoes.style : OutfitStyle.ShoesSneakers;
             Color shoeC = shoes != null ? shoes.color : Color.white;
@@ -351,6 +351,23 @@ namespace CampusRx.Characters
                     b.RoundedBox(p, R(10, 16, 1.5f), 2 * s, accent, 1f, Quaternion.LookRotation(n, Vector3.up) * Quaternion.Euler(0, 0, -6));
                     break;
                 }
+                case OutfitStyle.TopOnesie:
+                {
+                    // Cream belly patch, little back spikes and a tail.
+                    var belly = OnTorso(80, 152, out var bn, -6 * s);
+                    b.Ellipsoid(belly, R(26, 26, 8), accent, 1f, Quaternion.LookRotation(bn, Vector3.up)); // sunk in: a soft bulge, not a plate
+                    var spikeC = Color.Lerp(topC, OutfitItem.Hex("#FF9F43"), 0.55f);
+                    foreach (var y in new[] { 128f, 142f, 156f })
+                    {
+                        var front = OnTorso(80, y, out _, 0f);
+                        var back = new Vector3(front.x, front.y, -front.z);
+                        b.Frustum(back - new Vector3(0f, 0f, 0.002f), 6 * s, 0.6f * s, 11 * s, spikeC, 1f, Quaternion.FromToRotation(Vector3.up, Vector3.back), 8);
+                    }
+                    var tailBase = P(80, 168, -rBottom * TorsoDepth + 3 * s);
+                    b.Frustum(tailBase, 11 * s, 2.5f * s, 30 * s, topC, 1f, Quaternion.FromToRotation(Vector3.up, new Vector3(0f, -0.45f, -1f).normalized), 12);
+                    b.Frustum(tailBase + new Vector3(0f, -0.45f, -1f).normalized * 18 * s, 2.5f * s, 0.4f * s, 6 * s, spikeC, 1f, Quaternion.FromToRotation(Vector3.up, new Vector3(0f, 0.6f, -0.4f).normalized), 8);
+                    break;
+                }
                 case OutfitStyle.TopDress:
                 {
                     b.Frustum(P(80, 178), 34 * s, rBottom, 30 * s, topC, 1f, null, 18, sq);
@@ -373,6 +390,27 @@ namespace CampusRx.Characters
                 case OutfitStyle.BottomLongSkirt:
                     b.Frustum(P(80, 184), 30 * s, rBottom + 0.004f, 30 * s, bottomC, 1f, null, 18, sq);
                     break;
+                case OutfitStyle.BottomOveralls:
+                {
+                    // 背带裤: waist, bib, two straps over the shoulders, gold buttons.
+                    float rMid = Mathf.Lerp(torsoDomeR.x, rBottom, 0.5f);
+                    b.Frustum(P(80, 172), rBottom + 0.005f, rMid + 0.005f, 16 * s, bottomC, 1f, null, 18, sq);
+                    var bib = OnTorso(80, 149, out var bn, 0.006f);
+                    b.RoundedBox(bib, R(30, 26, 2.5f), 3 * s, bottomC, 1f, Quaternion.LookRotation(bn, Vector3.up));
+                    var strapC = Color.Lerp(bottomC, Color.black, 0.12f);
+                    var buttonC = OutfitItem.Hex("#E8C15A");
+                    foreach (var x in new[] { 70f, 90f })
+                    {
+                        var path = new List<Vector3>();
+                        foreach (var y in new[] { 137f, 129f, 123f }) path.Add(OnTorso(x, y, out _, 0.007f));
+                        var top0 = OnTorso(x, 121f, out _, 0f);
+                        path.Add(new Vector3(top0.x, top0.y + 2.5f * s, 0f));
+                        foreach (var y in new[] { 123f, 131f, 146f }) { var f = OnTorso(x, y, out _, 0.007f); path.Add(new Vector3(f.x, f.y, -f.z)); }
+                        for (int i = 1; i < path.Count; i++) b.Stick(path[i - 1], path[i], 1.8f * s, strapC);
+                        b.Sphere(OnTorso(x, 137f, out _, 0.01f), 2.4f * s, buttonC);
+                    }
+                    break;
+                }
             }
         }
 
@@ -495,8 +533,11 @@ namespace CampusRx.Characters
         {
             var b = B(G.Head);
             Color c = hair.color;
+            if (hat != null && hat.style == OutfitStyle.HatDragonHood) return; // the hood hides all hair (long hair would poke out)
             bool covered = hat != null && (hat.style == OutfitStyle.HatHelmet || hat.style == OutfitStyle.HatCap || hat.style == OutfitStyle.HatCapBack);
-            if (!covered) b.Ellipsoid(L(G.Head, hairC), hairR, c, 1f, null, 32);
+            if (hair.style == OutfitStyle.HairMiddlePart && !covered)
+                b.Ellipsoid(L(G.Head, hairC + R(0, 3, -9)), hairR, c, 1f, null, 32); // set back: the parting shows the forehead
+            else if (!covered) b.Ellipsoid(L(G.Head, hairC), hairR, c, 1f, null, 32);
             else b.Ellipsoid(L(G.Head, hairC + R(0, -8, 0)), Vector3.Scale(hairR, new Vector3(1f, 0.95f, 1f)), c, 1f, null, 32);
 
             switch (hair.style)
@@ -505,6 +546,15 @@ namespace CampusRx.Characters
                     if (covered) break;
                     // Side-swept fringe tuft.
                     b.Ellipsoid(L(G.Head, OnEllipsoid(hairC, hairR, 68, 54, out _, -0.012f)), R(24, 10, 12), c, 1f, Quaternion.Euler(-10, 0, 14), 16);
+                    break;
+                case OutfitStyle.HairMiddlePart:
+                    if (covered) break;
+                    // 中分: two fringe curtains swept out from a centre parting, longer at the sides.
+                    // Two curtains falling from the crown to the temples leave a Λ of forehead in the middle.
+                    foreach (var (x, tilt) in new[] { (63f, 32f), (97f, -32f) })
+                        b.Ellipsoid(L(G.Head, OnEllipsoid(hairC, hairR, x, 56, out _, -0.03f)), R(25, 9, 9), c, 1f, Quaternion.Euler(-20, 0, tilt), 16);
+                    foreach (var side in new[] { -1f, 1f })
+                        b.Ellipsoid(L(G.Head, headC + R(side * 45, -6, -4)), R(10, 20, 22), c);
                     break;
                 case OutfitStyle.HairLong:
                     b.Ellipsoid(L(G.Head, headC + R(0, -26, -16)), R(54, 54, 34), c, 1f, null, 18);
@@ -576,6 +626,37 @@ namespace CampusRx.Characters
                     float k = Mathf.Sqrt(Mathf.Max(0.05f, 1f - dy * dy));
                     b.Frustum(L(G.Head, P(80, y + 5, hairC.z)), hairR.x * k + 0.006f, hairR.x * k + 0.004f, 10 * s, hat.color, 1f, null, 24,
                         new Vector2(1f, hairR.z / hairR.x));
+                    break;
+                }
+                case OutfitStyle.HatDragonHood:
+                {
+                    // 小黄龙兜帽: hood round the face, two cartoon eyes on top, cream horns, a row of little spikes.
+                    var hoodC = headC + R(0, 6, -3);
+                    var hoodR = Vector3.Scale(headR, new Vector3(1.14f, 1.12f, 1.18f));
+                    b.Dome(L(G.Head, hoodC), hoodR, hat.color, 0.5f, null, 28);
+                    b.Ellipsoid(L(G.Head, headC + R(0, -10, -22)), R(57, 47, 36), hat.color, 1f, null, 22);
+                    foreach (var side in new[] { -1f, 1f })
+                        b.Ellipsoid(L(G.Head, headC + R(side * 50, -10, -12)), R(9, 24, 24), hat.color);
+                    var ink = OutfitItem.Hex("#2E2A2A");
+                    foreach (var x in new[] { 63f, 97f })
+                    {
+                        var eye = OnEllipsoid(hoodC, hoodR, x, 34, out var n, 0.002f);
+                        b.Sphere(L(G.Head, eye), 9 * s, Color.white, 1f, 12);
+                        b.Sphere(L(G.Head, eye + n * 6 * s + Vector3.down * 1.5f * s), 4.5f * s, ink, 0f, 10);
+                    }
+                    foreach (var x in new[] { 52f, 108f })
+                    {
+                        var horn = OnEllipsoid(hoodC, hoodR, x, 30, out var n, -0.004f);
+                        b.Frustum(L(G.Head, horn), 6 * s, 1.6f * s, 16 * s, hat.accent, 1f, Quaternion.FromToRotation(Vector3.up, (n + Vector3.up * 1.5f).normalized), 10);
+                    }
+                    var spikeC = Color.Lerp(hat.color, OutfitItem.Hex("#FF9F43"), 0.55f);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var dir = Quaternion.Euler(-25f - i * 30f, 0f, 0f) * Vector3.up; // over the top towards the back
+                        var p = hoodC + Vector3.Scale(dir, hoodR) * 0.98f;
+                        if (i > 0) p = headC + R(0, -10, -22) + Vector3.Scale(dir, R(57, 47, 36)) * 0.98f;
+                        b.Frustum(L(G.Head, p), 5 * s, 0.6f * s, 9 * s, spikeC, 1f, Quaternion.FromToRotation(Vector3.up, dir), 8);
+                    }
                     break;
                 }
                 case OutfitStyle.HatNightcap:
@@ -794,6 +875,14 @@ namespace CampusRx.Characters
                     b.RoundedBox(H(0, 4, 14), R(24, 16, 12), 3 * s, item.color, 1f, up);
                     b.Frustum(H(0, 4, 22), 6 * s, 5 * s, 8 * s, item.accent, 1f, up * Quaternion.Euler(90, 0, 0), 12);
                     break;
+                case OutfitStyle.HandBasketball:
+                {
+                    var c = H(0, 4, 18);
+                    b.Sphere(c, 14 * s, item.color, 1f, 18);
+                    foreach (var rot in new[] { Quaternion.identity, Quaternion.Euler(90, 0, 0), Quaternion.Euler(0, 0, 90) })
+                        b.Torus(c, 14.2f * s, 0.7f * s, item.accent, 0f, up * rot, 0, 360, 24, 4);
+                    break;
+                }
                 case OutfitStyle.HandMilkTea:
                     b.Frustum(H(0, -4, 12), 6 * s, 9 * s, 30 * s, item.color, 1f, up, 12);
                     b.Frustum(H(0, 26, 12), 10 * s, 10 * s, 3 * s, Color.white, 1f, up, 12);

@@ -184,6 +184,24 @@ MonoBehaviour:
     mood: 0
     outfitId: 
     unlockQuest: 
+  - id: outfit_dragon_set
+    nameKey: outfit.set.dragon
+    noteKey: shop.note_dragon_set
+    kind: 1
+    price: 168
+    energy: 0
+    mood: 0
+    outfitId: top_dragon_onesie,bottom_dragon,hat_dragon_hood,shoes_dragon
+    unlockQuest: 
+  - id: outfit_overalls_set
+    nameKey: outfit.set.overalls
+    noteKey: shop.note_overalls_set
+    kind: 1
+    price: 128
+    energy: 0
+    mood: 0
+    outfitId: top_shirt_white,bottom_overalls_grey,hand_basketball,hair_middle_part
+    unlockQuest: 
   open:
     hour: 7
     minute: 0

@@ -156,8 +156,9 @@ namespace CampusRx.Characters
             var catalog = playerRig.Catalog;
             if (row == SetRow)
             {
-                var sets = catalog.sets;
-                if (sets == null || sets.Length == 0) return;
+                // Only sets whose pieces you have (starter items or bought in the shop).
+                var sets = Array.FindAll(catalog.sets ?? new OutfitSet[0], x => x.IsAvailable(catalog));
+                if (sets.Length == 0) return;
                 int i = Array.FindIndex(sets, x => x.Matches(working));
                 int next = i < 0 ? (dir > 0 ? 0 : sets.Length - 1) : (i + dir + sets.Length) % sets.Length;
                 sets[next].ApplyTo(working);

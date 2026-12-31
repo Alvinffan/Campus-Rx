@@ -1615,6 +1615,7 @@ namespace CampusRx.Editor.Automation
                 case "inspect": return RunInspection();
                 case "kittens": return RunKittens();
                 case "catwalk": return RunCatWalk();
+                case "outfits": return RunOutfits();
                 case "tasting": return RunTasting();
                 case "parcel": return RunParcel();
                 case "confession": return RunConfession();
@@ -2350,13 +2351,27 @@ namespace CampusRx.Editor.Automation
                 Check(interactor.Current == a, $"catwalk: E prompt on the cat ({(interactor.Current != null ? interactor.Current.name : "none")})");
                 session.ModifyStats(mood: 50f - session.Stats.mood);
                 float m0 = session.Stats.mood;
+                void LogToast(string t) => Debug.Log($"[Smoke] catwalk toast: {t}");
+                session.ToastRequested += LogToast;
                 for (int tries = 0; tries < 2 && session.Stats.mood <= m0; tries++)
                 {
                     if (interactor.Current != a) yield return Approach(a, false, 1.1f, 8f);
+                    Debug.Log($"[Smoke] catwalk try {tries}: prompt {(interactor.Current != null ? interactor.Current.name : "none")}, fleeing {a.IsFleeing}, dist {Dist(a):0.0}, locked {session.InputLocked}, ui {session.UiOpen}");
                     yield return PressKey(UnityEngine.InputSystem.Key.E);
                     yield return 0.5f;
                 }
+                session.ToastRequested -= LogToast;
                 Check(session.Stats.mood > m0, $"catwalk: petting by walking up works within 2 tries (mood {m0:0} -> {session.Stats.mood:0})");
+                yield return 1.5f;
+                // The camera swings round so the player doesn't hide the cat.
+                var camT = Camera.main != null ? Camera.main.transform : null;
+                if (camT != null)
+                {
+                    var line = a.transform.position - player.transform.position; line.y = 0f;
+                    var fwd = camT.forward; fwd.y = 0f;
+                    float dot = Mathf.Abs(Vector3.Dot(fwd.normalized, line.normalized));
+                    Check(dot < 0.6f, $"catwalk: camera looks at the pair from the side (|cos| {dot:0.00})");
+                }
                 yield return Screenshot("catwalk_pet");
             }
 
@@ -2385,6 +2400,50 @@ namespace CampusRx.Editor.Automation
                     yield return 0.5f;
                 }
                 Check(session.Stats.mood > m1, $"catwalk: the chased cat can be petted (mood {m1:0} -> {session.Stats.mood:0})");
+            }
+        }
+
+        /// <summary>Shop sets: buy 小黄龙 / 背带裤, the wardrobe's set row then dresses them (and the centre parting is in the hair row).</summary>
+        IEnumerator RunOutfits()
+        {
+            var shop = Object.FindAnyObjectByType<CampusRx.Shop.ShopService>();
+            var wardrobe = Object.FindAnyObjectByType<CampusRx.Characters.Wardrobe>();
+            var view = Object.FindAnyObjectByType<CampusRx.Characters.WardrobeView>();
+            var rig = GameObject.FindWithTag("Player")?.GetComponent<CampusRx.Characters.CharacterRig>();
+            Check(shop != null && wardrobe != null && view != null && rig != null, "outfits: shop, wardrobe and player rig present");
+            if (shop == null || wardrobe == null || view == null || rig == null) yield break;
+            shop.DebugReset();
+            session.Clock.SetTime(new GameTime(session.Clock.Now.Day, 12 * 60));
+            session.ModifyStats(money: 500);
+            var catalog = rig.Catalog;
+            var dragonSet = System.Array.Find(catalog.sets, x => x.id == "dragon");
+            var overallsSet = System.Array.Find(catalog.sets, x => x.id == "overalls");
+            Check(dragonSet != null && overallsSet != null && !dragonSet.IsAvailable(catalog) && !overallsSet.IsAvailable(catalog), "outfits: both sets exist and are locked before buying");
+            foreach (var (itemId, set, pieces) in new[] {
+                ("outfit_dragon_set", "dragon", new[] { "top_dragon_onesie", "bottom_dragon", "hat_dragon_hood", "shoes_dragon" }),
+                ("outfit_overalls_set", "overalls", new[] { "top_shirt_white", "bottom_overalls_grey", "hand_basketball", "hair_middle_part" }) })
+            {
+                var item = shop.Config.items.FirstOrDefault(i => i.id == itemId);
+                Check(item != null && shop.Buy(item) == CampusRx.Shop.ShopService.BuyResult.Bought, $"outfits: {itemId} bought");
+                Check(pieces.All(CampusRx.Characters.OutfitUnlocks.Has), $"outfits: {itemId} unlocks all {pieces.Length} pieces");
+                var wp = wardrobe.Position;
+                session.TeleportPlayer(new Vector3(wp.x, wp.y + 0.05f, wp.z), 0f);
+                yield return 0.3f;
+                wardrobe.Interact(session);
+                view.SelectRow(0);
+                var want = System.Array.Find(catalog.sets, x => x.id == set);
+                for (int k = 0; k < 20 && !want.Matches(rig.Appearance); k++) view.Step(1);
+                Check(want.Matches(rig.Appearance), $"outfits: the set row dresses the {set} set (top {rig.Appearance.top})");
+                if (set == "overalls")
+                {
+                    view.SelectRow(1);
+                    for (int k = 0; k < 30 && rig.Appearance.hair != "hair_middle_part"; k++) view.Step(1);
+                    Check(rig.Appearance.hair == "hair_middle_part", $"outfits: centre parting in the hair row ({rig.Appearance.hair})");
+                }
+                yield return 0.4f;
+                yield return Screenshot("outfit_" + set);
+                view.Close(false);
+                yield return 0.2f;
             }
         }
 

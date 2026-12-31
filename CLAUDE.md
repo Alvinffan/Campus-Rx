@@ -276,3 +276,8 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
   72. 按你说的（12-31 下午）：
      - 小猫箱子整体放大 1.6 倍（纸箱约 1.3 × 1 m，小猫大约是大猫的 2/3），从路边就能看清（`CampusKittensSetup.PropScale`）。
      - 校园猫「一追就跑、没法撸」修了：以前冲刺靠近就会吓跑，猫跑得比你冲刺还快，停下后你再冲过去又跑，永远追不上；怕生的猫每次摸都有一半概率跑掉。现在：只有正对着猫冲过去才会吓到它，它只跑 6 m，然后坐下来安静 30 秒（这段时间怎么跑过去都不再跑）；怕生的猫每天最多跑一次，第二次一定能摸；走路靠近时闲逛的猫会停下来坐着看你。数值在 `Data/Wildlife/WildlifeConfig.asset`（catCalmSeconds / catCuriousRadius / catFleeDistance）。新的自动测试段 `playtest 600 catwalk` 像玩家一样走过去 / 冲过去追着摸猫（以前的测试是直接传送到猫旁边，所以没发现这个问题），全部通过。
+  73. 摸猫时镜头自动转到侧面（`GameSession.RequestSideView` → `ThirdPersonCameraInput`，优先转到没有树 / 墙挡住的那一侧，动一下鼠标就还给你；角度 / 俯角 / 速度在 `Data/Player/PlayerConfig.asset` 的 sideView*）。
+  74. 两套新衣服（超市买，一次买一整套，衣柜「套装」那一行一键换上；没买的套装不会出现在套装行里）：
+     - 「小黄龙连体睡衣」¥168：黄色连体服 + 奶油色肚皮、背上一排小刺和尾巴、带两只大眼睛和小角的兜帽、爪爪鞋。按你朋友说的「奶龙」的感觉做的，但是原创造型（奶龙是有版权的形象，上 Steam 不能直接照搬）。
+     - 「背带裤套装」¥128：白衬衫 + 灰色背带裤（金色扣子）+ 篮球，送一个中分头（衣柜「头发」行）。名字里不提真人，懂的人自然懂。
+     - 代码：`CharacterRig` 新形状 TopOnesie / BottomOveralls / HatDragonHood / HairMiddlePart / HandBasketball，衣服在 `OutfitCatalog.cs`，商品在 `ShopBuilder.SeedItems`（`ShopItem.outfitId` 可以写多个 id，用逗号隔开 = 一次解锁一整套）。预览截图 `call CampusRx.Editor.Automation.SceneShots.NewOutfits`（会新开一个空场景，之后要重新打开 Campus.unity），playtest 段 `outfits`。

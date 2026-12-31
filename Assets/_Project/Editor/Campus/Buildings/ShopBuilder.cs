@@ -402,6 +402,11 @@ namespace CampusRx.Editor.Campus
                 Outfit("outfit_apron", 40, "top_apron_pink", "milktea"),
                 Outfit("outfit_flask", 20, "hand_flask", "senior"),
                 Outfit("outfit_curly", 98, "hair_curly_dark", "birthday"),
+                // Whole sets in one purchase (comma-separated outfit ids); the wardrobe's 套装 row then offers them.
+                new ShopItem { id = "outfit_dragon_set", nameKey = "outfit.set.dragon", noteKey = "shop.note_dragon_set", kind = ShopItemKind.Outfit, price = 168,
+                    outfitId = "top_dragon_onesie,bottom_dragon,hat_dragon_hood,shoes_dragon" },
+                new ShopItem { id = "outfit_overalls_set", nameKey = "outfit.set.overalls", noteKey = "shop.note_overalls_set", kind = ShopItemKind.Outfit, price = 128,
+                    outfitId = "top_shirt_white,bottom_overalls_grey,hand_basketball,hair_middle_part" },
             };
             var list = new List<ShopItem>(config.items ?? new ShopItem[0]);
             foreach (var d in defaults)

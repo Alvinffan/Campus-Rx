@@ -195,6 +195,7 @@ namespace CampusRx.Wildlife
             Vector3 look = s.Player.position - transform.position; look.y = 0f;
             if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(look);
             Enter(State.Purr);
+            s.RequestSideView(transform.position); // swing the camera so the player doesn't hide the cat
             WildlifeSounds.Raise(AnimalCall.CatMeow, transform.position);
             if (day == pettedDay)
             {

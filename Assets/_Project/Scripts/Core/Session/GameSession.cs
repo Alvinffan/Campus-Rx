@@ -123,6 +123,10 @@ namespace CampusRx.Core
         /// <summary>Show a localized HUD message: <c>Toast("toast.saved")</c>.</summary>
         public void Toast(string key, params object[] args) => ToastRequested?.Invoke(Loc.Get(key, args));
 
+        /// <summary>Asks the follow camera to swing round and show the player and <c>subject</c> side by side (e.g. petting a cat).</summary>
+        public event Action<Vector3> SideViewRequested;
+        public void RequestSideView(Vector3 subject) => SideViewRequested?.Invoke(subject);
+
         /// <summary>Place id the phone map highlights over the next class (e.g. a delivery target); null = none.</summary>
         public string NavigationTargetId { get; set; }
 

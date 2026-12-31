@@ -29,7 +29,7 @@ namespace CampusRx.Shop
         [Min(0)] public int price;
         public float energy;
         public float mood;
-        [Tooltip("Outfit item id for Outfit goods.")]
+        [Tooltip("Outfit item id for Outfit goods; several ids separated by commas = a whole set in one purchase.")]
         public string outfitId;
         [Tooltip("Quest that must be completed before this is on sale; empty = always on sale.")]
         public string unlockQuest;
