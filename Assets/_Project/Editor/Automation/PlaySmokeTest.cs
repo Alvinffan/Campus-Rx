@@ -1611,6 +1611,8 @@ namespace CampusRx.Editor.Automation
                 case "nighttalk": return RunNightTalk();
                 case "courserush": return RunCourseRush();
                 case "fitness": return RunFitness();
+                case "outage": return RunOutage();
+                case "tasting": return RunTasting();
                 case "parcel": return RunParcel();
                 case "confession": return RunConfession();
                 case "snow": return RunSnow();
@@ -2213,6 +2215,70 @@ namespace CampusRx.Editor.Automation
             yield return 1.2f;
             Check(!rush.IsRunning, "course rush: only once per semester");
             exam.DebugSetSemester(sem0);
+        }
+
+        IEnumerator RunTasting()
+        {
+            var o = Object.FindAnyObjectByType<CampusRx.Events.CanteenTasting>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var canteen = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "canteen_2");
+            Check(o != null && phone != null && canteen != null && o.View != null, "tasting: service, phone, canteen 2 and card view present");
+            if (o == null || phone == null || canteen == null || o.View == null) yield break;
+            o.DebugReset();
+            o.DebugSuspended = false;
+            int day = o.NextTastingDay(session.Clock.Now.Day + 1);
+            session.TeleportPlayer(canteen.Entrance + (canteen.Entrance - canteen.Inside).normalized * 12f + Vector3.up * 0.05f, 0f);
+            session.Clock.SetTime(new GameTime(day, 10 * 60 + 35));
+            yield return 1.5f;
+            Check(!o.IsRunning && phone.Thread(CampusRx.Phone.PhoneThreads.Class).Any(m => m.textKey == "tasting.rumour"), "tasting: 10:30 rumour in the class chat; no card before lunch");
+            session.Clock.SetTime(new GameTime(day, 11 * 60 + 40));
+            yield return 1.2f;
+            Check(!o.IsRunning, "tasting: no card while outside the canteen");
+            session.TeleportPlayer(canteen.Inside + Vector3.up * 0.05f, 0f);
+            for (float t = 0f; t < 3f && !o.IsRunning; t += 0.2f) yield return 0.2f;
+            Check(o.IsRunning && o.View.OptionCount == 3, "tasting: walking into canteen 2 at lunch opens the one card with 3 options");
+            yield return Screenshot("tasting");
+            o.View.DebugChoose(0);
+            yield return 0.4f;
+            Check(!string.IsNullOrEmpty(o.LastResultKey), $"tasting: instant result ({o.LastResultKey})");
+            yield return Screenshot("tasting_result");
+            o.View.DebugContinue();
+            yield return 0.4f;
+            Check(!o.IsRunning && !o.View.IsShowing, "tasting: the card closes");
+            yield return 1.2f;
+            Check(!o.IsRunning, "tasting: only once that day");
+        }
+
+        IEnumerator RunOutage()
+        {
+            var o = Object.FindAnyObjectByType<CampusRx.Events.DormOutage>();
+            var phone = Object.FindAnyObjectByType<CampusRx.Phone.PhoneService>();
+            var dorm = session.Campus.Places.FirstOrDefault(p => p.PlaceId == "dorm_a");
+            Check(o != null && phone != null && dorm != null && o.View != null, "outage: service, phone, dorm and card view present");
+            if (o == null || phone == null || dorm == null || o.View == null) yield break;
+            o.DebugReset();
+            o.DebugSuspended = false;
+            int day = o.NextOutageDay(session.Clock.Now.Day + 1);
+            session.TeleportPlayer(dorm.Entrance + (dorm.Entrance - dorm.Inside).normalized * 12f + Vector3.up * 0.05f, 0f);
+            session.Clock.SetTime(new GameTime(day, 21 * 60 + 5));
+            yield return 1.5f;
+            Check(!o.IsRunning && phone.Thread(CampusRx.Phone.PhoneThreads.Dorm).Any(m => m.textKey == "outage.chat"), "outage: 21:00 the dorm chat says the Wi-Fi is down; no card while outside");
+            session.TeleportPlayer(dorm.Inside + Vector3.up * 0.05f, 0f);
+            for (float t = 0f; t < 3f && !o.IsRunning; t += 0.2f) yield return 0.2f;
+            Check(o.IsRunning && o.View.OptionCount == 4, "outage: walking into the dorm opens the one card with 4 options");
+            yield return Screenshot("outage");
+            o.View.DebugChoose(1);
+            yield return 0.4f;
+            Check(!string.IsNullOrEmpty(o.LastResultKey), $"outage: instant result ({o.LastResultKey})");
+            yield return Screenshot("outage_result");
+            o.View.DebugContinue();
+            yield return 0.4f;
+            Check(!o.IsRunning && !o.View.IsShowing, "outage: the card closes");
+            yield return 1.2f;
+            Check(!o.IsRunning, "outage: only once that night");
+            session.Clock.SetTime(new GameTime(day + 1, 21 * 60 + 10));
+            yield return 1.2f;
+            Check(!o.IsRunning, "outage: not on the next night");
         }
 
         IEnumerator RunFitness()
@@ -3113,6 +3179,8 @@ namespace CampusRx.Editor.Automation
             { var nt = Object.FindAnyObjectByType<CampusRx.Events.DormNightTalk>(); if (nt != null) nt.DebugSuspended = true; }
             { var cr = Object.FindAnyObjectByType<CampusRx.Events.CourseRush>(); if (cr != null) cr.DebugSuspended = true; }
             { var ft = Object.FindAnyObjectByType<CampusRx.Events.FitnessTest>(); if (ft != null) ft.DebugSuspended = true; }
+            { var dn = Object.FindAnyObjectByType<CampusRx.Events.DormOutage>(); if (dn != null) dn.DebugSuspended = true; }
+            { var tc = Object.FindAnyObjectByType<CampusRx.Events.CanteenTasting>(); if (tc != null) tc.DebugSuspended = true; }
             { var qs = Object.FindAnyObjectByType<CampusRx.Quests.QuestService>(); if (qs != null) qs.DebugNoPacing = true; }
 
             // --- New game: 选择角色 (boy / girl). Play the girls' room checks, then go on as a boy. ---

@@ -453,3 +453,19 @@ MonoBehaviour:
     rewardMoney: 0
     rewardMood: 4
     secret: 0
+  - id: outage_hero
+    titleKey: achievement.outage_hero
+    descriptionKey: achievement.outage_hero.desc
+    eventId: outage.good
+    count: 3
+    rewardMoney: 0
+    rewardMood: 4
+    secret: 0
+  - id: tasting_brave
+    titleKey: achievement.tasting_brave
+    descriptionKey: achievement.tasting_brave.desc
+    eventId: tasting.good
+    count: 3
+    rewardMoney: 0
+    rewardMood: 4
+    secret: 0

@@ -342,6 +342,7 @@ namespace CampusRx.Editor.Campus
             DormConfessionSetup.Build(env, systems); // 楼下表白: after the banners and street props
             SnowDaySetup.Build(env, systems);
             CourseRushSetup.Build(systems); // 抢课
+            DormOutageSetup.Build(systems); // 宿舍断网
             FitnessTestSetup.Build(systems); // 体测 // 初雪: after DormConfessionSetup (keeps clear of it), WeatherSetup, HomeBreakSetup
             SunRunSetup.Build(systems); // 阳光长跑
             CampusBannerSetup.Build(env, systems); // 红色横幅
@@ -1333,10 +1334,17 @@ namespace CampusRx.Editor.Campus
             // Spatial hash of accepted trees for spacing.
             var cells = new Dictionary<Vector2Int, List<Vector2>>();
             Vector2Int Cell(Vector2 p) => new Vector2Int(Mathf.FloorToInt(p.x / 4f), Mathf.FloorToInt(p.y / 4f));
+            // Canteen porticos / galleries stick out past the spec box in front (第二食堂's is 7.6 m deep): no trees under them.
+            var porticos = specs.Where(sp => sp.kind == BuildingKind.Canteen).Select(sp =>
+            {
+                float hx = sp.size.x * 0.5f + 0.5f, z0 = sp.size.y * 0.5f, z1 = z0 + 8.5f;
+                return new List<Vector2> { SpecPoint(sp, -hx, z0), SpecPoint(sp, hx, z0), SpecPoint(sp, hx, z1), SpecPoint(sp, -hx, z1) };
+            }).ToList();
             var accepted = new List<Vector2>();
             foreach (var p in candidates)
             {
                 if (accepted.Count >= config.maxTrees) break;
+                if (porticos.Any(f => PolygonUtil.Contains(f, p) || PolygonUtil.DistanceToOutline(f, p) < 1.5f)) continue;
                 if (!PolygonUtil.Contains(boundary, p) || PolygonUtil.DistanceToOutline(boundary, p) < 2f) continue;
                 if (water.Any(w => PolygonUtil.Contains(w.pts, p) || PolygonUtil.DistanceToOutline(w.pts, p) < 1.5f)) continue;
                 if (footprints.Any(f => PolygonUtil.Contains(f, p) || PolygonUtil.DistanceToOutline(f, p) < config.treeClearance)) continue;

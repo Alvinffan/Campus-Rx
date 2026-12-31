@@ -1,0 +1,24 @@
+key,zh-Hans,en
+# 食堂新菜试吃 (CanteenTasting): one card some lunchtimes in 二食堂. {0}–{2} = roommates, {3} = the dish.
+tasting.glyph,尝,Try
+tasting.header,第二食堂 · 三号窗口,Canteen No. 2 · Window 3
+tasting.title,今日新菜：{3},Today's New Dish: {3}
+tasting.text,"窗口前立着一块手写的牌子：「新菜试吃，免费！欢迎提意见」。\n盘子里是{3}。打饭阿姨满怀期待地看着你。\n身后排队的同学都在等你先动筷子。","A handwritten sign by the window: ""New dish — free taste! Feedback welcome.""\nOn the plate: {3}. The auntie behind the counter watches you hopefully.\nThe queue behind you is waiting for someone to go first."
+tasting.dish.0,草莓炒肉,strawberry stir-fried pork
+tasting.dish.1,月饼炒青椒,mooncake with green peppers
+tasting.dish.2,酸奶拌凉面,yoghurt cold noodles
+tasting.dish.3,当归枸杞拿铁,angelica & goji latte
+tasting.dish.4,菠萝咕咾鸭血,sweet-and-sour duck blood with pineapple
+tasting.dish.5,辣条蛋炒饭,spicy-strip egg fried rice
+tasting.bite,大胆尝一口,Be brave — take a bite
+tasting.photo,先拍照发朋友圈，不吃,"Photograph it for your feed, don't eat it"
+tasting.roommate,喊{1}先来尝,Get {1} to try it first
+tasting.bite.good,……居然还挺好吃？\n你又要了一大份。阿姨笑得眼睛都眯起来了：「明天还有！」,"…Wait, it's actually good?\nYou ask for a full portion. The auntie beams: ""Back tomorrow!"""
+tasting.bite.bad,你嚼了三下，表情逐渐凝固。\n阿姨：「怎么样？」你：「很……很有创意。」,"Three chews in, your face freezes.\nAuntie: ""Well?"" You: ""It's… very creative."""
+tasting.photo.good,「二食堂又整活了：{3}」\n半小时 87 个赞，连辅导员都评论了一个「？」。,"""Canteen 2 strikes again: {3}""\n87 likes in half an hour; even the counsellor comments ""?""."
+tasting.photo.bad,你拍了十张，回头一看，试吃的那盘已经被抢光了。\n朋友圈只有两个赞，其中一个是你妈。,"Ten photos later, the tasting plate is gone.\nTwo likes — one of them is your mum."
+tasting.roommate.good,{1}吃了一口，沉默了三秒，然后又夹了一筷子。\n「你们别吃，」{1}说，「这个我包了。」,"{1} takes a bite, goes silent for three seconds, then reaches for more.\n""Don't touch it,"" says {1}. ""This is all mine."""
+tasting.roommate.bad,{1}吃了一口，转身就去买了一瓶冰红茶。\n{2}在旁边录了全过程，宿舍群今晚有新表情包了。,"{1} takes one bite and goes straight to buy an iced tea.\n{2} filmed the whole thing — the dorm chat has a new sticker tonight."
+tasting.rumour,听说二食堂今天中午出新菜了：{3}……有人敢去试试吗,Heard Canteen 2 has a new dish at lunch today: {3}… anyone brave enough to try?
+achievement.tasting_brave,二食堂试菜员,Canteen 2 Taste Tester
+achievement.tasting_brave.desc,新菜试吃有 3 次好结果,Get 3 good results at new-dish tastings

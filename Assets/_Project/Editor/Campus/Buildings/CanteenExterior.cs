@@ -124,8 +124,12 @@ namespace CampusRx.Editor.Campus
             if (doorOnTower) SideDoorDressing(root, rx + Gap, +1f, sdZ, sdW, sdH, white, dark, stone);
             // Vertical name in white characters on the tower front.
             string signKey = ctx.spec.id == "canteen_2" ? Sign2Key : Sign1Key;
-            Sign(root, "Name_Sign", signKey, M(new Vector3(tcx, H * 0.5f + 1.6f, tz + 0.03f)), 180f, 1.1f,
+            var nameSign = Sign(root, "Name_Sign", signKey, M(new Vector3(tcx, H * 0.5f + 1.6f, tz + 0.03f)), 180f, 1.1f,
                 new Color(0.97f, 0.97f, 0.95f), sans: true);
+            var signSo = new SerializedObject(nameSign.GetComponent<CampusRx.UI.WorldSign>());
+            signSo.FindProperty("maxWidth").floatValue = TowerWidth - 1.2f; // "Canteen" must fit the brick tower
+            signSo.ApplyModifiedPropertiesWithoutUndo();
+            nameSign.SetActive(false); nameSign.SetActive(true); // re-run WorldSign.Refresh with the width limit
 
             // --- White end wall on the left (fin proud of the front, full side face) ---
             float finTop = H + 0.9f;
@@ -290,6 +294,15 @@ namespace CampusRx.Editor.Campus
                 Block(root, "Stair_Step", new Vector3(xs, rise * (i + 0.5f), z0 - tread * (i + 0.5f)), new Vector3(StairWidth, rise * (i + 1), tread), stone, collider: true);
             float zl = z0 - run - 0.5f;
             Block(root, "Stair_Landing", new Vector3(xs, h - 0.1f, (zl + fz) * 0.5f + 0.25f), new Vector3(StairWidth, 0.2f, Mathf.Max(1f, zl - fz + 0.5f)), stone, collider: true);
+            // Landing: rail on its open side, and a glass door into the first floor where it meets the facade.
+            float landLen = Mathf.Max(1f, zl - fz + 0.5f), landZ = (zl + fz) * 0.5f + 0.25f;
+            Block(root, "Stair_LandingRail", new Vector3(outer - 0.04f, h + 1.0f, landZ), new Vector3(0.06f, 0.06f, landLen), dark);
+            Block(root, "Stair_LandingBalustrade", new Vector3(outer - 0.05f, h + 0.5f, landZ), new Vector3(0.03f, 0.9f, landLen), dark);
+            Block(root, "Stair_LandingPost", new Vector3(outer - 0.04f, h + 0.5f, fz + 0.15f), new Vector3(0.06f, 1.0f, 0.06f), dark);
+            Block(root, "Upper_DoorFrame", new Vector3(xs, h + 1.15f, fz + 0.06f), new Vector3(StairWidth * 0.8f, 2.3f, 0.1f), dark);
+            Block(root, "Upper_DoorGlass", new Vector3(xs, h + 1.1f, fz + 0.12f), new Vector3(StairWidth * 0.8f - 0.16f, 2.14f, 0.03f),
+                GreyboxKit.LoadOrCreateMaterial("M_Canteen_DoorGlass", new Color(0.32f, 0.42f, 0.46f)));
+            Block(root, "Upper_DoorHandle", new Vector3(xs + 0.08f, h + 1.05f, fz + 0.16f), new Vector3(0.04f, 0.5f, 0.04f), white);
             // Railing on the open side, following the slope (Euler x > 0 lowers the +z end: the foot is at +z).
             float ang = Mathf.Atan2(h, run) * Mathf.Rad2Deg, diag = Mathf.Sqrt(h * h + run * run);
             float zm = z0 - run * 0.5f;

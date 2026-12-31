@@ -90,27 +90,42 @@ namespace CampusRx.Events
             UiBuild.Place(glyph.rectTransform, new Vector2(1f, 0.5f), glyphPos, new Vector2(700f, 700f));
             glyph.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             glyph.text = Loc.Get(glyphKey);
+            glyph.horizontalOverflow = HorizontalWrapMode.Overflow; // English glyphs ("CET", "Zzz") stay on one line
+            if (glyph.text.Length > 1) glyph.fontSize = Mathf.RoundToInt(glyph.fontSize * 1.7f / glyph.text.Length);
 
             header = MakeText("Header", Mathf.RoundToInt(fontSize * 0.75f), new Color(textColor.r, textColor.g, textColor.b, 0.7f), TextAnchor.UpperLeft);
             UiBuild.Place(header.rectTransform, new Vector2(0f, 1f), new Vector2(200f, -110f), new Vector2(1200f, 40f));
             title = MakeText("Title", Mathf.RoundToInt(fontSize * 1.6f), textColor, TextAnchor.UpperLeft);
             UiBuild.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(200f, -165f), new Vector2(1100f, 90f));
+            Shrink(title, 0.6f);
             body = MakeText("Body", fontSize, textColor, TextAnchor.UpperLeft);
             body.lineSpacing = 1.3f;
             UiBuild.Place(body.rectTransform, new Vector2(0f, 1f), new Vector2(200f, -280f), new Vector2(1020f, 330f));
+            Shrink(body, 0.7f);
 
             optionTexts = new Text[4];
             for (int i = 0; i < optionTexts.Length; i++)
             {
                 optionTexts[i] = MakeText("Option" + i, fontSize, textColor, TextAnchor.MiddleLeft);
                 UiBuild.Place(optionTexts[i].rectTransform, new Vector2(0f, 1f), new Vector2(200f, -630f - i * 72f), new Vector2(1020f, 66f));
+                Shrink(optionTexts[i], 0.65f);
             }
             result = MakeText("Result", fontSize, textColor, TextAnchor.UpperLeft);
             result.lineSpacing = 1.3f;
             UiBuild.Place(result.rectTransform, new Vector2(0f, 1f), new Vector2(200f, -630f), new Vector2(1020f, 260f));
+            Shrink(result, 0.7f);
 
             hint = MakeText("Hint", Mathf.RoundToInt(fontSize * 0.75f), new Color(textColor.r, textColor.g, textColor.b, 0.6f), TextAnchor.LowerRight);
             UiBuild.Place(hint.rectTransform, new Vector2(1f, 0f), new Vector2(-150f, 80f), new Vector2(900f, 50f));
+        }
+
+        /// <summary>Long (usually English) text shrinks to fit its box instead of running into the next one.</summary>
+        static void Shrink(Text t, float minScale)
+        {
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMaxSize = t.fontSize;
+            t.resizeTextMinSize = Mathf.Max(8, Mathf.RoundToInt(t.fontSize * minScale));
         }
 
         Text MakeText(string name, int size, Color color, TextAnchor anchor)

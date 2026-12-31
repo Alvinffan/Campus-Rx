@@ -1,0 +1,21 @@
+key,zh-Hans,en
+# 宿舍断网 (DormOutage): one card some evenings in the dorm. {0}–{2} = roommates.
+outage.glyph,网,Net
+outage.header,明德苑 7 栋 · 309,Mingde Hall 7 · Room 309
+outage.title,校园网又断了,The Campus Wi-Fi Is Down Again
+outage.text,"刚打开视频，转了三圈，「网络连接失败」。\n走廊里此起彼伏一片「啊——」。{1}在床上喊：「我的排位！！」\n{0}已经在翻抽屉里那副扑克牌了。","The video spins three times: ""Connection failed.""\nA chorus of groans rolls down the corridor. {1} shouts from bed: ""My ranked match!!""\n{0} is already digging the deck of cards out of a drawer."
+outage.hotspot,开手机热点继续追剧,Turn on your phone hotspot and keep watching
+outage.cards,和室友打牌（输了贴纸条）,Play cards with your roommates (loser wears paper strips)
+outage.repair,下楼找宿管阿姨报修,Go downstairs and report it to the dorm auntie
+outage.sleep,那就早点睡吧,Fine — early night
+outage.hotspot.good,热点信号满格，你一口气追完了两集。\n{1}和{2}凑过来蹭你的屏幕，三个脑袋挤在一起看完了大结局。,"Full signal — you binge two episodes.\n{1} and {2} squeeze in to share your screen; three heads watch the finale together."
+outage.hotspot.bad,第二集看到一半，短信来了：「您本月流量已超出套餐」。\n话费扣了 ¥15，剧情停在最关键的地方。,"Halfway through episode two, a text: ""You have exceeded your monthly data.""\n¥15 gone, and it stopped at the cliffhanger."
+outage.cards.good,斗地主连赢三把，{0}脸上贴满了纸条，像个拖把。\n{2}拍了照片说要发群里，被{0}追着满屋跑。,"Three wins in a row; {0}'s face is covered in paper strips like a mop.\n{2} takes a photo for the group chat and gets chased around the room."
+outage.cards.bad,你今晚手气奇差，脸上贴了十一张纸条。\n但这是这学期笑得最多的一晚。,"Terrible luck tonight — eleven paper strips on your face.\nStill the most you've laughed all term."
+outage.repair.good,阿姨把一楼的路由器拔了又插上：「好了。」\n整栋楼响起一片欢呼，你像个英雄一样走回了三楼。,"The auntie unplugs the router on the ground floor and plugs it back in: ""There.""\nThe whole building cheers; you walk back up to the third floor like a hero."
+outage.repair.bad,阿姨：「明天师傅来修。这么晚还不睡？」\n你又被教育了五分钟早睡早起，空着手回去了。,"Auntie: ""The technician comes tomorrow. Why aren't you asleep?""\nFive minutes of lecture on early nights, and you go back empty-handed."
+outage.sleep.good,十点半就躺下了，没有手机的夜晚安静得出奇。\n你已经很久没睡得这么香了。,"In bed by half past ten; a night without your phone is strangely quiet.\nYou haven't slept this well in ages."
+outage.sleep.bad,你闭上眼睛，听着{1}在下铺唉声叹气，还是睡着了。,"You close your eyes to {1} sighing in the bunk below, and drift off anyway."
+outage.chat,断网了！！！谁的游戏也掉线了？？,The Wi-Fi's down!!! Anyone else get kicked from their game??
+achievement.outage_hero,断网也快乐,Happy Without Wi-Fi
+achievement.outage_hero.desc,宿舍断网的晚上过得开心 3 次,Have a good night during 3 dorm Wi-Fi outages

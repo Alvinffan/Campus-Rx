@@ -256,3 +256,10 @@ DESIGN.md               设计文档（从 claude.ai 文档导出，以那边为
      - 修了校运会百米的自动测试：Unity 在后台只有约 10 帧/秒时，模拟按键每帧只算一次，跑出 20 秒。现在补齐每帧该按的次数，减速改成和帧率无关的指数衰减（正常 60 帧手感不变）。
      - （第 60 条已按你的说法改了食堂朝向，一食堂正门不再对着宿舍。）
   60. 按你说的改食堂布局（12-30 晚）：两个食堂平行，都朝东。第二食堂在北、第一食堂在南，都是东西向的长条楼，门在各自的东头，中间夹一条 6 m 宽的东西向路（`OsmCampusConfig.roadBetween`）。第一食堂另有北门，开在北头砖塔那一面（照片 2食堂2 里砖塔在右边 = 北边），有门框、白色雨棚和「北门」牌子，正对中间那条路，室内门口那片桌子和墙饰让开。两个食堂外观左右镜像，和照片一致（砖塔在右）。两个食堂按 OSM 轮廓缩到 0.8 倍、二食堂往北 3 m，给中间的路腾地方；二食堂北边的文枢苑 2 号楼（弘毅苑 2 栋）往北挪了 10 m（`buildingShifts`）。一食堂往北挪 4 m；你的宿舍（明德苑 7 栋）原来紧贴一食堂南墙，按你说的删掉了它南边的文轩苑 1 号楼（`OsmCampusConfig.removedBuildings`），宿舍往南挪 14 m 到那个位置，门照旧朝南（placeFacing dorm_a south），和一食堂之间现在约 18 m。二食堂的楼梯（青绿雨棚）在楼里：门廊加深到 7.6 m（`CanteenExterior.PergolaDepth2`），楼梯藏在门廊南头、白色端墙内侧，东西走向，楼梯底在东头（门廊前沿），往西爬到二楼平台，从楼顶看不到。配置：`placeFacing` 可以写方向（east / west / north / south，楼会摆正朝这个方向）、sideDoor（侧门方向）、shortSideFront / longSideFront；`BuildingSpec.sideDoor` 让灰盒在侧墙开门。截图 `call CampusRx.Editor.Automation.SceneShots.Canteens` → canteen_far_east / far_northeast（远景）、canteen_area_plan / both_plan（俯视，上北）、canteen_side_door*、canteen_<楼名>_front。
+- 2026-12-31（你出门这天）：
+  61. 两个新的一张卡小事件（纯娱乐，当场出结果）：
+     - 宿舍断网：大约每 7 天有一晚（按天号固定，不用存档），21:00 小林在宿舍群喊「断网了！！！」，23:30 前你一走进明德苑 7 栋就弹一张深蓝底「网」字卡：开手机热点继续追剧（可能流量超了扣 ¥15）/ 和室友打牌（输了贴纸条）/ 下楼找宿管阿姨报修（拔插路由器修好了全楼欢呼，或者被教育早睡）/ 早点睡（体力 +12）。好结果 3 次成就「断网也快乐」。`Scripts/Events/DormOutage` + `Data/Events/DormOutageConfig.asset`，文字 outage.csv，playtest 段 `outage`。
+     - 二食堂新菜试吃：大约每 9 天一次，10:30 班长在班级群说「听说二食堂中午出新菜了：草莓炒肉……」，11:00–13:30 走进二食堂弹一张棕底「尝」字卡（6 道怪菜：草莓炒肉、月饼炒青椒、酸奶拌凉面、当归枸杞拿铁、菠萝咕咾鸭血、辣条蛋炒饭）：大胆尝一口 / 拍照发朋友圈不吃 / 喊室友先尝。好结果 3 次成就「二食堂试菜员」。`Scripts/Events/CanteenTasting` + `Data/Events/CanteenTastingConfig.asset`，文字 tasting.csv，playtest 段 `tasting`。两个都由 `Editor/Campus/DormOutageSetup` 放到 Game Systems 上。
+     - 故事卡界面（`HomeBreakView`，寒暑假 / 四六级 / 抢课 / 体测 / 卧谈会都用它）：英文太长时标题、正文、选项、结果文字自动缩小字号，不再互相压住；右上角的大字（英文是 CET / Zzz 这种多个字母）按长度缩小，不再折成两行。
+     - 二食堂楼梯平台敞开的一侧加了栏杆（以前会从平台边掉下去），平台尽头二楼外墙上有一扇玻璃门（装饰，二楼不能进）；门廊屋檐下以前长着一棵树，现在种树时避开食堂门廊 / 走廊（`OsmCampusBuilder.BuildTrees` porticos）。二食堂砖塔上的英文名「Canteen」以前被砖塔边缘切掉，`WorldSign.maxWidth` 让英文自动缩小到砖塔宽度以内。截图多了 canteen_<楼名>_stair / _landing。
+  62. 全流程自动测试（加了第 61 条之后）538 项全部通过。

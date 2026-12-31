@@ -999,6 +999,19 @@ namespace CampusRx.Editor.Automation
                         if (Physics.Raycast(face + fwd * 4f + Vector3.up * 1.7f, fwd, out var hit2, 30f)) clear = Mathf.Max(8f, hit2.distance + 3f);
                         Shoot(cam, face + fwd * clear + right * 3f + Vector3.up * 1.7f, face + Vector3.up * 5.5f, $"canteen_{t.name}_front.png");
                     }
+                    // 第二食堂 stair landing and the first-floor door at its top.
+                    foreach (var tr in t.GetComponentsInChildren<Transform>(true))
+                        if (tr.name == "Stair_Landing")
+                        {
+                            var lp = tr.position;
+                            var inward = Vector3.ProjectOnPlane(t.position - lp, fwd); inward.y = 0f; inward.Normalize();
+                            var ground = new Vector3(lp.x, 0f, lp.z);
+                            // From the portico floor, beside the flight, looking across at it and up to the landing.
+                            Shoot(cam, ground + inward * 6f + fwd * 6f + Vector3.up * 1.6f, ground + fwd * 2.5f + Vector3.up * 2.2f, $"canteen_{t.name}_stair.png");
+                            // Standing on the landing, facing the first-floor door.
+                            Shoot(cam, lp + Vector3.up * 1.6f + fwd * 1.0f, lp + Vector3.up * 1.4f - fwd * 3f, $"canteen_{t.name}_landing.png");
+                            break;
+                        }
                     // Oblique views along the street in front, from either side.
                     float back = Mathf.Max(4f, room - 1.5f);
                     Shoot(cam, front + fwd * back - right * 24f + Vector3.up * 1.7f, front + fwd * 12f + Vector3.up * 6f + right * 2f, $"canteen_{n}_a.png");

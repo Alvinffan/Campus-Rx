@@ -26,6 +26,8 @@ namespace CampusRx.UI
         [SerializeField, Min(0.05f)] float letterHeight = 0.8f;
         [Tooltip("Stack the characters top to bottom (vertical Chinese name boards).")]
         [SerializeField] bool vertical;
+        [Tooltip("If > 0: Latin text shrinks so its longest line fits this width in metres (English names on narrow boards).")]
+        [SerializeField, Min(0f)] float maxWidth;
 
         Font font;
         bool ownsFont;
@@ -97,6 +99,13 @@ namespace CampusRx.UI
             }
             else
                 tm.text = text;
+            if (maxWidth > 0f && !IsCjk(tm.text))
+            {
+                int longest = 1;
+                foreach (var line in tm.text.Split('\n')) longest = Mathf.Max(longest, line.Length);
+                float width = longest * 0.62f * letterHeight * (tm.characterSize / (letterHeight * 10f / fontSize));
+                if (width > maxWidth) tm.characterSize *= maxWidth / width;
+            }
             if (shader != null)
             {
                 if (material == null) material = new Material(shader) { name = "WorldSign (runtime)", hideFlags = HideFlags.DontSave };
