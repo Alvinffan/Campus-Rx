@@ -107,6 +107,8 @@ namespace CampusRx.Events
             do picks[1] = Random.Range(0, config.names); while (picks[1] == picks[0]);
             do picks[2] = Random.Range(0, config.names); while (picks[2] == picks[0] || picks[2] == picks[1]);
             var args = Args(picks);
+            if (kittens != null && kittens.Length > 0 && kittens[0] != null)
+                CampusRx.Wildlife.WildlifeSounds.Raise(CampusRx.Wildlife.AnimalCall.CatMeow, kittens[0].position); // "mew"
             session.SetBusy(true);
             session.Clock.Paused = true;
             view.Open(back, text, Prefix + "glyph", false);
