@@ -3121,9 +3121,12 @@ namespace CampusRx.Editor.Automation
             if (letter == null || phoneSvc == null) yield break;
             Check(letter.Letters >= 1, $"Mum wrote at least once over the past weeks ({letter.Letters})");
             // Short of money on Sunday evening → a letter with pocket money.
-            session.ModifyStats(money: 10 - session.Stats.money, notify: false);
             int day = session.Clock.Now.Day + 1;
             while ((CampusRx.Core.Weekday)(day % 7) != CampusRx.Core.Weekday.Sunday) day++;
+            // Let anything due earlier that evening settle first (FamilyTransfers' 19:30 transfer / auto-deposit), then be broke.
+            session.Clock.SetTime(new GameTime(day, 20 * 60 + 25));
+            yield return 0.4f;
+            session.ModifyStats(money: 10 - session.Stats.money, notify: false);
             int before = letter.Letters, threadBefore = phoneSvc.Thread(CampusRx.Phone.PhoneThreads.Family).Count;
             session.Clock.SetTime(new GameTime(day, 20 * 60 + 35));
             yield return 0.4f;
