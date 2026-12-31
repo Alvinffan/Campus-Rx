@@ -222,6 +222,8 @@ namespace CampusRx.Editor.Campus
             new PlaceFacing("canteen_2", "east", shortSideFront: true),
             // The player's dorm keeps its door to the south when it is moved away from 第一食堂.
             new PlaceFacing("dorm_a", "south"),
+            new PlaceFacing("dorm_b", "north"), // south door was 2 m from 文萃苑6号楼
+            new PlaceFacing("dorm_c", "south"), // north door was 5.5 m from 文枢苑4号楼 after the 10 m shift
         };
         [Tooltip("Pairs of place ids with a straight road laid in the gap between them, parallel to both (the road between the canteens).")]
         public string[] roadBetween = { "canteen_1", "canteen_2" };

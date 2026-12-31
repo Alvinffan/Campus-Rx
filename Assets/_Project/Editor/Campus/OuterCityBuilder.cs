@@ -75,7 +75,7 @@ namespace CampusRx.Editor.Campus
             }
             Add(root, "Streets", road, asphalt, meshes, false);
             Add(root, "StreetBridges", bridge, GreyboxKit.LoadOrCreateMaterial("M_Viaduct", new Color(0.74f, 0.74f, 0.72f)), meshes, true);
-            Traffic(root, lanes);
+            Traffic(root, lanes, meshes);
             int blocks = Buildings(root, data, scale, footprintScale, keepClear, meshes, map);
             Add(root, "Lines_White", wl, white, meshes, false);
             Add(root, "Lines_Yellow", yl, yellow, meshes, false);
@@ -204,9 +204,10 @@ namespace CampusRx.Editor.Campus
         }
 
         /// <summary>Cars on the major streets: one per ~110 m of lane, at most 48, random colours.</summary>
-        static void Traffic(Transform root, List<List<Vector2>> lanes)
+        static void Traffic(Transform root, List<List<Vector2>> lanes, List<Mesh> meshes)
         {
             if (lanes.Count == 0) return;
+            carMeshes = new Dictionary<bool, Mesh>(); // fresh per build (domain reload is off)
             var go = new GameObject("Traffic");
             go.transform.SetParent(root, false);
             var colours = new[] { new Color(0.92f, 0.92f, 0.93f), new Color(0.15f, 0.15f, 0.17f), new Color(0.6f, 0.62f, 0.65f), new Color(0.7f, 0.12f, 0.12f), new Color(0.18f, 0.3f, 0.55f), new Color(0.85f, 0.8f, 0.7f) };
@@ -232,6 +233,7 @@ namespace CampusRx.Editor.Campus
                     var mat = bodyMats[rng.Next(bodyMats.Length)];
                     bool van = rng.NextDouble() < 0.15;
                     CarModel(car, van, mat, glass, tyre, head, tail);
+                    MergeCar(car, van, new[] { mat, glass, tyre, head, tail }, carMeshes, meshes);
                     cars.Add(car); carLane.Add(li);
                 }
             }
@@ -240,6 +242,48 @@ namespace CampusRx.Editor.Campus
             traffic.DebugPlace(); // parked along the lanes in the saved scene, not piled at the origin
             EditorUtility.SetDirty(traffic);
             Debug.Log($"[Campus Rx] Outer traffic: {cars.Count} cars on {lanes.Count} lanes.");
+        }
+
+        static Dictionary<bool, Mesh> carMeshes;
+
+        /// <summary>
+        /// Draw calls: a car's ~11 blocks become one renderer with one sub-mesh per material slot
+        /// (body, glass, tyre, head, tail). The mesh is shared by every saloon / every van; only the body material differs.
+        /// </summary>
+        static void MergeCar(Transform car, bool van, Material[] slots, Dictionary<bool, Mesh> cache, List<Mesh> meshes)
+        {
+            var parts = car.GetComponentsInChildren<MeshRenderer>();
+            if (!cache.TryGetValue(van, out var mesh))
+            {
+                var perSlot = new List<CombineInstance>[slots.Length];
+                for (int i = 0; i < slots.Length; i++) perSlot[i] = new List<CombineInstance>();
+                var toLocal = car.worldToLocalMatrix;
+                foreach (var mr in parts)
+                {
+                    int slot = System.Array.IndexOf(slots, mr.sharedMaterial);
+                    if (slot < 0) slot = 0;
+                    perSlot[slot].Add(new CombineInstance { mesh = mr.GetComponent<MeshFilter>().sharedMesh, transform = toLocal * mr.localToWorldMatrix });
+                }
+                var subs = new CombineInstance[slots.Length];
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var m = new Mesh();
+                    m.CombineMeshes(perSlot[i].ToArray(), true, true, false);
+                    subs[i] = new CombineInstance { mesh = m, transform = Matrix4x4.identity };
+                }
+                mesh = new Mesh { name = van ? "OuterCar_Van" : "OuterCar_Saloon" };
+                mesh.CombineMeshes(subs, false, false, false);
+                mesh.RecalculateBounds();
+                foreach (var c in subs) Object.DestroyImmediate(c.mesh);
+                Debug.Log($"[Campus Rx] Car mesh {mesh.name}: {mesh.vertexCount} verts, {mesh.subMeshCount} sub-meshes, bounds {mesh.bounds.size} from {parts.Length} parts");
+                cache[van] = mesh;
+                meshes.Add(mesh);
+            }
+            foreach (var mr in parts) Object.DestroyImmediate(mr.gameObject);
+            car.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = car.gameObject.AddComponent<MeshRenderer>();
+            r.sharedMaterials = slots;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         /// <summary>A small saloon or a van, +Z forward: body, glasshouse, roof, four round wheels, lights.</summary>

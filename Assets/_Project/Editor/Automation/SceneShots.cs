@@ -917,7 +917,17 @@ namespace CampusRx.Editor.Automation
                     float size = Mathf.Max(b.extents.x, b.extents.z, 8f);
                     var side = Vector3.Cross(Vector3.up, out_);
                     Shoot(cam, b.center + (out_ * 1.6f + side * 0.9f) * size + Vector3.up * size * 1.1f, b.center, $"place_{p.PlaceId}.png");
-                    Shoot(cam, p.Entrance + out_ * 14f + side * 4f + Vector3.up * 2f, p.Entrance + Vector3.up * 3f, $"place_{p.PlaceId}_door.png");
+                    // Stand back up to 14 m, but stay in front of whatever is facing the door (hollow OSM shells hide a camera inside them).
+                    float back = 14f;
+                    if (Physics.Raycast(p.Entrance + out_ * 1.5f + Vector3.up * 2f, out_, out var faceHit, 16f))
+                    {
+                        back = Mathf.Clamp(faceHit.distance, 4f, 14f);
+                        Debug.Log($"[Campus Rx] place {p.PlaceId}: {faceHit.collider.name} ({faceHit.collider.transform.parent?.name}) {faceHit.distance + 1.5f:0.0} m in front of the door");
+                    }
+                    Shoot(cam, p.Entrance + out_ * back + side * Mathf.Min(4f, back * 0.3f) + Vector3.up * 2f, p.Entrance + Vector3.up * 3f, $"place_{p.PlaceId}_door.png");
+                    cam.orthographic = true; cam.orthographicSize = 32f;
+                    Shoot(cam, p.Entrance + Vector3.up * 150f + Vector3.back * 0.01f, p.Entrance, $"place_{p.PlaceId}_plan.png");
+                    cam.orthographic = false;
                     Shoot(cam, p.Entrance + out_ * 10f + Vector3.up * 26f, p.Entrance + out_ * 6f, $"place_{p.PlaceId}_top.png");
                 }
             }

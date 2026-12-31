@@ -41,7 +41,7 @@ MonoBehaviour:
     objectName: "\u6587\u8403\u82D11\u53F7\u697C"
     kind: 0
     position: {x: 72.23176, y: -114.76832}
-    yaw: -179.38882
+    yaw: 0
     size: {x: 23.490425, y: 12.52668}
     floors: 6
     enterable: 1
@@ -50,7 +50,7 @@ MonoBehaviour:
     objectName: "\u6587\u67A2\u82D12\u53F7\u697C"
     kind: 0
     position: {x: 77.64894, y: -5.584984}
-    yaw: 9.130974
+    yaw: 180
     size: {x: 39.274662, y: 17.342186}
     floors: 6
     enterable: 1

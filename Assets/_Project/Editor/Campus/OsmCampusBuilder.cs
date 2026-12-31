@@ -432,6 +432,10 @@ namespace CampusRx.Editor.Campus
                 int mergedCount = 0;
                 foreach (Transform b in buildingsRoot)
                         mergedCount += MeshMerger.Merge(b, meshes, refs);
+                // Sports ground pieces (natatorium, tennis courts, fences, stand) are hundreds of static blocks too.
+                if (env.Find("SportsGround") is Transform sportsRoot)
+                    foreach (Transform b in sportsRoot)
+                        mergedCount += MeshMerger.Merge(b, meshes, refs);
                 Debug.Log($"[Campus Rx] Merged {mergedCount} static decorative renderers in buildings.");
             }
             NightWindowsBuilder.Build(buildingsRoot, meshes);
