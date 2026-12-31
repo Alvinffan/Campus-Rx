@@ -32,6 +32,8 @@ namespace CampusRx.Wildlife
 
         public override string PromptKey => "interact.pet_cat";
         public override bool IsAvailable(GameSession s) => state != State.Flee;
+        /// <summary>Localization key of the cat's name (automation).</summary>
+        public string NameKey => nameKey;
         /// <summary>True while the cat is running off (automation).</summary>
         public bool IsFleeing => state == State.Flee;
         /// <summary>True while a startled cat has settled and won't run again (automation).</summary>

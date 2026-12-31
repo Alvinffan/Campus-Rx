@@ -66,7 +66,7 @@ MonoBehaviour:
   shyCatFraction: 0.3
   petMood: 3
   purrSeconds: 4
-  catNameCount: 12
+  catNameCount: 18
   catCoats:
   - {fileID: 2100000, guid: 842deff20c53a4010ba1de97e784f9b9, type: 2}
   - {fileID: 2100000, guid: 694caa65983834efdb73a89afcdd9faa, type: 2}

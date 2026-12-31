@@ -21,6 +21,12 @@ cat.name.09,药丸,Pill
 cat.name.10,当归,Danggui
 cat.name.11,黄芪,Huangqi
 cat.name.12,咪咪,Mimi
+cat.name.13,灰灰,Smokey
+cat.name.14,铅笔,Pencil
+cat.name.15,雪球,Snowball
+cat.name.16,可乐,Cola
+cat.name.17,橘子,Tangerine
+cat.name.18,布丁,Pudding
 interact.feed_swans,喂天鹅,Feed the swans
 wildlife.swans_fed,撒了一把饲料，天鹅一家围过来，“嗝——嗝——”叫了两声。心情变好了！（饲料还剩 {0} 包）,"You scatter some feed; the swan family gathers round and honks twice. Feeling great! ({0} bags of feed left)"
 wildlife.swans_fed_again,天鹅又吃了一点，叫了两声表示感谢。（饲料还剩 {0} 包）,"The swans nibble a bit more and honk their thanks. ({0} bags left)"

@@ -2298,6 +2298,18 @@ namespace CampusRx.Editor.Automation
             var cats = Object.FindObjectsByType<CampusRx.Wildlife.CampusCat>().Where(c => c.GetComponent<NavMeshAgent>() is { isOnNavMesh: true }).ToArray();
             Check(player != null && interactor != null && cats.Length >= 2, $"catwalk: player, interactor and 2+ cats ({cats.Length})");
             if (player == null || interactor == null || cats.Length < 2) yield break;
+            // Names suit the coat (no white 大橘) and don't repeat.
+            var wild = Resources.FindObjectsOfTypeAll<CampusRx.Wildlife.WildlifeConfig>().FirstOrDefault();
+            var wrong = new System.Collections.Generic.List<string>();
+            foreach (var c in cats)
+            {
+                int n = int.Parse(c.NameKey.Substring(c.NameKey.Length - 2));
+                string need = wild != null && wild.catNameCoats != null && n - 1 < wild.catNameCoats.Length ? wild.catNameCoats[n - 1] : "";
+                string coat = string.Join("/", c.GetComponentsInChildren<Renderer>().Select(r => r.sharedMaterial != null ? r.sharedMaterial.name : "").Distinct());
+                if (!string.IsNullOrEmpty(need) && !coat.Contains(need)) wrong.Add($"{c.name} {Loc.Get(c.NameKey)} ({coat})");
+            }
+            Check(wrong.Count == 0, $"catwalk: every cat's name suits its coat ({string.Join(", ", wrong)})");
+            Check(cats.Select(c => c.NameKey).Distinct().Count() == cats.Length, $"catwalk: no two cats share a name ({string.Join(" ", cats.Select(c => Loc.Get(c.NameKey)))})");
             session.Clock.SetTime(new GameTime(session.Clock.Now.Day, 10 * 60));
 
             // A start point `dist` m from the cat with a clear, walkable straight line to it.

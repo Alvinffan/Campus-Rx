@@ -75,7 +75,9 @@ namespace CampusRx.Wildlife
         [Tooltip("How long a petted cat sits purring, seconds.")]
         [Min(0f)] public float purrSeconds = 4f;
         [Tooltip("Localization keys cat.name.01 .. cat.name.NN")]
-        [Min(1)] public int catNameCount = 12;
+        [Min(1)] public int catNameCount = 18;
+        [Tooltip("Per name (cat.name.01 first): the coat it needs, matched against the coat material name (e.g. Orange → M_Cat_Orange). Empty = any coat. Stops a white cat being called 大橘.")]
+        public string[] catNameCoats = { "Orange", "Black", "White", "Tabby", "", "White", "Black", "", "", "", "Orange", "", "Grey", "Grey", "White", "Black", "Orange", "" };
         public Material[] catCoats;
         public Material catDetail;
     }
